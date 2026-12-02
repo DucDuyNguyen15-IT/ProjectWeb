@@ -7,6 +7,12 @@ import { routes as catalog } from './routes/catalog.mjs';
 import { routes as conversations } from './routes/conversations.mjs';
 import { routes as schedule } from './routes/schedule.mjs';
 import { routes as files } from './routes/files.mjs';
+import { routes as bookings } from './routes/bookings.mjs';
+import { routes as payments } from './routes/payments.mjs';
+import { routes as reminders } from './routes/reminders.mjs';
+import { routes as jobs } from './routes/jobs.mjs';
+import { routes as gallery } from './routes/gallery.mjs';
+import { routes as admin } from './routes/admin.mjs';
 
 const PORT = Number(process.env.PORT) || 3001;
 const MODE = (process.env.MOCK_MODE || 'normal').toLowerCase();
@@ -17,7 +23,8 @@ if (!['normal', 'slow', 'error', 'empty'].includes(MODE)) {
 const DELAY = MODE === 'slow' ? 2000 : 150;
 
 // Mỗi file trong routes/ xuất một mảng [method, path, handler]. File 05–10 thêm vào đây.
-const table = [...auth, ...catalog, ...conversations, ...schedule, ...files].map(([method, pattern, handler]) => {
+const table = [...auth, ...catalog, ...conversations, ...schedule, ...files,
+  ...bookings, ...payments, ...reminders, ...jobs, ...gallery, ...admin].map(([method, pattern, handler]) => {
   const names = [];
   const re = new RegExp(`^${pattern.replace(/:(\w+)/g, (_, n) => { names.push(n); return '([^/]+)'; })}$`);
   return { method, pattern, re, names, handler };

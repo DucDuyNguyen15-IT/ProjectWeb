@@ -125,3 +125,126 @@ Xong khi:
 - 360 / 768 / 1280 px: không cuộn ngang, nút cao ≥ 44px ở 360px.
 - `git diff -- docs/api mock` trống.
 ```
+
+## Prompt 3 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.5) · 02/12/2026
+
+Contract 05–10 (bước 2b): bookings, payments, reminders, jobs, gallery, admin.
+
+````
+Bối cảnh: PA#3 GradStudio (rubric PA#3 ở docs/pa3/, mục "The contract — docs/api/"). Contract
+đã commit: docs/api/README.md (base /api, Bearer token, dạng lỗi chung, mã trạng thái, quy ước,
+luồng thanh toán thử, bảng 35 endpoint) và 01-auth, 02-catalog, 03-conversations, 04-schedule.
+Mock cho 01–04 đã chạy. Luật ở CLAUDE.md, mục "Contract và mock". Tôi là Dự, phụ trách 05–10.
+
+Việc cần làm: viết 6 file contract cho đúng các endpoint đã có trong bảng của README (dòng
+"05-bookings.md" … "10-admin.md"), giữ nguyên method, path, vai trò:
+- 05-bookings.md: POST /api/bookings, GET /api/bookings, GET /api/bookings/:id,
+  PATCH /api/bookings/:id, POST /api/bookings/:id/cancel, PUT /api/bookings/:id/final-link,
+  POST /api/bookings/:id/receive
+- 06-payments.md: POST /api/bookings/:id/payments, GET /api/payments/:id,
+  POST /api/payments/:id/simulate
+- 07-reminders.md: GET /api/reminders
+- 08-jobs.md: GET /api/jobs, PATCH /api/jobs/:id, POST /api/bookings/:id/previews
+- 09-gallery.md: GET /api/bookings/:id/gallery, PUT /api/bookings/:id/selection
+- 10-admin.md: GET/POST /api/admins, GET/PUT /api/settings
+
+Làm TỪNG FILE MỘT theo thứ tự 05 → 10. Xong mỗi file thì DỪNG, tóm tắt các endpoint và ví dụ,
+để tôi đọc và tự commit, rồi mới làm file tiếp theo. Không tự commit.
+
+Mỗi file theo đúng khung của 03-conversations.md: Quy tắc chung, Dữ liệu khởi đầu của mock,
+các đối tượng (bảng field: kiểu, bắt buộc, giới hạn), rồi từng endpoint: vai trò được gọi,
+path/query, body (kiểu, bắt buộc, giới hạn), câu trả lời thành công, mọi lỗi có thể xảy ra
+(400 kèm fields theo từng field, 401, 403, 404, 409). Mỗi endpoint ít nhất một ví dụ: khối
+```http request rồi khối ```http answer, token viết {{token:linh}} / {{token:thao}} /
+{{token:mai}} / {{token:tuan}} / {{token:superadmin}}, "…" cho giá trị bất kỳ. Cuối file có
+mục ## Changes (để trống, ghi "Chưa có thay đổi").
+
+Câu chuyện phải khớp README và CLAUDE.md:
+- 05: Thảo tạo GS-1024 từ hội thoại c-linh sau khi Linh đồng ý đề xuất p-2 (ví dụ của 03):
+  Gói Tốt nghiệp Premium (2 giờ, 30 ảnh), Tốt nghiệp cá nhân, thứ Bảy 24/10/2026, makeup
+  13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn ở Phòng B, giá 1800000, cọc 540000, còn lại
+  1260000, trạng thái "Chờ cọc 30%", có conversationId. 409 khi đề xuất chưa được đồng ý hoặc
+  hội thoại đã có booking. GET list có trạng thái thanh toán (cho G10). Khách chỉ thấy booking
+  của mình (403 với booking người khác); nhân viên chỉ xem booking mình được giao. PATCH đổi
+  giờ phải kiểm tra trùng như POST /api/schedule/check của 04 (409 kèm lý do và giờ gợi ý).
+  receive: 409 khi chưa có link file hoặc chưa trả 70%; thành công → "Hoàn thành".
+- 06: theo đúng mục "Thanh toán thử" của README (payment + redirectUrl
+  "/#/thanh-toan-thu/<id>", returnUrl, simulate success/failure). Có cả hai kết quả: một lần
+  thất bại → GS-1024 vẫn "Chờ cọc 30%"; một lần thành công → "Đã đặt lịch". Trả 70% của
+  GS-1023 (1260000). 409 khi trả cọc lần hai hoặc trả 70% trước khi cọc.
+- 07: nhắc lịch của khách: khi nào gửi (24 giờ trước mốc sớm nhất), kênh (email, tài khoản),
+  trạng thái e-mail do API báo (vd. "Đã gửi").
+- 08: việc của Mai và Tuấn: khi nào, ở đâu, làm gì; PATCH trạng thái công việc (liệt kê đủ giá
+  trị hợp lệ). Upload preview là multipart/form-data, ví dụ viết bằng khối ```sh một lệnh curl
+  (theo tools/contract-check-README.md, mục Uploads); ghi rõ loại file và dung lượng tối đa
+  (front-end sẽ chặn theo đúng giới hạn này), có ví dụ 400 sai loại và quá lớn.
+- 09: gallery GS-1023 có sẵn ảnh preview; chọn tối đa 30 ảnh (gói cho phép), quá 30 → 400.
+- 10: danh sách và tạo tài khoản admin (e-mail trùng → 409); cài đặt giờ mở cửa và số giờ gửi
+  nhắc trước buổi chụp, có giới hạn.
+
+THỨ TỰ CHẠY: contract-check gửi ví dụ của README, rồi 01 → 10 theo bảng chữ cái, trên MỘT mock
+vừa khởi động. Mỗi ví dụ phải đúng với trạng thái mà các ví dụ phía trước để lại. Đặc biệt:
+- Không hủy hay đổi giờ GS-1024 trong 05, vì 06 còn cọc cho nó. Đổi giờ và hủy thì dùng booking
+  khác; nếu cần thêm booking khởi đầu thì đề xuất rõ (id, khách, trạng thái) và kiểm tra nó
+  không làm sai ví dụ của 04 (chỉ "Đã đặt lịch" mới giữ chỗ).
+- receive thành công chỉ có được sau khi trả 70% (06) và có link file: đặt ví dụ thành công ở
+  file sau (vd. cuối 09) và ghi chú dẫn chiếu; trong 05 chỉ để ví dụ 409.
+
+Ràng buộc:
+- KHÔNG sửa README.md, 01–04 và mock/. Nếu bảng endpoint trong README thiếu, sai hoặc mâu thuẫn
+  thì DỪNG và báo, không tự thêm endpoint hay đổi path.
+- Dùng đúng dạng lỗi chung, quy ước id/ngày/giờ/tiền, tên trạng thái (Booking: Chờ cọc 30%,
+  Đã đặt lịch, Hoàn thành, Đã hủy; Thanh toán: Chờ thanh toán, Thành công, Thất bại) và cách
+  bọc list trong object của README.
+- Không dùng ảnh người thật: URL ảnh là /api/files/… .
+
+Xong khi: đủ 6 file, mọi endpoint 05–10 có field, giới hạn, lỗi và ít nhất một ví dụ;
+`node tools/contract-check.mjs` không còn dòng "no example" cho endpoint nào (các ví dụ 05–10 sẽ
+FAIL vì mock chưa có handler, đó là việc của prompt sau); `git diff -- docs/api/README.md
+docs/api/0[1-4]* mock` trống.
+````
+
+## Prompt 4 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.5) · 02/12/2026
+
+Mock cho contract 05–10 (bước 3b). Gửi sau khi đã commit đủ 6 file contract. Dự yêu cầu thêm: "cứ làm rồi commit lên cho tôi" (assistant làm liền, commit bằng tên Dự, không dừng giữa chừng).
+
+````
+Bối cảnh: PA#3 GradStudio. Contract 05–10 đã commit trong docs/api/ (05-bookings, 06-payments,
+07-reminders, 08-jobs, 09-gallery, 10-admin). Mock của Duy đã chạy cho README + 01–04: lõi trong
+mock/server.mjs + mock/lib/core.mjs (router, gửi JSON, dạng lỗi, token, MOCK_MODE, log), handler
+mỗi resource một file trong mock/routes/, kiểm tra trùng lịch dùng chung trong
+mock/lib/schedule.mjs. Luật ở CLAUDE.md, mục "Contract và mock".
+
+Việc cần làm: thêm handler để mock trả lời ĐÚNG như contract 05–10.
+1. Mỗi resource một file mới: mock/routes/bookings.mjs, payments.mjs, reminders.mjs, jobs.mjs,
+   gallery.mjs, admin.mjs. Dữ liệu khởi đầu thêm vào mock/data/ (file mới hoặc bổ sung) đúng như
+   mục "Dữ liệu khởi đầu của mock" trong từng contract. Chỉ giữ thay đổi trong bộ nhớ.
+2. Trong mock/server.mjs và mock/lib/ chỉ được ĐĂNG KÝ route mới và export thêm hàm cần dùng
+   chung. Không đổi hành vi của 01–04, không đổi cách xử lý MOCK_MODE, token, log, dạng lỗi.
+3. PATCH /api/bookings/:id gọi lại hàm kiểm tra trùng trong mock/lib/schedule.mjs, không viết
+   lại. Booking "Đã đặt lịch" mới giữ chỗ (04-schedule.md); cọc thành công → GS-1024 giữ chỗ.
+4. Tạo booking, thanh toán, chọn ảnh, nhận ảnh phải cập nhật trạng thái liên quan (hội thoại,
+   booking, payment, nhắc lịch) đúng như contract mô tả, để front-end đọc lại thấy.
+5. Upload preview: đọc multipart/form-data bằng code tay (không package), kiểm tra loại file và
+   dung lượng đúng giới hạn của 08-jobs.md, trả 400 theo field khi sai. Nội dung file có thể bỏ
+   qua; ảnh preview trả về là SVG minh họa qua /api/files/… (không ảnh người thật).
+6. Chế độ empty đã làm ở chỗ chung: kiểm tra list mới (cả list lồng trong object) cũng thành [].
+
+Ràng buộc:
+- Chỉ module có sẵn của Node. Không package.json, không npm install.
+- KHÔNG sửa docs/api/. Nếu contract và mock không khớp được (ví dụ mâu thuẫn, thiếu field, thứ tự
+  ví dụ sai) thì DỪNG và báo cho tôi kèm dòng contract liên quan, không tự đổi contract cho khớp
+  với code, không trả câu trả lời viết cứng riêng cho checker.
+- Không làm hỏng ví dụ của README và 01–04.
+
+Xong khi:
+- Khởi động lại mock rồi `node tools/contract-check.mjs`: mọi ví dụ của README và 01–10 PASS,
+  không còn "no example". Báo số PASS/FAIL và mọi giá trị khác biệt mà tool liệt kê.
+- Thử bằng curl trên mock vừa khởi động: thanh toán thất bại → GS-1024 vẫn "Chờ cọc 30%"; thành
+  công → "Đã đặt lịch"; GS-1023 mở thẳng gallery được; upload sai loại/quá lớn → 400.
+- MOCK_MODE=slow / error / empty đúng với các endpoint mới (error: 500, login vẫn 200; empty:
+  bookings, jobs, reminders, photos, admins là []; GET /api/bookings/GS-1023 vẫn trả object).
+  Restart xong token cũ vẫn dùng được.
+- Log mỗi request một dòng METHOD path status.
+- `git diff -- docs/api` trống.
+````

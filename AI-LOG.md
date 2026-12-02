@@ -373,3 +373,66 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
   500, login 200; empty: bookings/jobs/reminders/admins/photos là [], GET
   /api/bookings/GS-1023 vẫn trả object; log mỗi request một dòng METHOD path status;
   `git diff -- docs/api` trống; import chỉ có node:*.
+
+## 9. Front-end phần dùng chung (bước 4) và G2 — 02/12/2026
+- Người làm: Nguyễn Đức Duy
+- Tool: Claude Code (Claude Opus 5.5), có 2 sub agent chạy song song
+- Request: Prompt 2 và Prompt 5 trong brief.md: api client là nơi duy nhất gọi fetch,
+  AuthContext + useAuth, ProtectedRoute nhớ trang đang mở, hook useApi và 3 trạng thái
+  (đang tải / lỗi + Thử lại / rỗng), lỗi form cạnh từng field, màn đăng nhập G2, header theo
+  vai trò, trang 404; trước đó merge PR #2 của Dự và chạy lại contract-check.
+- Kết quả: commit dd8c840 (api client, AuthContext, roles đã viết từ trước, commit riêng) và
+  d446693 (phần còn lại), đã push. Assistant tự làm phần nền và nối route; 2 sub agent viết song
+  song DangNhap.jsx và ProtectedRoute + TaiKhoan + KhongTimThay, assistant đọc lại rồi mới build.
+- Changed: client/src/api/{client.js,useApi.js}; client/src/auth/{AuthContext.jsx,roles.js,
+  ProtectedRoute.jsx}; client/src/components/{DataState.jsx,useFormErrors.js}; Field.jsx (prop
+  error, aria-describedby, aria-invalid); layout.jsx (CustomerHeader thành SiteHeader đọc
+  useAuth, bỏ DemoNav, thêm SimplePage); pages/{DangNhap,TaiKhoan,KhongTimThay}.jsx; App.jsx
+  (AuthGate chờ GET /api/auth/me, route /dang-nhap, /tai-khoan, 404); main.jsx (AuthProvider).
+- Khác với prompt: useApi trả thêm setData để màn cập nhật theo câu trả lời API sau một hành
+  động; bảng tài khoản demo ở màn đăng nhập ghi thêm chuyên môn (makeup/chụp).
+- Sai và đã sửa: sau khi đổi header còn sót import ChevronDown không dùng → đã xóa. Hai lỗi của
+  bước này (useApi, đăng xuất) chỉ lộ ra khi chạy thử bước 5, xem mục 10.
+- Rejected: không có.
+- Đã kiểm tra: contract-check sau khi merge PR #2: 128/128 PASS; npm run build không lỗi;
+  vite preview + Edge headless khi chưa đăng nhập: /#/tai-khoan → màn Đăng nhập, /#/khong-co →
+  404; curl qua proxy 4173: login 200, sai mật khẩu 401, gửi rỗng 400 có fields email/password
+  khớp id ô nhập, /me 200; `git diff -- docs/api mock` trống. Phần sau khi đăng nhập được chạy
+  thử ở mục 10.
+
+## 10. Luồng G1, G3–G6 (bước 5) — 02/12/2026
+- Người làm: Nguyễn Đức Duy
+- Tool: Claude Code (Claude Opus 5.5), có 3 sub agent chạy song song
+- Request: Prompt 6 trong brief.md: G1 trang chủ đọc catalog; G3/G6 phía khách ở /tu-van;
+  G4/G5/G6 phía admin ở /admin/hoi-thoai(/:id); chạy thử hết câu chuyện của Linh trên bản build.
+- Kết quả: commit 448cc11 (sửa useApi và đăng xuất), 200baf6 (G1), e7b0bd9 (G3/G6 khách),
+  d40ec65 (G4–G6 admin, route, xóa màn PA#2), 1f7fc5f (FRONTEND.md Routes + quyết định PO);
+  đã push. 3 sub agent viết màn hình; assistant nối route, xóa code cũ, chạy thử, sửa lỗi.
+- Changed: components/dich-vu/{Hero,ServiceSections}.jsx, pages/DichVu.jsx (xóa ChatBox.jsx,
+  data/dichVu.js); pages/TuVan.jsx, components/tu-van/*; pages/AdminHoiThoai.jsx,
+  AdminHoiThoaiChiTiet.jsx, components/hoi-thoai/{ProposalForm,CreateBookingForm,admin}.jsx
+  (xóa pages/HoiThoai.jsx, 5 component PA#2, data/hoiThoai.js); App.jsx, roles.js, layout.jsx
+  (bỏ AdminHeader); api/useApi.js, auth/AuthContext.jsx, auth/ProtectedRoute.jsx; FRONTEND.md.
+- Sai và đã sửa (đều do chạy thử trong trình duyệt headless phát hiện):
+  - Linh đăng xuất ở /tu-van rồi Thảo đăng nhập → bị đưa về /tu-van và thấy "Không có quyền".
+    Nguyên nhân: lúc đăng xuất, ProtectedRoute chạy trước khi app chuyển về /, nên chuyển sang
+    /dang-nhap và nhớ trang của người trước. Sửa: tự đăng xuất thì route bảo vệ đưa về /; chỉ
+    khi phiên hết hạn (401) mới đưa về đăng nhập kèm trang đang mở.
+  - Admin chọn ngày trong form đề xuất (hội thoại chưa có yêu cầu) → cả trang trắng. Nguyên
+    nhân: useApi khi path đổi từ null sang có giá trị thì lần render đầu loading=false mà
+    data=null. Sửa tận gốc trong useApi: loading tính từ việc data đang ứng với lần tải nào.
+  - Hero trang chủ ở 1280px trống một cột sau khi bỏ khung chat → cho khối chữ chiếm cả hàng.
+  - Còn 2 import không dùng trong layout.jsx (Chip, Bell) → đã xóa.
+- Rejected: không có.
+- Đã kiểm tra: build không lỗi; Edge headless trên bản build + mock vừa khởi động, đi hết luồng:
+  Linh gửi yêu cầu 24/10 09:00 (201) → Thảo lọc "Chưa trả lời", trả lời (201) → kiểm tra trùng
+  09:00 báo bằng chữ "Mai đã có lịch 08:00–12:00, Tuấn 09:00–11:00", gửi lúc trùng 409 → đề xuất
+  13:00–14:00 Mai, 14:00–16:00 Tuấn Phòng B (201), nút Tạo booking khóa kèm lý do → Linh đồng ý,
+  hội thoại "Đã chốt lịch" → Thảo tạo GS-1024 "Chờ cọc 30%", 1.800.000đ / 540.000đ / 1.260.000đ.
+  Gửi form thiếu ô: lỗi cạnh từng field, không gửi request. 7 route × 360/768/1280: không cuộn
+  ngang, một h1, đủ header/nav/main/footer, tap target ≥ 44px ở 360. MOCK_MODE error: lỗi + Thử
+  lại, về normal bấm Thử lại thì tải được (cả màn kiểm tra phiên); empty: câu báo rỗng ở mọi
+  khối; slow: chữ đang tải. Reload từng màn: mỗi endpoint một request. `git diff -- docs/api
+  mock` trống.
+- Chưa kiểm tra: W3C (bước 7 của Dự), luồng từ chối đề xuất, lỗi 400 từ API cho form yêu cầu
+  đặt lịch (mới thử kiểm tra phía client).

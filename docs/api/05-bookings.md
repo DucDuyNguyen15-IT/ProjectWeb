@@ -392,7 +392,7 @@ Content-Type: application/json
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"shoot.end": "Giờ kết thúc phải sau giờ bắt đầu.", "shoot.staffId": "Mai không chụp ảnh. Chọn nhân viên chụp."}}}
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"shoot.end": "Giờ kết thúc phải sau giờ bắt đầu.", "shoot.staffId": "Mai không chụp ảnh. Chọn thợ chụp."}}}
 ```
 
 ### Ví dụ: đổi sang giờ bị trùng

@@ -300,3 +300,28 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
   2 s; error 500 nhưng login 200; empty trả list rỗng kể cả messages lồng trong object;
   restart xong token-u-linh vẫn 200); đường dẫn lạ 404, JSON hỏng 400;
   `git diff -- docs/api` trống; grep import chỉ có node:*.
+
+## 7. Contract 05–10 — 02/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.5)
+- Request: Prompt 3 trong brief.md (commit 27fa4a8): viết 6 file contract 05-bookings …
+  10-admin cho đúng 19 endpoint đã có trong bảng của README, từng file một, dừng sau
+  mỗi file để Dự đọc; không sửa README, 01–04, mock/. Dự duyệt từng file, assistant
+  commit bằng tên Dự sau khi được đồng ý.
+- Kết quả: 05-bookings.md (7 endpoint, 28 ví dụ) — commit 84df69b. 06–10: đang làm.
+- Changed: thêm docs/api/05-bookings.md; thêm booking khởi đầu GS-1022 (Hồ Gia Bảo, Kỷ yếu
+  35 người, "Chờ cọc 30%") để ví dụ đổi giờ/hủy không đụng GS-1024 mà 06 còn cọc;
+  booking có thêm paymentStatus (cho G10) và quantity.
+- Agent tự đổi so với prompt:
+  - prompt yêu cầu 409 khi đổi giờ "kèm lý do và giờ gợi ý", nhưng dạng lỗi chung của
+    README chỉ có code/message/fields → 409 chỉ có lý do trong message, giờ gợi ý lấy từ
+    POST /api/schedule/check với excludeBookingId (04) → nhóm giữ.
+  - prompt viết "409 khi hội thoại đã có booking", agent đổi thành "đề xuất đã có booking"
+    vì mỗi khách chỉ có một hội thoại, chặn theo hội thoại thì Linh không đặt được lần hai
+    → nhóm giữ.
+  - giá booking = giá gói × quantity, extra không cộng, để khớp brief (Premium có makeup
+    vẫn 1.800.000đ) → nhóm giữ.
+- Rejected: không có.
+- Đã kiểm tra: contract-check trên mock vừa khởi động đọc được 28 ví dụ của 05, cả 7
+  endpoint của 05 hết "no example", 01–04 vẫn PASS (27 ví dụ 05 FAIL vì mock chưa có
+  handler, đúng dự kiến); `git status` chỉ có file mới, README/01–04/mock không đổi.

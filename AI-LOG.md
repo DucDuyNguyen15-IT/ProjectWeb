@@ -487,3 +487,37 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
   4 chế độ mock trên 12 route (loading, lỗi + Thử lại không reload, rỗng); mở thẳng trang thanh toán
   khi chưa có giao dịch → câu hướng dẫn; 360/768/1280: không cuộn ngang, một h1, vùng bấm ≥ 44px
   (36/36); W3C 0 lỗi (12/12); contract-check 128/128 PASS; git diff -- docs/api mock rỗng.
+
+## 13. Soát bài trước khi nộp: chạy tay G1–G11 bằng Chrome — 02/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.5) + extension Claude in Chrome
+- Request: Prompt 10–12 trong brief.md.
+- Kết quả: commit 1585ef0 (màn đăng nhập), 3b29bd5 (Routes dùng id có sẵn trong mock),
+  c9aaca0, 77a07f0, 1bfede1, 9f7c736 (4 lỗi bên dưới), 06e4f19 (W3C 18 route),
+  4f05bb6 (FRONTEND.md mục 7), SELF_ASSESSMENT_REPORT.md cho PA#3.
+- Changed: form đăng nhập căn giữa, bỏ bảng tài khoản demo trên màn (vẫn ở FRONTEND.md mục 3);
+  bảng Routes ghi đường dẫn dạng /#/… với GS-1023, GS-1022, c-linh; useFormErrors đặt lại trạng
+  thái sau khi gửi thành công; AuthContext tắt cờ signedOut khi đã về /; câu "đã đã chốt lịch";
+  chữ footer "Ảnh minh họa từ Unsplash"; checks/ chạy lại 18 route, xóa kết quả /hoi-thoai của PA#2.
+- Sai và đã sửa (đều do chạy tay luồng trên Chrome phát hiện):
+  - "sao run lên lỗi": không phải lỗi code, mock chưa bật nên mọi /api qua proxy đều hỏng
+    → bật node mock/server.mjs; build, contract-check 128/128 vẫn đạt.
+  - G3: gửi tin thành công, ô nhập xóa trắng nhưng hiện ngay "Nhập nội dung tin nhắn."
+    (useFormErrors vẫn nhớ "đã gửi" nên kiểm tra lại ô trống) → đặt lại sau khi gửi thành công,
+    sửa một chỗ cho mọi form (c9aaca0).
+  - Đăng xuất xong, mở thẳng /#/admin/hoi-thoai/c-linh bị đưa về / thay vì /dang-nhap: cờ
+    signedOut (thêm ở 448cc11) giữ tới lần đăng nhập sau → tắt cờ khi đã về / (77a07f0). Kiểm tra
+    lại: đăng xuất ở /tu-van → về /; mở c-linh → /dang-nhap; đăng nhập Thảo → quay lại c-linh.
+  - G6: "Hội thoại đã đã chốt lịch" (ghép "đã" với tên trạng thái) → hiện tên trạng thái nguyên văn (1bfede1).
+  - Footer ghi ảnh lấy từ Unsplash trong khi ảnh là hình minh họa SVG của mock, dễ hiểu là ảnh
+    người thật (mục Fix these) → sửa câu (9f7c736).
+- Rejected: không có.
+- Đã kiểm tra: mock vừa khởi động + npm run build + vite preview, Chrome thật: đi hết G1–G11 bằng link
+  và nút của app với 5 tài khoản (cọc thất bại → Thanh toán lại → thành công; nhắc lịch GS-1024; việc
+  của Tuấn; upload chặn .txt và PNG 6.0 MB trước khi gửi; 31/30 ảnh; trả 70%; đổi lịch trùng 09:00 rồi
+  dời 14:00/15:00; link file; hủy GS-1022 có lý do; Nhận ảnh → Hoàn thành; tạo admin 409 rồi tạo mới;
+  cài đặt 200 giờ bị chặn, 48 giờ lưu được); khách mở trang nhân viên → "Không có quyền";
+  18 route × 360/768/1280 trong iframe: không cuộn ngang, một h1, đủ landmark, không nhảy heading,
+  vùng bấm ≥ 44px; slow/error/empty trên 15 màn dữ liệu, Thử lại sau khi về normal tải được không
+  reload, mỗi thứ một request; W3C 18/18 0 lỗi 0 cảnh báo; contract-check 128/128;
+  git diff main -- docs/api mock rỗng.

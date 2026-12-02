@@ -326,3 +326,35 @@ Sau đó là bước 7 (W3C vào checks/, chạy 4 chế độ mock, contract-ch
 ````
 
 Assistant làm theo bố cục ở `docs/design/LAYOUT.md` (mục PA#3, Prompt 8) và contract `docs/api/05`–`10`.
+
+## Prompt 10 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.5) · 02/12/2026
+
+Chạy app lên thấy lỗi ở mọi màn (mock chưa bật). Nguyên văn:
+
+```
+sao run lên lỗi tùm lum z
+```
+
+## Prompt 11 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.5) · 02/12/2026
+
+Sửa màn đăng nhập. Nguyên văn:
+
+```
+sửa lại cái form đăng nhập ra giữa giúp tôi , bỏ cái tài khỏan demo ở bên dưới đó
+```
+
+## Prompt 12 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.5) · 02/12/2026
+
+Soát bài trước hạn nộp theo rubric PA#3. Nguyên văn hai tin nhắn; tin thứ hai trả lời danh sách việc còn thiếu assistant đưa ra (commit màn đăng nhập, Routes dùng id thật, chạy thử, W3C, mục 7, SELF_ASSESSMENT, brief/AI-LOG).
+
+```
+Đã xong yêu cầu PA3 chưa
+```
+
+```
+Tự chạy tay từng luồng bằng chrome nhé ,rồi lần lượt làm các yêu cầu
+```
+
+```
+tôi mở chrome rồi đó bạn
+```

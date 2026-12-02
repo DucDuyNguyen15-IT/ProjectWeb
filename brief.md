@@ -248,3 +248,15 @@ Xong khi:
 - Log mỗi request một dòng METHOD path status.
 - `git diff -- docs/api` trống.
 ````
+
+## Prompt 5 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.5) · 02/12/2026
+
+Bố cục các màn G7–G11 trước khi code (chờ Duy push bước 4). Nguyên văn hai tin nhắn của Dự; tin thứ hai trả lời đề xuất của assistant "dùng ui-ux-pro-max phác bố cục G7–G11 theo token PA#2, viết vào docs/design/LAYOUT.md".
+
+```
+Cần design gì không, hãy cài cho tôi skill ui-ux-promax di
+```
+
+```
+có đó nha
+```

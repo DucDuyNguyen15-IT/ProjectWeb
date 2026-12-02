@@ -373,3 +373,27 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
   500, login 200; empty: bookings/jobs/reminders/admins/photos là [], GET
   /api/bookings/GS-1023 vẫn trả object; log mỗi request một dòng METHOD path status;
   `git diff -- docs/api` trống; import chỉ có node:*.
+
+## 9. Bố cục G7–G11 — 02/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.5), skill ui-ux-pro-max
+- Request: Prompt 5 trong brief.md: có cần design không, cài skill ui-ux-pro-max; rồi đồng ý
+  để assistant phác bố cục G7–G11 trong lúc chờ Duy push bước 4.
+- Kết quả: commit 740f00e (nhánh pa3-design-g7-g11).
+- Changed: thêm mục "PA#3 — bố cục các màn G7–G11" vào docs/design/LAYOUT.md: quy tắc chung
+  (3 trạng thái, form, câu báo lỗi, nhãn trạng thái bằng chữ, bảng/thẻ, ảnh, vùng chạm), và
+  cho từng màn: route đề xuất, endpoint gọi, khối ở 360/768/1280, trạng thái rỗng, chỗ khóa
+  nút có lý do, route "after G7" mở trước thì có câu hướng dẫn; bảng rủi ro theo rubric.
+- Quyết định: không tạo design system mới, giữ token và component PA#2 (CLAUDE.md bắt giữ;
+  rubric không chấm thẩm mỹ). Skill đã có sẵn ở ~/.claude/skills/ui-ux-pro-max: đối chiếu
+  SKILL.md giống từng byte với repo nextlevelbuilder/ui-ux-pro-max-skill (~157k star) nên
+  không cài lại; chưa so thư mục data/ và scripts/.
+- Sai và đã sửa: tra skill "file upload validation size type" và "image selection grid
+  checkbox limit" ra kết quả lệch chủ đề (typography, tối ưu ảnh) → tra lại một lần với từ
+  hẹp hơn: "file input error message" ra đúng mục Actionable Error Messages; "selected state
+  toggle" vẫn lệch → ghi rõ trong LAYOUT.md rằng lưới chọn ảnh theo nguyên tắc chung, không
+  phải dữ liệu của skill.
+- Rejected: không có.
+- Đã kiểm tra: mỗi quy tắc trong LAYOUT.md ghi nguồn (CLAUDE.md, TOKENS.md, mục ux của skill
+  hoặc brief); endpoint của từng màn đối chiếu với docs/api/05–10; chỉ dùng breakpoint md:/xl:
+  và token có sẵn.

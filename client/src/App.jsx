@@ -12,6 +12,16 @@ import KhongTimThay from './pages/KhongTimThay.jsx'
 import TuVan from './pages/TuVan.jsx'
 import AdminHoiThoai from './pages/AdminHoiThoai.jsx'
 import AdminHoiThoaiChiTiet from './pages/AdminHoiThoaiChiTiet.jsx'
+import LichChupChiTiet from './pages/LichChupChiTiet.jsx'
+import ThanhToanThu from './pages/ThanhToanThu.jsx'
+import KetQuaThanhToan from './pages/KetQuaThanhToan.jsx'
+import ChonAnh from './pages/ChonAnh.jsx'
+import NhanVienViec from './pages/NhanVienViec.jsx'
+import NhanVienBooking from './pages/NhanVienBooking.jsx'
+import AdminBooking from './pages/AdminBooking.jsx'
+import AdminBookingChiTiet from './pages/AdminBookingChiTiet.jsx'
+import SuperadminAdmin from './pages/SuperadminAdmin.jsx'
+import SuperadminCaiDat from './pages/SuperadminCaiDat.jsx'
 
 // Sang màn mới thì về đầu trang (HashRouter không tự làm việc này).
 function ScrollToTop() {
@@ -40,7 +50,6 @@ function AuthGate({ children }) {
   return children
 }
 
-// /lich-chup còn là màn PA#2, G7 (Dự) thay. Trang chủ staff, superadmin thêm ở G8, G11.
 export default function App() {
   return (
     <>
@@ -81,7 +90,94 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route path="/lich-chup" element={<LichChup />} />
+          <Route
+            path="/lich-chup"
+            element={
+              <ProtectedRoute roles={['customer']}>
+                <LichChup />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/lich-chup/:id"
+            element={
+              <ProtectedRoute roles={['customer']}>
+                <LichChupChiTiet />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/lich-chup/:id/anh"
+            element={
+              <ProtectedRoute roles={['customer']}>
+                <ChonAnh />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/thanh-toan-thu/:paymentId"
+            element={
+              <ProtectedRoute roles={['customer']}>
+                <ThanhToanThu />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/thanh-toan/ket-qua"
+            element={
+              <ProtectedRoute roles={['customer']}>
+                <KetQuaThanhToan />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/nhan-vien/viec"
+            element={
+              <ProtectedRoute roles={['staff']}>
+                <NhanVienViec />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/nhan-vien/booking/:id"
+            element={
+              <ProtectedRoute roles={['staff']}>
+                <NhanVienBooking />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/booking"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <AdminBooking />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/booking/:id"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <AdminBookingChiTiet />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/superadmin/admin"
+            element={
+              <ProtectedRoute roles={['superadmin']}>
+                <SuperadminAdmin />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/superadmin/cai-dat"
+            element={
+              <ProtectedRoute roles={['superadmin']}>
+                <SuperadminCaiDat />
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<KhongTimThay />} />
         </Routes>
       </AuthGate>

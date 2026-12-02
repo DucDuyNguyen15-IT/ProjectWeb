@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useLocation } from 'react-router'
 import { apiFetch } from '../api/client.js'
 
 // User và token sống trong một context duy nhất, đọc qua useAuth(). Token lưu ở localStorage để
@@ -15,7 +16,13 @@ export function AuthProvider({ children }) {
   const [attempt, setAttempt] = useState(0)
   // true khi người dùng tự bấm Đăng xuất: route bảo vệ đưa về / thay vì /dang-nhap kèm trang cũ,
   // nếu không lần đăng nhập sau (vai trò khác) sẽ bị đưa về trang của người trước.
+  // Cờ chỉ dùng cho đúng lần đăng xuất đó: về tới / thì tắt, để sau đó mở thẳng một route bảo vệ
+  // vẫn sang /dang-nhap và nhớ trang đang mở.
   const [signedOut, setSignedOut] = useState(false)
+  const { pathname } = useLocation()
+  useEffect(() => {
+    if (signedOut && pathname === '/') setSignedOut(false)
+  }, [signedOut, pathname])
 
   const logout = useCallback(({ expired = false } = {}) => {
     localStorage.removeItem(TOKEN_KEY)

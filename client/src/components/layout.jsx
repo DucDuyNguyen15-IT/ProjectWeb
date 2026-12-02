@@ -1,9 +1,11 @@
 import { useEffect } from 'react'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useNavigate } from 'react-router'
+import { useAuth } from '../auth/AuthContext.jsx'
+import { ROLE_HOME, ROLE_LABEL, ROLE_LINKS } from '../auth/roles.js'
 import { Avatar, Chip, CONTAINER } from './ui.jsx'
-import { Bell, ChevronDown } from './Icons.jsx'
+import { Bell } from './Icons.jsx'
 
-// Header, thanh demo, footer và khung trang dùng chung.
+// Header, footer và khung trang dùng chung.
 // Không có menu gập: mọi link luôn hiện ở cả 3 độ rộng.
 
 function Logo({ to, tone }) {
@@ -20,30 +22,48 @@ function navLinkClass(active, tone, idle) {
   }`
 }
 
-const CUSTOMER_LINKS = [
-  { to: '/', label: 'Dịch vụ', end: true },
-  { to: '/lich-chup', label: 'Lịch chụp của tôi' },
-]
-
-/** Header trang khách (Màn 1, Màn 3). 360: 2 hàng; từ 768: 1 hàng. */
-export function CustomerHeader({ dark = false }) {
+/** Header dùng chung, đọc useAuth(): khách vãng lai → Dịch vụ + Đăng nhập; đã đăng nhập → link
+ *  của vai trò (ROLE_LINKS), tên, vai trò và nút Đăng xuất. 360: 2 hàng; từ 768: 1 hàng. */
+export function SiteHeader({ dark = false }) {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
   const tone = dark ? 'text-paper' : 'text-ink'
   const idle = dark ? 'text-sand' : 'text-muted'
+  const links = ROLE_LINKS[user?.role ?? 'guest']
+
+  function signOut() {
+    navigate('/')
+    logout()
+  }
+
   return (
     <header className={dark ? '' : 'border-b border-line bg-paper'}>
       <div className={`${CONTAINER} flex flex-col gap-1 py-2 md:flex-row md:items-center md:justify-between md:gap-6 md:py-3`}>
-        <div className="flex items-center justify-between gap-3 md:contents">
-          <Logo to="/" tone={tone} />
-          <button type="button" disabled className={`inline-flex min-h-11 items-center gap-2 font-semibold md:order-last ${tone}`}>
-            <Avatar size="sm">B</Avatar>
-            Tài khoản của tôi
-            <ChevronDown size="size-4" />
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-3 md:contents">
+          <Logo to={user ? ROLE_HOME[user.role] : '/'} tone={tone} />
+          {user ? (
+            <div className={`flex items-center gap-3 md:order-last ${tone}`}>
+              <p className="flex items-center gap-2">
+                <Avatar size="sm">{user.name.charAt(0)}</Avatar>
+                <span className="flex flex-col">
+                  <strong>{user.name}</strong>
+                  <span className={`text-sm ${idle}`}>{ROLE_LABEL[user.role]}</span>
+                </span>
+              </p>
+              <button type="button" onClick={signOut} className={`inline-flex min-h-11 items-center px-2 font-semibold underline ${tone}`}>
+                Đăng xuất
+              </button>
+            </div>
+          ) : (
+            <Link to="/dang-nhap" className={`inline-flex min-h-11 items-center font-semibold underline md:order-last ${tone}`}>
+              Đăng nhập
+            </Link>
+          )}
         </div>
         <nav aria-label="Điều hướng chính">
-          <ul className="grid grid-cols-2 gap-2 md:flex md:gap-8">
-            {CUSTOMER_LINKS.map((l) => (
-              <li key={l.to} className="flex justify-center">
+          <ul className="flex flex-wrap gap-x-6 gap-y-1 md:gap-8">
+            {links.map((l) => (
+              <li key={l.to}>
                 <NavLink to={l.to} end={l.end} className={({ isActive }) => navLinkClass(isActive, tone, idle)}>
                   {l.label}
                 </NavLink>
@@ -108,40 +128,6 @@ export function AdminHeader() {
   )
 }
 
-const DEMO_LINKS = [
-  { to: '/', label: 'Màn 1 · Dịch vụ và chat', end: true },
-  { to: '/hoi-thoai', label: 'Màn 2 · Hội thoại Admin' },
-  { to: '/lich-chup', label: 'Màn 3 · Lịch chụp' },
-]
-
-/** Thanh chuyển màn demo: không nổi, nằm ngay trên footer. */
-export function DemoNav() {
-  return (
-    <nav aria-label="Chuyển màn demo" className="border-t border-line py-8">
-      <div className={`${CONTAINER} flex flex-col gap-3`}>
-        <p className="text-sm text-muted">Demo luồng chính GradStudio</p>
-        <ul className="flex flex-wrap gap-2">
-          {DEMO_LINKS.map((l) => (
-            <li key={l.to}>
-              <NavLink
-                to={l.to}
-                end={l.end}
-                className={({ isActive }) =>
-                  `inline-flex min-h-11 items-center rounded-full border px-4 ${
-                    isActive ? 'border-ink bg-ink text-cream' : 'border-line-strong text-ink hover:bg-sand'
-                  }`
-                }
-              >
-                {l.label}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </nav>
-  )
-}
-
 export function SiteFooter() {
   return (
     <footer className="bg-ink py-8 md:py-12">
@@ -166,8 +152,8 @@ export function SiteFooter() {
   )
 }
 
-/** Khung chung của một màn: header → main → thanh demo → footer. */
-export function PageShell({ title, header, children }) {
+/** Khung chung của một màn: header → main → footer; header mặc định là SiteHeader. */
+export function PageShell({ title, header = <SiteHeader />, children }) {
   // Đặt document.title thay vì render <title>: React 19 sẽ chèn thêm một <title> thứ hai vào <head>
   // (index.html đã có sẵn một cái), W3C báo lỗi.
   useEffect(() => {
@@ -178,8 +164,19 @@ export function PageShell({ title, header, children }) {
     <div className="flex min-h-screen flex-col bg-cream text-ink">
       {header}
       <main className="flex flex-1 flex-col">{children}</main>
-      <DemoNav />
       <SiteFooter />
     </div>
+  )
+}
+
+/** Màn đơn giản: khung chung + đúng một <h1> + nội dung. Dùng cho đăng nhập, 404, không có quyền… */
+export function SimplePage({ title, children }) {
+  return (
+    <PageShell title={title}>
+      <div className={`${CONTAINER} flex flex-col gap-6 py-8 md:py-12`}>
+        <h1 className="font-serif text-3xl">{title}</h1>
+        {children}
+      </div>
+    </PageShell>
   )
 }

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { CustomerHeader, PageShell } from '../components/layout.jsx'
+import { SiteHeader, PageShell } from '../components/layout.jsx'
 import Hero from '../components/dich-vu/Hero.jsx'
 import ChatBox from '../components/dich-vu/ChatBox.jsx'
 import { Gallery, PackageList, Process, Reviews } from '../components/dich-vu/ServiceSections.jsx'
@@ -26,7 +26,7 @@ export default function DichVu() {
       title="Dịch vụ"
       header={
         <div className="bg-ink-2">
-          <CustomerHeader dark />
+          <SiteHeader dark />
         </div>
       }
     >

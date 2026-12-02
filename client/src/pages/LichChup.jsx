@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CustomerHeader, PageShell } from '../components/layout.jsx'
+import { SiteHeader, PageShell } from '../components/layout.jsx'
 import BookingCard from '../components/lich-chup/BookingCard.jsx'
 import { StudioMap, WeekCalendar } from '../components/lich-chup/Schedule.jsx'
 import { ActionButton, CARD, CONTAINER } from '../components/ui.jsx'
@@ -25,7 +25,7 @@ export default function LichChup() {
   }
 
   return (
-    <PageShell title="Lịch chụp của tôi" header={<CustomerHeader />}>
+    <PageShell title="Lịch chụp của tôi" header={<SiteHeader />}>
       <div className={`${CONTAINER} flex flex-col gap-6 pt-8 pb-12 md:gap-8 md:pt-12 xl:pb-16`}>
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">

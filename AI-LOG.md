@@ -306,20 +306,28 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Tool: Claude Code (Claude Opus 5.5)
 - Request: Prompt 3 trong brief.md (commit 27fa4a8): viết 6 file contract 05-bookings …
   10-admin cho đúng 19 endpoint đã có trong bảng của README, từng file một, dừng sau
-  mỗi file để Dự đọc; không sửa README, 01–04, mock/. Dự duyệt từng file, assistant
-  commit bằng tên Dự sau khi được đồng ý.
-- Kết quả: 05-bookings.md (7 endpoint, 28 ví dụ) — commit 84df69b. 06-payments.md
-  (3 endpoint, 17 ví dụ: pay-1 thất bại, pay-2 cọc thành công → GS-1024 "Đã đặt lịch",
-  pay-3 trả 70% GS-1023) — commit f6fdd05. 07–10: đang làm.
-- Changed: thêm docs/api/05-bookings.md; thêm booking khởi đầu GS-1022 (Hồ Gia Bảo, Kỷ yếu
-  35 người, "Chờ cọc 30%") để ví dụ đổi giờ/hủy không đụng GS-1024 mà 06 còn cọc;
-  booking có thêm paymentStatus (cho G10) và quantity.
+  mỗi file để Dự đọc; không sửa README, 01–04, mock/. Dự duyệt 05, 06, 07 từng file
+  (assistant commit bằng tên Dự sau khi được đồng ý); từ 08 Dự bảo "cứ làm rồi commit",
+  nên 08–10 được viết liền, mỗi file vẫn một commit riêng.
+- Kết quả: 05-bookings (7 endpoint, 28 ví dụ) 84df69b · 06-payments (3 endpoint, 17 ví dụ:
+  pay-1 thất bại, pay-2 cọc thành công → GS-1024 "Đã đặt lịch", pay-3 trả 70% GS-1023)
+  f6fdd05 · 07-reminders (1 endpoint, 3 ví dụ) ecda8fb · 08-jobs (3 endpoint, 11 ví dụ, có
+  upload bằng khối sh curl) edfeee3 · 09-gallery (2 endpoint, 10 ví dụ, kèm ví dụ Nhận ảnh
+  thành công) 702a1bd · 10-admin (4 endpoint, 10 ví dụ) 110fe9b.
+- Changed (05): thêm booking khởi đầu GS-1022 (Hồ Gia Bảo, Kỷ yếu 35 người, "Chờ cọc 30%")
+  để ví dụ đổi giờ/hủy không đụng GS-1024 mà 06 còn cọc; booking có thêm paymentStatus
+  (cho G10) và quantity. Ví dụ Nhận ảnh thành công đặt cuối 09 vì cần 70% đã trả ở 06.
 - Changed (06): server gắn paymentId vào returnUrl để trang kết quả mở thẳng được;
   returnUrl chỉ nhận route trong app (/#/…); mỗi lần bấm thanh toán là một payment mới;
   cọc thành công kiểm tra lại lịch như 04. Không chặn trả 70% trước ngày chụp vì "hôm nay"
   của mock là 21/10, chặn thì không đi hết G9 với GS-1024. Dự hỏi có dùng SePay không →
   PA#3 chỉ dùng cổng thử của mock (rubric); đã đối chiếu tài liệu SePay sandbox (redirect
   + IPN + URL trả về) để chắc contract 06 không phải đổi khi PA#4 thay cổng thật.
+- Changed (07–10): nhắc lịch tạo khi cọc thành công, gửi trước mốc sớm nhất
+  reminderHoursBefore giờ, emailStatus Chờ gửi / Đã gửi / Đã hủy; việc makeup/chụp giao khi
+  cọc thành công; upload preview: JPEG/PNG/WebP, tối đa 5 MB mỗi ảnh, 20 ảnh mỗi lần; chọn
+  ảnh gửi cả danh sách, tối đa editedPhotos của gói; 10-admin ghi rõ giờ mở cửa mới chỉ
+  được lưu ở PA#3, các kiểm tra giờ của 03/04 vẫn 08:00–20:00 (PA#4 áp dụng).
 - Agent tự đổi so với prompt:
   - prompt yêu cầu 409 khi đổi giờ "kèm lý do và giờ gợi ý", nhưng dạng lỗi chung của
     README chỉ có code/message/fields → 409 chỉ có lý do trong message, giờ gợi ý lấy từ
@@ -329,7 +337,39 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
     → nhóm giữ.
   - giá booking = giá gói × quantity, extra không cộng, để khớp brief (Premium có makeup
     vẫn 1.800.000đ) → nhóm giữ.
+- Sai và đã sửa: ví dụ 400 của PATCH /api/bookings/:id trong 05 ghi "Chọn nhân viên chụp."
+  trong khi hàm kiểm tra dùng chung mock/lib/schedule.mjs (mà contract nói PATCH dùng lại)
+  trả "Chọn thợ chụp." → phát hiện khi đọc validateSlot trước lúc viết mock → sửa câu trong
+  contract cho khớp hàm dùng chung (commit 72b123c), chưa có front-end nào gọi endpoint này.
 - Rejected: không có.
-- Đã kiểm tra: contract-check trên mock vừa khởi động đọc được 28 ví dụ của 05, cả 7
-  endpoint của 05 hết "no example", 01–04 vẫn PASS (27 ví dụ 05 FAIL vì mock chưa có
-  handler, đúng dự kiến); `git status` chỉ có file mới, README/01–04/mock không đổi.
+- Đã kiểm tra: sau mỗi file chạy contract-check trên mock vừa khởi động: đọc được mọi ví dụ,
+  endpoint của file đó hết "no example", 01–04 vẫn PASS; sau 10: README báo 35/35 endpoint
+  có ví dụ; `git status` mỗi lần chỉ có file mới, README/01–04/mock không đổi.
+
+## 8. Mock cho contract 05–10 — 02/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.5)
+- Request: Prompt 4 trong brief.md (commit b8b97b4): thêm handler để mock trả lời đúng
+  contract 05–10; mỗi resource một file trong mock/routes/; chỉ đăng ký route và export
+  thêm ở server.mjs/lib; PATCH booking dùng lại kiểm tra trùng của mock/lib/schedule.mjs;
+  multipart viết tay; không sửa docs/api/, không viết cứng câu trả lời cho checker.
+- Kết quả: commit 8ae93e8.
+- Changed: mock/routes/{bookings,payments,reminders,jobs,gallery,admin}.mjs;
+  mock/lib/bookings.mjs (quyền xem booking, dạng trả về, giao việc + tạo nhắc lịch khi cọc,
+  cập nhật việc/nhắc lịch khi đổi giờ hoặc hủy); mock/data/{bookings,jobs,reminders,photos,
+  admin}.json (GS-1022, GS-1023, job-1/2, rem-1, 36 ảnh ph-1…ph-36, cài đặt);
+  mock/server.mjs chỉ thêm 6 import và nối vào bảng route; mock/lib/core.mjs chỉ thêm
+  `export` cho hàm load. Thêm route ảnh minh họa /api/files/previews/<id>.svg (không thuộc
+  contract, như /api/files/samples của Duy).
+- Sai và đã sửa: lúc chạy checker, lệnh dừng mock bằng `pkill -f mock/server.mjs` khớp luôn
+  dòng lệnh của chính shell đang chạy checker nên shell bị kill (exit 144, không có kết quả)
+  → đổi sang chạy mock nền và `kill <PID>`.
+- Rejected: không có.
+- Đã kiểm tra: contract-check trên mock vừa khởi động 128/128 PASS, 35/35 endpoint có ví dụ,
+  05–10 không có dòng "note" nào (cả giá trị cũng khớp); curl trên mock mới: luồng
+  03 → 05 → 06 (thất bại → "Chờ cọc 30%", thành công → "Đã đặt lịch"), gallery GS-1023 mở
+  thẳng 36 ảnh, upload bằng curl thật: jpg 201, pdf 400, 6 MB 400, ảnh preview svg 200;
+  restart xong token-u-linh vẫn 200; slow 2,0 s; error: bookings/jobs/reminders/admins
+  500, login 200; empty: bookings/jobs/reminders/admins/photos là [], GET
+  /api/bookings/GS-1023 vẫn trả object; log mỗi request một dòng METHOD path status;
+  `git diff -- docs/api` trống; import chỉ có node:*.

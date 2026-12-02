@@ -5,11 +5,13 @@ import { ProtectedRoute } from './auth/ProtectedRoute.jsx'
 import { SimplePage } from './components/layout.jsx'
 import { ErrorState, LoadingState } from './components/DataState.jsx'
 import DichVu from './pages/DichVu.jsx'
-import HoiThoai from './pages/HoiThoai.jsx'
 import LichChup from './pages/LichChup.jsx'
 import DangNhap from './pages/DangNhap.jsx'
 import TaiKhoan from './pages/TaiKhoan.jsx'
 import KhongTimThay from './pages/KhongTimThay.jsx'
+import TuVan from './pages/TuVan.jsx'
+import AdminHoiThoai from './pages/AdminHoiThoai.jsx'
+import AdminHoiThoaiChiTiet from './pages/AdminHoiThoaiChiTiet.jsx'
 
 // Sang màn mới thì về đầu trang (HashRouter không tự làm việc này).
 function ScrollToTop() {
@@ -38,8 +40,7 @@ function AuthGate({ children }) {
   return children
 }
 
-// Route PA#2 (/, /hoi-thoai, /lich-chup) giữ tạm; bước G1–G11 thay dần bằng màn đọc API.
-// Trang chủ của admin, staff, superadmin (ROLE_HOME) thêm vào ở bước của chúng.
+// /lich-chup còn là màn PA#2, G7 (Dự) thay. Trang chủ staff, superadmin thêm ở G8, G11.
 export default function App() {
   return (
     <>
@@ -56,7 +57,30 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route path="/hoi-thoai" element={<HoiThoai />} />
+          <Route
+            path="/tu-van"
+            element={
+              <ProtectedRoute roles={['customer']}>
+                <TuVan />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/hoi-thoai"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <AdminHoiThoai />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/hoi-thoai/:id"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <AdminHoiThoaiChiTiet />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/lich-chup" element={<LichChup />} />
           <Route path="*" element={<KhongTimThay />} />
         </Routes>

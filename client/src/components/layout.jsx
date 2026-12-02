@@ -2,8 +2,7 @@ import { useEffect } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { ROLE_HOME, ROLE_LABEL, ROLE_LINKS } from '../auth/roles.js'
-import { Avatar, Chip, CONTAINER } from './ui.jsx'
-import { Bell } from './Icons.jsx'
+import { Avatar, CONTAINER } from './ui.jsx'
 
 // Header, footer và khung trang dùng chung.
 // Không có menu gập: mọi link luôn hiện ở cả 3 độ rộng.
@@ -68,58 +67,6 @@ export function SiteHeader({ dark = false }) {
                   {l.label}
                 </NavLink>
               </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-    </header>
-  )
-}
-
-// Mục menu Admin chưa nối (Not wired yet): chỉ hiển thị chữ.
-const ADMIN_TEXT_ITEMS = ['Booking', 'Lịch studio', 'Tài nguyên', 'Nhân sự']
-
-/** Header Admin (Màn 2). 360 và 768: 2 hàng (menu ở dưới); 1280: 1 hàng. */
-export function AdminHeader() {
-  return (
-    <header className="border-b border-line bg-paper">
-      <div className="mx-auto flex w-full max-w-page flex-col gap-1 px-4 py-2 md:px-8 xl:flex-row xl:items-center xl:justify-between xl:gap-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 xl:contents">
-          <div className="flex items-center gap-2">
-            <Logo to="/hoi-thoai" tone="text-ink" />
-            <Chip tone="sand">Studio</Chip>
-          </div>
-          <div className="flex items-center gap-3 xl:order-last">
-            <button
-              type="button"
-              disabled
-              aria-label="Thông báo"
-              className="inline-flex size-11 items-center justify-center rounded-full border border-line text-ink"
-            >
-              <Bell />
-            </button>
-            <p className="flex items-center gap-2">
-              <Avatar tone="ink">T</Avatar>
-              <span className="flex flex-col">
-                {/* 360: chỉ hiện avatar, tên vẫn đọc được bằng trình đọc màn hình */}
-                <strong className="sr-only md:not-sr-only">Thảo</strong>
-                <span className="hidden text-sm text-muted md:block">Quản lý studio</span>
-              </span>
-            </p>
-          </div>
-        </div>
-        <nav aria-label="Điều hướng quản lý">
-          <ul className="grid grid-cols-3 gap-x-2 md:flex md:flex-wrap md:gap-6">
-            <li className="flex justify-center">
-              <NavLink to="/hoi-thoai" className={({ isActive }) => navLinkClass(isActive, 'text-ink', 'text-muted')}>
-                Hội thoại
-                <span className="inline-flex size-6 items-center justify-center rounded-full bg-brand text-sm text-on-brand">
-                  3<span className="sr-only"> hội thoại mới</span>
-                </span>
-              </NavLink>
-            </li>
-            {ADMIN_TEXT_ITEMS.map((t) => (
-              <li key={t} className="flex min-h-11 items-center justify-center px-1 text-muted">{t}</li>
             ))}
           </ul>
         </nav>

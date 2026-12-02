@@ -18,9 +18,10 @@ export const ROLE_LINKS = {
   guest: [{ to: '/', label: 'Dịch vụ', end: true }],
   customer: [
     { to: '/', label: 'Dịch vụ', end: true },
+    { to: '/tu-van', label: 'Chat với studio' },
     { to: '/tai-khoan', label: 'Tài khoản' },
   ],
-  admin: [],
+  admin: [{ to: '/admin/hoi-thoai', label: 'Hội thoại' }],
   staff: [],
   superadmin: [],
 }

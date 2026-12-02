@@ -308,10 +308,18 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
   10-admin cho đúng 19 endpoint đã có trong bảng của README, từng file một, dừng sau
   mỗi file để Dự đọc; không sửa README, 01–04, mock/. Dự duyệt từng file, assistant
   commit bằng tên Dự sau khi được đồng ý.
-- Kết quả: 05-bookings.md (7 endpoint, 28 ví dụ) — commit 84df69b. 06–10: đang làm.
+- Kết quả: 05-bookings.md (7 endpoint, 28 ví dụ) — commit 84df69b. 06-payments.md
+  (3 endpoint, 17 ví dụ: pay-1 thất bại, pay-2 cọc thành công → GS-1024 "Đã đặt lịch",
+  pay-3 trả 70% GS-1023) — commit f6fdd05. 07–10: đang làm.
 - Changed: thêm docs/api/05-bookings.md; thêm booking khởi đầu GS-1022 (Hồ Gia Bảo, Kỷ yếu
   35 người, "Chờ cọc 30%") để ví dụ đổi giờ/hủy không đụng GS-1024 mà 06 còn cọc;
   booking có thêm paymentStatus (cho G10) và quantity.
+- Changed (06): server gắn paymentId vào returnUrl để trang kết quả mở thẳng được;
+  returnUrl chỉ nhận route trong app (/#/…); mỗi lần bấm thanh toán là một payment mới;
+  cọc thành công kiểm tra lại lịch như 04. Không chặn trả 70% trước ngày chụp vì "hôm nay"
+  của mock là 21/10, chặn thì không đi hết G9 với GS-1024. Dự hỏi có dùng SePay không →
+  PA#3 chỉ dùng cổng thử của mock (rubric); đã đối chiếu tài liệu SePay sandbox (redirect
+  + IPN + URL trả về) để chắc contract 06 không phải đổi khi PA#4 thay cổng thật.
 - Agent tự đổi so với prompt:
   - prompt yêu cầu 409 khi đổi giờ "kèm lý do và giờ gợi ý", nhưng dạng lỗi chung của
     README chỉ có code/message/fields → 409 chỉ có lý do trong message, giờ gợi ý lấy từ

@@ -1,0 +1,85 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { apiFetch } from '../api/client.js'
+
+// User và token sống trong một context duy nhất, đọc qua useAuth(). Token lưu ở localStorage để
+// reload vẫn còn phiên; vai trò chỉ lấy từ user do API trả về (01-auth.md).
+const TOKEN_KEY = 'gradstudio.token'
+const AuthContext = createContext(null)
+
+export function AuthProvider({ children }) {
+  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY))
+  const [user, setUser] = useState(null)
+  // checking: đang hỏi GET /api/auth/me · error: hỏi không được (500, mất mạng) · ready
+  const [status, setStatus] = useState(() => (localStorage.getItem(TOKEN_KEY) ? 'checking' : 'ready'))
+  const [error, setError] = useState(null)
+  const [attempt, setAttempt] = useState(0)
+
+  const logout = useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY)
+    setToken(null)
+    setUser(null)
+    setError(null)
+    setStatus('ready')
+  }, [])
+
+  // Mở app có sẵn token: hỏi /me đúng một lần (AbortController hủy lần chạy thừa của StrictMode).
+  useEffect(() => {
+    if (!token || user) return
+    const ac = new AbortController()
+    setStatus('checking')
+    apiFetch('/api/auth/me', { token, signal: ac.signal })
+      .then((data) => {
+        setUser(data.user)
+        setStatus('ready')
+      })
+      .catch((e) => {
+        if (e.name === 'AbortError') return
+        if (e.status === 401) logout()
+        else {
+          setError(e)
+          setStatus('error')
+        }
+      })
+    return () => ac.abort()
+  }, [token, user, attempt, logout])
+
+  const login = useCallback(async (email, password) => {
+    const data = await apiFetch('/api/auth/login', { method: 'POST', body: { email, password } })
+    localStorage.setItem(TOKEN_KEY, data.token)
+    setToken(data.token)
+    setUser(data.user)
+    setError(null)
+    setStatus('ready')
+    return data.user
+  }, [])
+
+  const retry = useCallback(() => setAttempt((n) => n + 1), [])
+
+  const value = useMemo(
+    () => ({ user, token, status, error, login, logout, retry }),
+    [user, token, status, error, login, logout, retry],
+  )
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext)
+  if (!ctx) throw new Error('useAuth phải nằm trong <AuthProvider>')
+  return ctx
+}
+
+// Gọi API kèm token của phiên hiện tại; 401 khi đang có token nghĩa là phiên hết hạn → đăng xuất.
+export function useRequest() {
+  const { token, logout } = useAuth()
+  return useCallback(
+    async (path, options = {}) => {
+      try {
+        return await apiFetch(path, { ...options, token })
+      } catch (e) {
+        if (e.status === 401 && token) logout()
+        throw e
+      }
+    },
+    [token, logout],
+  )
+}

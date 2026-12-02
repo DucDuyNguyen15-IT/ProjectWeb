@@ -3,7 +3,7 @@ import { useApi } from '../../api/useApi.js'
 import { useRequest } from '../../auth/AuthContext.jsx'
 import { CheckField, TextField } from '../Field.jsx'
 import { useFormErrors } from '../useFormErrors.js'
-import { ActionButton, CARD, Chip } from '../ui.jsx'
+import { ActionButton, ButtonLink, CARD, Chip } from '../ui.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../DataState.jsx'
 import { OptionField, STATUS_TONE, formatMoney, slotText } from './admin.jsx'
 
@@ -121,6 +121,9 @@ export default function CreateBookingForm({ conversationId, proposals, latestReq
             Tổng {formatMoney(booking.price)} · cọc 30% {formatMoney(booking.deposit)} · còn lại {formatMoney(booking.remaining)}.
             Khách thanh toán cọc ở mục Lịch chụp của mình.
           </p>
+          <ButtonLink to={`/admin/booking/${encodeURIComponent(booking.id)}`} variant="outline" className="self-start">
+            Quản lý booking {booking.id}
+          </ButtonLink>
         </div>
       ) : agreed ? (
         <>

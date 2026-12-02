@@ -1,0 +1,5 @@
+W3C Nu HTML Checker — https://validator.w3.org/nu/ (Text input / POST, out=json)
+Trang: #/tai-khoan (outerHTML của <html> sau khi React render, thêm <!DOCTYPE html>; đăng nhập linh, mock vừa khởi động + luồng G6–G9)
+Thời điểm: 2026-12-02T05:30:43.237Z
+Kết quả: 0 lỗi, 0 cảnh báo/thông tin
+

@@ -39,7 +39,18 @@ Mọi route dạng `/#/…` (HashRouter). Route bảo vệ: chưa đăng nhập 
 | `/tu-van` | customer | G3, G6 | Chat với studio, gửi yêu cầu đặt lịch, đồng ý / từ chối đề xuất | `GET /api/conversations(/:id)`, `POST …/messages`, `POST …/requests`, `POST …/proposals/:proposalId/answer`, `GET /api/services`, `/api/extras` |
 | `/admin/hoi-thoai` | admin | G4 | Danh sách hội thoại, lọc theo trạng thái (`?trang-thai=`) | `GET /api/conversations?status=` |
 | `/admin/hoi-thoai/:id` | admin | G4, G5, G6 | Trả lời khách; kiểm tra trùng + đề xuất lịch; tạo booking sau khi khách đồng ý | `GET /api/conversations/:id`, `POST …/messages`, `GET /api/resources`, `GET /api/schedule?date=`, `POST /api/schedule/check`, `POST …/proposals`, `POST /api/bookings` |
-| _(G7–G11: Dự điền)_ | | | | |
+| `/lich-chup` | customer | G7 | Lịch chụp của tôi: các booking, trạng thái, giá và đã trả | `GET /api/bookings` |
+| `/lich-chup/:id` | customer | G7, G9 | Chi tiết booking: ngày giờ, giá / cọc 30% / còn lại 70%; nút thanh toán cọc hoặc phần còn lại; link chọn ảnh khi Đã đặt lịch | `GET /api/bookings/:id`, `POST /api/bookings/:id/payments` |
+| `/thanh-toan-thu/:paymentId` | customer | after G7 | Cổng thanh toán **thử** (ghi rõ, không trừ tiền thật): nút thành công / thất bại, rồi quay về `returnUrl`. Mở khi chưa có giao dịch → câu hướng dẫn + link Lịch chụp | `GET /api/payments/:id`, `POST /api/payments/:id/simulate` |
+| `/thanh-toan/ket-qua?paymentId=` | customer | after G7 | Kết quả thanh toán; thất bại thì có nút Thanh toán lại. Thiếu / sai `paymentId` → câu hướng dẫn | `GET /api/payments/:id`, `POST /api/bookings/:id/payments` |
+| `/tai-khoan` (mục Nhắc lịch) | customer | G7 | Nhắc lịch: mốc, giờ gửi, kênh, trạng thái e-mail, nội dung | `GET /api/reminders` |
+| `/nhan-vien/viec` | staff | G8 | Việc của tôi: khi nào, ở đâu, làm gì; đổi trạng thái việc | `GET /api/jobs`, `PATCH /api/jobs/:id` |
+| `/nhan-vien/booking/:id` | staff | G8 | Ảnh preview của booking được giao; tải ảnh (chặn sai loại, > 5 MB, > 20 file trước khi gửi) | `GET /api/bookings/:id`, `GET /api/bookings/:id/gallery`, `POST /api/bookings/:id/previews` |
+| `/lich-chup/:id/anh` | customer | G9 | Chọn ảnh (tối đa `maxSelect`, đếm "Đã chọn x/30"), trả 70%, Nhận ảnh (khóa kèm lý do tới khi có link file và trả đủ) | `GET /api/bookings/:id`, `GET /api/bookings/:id/gallery`, `PUT /api/bookings/:id/selection`, `POST /api/bookings/:id/payments`, `POST /api/bookings/:id/receive` |
+| `/admin/booking` | admin | G10 | Mọi booking kèm trạng thái thanh toán, lọc theo trạng thái (`?trang-thai=`); thẻ ở 360/768, bảng ở 1280 | `GET /api/bookings?status=` |
+| `/admin/booking/:id` | admin | G10 | Đổi ngày giờ (kiểm tra trùng có `excludeBookingId`, giờ gợi ý), link file ảnh, hủy (bắt buộc lý do) | `GET /api/bookings/:id`, `GET /api/resources`, `GET /api/schedule?date=`, `POST /api/schedule/check`, `PATCH /api/bookings/:id`, `PUT …/final-link`, `POST …/cancel` |
+| `/superadmin/admin` | superadmin | G11 | Danh sách và tạo tài khoản admin | `GET /api/admins`, `POST /api/admins` |
+| `/superadmin/cai-dat` | superadmin | G11 | Giờ mở cửa, số giờ gửi nhắc lịch trước buổi chụp | `GET /api/settings`, `PUT /api/settings` |
 | `*` | mọi người | | Trang 404 | |
 
 Mở app có sẵn token thì gọi `GET /api/auth/me` một lần trước khi hiện route (đang tải; lỗi → Thử lại).
@@ -51,6 +62,10 @@ Mở app có sẵn token thì gọi `GET /api/auth/me` một lần trước khi 
 - Điều kiện "ngày từ hôm nay trở đi" chỉ kiểm tra ở server, vì "hôm nay" của mock cố định là 21/10/2026.
 - Admin không tự nhận tin khi khách trả lời đề xuất: có nút "Xem khách đã trả lời chưa" để tải lại (PA#3 không có realtime).
 - Đề xuất không giữ lịch; mọi câu chữ nói lịch chỉ được giữ khi đặt cọc 30% thành công.
+- Thanh toán (G7, G9): app chuyển sang `redirectUrl` của API và cổng thử quay về `returnUrl` (`/#/thanh-toan/ket-qua?paymentId=…`), giống cổng thật; PA#4 chỉ đổi đích. Thất bại thì có nút Thanh toán lại (tạo giao dịch mới).
+- Hủy booking (G10) bắt buộc nhập lý do thay cho hộp xác nhận; form hủy tách riêng, đặt cuối trang.
+- Nút *Nhận ảnh* (G9) bị khóa tới khi studio gửi link file và khách đã trả đủ; lý do hiện ngay dưới nút.
+- Chọn quá số ảnh của gói: checkbox vẫn bấm được, lỗi hiện ngay dưới bộ đếm, không gửi request.
 
 ## 6. Libraries
 

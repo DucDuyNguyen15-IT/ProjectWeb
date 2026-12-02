@@ -1,0 +1,5 @@
+W3C Nu HTML Checker — https://validator.w3.org/nu/ (Text input / POST, out=json)
+Trang: #/superadmin/admin (outerHTML của <html> sau khi React render, thêm <!DOCTYPE html>; đăng nhập superadmin, mock vừa khởi động + luồng G6–G9)
+Thời điểm: 2026-12-02T05:31:05.404Z
+Kết quả: 0 lỗi, 0 cảnh báo/thông tin
+

@@ -1,8 +1,8 @@
 # PA#3 — Phân chia công việc
 
-**Nhóm:** Nguyễn Đức Duy (24120294) · Nguyễn Thành Dự (24120184)
+**Nhóm:** Nguyễn Đức Duy (24120294) · Nguyễn Thành Dự (24120288)
 **Repo:** https://github.com/DucDuyNguyen15-IT/ProjectWeb
-**Hạn nộp:** 22:00 thứ Tư 2/12/2026. Nhóm nộp trước 20:00. Tên file `24120184-24120294_<tổng điểm>.zip`
+**Hạn nộp:** 22:00 thứ Tư 2/12/2026. Nhóm nộp trước 20:00. Tên file `24120288-24120294_<tổng điểm>.zip`
 **Đề:** rubric PA#3 + GradStudio final project brief (giữ ở máy trong `classroom-file/`, không commit). Bảng phân công PA#2 vẫn còn trong lịch sử git.
 
 ---

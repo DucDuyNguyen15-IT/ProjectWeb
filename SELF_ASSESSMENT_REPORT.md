@@ -1,7 +1,7 @@
 # Self-assessment — PA#3 · Front end in React (CSC13008)
 
 Submitted by:
-- 24120184 — Nguyễn Thành Dự
+- 24120288 — Nguyễn Thành Dự
 - 24120294 — Nguyễn Đức Duy
 
 Stack: React + Vite + Tailwind CSS v4, `HashRouter` (`react-router`), trong `client/`. Mock: `mock/server.mjs` (chỉ module có sẵn của Node). Contract: `docs/api/` (README + 01–10).

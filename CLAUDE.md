@@ -1,6 +1,6 @@
 # CLAUDE.md — luật dự án GradStudio (PA#3)
 
-Nhóm: Nguyễn Đức Duy (24120294) · Nguyễn Thành Dự (24120184) — CSC13008.
+Nhóm: Nguyễn Đức Duy (24120294) · Nguyễn Thành Dự (24120288) — CSC13008.
 Mọi assistant và mọi thành viên làm việc trong repo này đều tuân theo file này. Không tự sửa file này nếu chưa được nhóm đồng ý. Bản PA#2 của file vẫn còn trong lịch sử git.
 
 ## Dự án

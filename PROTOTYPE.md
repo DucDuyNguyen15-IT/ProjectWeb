@@ -5,7 +5,7 @@
 | Họ và tên | MSSV |
 |---|---|
 | Nguyễn Đức Duy | 24120294 |
-| Nguyễn Thành Dự | 24120184 |
+| Nguyễn Thành Dự | 24120288 |
 
 ## 2. How to open
 

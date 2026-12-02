@@ -1,0 +1,59 @@
+import { useApi } from '../api/useApi.js'
+import { PageShell } from '../components/layout.jsx'
+import { CARD, CONTAINER, Chip } from '../components/ui.jsx'
+import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
+import { Thread } from '../components/tu-van/Thread.jsx'
+import { MessageForm } from '../components/tu-van/MessageForm.jsx'
+import { RequestForm } from '../components/tu-van/RequestForm.jsx'
+import { STATUS_TONE } from '../components/tu-van/format.js'
+
+/** /tu-van — khách chat với studio (G3), gửi yêu cầu đặt lịch (G3), trả lời đề xuất (G6). */
+export default function TuVan() {
+  // Mỗi khách có đúng một hội thoại: lấy id từ danh sách, rồi mới tải chi tiết.
+  const list = useApi('/api/conversations')
+  const id = list.data?.conversations[0]?.id ?? null
+  const detail = useApi(id && `/api/conversations/${id}`)
+  const c = detail.data?.conversation
+
+  const addMessage = (message) => detail.setData({ conversation: { ...c, messages: [...c.messages, message] } })
+  // answer trả {proposal, conversation: {id, status}}: thay đề xuất và trạng thái hội thoại.
+  const applyAnswer = ({ proposal, conversation }) =>
+    detail.setData({
+      conversation: {
+        ...c,
+        status: conversation.status,
+        proposals: c.proposals.map((p) => (p.id === proposal.id ? proposal : p)),
+      },
+    })
+
+  let body
+  if (list.loading || detail.loading) body = <LoadingState label="Đang tải hội thoại…" />
+  else if (list.error) body = <ErrorState error={list.error} onRetry={list.reload} />
+  else if (!id) body = <EmptyState>Bạn chưa có hội thoại nào với studio.</EmptyState>
+  else if (detail.error) body = <ErrorState error={detail.error} onRetry={detail.reload} />
+  else if (!c) body = <LoadingState label="Đang tải hội thoại…" />
+  else
+    body = (
+      <div className="grid gap-6 xl:grid-cols-3 xl:items-start">
+        <section aria-labelledby="chat" className={`${CARD} flex min-w-0 flex-col gap-4 p-4 md:p-6 xl:col-span-2`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="chat" className="text-2xl">Chat với studio</h2>
+            <Chip tone={STATUS_TONE[c.status]} dot>{c.status}</Chip>
+          </div>
+          <p className="text-muted">Đang tư vấn về: {c.topic}</p>
+          <Thread conversation={c} onAnswered={applyAnswer} />
+          <MessageForm conversationId={c.id} onSent={addMessage} />
+        </section>
+        <RequestForm conversationId={c.id} onSent={addMessage} />
+      </div>
+    )
+
+  return (
+    <PageShell title="Tư vấn với studio">
+      <div className={`${CONTAINER} flex flex-col gap-6 py-8 md:py-12`}>
+        <h1 className="text-3xl xl:text-5xl">Tư vấn với studio</h1>
+        {body}
+      </div>
+    </PageShell>
+  )
+}

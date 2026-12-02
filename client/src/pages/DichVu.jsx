@@ -1,26 +1,10 @@
-import { useRef, useState } from 'react'
 import { SiteHeader, PageShell } from '../components/layout.jsx'
 import Hero from '../components/dich-vu/Hero.jsx'
-import ChatBox from '../components/dich-vu/ChatBox.jsx'
 import { Gallery, PackageList, Process, Reviews } from '../components/dich-vu/ServiceSections.jsx'
-import { DEFAULT_TOPIC } from '../data/dichVu.js'
 import { scrollToId } from '../utils/scroll.js'
 
-// Màn 1: khách xem dịch vụ và chat hỏi lịch 24/10 09:00. Luồng chính → Màn 2 qua nút "Gửi".
+// G1: trang chủ. Gói, dịch vụ thêm, ảnh mẫu, đánh giá đều từ 02-catalog.md.
 export default function DichVu() {
-  const [topic, setTopic] = useState(DEFAULT_TOPIC)
-  const inputRef = useRef(null)
-
-  function openChat() {
-    scrollToId('tu-van')
-    inputRef.current?.focus({ preventScroll: true })
-  }
-
-  function consult(packageTopic) {
-    setTopic(packageTopic)
-    openChat()
-  }
-
   return (
     <PageShell
       title="Dịch vụ"
@@ -30,12 +14,8 @@ export default function DichVu() {
         </div>
       }
     >
-      <Hero
-        chat={<ChatBox topic={topic} inputRef={inputRef} />}
-        onSeePackages={() => scrollToId('goi-chup')}
-        onOpenChat={openChat}
-      />
-      <PackageList onConsult={consult} />
+      <Hero onSeePackages={() => scrollToId('goi-chup')} />
+      <PackageList />
       <Gallery />
       <Process />
       <Reviews />

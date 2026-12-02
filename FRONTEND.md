@@ -77,10 +77,10 @@ Bài trả lời của product owner trên nhóm Facebook mà nhóm dựa vào: 
 
 ## 7. Not done
 
-Kiểm tra ngày 02/12/2026 trên bản build (`npx vite preview`) với mock vừa khởi động: đi hết G1–G11 bằng link và nút của app với 5 tài khoản demo; mở thẳng 18 route ở 360 / 768 / 1280; chạy mock ở `slow`, `error`, `empty`; W3C 0 lỗi (`checks/`); `contract-check` 128/128. Mọi bước G1–G11 đều chạy. Những phần còn thiếu hoặc làm đơn giản hơn bản thật:
+Kiểm tra ngày 02/12/2026 trên bản build (`npx vite preview`) với mock vừa khởi động: đi hết G1–G11 bằng link và nút của app với 5 tài khoản demo; mở thẳng 18 route ở 360 / 768 / 1280; chạy mock ở `slow`, `error`, `empty`; W3C 0 lỗi (`checks/`); `contract-check` 132/132. Mọi bước G1–G11 đều chạy. Những phần còn thiếu hoặc làm đơn giản hơn bản thật:
 
 - **Giờ mở cửa (G11) chỉ được lưu.** Kiểm tra trùng lịch vẫn dùng 08:00–20:00. Màn Cài đặt ghi rõ điều này.
 - **Không có realtime.** Admin không tự nhận tin khi khách trả lời đề xuất, phải bấm "Xem khách đã trả lời chưa" (mục 5).
-- **Ảnh là hình minh họa SVG do mock trả về** (`/api/files/…`, mô tả trong `docs/api/README.md` phần quy ước). Đường dẫn ảnh không có dòng riêng trong bảng endpoint. Ảnh preview nhân viên tải lên được mock ghi nhận theo tên file, nội dung file bị bỏ qua (rubric cho phép).
+- **Ảnh là hình minh họa SVG do mock trả về** (`/api/files/…`, contract ở `docs/api/11-files.md`). Ảnh preview nhân viên tải lên được mock ghi nhận theo tên file, nội dung file bị bỏ qua (rubric cho phép).
 - **E-mail nhắc lịch chưa gửi thật.** Trạng thái e-mail (`Chờ gửi`, `Đã gửi`) do API trả về; e-mail thật gửi ở PA#4.
 - **Thanh toán đi qua cổng thử của mock** (`/#/thanh-toan-thu/:paymentId`). Cổng sandbox thật thay vào ở PA#4.

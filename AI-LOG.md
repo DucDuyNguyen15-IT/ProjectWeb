@@ -460,3 +460,30 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Đã kiểm tra: mỗi quy tắc trong LAYOUT.md ghi nguồn (CLAUDE.md, TOKENS.md, mục ux của skill
   hoặc brief); endpoint của từng màn đối chiếu với docs/api/05–10; chỉ dùng breakpoint md:/xl:
   và token có sẵn.
+
+## 12. Màn G7–G11 và kiểm tra bước 7 — 02/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.5)
+- Request: Prompt 9 trong brief.md (tin nhắn của Duy sau khi merge bước 4 và G1–G6).
+- Kết quả: commit 6f99c98 (phần dùng chung), c714145 (G7), f55c5ba (G8), a3c4871 (G9),
+  2dffa3a (G10), 0bd7b67 (G11), 4f7327f (FRONTEND.md, checks/).
+- Changed: 12 route G7–G11 (bảng Routes trong FRONTEND.md); xóa màn /lich-chup của PA#2
+  (data/lichChup.js, components/lich-chup/). Sửa file của Duy: api/client.js gửi được FormData
+  (upload ảnh preview); ProposalForm tách SlotFields, CheckResult, slotValues để G10 dùng lại,
+  G5 giữ nguyên hành vi; CreateBookingForm thêm link sang /admin/booking/:id; roles.js thêm link
+  điều hướng cho 4 vai trò. FRONTEND.md: Routes và quyết định PO cho G7–G11. 12 file W3C trong checks/.
+- Sai và đã sửa:
+  - PR #3 (bố cục) được merge vào nhánh của PR #2 sau khi PR #2 đã vào main nên không có trên main
+    → đưa lại commit bố cục vào nhánh mới, đánh lại số Prompt 8/9 và AI-LOG mục 11 sau mục 9–10 của Duy.
+  - Form tạo admin hiện 3 lỗi "chưa nhập" trên form trống sau khi tạo thành công (useFormErrors vẫn
+    nhớ đã gửi) → màn cha đổi key để tạo form mới. Phát hiện khi chạy luồng G11 bằng Chrome headless.
+  - Script kiểm tra 4 chế độ không tắt được mock cũ (lưu nhầm PID của shell bọc ngoài) nên cả 3 lượt
+    chạy trên mock slow → tắt mock theo PID đang giữ cổng 3001 và chạy lại.
+- Rejected: không có.
+- Đã kiểm tra: mock + npm run build + vite preview, Chrome headless (extension Chrome không kết nối):
+  đi hết luồng G7–G11 (cọc thất bại → thanh toán lại → thành công, nhắc lịch, đổi trạng thái việc,
+  tải ảnh, chọn ảnh, trả 70%, link file, nhận ảnh, đổi giờ trùng 409, hủy, tạo admin, cài đặt);
+  chặn trước khi gửi (file sai loại, > 5 MB, 31/30 ảnh, link không https, thiếu lý do hủy);
+  4 chế độ mock trên 12 route (loading, lỗi + Thử lại không reload, rỗng); mở thẳng trang thanh toán
+  khi chưa có giao dịch → câu hướng dẫn; 360/768/1280: không cuộn ngang, một h1, vùng bấm ≥ 44px
+  (36/36); W3C 0 lỗi (12/12); contract-check 128/128 PASS; git diff -- docs/api mock rỗng.

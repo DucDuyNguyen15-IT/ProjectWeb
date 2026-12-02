@@ -57,6 +57,8 @@ Mở app có sẵn token thì gọi `GET /api/auth/me` một lần trước khi 
 
 ## 5. Product owner decisions
 
+Bài trả lời của product owner trên nhóm Facebook mà nhóm dựa vào: https://www.facebook.com/share/p/1LcQBTHDFm/. Chỗ nào bài không nói tới thì các dòng dưới đây là quyết định của nhóm.
+
 - Đăng xuất về `/`. Đăng nhập vai trò khác sau đó không bị đưa về trang của người trước.
 - Form đề xuất lịch (G5) điền sẵn ngày và giờ từ yêu cầu đặt lịch mới nhất của khách; admin vẫn phải bấm "Kiểm tra trùng" hoặc gửi để server kiểm tra.
 - Điều kiện "ngày từ hôm nay trở đi" chỉ kiểm tra ở server, vì "hôm nay" của mock cố định là 21/10/2026.

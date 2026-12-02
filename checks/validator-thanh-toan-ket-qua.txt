@@ -1,5 +1,4 @@
 W3C Nu HTML Checker — https://validator.w3.org/nu/ (Text input / POST, out=json)
-Trang: #/thanh-toan/ket-qua?paymentId=pay-1 (outerHTML của <html> sau khi React render, thêm <!DOCTYPE html>; đăng nhập linh, mock vừa khởi động + luồng G6–G9)
-Thời điểm: 2026-12-02T05:30:39.605Z
+Trang: #/thanh-toan/ket-qua?paymentId=pay-1 (outerHTML của <html> sau khi React render ở 1280px, thêm <!DOCTYPE html>; đăng nhập linh, mock vừa khởi động, bản build client/dist qua vite preview) (pay-1 chưa có trên mock vừa khởi động: trang hiện câu hướng dẫn)
+Thời điểm: 2026-12-02T08:36:43.447Z
 Kết quả: 0 lỗi, 0 cảnh báo/thông tin
-

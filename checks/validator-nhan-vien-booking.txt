@@ -1,5 +1,4 @@
 W3C Nu HTML Checker — https://validator.w3.org/nu/ (Text input / POST, out=json)
-Trang: #/nhan-vien/booking/GS-1023 (outerHTML của <html> sau khi React render, thêm <!DOCTYPE html>; đăng nhập tuan, mock vừa khởi động + luồng G6–G9)
-Thời điểm: 2026-12-02T05:30:54.490Z
+Trang: #/nhan-vien/booking/GS-1023 (outerHTML của <html> sau khi React render ở 1280px, thêm <!DOCTYPE html>; đăng nhập tuan, mock vừa khởi động, bản build client/dist qua vite preview)
+Thời điểm: 2026-12-02T08:37:06.976Z
 Kết quả: 0 lỗi, 0 cảnh báo/thông tin
-

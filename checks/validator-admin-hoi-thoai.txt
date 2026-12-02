@@ -1,0 +1,4 @@
+W3C Nu HTML Checker — https://validator.w3.org/nu/ (Text input / POST, out=json)
+Trang: #/admin/hoi-thoai (outerHTML của <html> sau khi React render ở 1280px, thêm <!DOCTYPE html>; đăng nhập thao, mock vừa khởi động, bản build client/dist qua vite preview)
+Thời điểm: 2026-12-02T08:36:47.301Z
+Kết quả: 0 lỗi, 0 cảnh báo/thông tin

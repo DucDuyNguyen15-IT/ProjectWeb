@@ -1,5 +1,4 @@
 W3C Nu HTML Checker — https://validator.w3.org/nu/ (Text input / POST, out=json)
-Trang: #/lich-chup/GS-1024 (outerHTML của <html> sau khi React render, thêm <!DOCTYPE html>; đăng nhập linh, mock vừa khởi động + luồng G6–G9)
-Thời điểm: 2026-12-02T05:30:32.354Z
+Trang: #/lich-chup/GS-1023 (outerHTML của <html> sau khi React render ở 1280px, thêm <!DOCTYPE html>; đăng nhập linh, mock vừa khởi động, bản build client/dist qua vite preview)
+Thời điểm: 2026-12-02T08:36:31.358Z
 Kết quả: 0 lỗi, 0 cảnh báo/thông tin
-

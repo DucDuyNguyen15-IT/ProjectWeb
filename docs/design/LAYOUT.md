@@ -168,3 +168,208 @@ Những điểm khác so với tài liệu này; bản đúng nhất là `PROTOT
 - Màn 3 không còn `<details>`; bộ lọc trạng thái booking đã hoạt động (tab đổi danh sách).
 - Header Admin ở 768px tách 2 hàng (không đủ 704px cho 1 hàng).
 - Khung nội dung rộng tối đa 1536px (`max-w-page`, xem TOKENS.md).
+
+---
+
+# PA#3 — bố cục các màn G7–G11 (phần của Dự)
+
+Ngày 02/12/2026. Người làm: Nguyễn Thành Dự, cùng Claude Code (skill `ui-ux-pro-max`).
+Giữ nguyên hệ thiết kế PA#2: màu, chữ, bo góc, công thức class ở `TOKENS.md`; component trong `client/src/components/` (`CARD`, `CONTAINER`, `INPUT`, `ButtonLink`, `ActionButton`, `DisabledButton`, `Chip`, `TextField`, `SelectField`, `CheckField`). Không thêm màu, font hay bậc spacing mới.
+Dữ liệu lấy từ contract `docs/api/05`–`10`. Đường dẫn trang chủ theo vai trò lấy từ Prompt 2 của Duy (`ROLE_HOME`). Các đường dẫn dưới đây là đề xuất, chốt lại khi code và ghi vào bảng Routes của `FRONTEND.md`.
+
+## Quy tắc chung cho mọi màn G7–G11
+
+| Chủ đề | Quy tắc | Nguồn |
+|---|---|---|
+| Khung trang | `<header>` theo vai trò (của Duy, bước 4) · `<main>` có đúng một `<h1>` · `<footer>`. Không còn `DemoNav`. Đổi vai trò = đăng xuất | CLAUDE.md |
+| Đang tải | `LoadingState` của Duy (chữ "Đang tải…", `role="status"`), đặt **trong** khung của vùng dữ liệu để bố cục không nhảy khi dữ liệu về | ux: *Loading Indicators*, *Content Jumping* |
+| Lỗi | `ErrorState`: câu báo của API + nút **Thử lại** (`<button type="button">`, gọi `reload()`, không reload trang), `role="alert"` | ux: *Error Messages* (aria-live/role=alert) |
+| Rỗng | `EmptyState` có câu nói rõ vì sao rỗng và bước tiếp theo (vd. "Chưa có booking nào. Hỏi lịch với studio" + link `/`) | ux: *Empty States* |
+| Form | `<label>` hiện trên mọi ô; lỗi **ngay dưới ô**, `aria-describedby` + `aria-invalid`; chỉ hiện lỗi sau lần gửi đầu; lỗi tự mất khi sửa đúng; nút submit **không khóa sẵn**, chỉ khóa khi request đang chạy (chữ đổi thành "Đang lưu…") | ux: *Error Placement*, *Clear Errors After Correction*, *Submit Button Not Pre-Disabled*, *Loading Buttons* |
+| Câu báo lỗi | Nói điều sai và cách sửa, dùng lại tên nhãn (vd. "hop-dong.pdf: chỉ nhận ảnh JPEG, PNG hoặc WebP."); câu 400 của API hiện đúng ô | ux: *Actionable Error Messages* |
+| Sau hành động | Cập nhật màn từ câu trả lời của API, hiện một dòng xác nhận có `role="status"` (vd. "Đã lưu 30 ảnh bạn chọn.") | ux: *Success Feedback* |
+| Trạng thái | Nhãn chữ (`Chip`) với đúng tên của CLAUDE.md, không chỉ bằng màu. Booking: Chờ cọc 30% (`brand-soft`), Đã đặt lịch (`success-soft`), Hoàn thành (`done` trên `sand`), Đã hủy (`danger-soft`) | CLAUDE.md, TOKENS.md |
+| Tiền | `1.800.000đ` (front-end tự định dạng số nguyên của API) | README contract |
+| Bảng rộng | Chỉ bảng booking của admin ở 360/768 dùng thẻ; từ `xl:` dùng `<table>` trong wrapper `overflow-x-auto` | ux: *Table Handling* |
+| Ảnh | `max-w-full h-auto`, khung `aspect-4/3` giữ chỗ trước khi ảnh tải, `loading="lazy"`, `alt` có mã ảnh (vd. "Ảnh preview GS-1023-001"). Ảnh là SVG minh họa của mock, không có người thật | ux: *Image Scaling*, *Content Jumping*; brief *Fix these* |
+| Chạm | Mọi nút, link đứng riêng, checkbox ảnh: vùng bấm ≥ 44px (`min-h-11`) | CLAUDE.md, ux: Touch |
+
+---
+
+## G7 — Lịch chụp của tôi `/#/lich-chup` (khách)
+
+API: `GET /api/bookings`.
+
+| Khối | 360 | 768 | 1280 |
+|---|---|---|---|
+| h1 "Lịch chụp của tôi" + câu "Xem lịch đã thống nhất với studio và thanh toán cọc để giữ lịch." | 1 | Rộng hết | Rộng hết |
+| Danh sách thẻ booking (mỗi thẻ là `<article>`, h2 = tên gói): mã GS-1024, nhãn trạng thái, ngày, giờ makeup và giờ chụp, giá / cọc 30% / còn lại 70% trong `<dl>`, link "Xem chi tiết" → `/lich-chup/GS-1024` | 2, 1 cột | 2 cột | 2 cột, thẻ rộng tối đa `max-w-3xl` mỗi cột |
+
+- Rỗng: "Bạn chưa có lịch chụp nào. Hỏi lịch với studio để bắt đầu." + link về `/`.
+- **Mục dài:** tên gói "Gói Kỷ yếu lớp ngoại cảnh trọn ngày…" (02-catalog) phải xuống dòng trong thẻ.
+
+### Chi tiết booking `/#/lich-chup/:id` (khách, mở thẳng `GS-1024` sau G6, `GS-1023` khi mock vừa khởi động)
+
+API: `GET /api/bookings/:id`; nút cọc gọi `POST /api/bookings/:id/payments`.
+
+| Khối | 360 | 768 | 1280 |
+|---|---|---|---|
+| Link "← Lịch chụp của tôi" (`min-h-11`) | 1 | Như 360 | Như 360 |
+| h1 "Booking GS-1024" + nhãn trạng thái (Chờ cọc 30% có thể ghi "Đã thống nhất lịch · Chờ cọc 30%") | 2 | Rộng hết | Rộng hết |
+| **Thẻ thanh toán** (h2 "Thanh toán"): giá, cọc 30%, còn lại 70%, đã trả, trạng thái thanh toán; nút chính **Thanh toán cọc 30% · 540.000đ** (Chờ cọc) hoặc **Thanh toán phần còn lại · 1.260.000đ** (Đã đặt lịch, chưa trả đủ) | 3 | Cột phải | Cột phải (1/3), dính trên khi cuộn: **không** dùng `fixed` |
+| Dòng thời gian ngày chụp (h2, `<ol>`): makeup 13:00–14:00 với Mai · chụp 14:00–16:00 với Tuấn ở Phòng B | 4 | Cột trái | Cột trái (2/3) |
+| Thông tin gói (h2, `<dl>`): gói, loại buổi chụp, số ảnh chỉnh, dịch vụ thêm | 5 | Cột trái | Cột trái |
+| Link "Chọn ảnh" → `/lich-chup/:id/anh` (chỉ khi gallery có ảnh, tức `Đã đặt lịch`) | 6 | Cột trái | Cột trái |
+
+- Câu dưới nút cọc: "Lịch chỉ được giữ sau khi cọc thành công." (brief: không hứa giữ lịch trước khi cọc).
+- Bấm nút: khóa nút, chữ "Đang chuyển tới trang thanh toán…", nhận `redirectUrl` rồi chuyển trang (ngoại lệ được phép dùng `navigate` theo CLAUDE.md). Lỗi 409 hiện ngay dưới nút.
+
+### Thanh toán thử `/#/thanh-toan-thu/:paymentId` (after G7)
+
+API: `GET /api/payments/:id`; hai nút gọi `POST /api/payments/:id/simulate`.
+
+| Khối | 360 | 768 / 1280 |
+|---|---|---|
+| Dải cảnh báo đầu trang (nền `brand-soft`, chữ `brand`, có chữ, không chỉ màu): "Đây là **cổng thanh toán thử** của bản PA#3. Không có tiền thật được trừ." | 1 | Như 360 |
+| h1 "Thanh toán thử" + thẻ: mã giao dịch, booking, loại (Cọc 30% / Phần còn lại 70%), số tiền lớn | 2 | Thẻ giữa trang, `max-w-xl` |
+| Hai nút cạnh nhau ở `md:`, chồng nhau ở 360: **Thanh toán thành công** (nút chính) · **Thanh toán thất bại** (nút viền) | 3 | Một hàng |
+
+- Mở trước G7 (payment không tồn tại → 404): hiện "Không tìm thấy giao dịch này. Hãy bắt đầu thanh toán từ Lịch chụp của tôi." + link, **không** để trang trắng.
+- Payment đã có kết quả (409 khi bấm lại): hiện kết quả cũ + link sang trang kết quả.
+
+### Kết quả thanh toán `/#/thanh-toan/ket-qua?paymentId=…` (after G7)
+
+API: `GET /api/payments/:id`.
+
+- **Thành công:** h1 "Thanh toán thành công", nhãn `success`, câu "Booking GS-1024 đã chuyển sang Đã đặt lịch. Studio giữ lịch cho bạn và sẽ gửi nhắc lịch trước buổi chụp." + link "Xem booking" và "Xem nhắc lịch".
+- **Thất bại:** h1 "Thanh toán chưa thành công", nhãn `danger`, `failureReason` của API (đã nói "Booking vẫn chờ cọc 30%, chưa giữ lịch.") + nút chính "Thanh toán lại" (tạo payment mới) và link "Về booking".
+- Thiếu `paymentId` hoặc 404: câu hướng dẫn như trang thanh toán thử.
+
+### Nhắc lịch trong tài khoản `/#/tai-khoan` (khách; Duy tạo trang, Dự thêm mục này)
+
+API: `GET /api/reminders`.
+
+| Khối | 360 | 768 | 1280 |
+|---|---|---|---|
+| Mục h2 "Nhắc lịch": danh sách `<ul>`, mỗi dòng: mốc (vd. "Makeup với Mai · 13:00 thứ Bảy 24/10/2026"), "Gửi lúc 13:00 23/10/2026", kênh "E-mail · Trong tài khoản", nhãn trạng thái e-mail (Chờ gửi / Đã gửi / Đã hủy), câu nhắc `text` | 1 cột | 1 cột | 2 cột |
+
+- Rỗng: "Chưa có nhắc lịch. Nhắc lịch xuất hiện sau khi bạn cọc 30%."
+
+---
+
+## G8 — Việc của tôi `/#/nhan-vien/viec` (nhân viên: Mai, Tuấn)
+
+API: `GET /api/jobs`; đổi trạng thái gọi `PATCH /api/jobs/:id`.
+
+| Khối | 360 | 768 | 1280 |
+|---|---|---|---|
+| h1 "Việc của tôi" + câu "Lịch làm việc được giao, sắp theo ngày." | 1 | Rộng hết | Rộng hết |
+| Thẻ việc (`<article>`, h2 = `title`, vd. "Makeup cho Linh"): **Khi nào** (ngày, giờ; việc chỉnh ảnh ghi "Hạn 28/10/2026"), **Ở đâu** (`place`), **Booking** GS-1024 · gói, nhãn trạng thái việc; form nhỏ: `SelectField` "Trạng thái" (Chưa bắt đầu / Đang làm / Đã xong) + nút "Lưu trạng thái"; link "Ảnh preview" → `/nhan-vien/booking/:id` | 2, 1 cột | 2 cột | 3 cột |
+
+- Booking đã hủy: nhãn "Booking đã hủy", ô trạng thái khóa kèm câu lý do hiện trên thẻ (ngoại lệ hợp lệ: luồng tự khóa).
+- Rỗng (Mai khi mock vừa khởi động): "Bạn chưa có việc nào. Việc xuất hiện khi khách cọc 30%."
+- Ba câu "khi nào / ở đâu / làm gì" là yêu cầu G8 của rubric: luôn hiện bằng chữ, có nhãn `<dt>`.
+
+### Ảnh preview của booking `/#/nhan-vien/booking/:id` (nhân viên được giao)
+
+API: `GET /api/bookings/:id/gallery`; tải lên gọi `POST /api/bookings/:id/previews` (multipart).
+
+| Khối | 360 | 768 | 1280 |
+|---|---|---|---|
+| h1 "Ảnh preview · GS-1024" + tóm tắt booking | 1 | Rộng hết | Rộng hết |
+| **Form tải ảnh** (h2 "Thêm ảnh preview"): `<label for>` "Chọn ảnh (JPEG, PNG, WebP; tối đa 5 MB mỗi ảnh, 20 ảnh mỗi lần)" + `<input type="file" multiple accept="image/jpeg,image/png,image/webp">`; danh sách file đã chọn kèm dung lượng; nút submit "Tải ảnh lên" | 2 | Cột trái | Cột trái (1/3) |
+| Lưới ảnh đã có (h2 "Ảnh trong booking (N)") | 3, 2 cột | 3 cột | 4 cột, cột phải (2/3) |
+
+- **Chặn trước khi gửi** theo đúng 08-jobs.md: sai loại, quá 5 MB, quá 20 file → lỗi ngay dưới ô chọn file, nêu tên file, không gửi request (rubric tiêu chí 4).
+- Thành công: lưới cập nhật từ `photos` trong câu trả lời, xóa lựa chọn file, dòng `role="status"` "Đã thêm 2 ảnh. Booking có 2 ảnh preview."
+
+---
+
+## G9 — Chọn ảnh `/#/lich-chup/:id/anh` (khách, mở thẳng `GS-1023` khi mock vừa khởi động)
+
+API: `GET /api/bookings/:id/gallery`, `PUT /api/bookings/:id/selection`; trả 70% và nhận ảnh dùng `POST /api/bookings/:id/payments`, `POST /api/bookings/:id/receive`, đọc lại `GET /api/bookings/:id`.
+
+| Khối | 360 | 768 | 1280 |
+|---|---|---|---|
+| h1 "Chọn ảnh · GS-1023" + câu "Gói của bạn cho chọn tối đa 30 ảnh để chỉnh." | 1 | Rộng hết | Rộng hết |
+| **Thanh đếm** (h2 ẩn hoặc chữ đậm): "Đã chọn 12/30 ảnh" (`aria-live="polite"`) + nút submit **Lưu ảnh đã chọn** | 2, nằm trong luồng trang (không `fixed`, tránh che lưới ở 360) | Như 360 | Cột phải (1/4), dính khi cuộn bằng `sticky` |
+| **Lưới ảnh** trong một `<form>` + `<fieldset>` có `<legend>` "Ảnh preview": mỗi ảnh là `<label>` bọc `<img>` + checkbox thật + chữ "Chọn ảnh GS-1023-001"; ảnh đã chọn có viền `brand` **và** chữ "Đã chọn" (không chỉ màu) | 3, 2 cột | 3 cột | 4 cột, cột trái (3/4) |
+| **Bước tiếp theo** (h2 "Hoàn tất"): trạng thái thanh toán; nút "Thanh toán phần còn lại · 1.260.000đ" khi chưa trả đủ; link file (khi admin đã thêm); nút **Nhận ảnh** | 4 | Rộng hết | Cột phải, dưới thanh đếm |
+
+- Chọn quá 30: checkbox thứ 31 vẫn bấm được nhưng form báo lỗi ngay dưới thanh đếm "Gói của bạn cho chọn tối đa 30 ảnh, bạn đang chọn 31." trước khi gửi (không âm thầm chặn click). *Ghi chú:* tra `ui-ux-pro-max` cho "lưới chọn ảnh" không ra mục khớp; cách làm này theo nguyên tắc chung (checkbox thật có nhãn, lỗi cạnh vùng nhập), không phải từ dữ liệu của skill.
+- **Nhận ảnh** chỉ bấm được khi có `finalLink` và đã trả đủ. Trước đó là `DisabledButton` kèm lý do hiện trên màn ("Studio chưa gửi link file." / "Còn 1.260.000đ chưa thanh toán."): đây là chỗ luồng tự khóa nên được phép. Bấm xong → nhãn "Hoàn thành", lưới khóa (`selectionLocked`), hiện link tải file.
+- Rỗng (empty mode hoặc chưa có ảnh): "Studio chưa tải ảnh preview. Ảnh sẽ có ở đây sau buổi chụp."
+
+---
+
+## G10 — Quản lý booking (admin Thảo)
+
+### Danh sách `/#/admin/booking`
+
+API: `GET /api/bookings` (lọc `?status=`).
+
+| Khối | 360 | 768 | 1280 |
+|---|---|---|---|
+| h1 "Booking" + bộ lọc trạng thái: các link `?status=…` (Tất cả · Chờ cọc 30% · Đã đặt lịch · Hoàn thành · Đã hủy), trang đang lọc có `aria-current` | 1, lọc xếp xuống dòng | 1 hàng | 1 hàng |
+| Danh sách: **thẻ** ở 360/768 (mã, khách, gói, ngày giờ, nhãn trạng thái booking, nhãn trạng thái thanh toán, link "Mở"); **`<table>`** ở 1280 (`<caption>`, `<th scope="col">`: Mã · Khách · Gói · Ngày chụp · Trạng thái · Thanh toán · Hành động) trong wrapper `overflow-x-auto` | 2, 1 cột | 2 cột | Bảng rộng hết |
+
+- **Mục dài:** khách "Hồ Gia Bảo · Lớp 12A3 — đại diện lớp" (GS-1022) phải xuống dòng trong thẻ và ô bảng.
+- Dùng hai cách hiển thị bằng CSS (`xl:hidden` / `hidden xl:block`) trên **cùng dữ liệu của một request**, không gọi hai lần.
+
+### Chi tiết `/#/admin/booking/:id`
+
+API: `GET /api/bookings/:id`, `GET /api/resources`, `POST /api/schedule/check`, `PATCH /api/bookings/:id`, `POST /api/bookings/:id/cancel`, `PUT /api/bookings/:id/final-link`.
+
+| Khối | 360 | 768 | 1280 |
+|---|---|---|---|
+| h1 "Booking GS-1022" + nhãn trạng thái + nhãn thanh toán + `<dl>` tóm tắt (khách, gói, giá, đã trả) | 1 | Rộng hết | Rộng hết |
+| **Form đổi giờ** (h2 "Đổi ngày giờ"): ngày, giờ makeup (bật/tắt bằng `CheckField` "Có makeup"), thợ makeup, giờ chụp, thợ chụp, phòng (`SelectField` lấy từ `/api/resources`); nút viền **Kiểm tra lịch** → kết quả bằng chữ (`summary`, từng `clashes[].reason`, nút chọn `suggestions` "Gần nhất 13:00–16:00"); nút submit **Lưu giờ mới** | 2 | Cột trái | Cột trái (1/2) |
+| **Link file ảnh** (h2): `TextField` "Link tải file ảnh (https://…)" + nút "Lưu link"; chỉ hiện khi Đã đặt lịch, nếu không thì câu lý do | 3 | Cột phải | Cột phải |
+| **Hủy booking** (h2, viền `danger`): `TextField` "Lý do hủy" + nút viền "Hủy booking" | 4 | Cột phải | Cột phải, cuối |
+
+- Trùng lịch luôn có chữ ("09:00 bị trùng: Mai đã có lịch 08:00–12:00."), nhãn `danger` có chữ "Trùng" (brief *Fix these*). 409 khi lưu hiện ngay dưới nút Lưu.
+- Hủy là hành động không hoàn tác: nút ở cuối, tách khỏi form đổi giờ, bắt buộc nhập lý do (thay cho hộp xác nhận, tránh `window.confirm`).
+- Booking Hoàn thành / Đã hủy: ẩn các form, hiện câu "Booking đã hủy, không đổi được nữa." kèm lý do hủy.
+
+---
+
+## G11 — Superadmin
+
+### Tài khoản admin `/#/superadmin/admin`
+
+API: `GET /api/admins`, `POST /api/admins`.
+
+| Khối | 360 | 768 | 1280 |
+|---|---|---|---|
+| h1 "Tài khoản admin" | 1 | Rộng hết | Rộng hết |
+| Danh sách admin (h2): thẻ/dòng: tên, e-mail, ngày tạo | 2 | Cột trái | Cột trái (2/3) |
+| **Form tạo admin** (h2 "Tạo tài khoản admin"): `TextField` Họ tên · E-mail (`type="email"`, `autocomplete="off"`) · Mật khẩu (`type="password"`, gợi ý "8–128 ký tự") ; nút submit "Tạo tài khoản" | 3 | Cột phải | Cột phải (1/3) |
+
+- 409 e-mail trùng hiện dưới ô E-mail. Thành công: admin mới thêm vào danh sách từ câu trả lời, form xóa trắng, dòng `role="status"` "Đã tạo tài khoản cho Lê Minh Châu."
+
+### Cài đặt hệ thống `/#/superadmin/cai-dat`
+
+API: `GET /api/settings`, `PUT /api/settings`.
+
+| Khối | 360 | 768 / 1280 |
+|---|---|---|
+| h1 "Cài đặt hệ thống" + câu "Cập nhật lần cuối: …" | 1 | Như 360 |
+| Form (`max-w-xl`): `<fieldset>` "Giờ mở cửa" gồm `TextField type="time"` Mở cửa · Đóng cửa; `TextField type="number" inputmode="numeric"` "Gửi nhắc lịch trước buổi chụp (giờ)", gợi ý "1–168 giờ"; nút submit "Lưu cài đặt" | 2 | Một cột giữa |
+
+- Ghi chú dưới giờ mở cửa: "Ở bản thử nghiệm, giờ mở cửa mới được lưu nhưng kiểm tra lịch vẫn dùng 08:00–20:00." (đúng như 10-admin.md, để không hứa điều chưa làm).
+- Lỗi theo khóa `openingHours.close` hiện dưới ô Đóng cửa.
+
+---
+
+## Kiểm tra rủi ro theo rubric (G7–G11)
+
+| Rủi ro | Cách tránh |
+|---|---|
+| Màn trắng khi mở thẳng route chỉ có sau một bước (thanh toán thử, kết quả) | Câu hướng dẫn + link quay lại, có `<h1>` (CLAUDE.md, rubric tiêu chí 2) |
+| Nút khóa không lý do | Chỉ khóa *Nhận ảnh* và ô trạng thái của việc thuộc booking đã hủy, luôn có câu lý do |
+| Trùng lịch chỉ bằng màu, ảnh đã chọn chỉ bằng viền | Luôn có chữ ("Trùng", "Đã chọn", "Đã chọn 12/30 ảnh") |
+| Thanh đếm / nút che lưới ảnh ở 360 | Không `fixed`; `sticky` chỉ từ `xl:` |
+| Bảng booking tràn ở 360 | Thẻ ở 360/768, bảng trong `overflow-x-auto` ở 1280 |
+| Request lặp (mock log) | Mỗi vùng một `useApi`; thẻ và bảng dùng chung dữ liệu; sau hành động cập nhật state từ câu trả lời, không gọi lại danh sách |
+| Upload sai không bị chặn | Kiểm tra loại, dung lượng, số file ở client trước khi gửi, theo 08-jobs.md |
+| Hứa giữ lịch trước khi cọc | Câu "Lịch chỉ được giữ sau khi cọc thành công." cạnh nút cọc |

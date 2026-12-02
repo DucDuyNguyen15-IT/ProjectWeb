@@ -203,3 +203,48 @@ Xong khi: đủ 6 file, mọi endpoint 05–10 có field, giới hạn, lỗi v�
 FAIL vì mock chưa có handler, đó là việc của prompt sau); `git diff -- docs/api/README.md
 docs/api/0[1-4]* mock` trống.
 ````
+
+## Prompt 4 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.5) · 02/12/2026
+
+Mock cho contract 05–10 (bước 3b). Gửi sau khi đã commit đủ 6 file contract. Dự yêu cầu thêm: "cứ làm rồi commit lên cho tôi" (assistant làm liền, commit bằng tên Dự, không dừng giữa chừng).
+
+````
+Bối cảnh: PA#3 GradStudio. Contract 05–10 đã commit trong docs/api/ (05-bookings, 06-payments,
+07-reminders, 08-jobs, 09-gallery, 10-admin). Mock của Duy đã chạy cho README + 01–04: lõi trong
+mock/server.mjs + mock/lib/core.mjs (router, gửi JSON, dạng lỗi, token, MOCK_MODE, log), handler
+mỗi resource một file trong mock/routes/, kiểm tra trùng lịch dùng chung trong
+mock/lib/schedule.mjs. Luật ở CLAUDE.md, mục "Contract và mock".
+
+Việc cần làm: thêm handler để mock trả lời ĐÚNG như contract 05–10.
+1. Mỗi resource một file mới: mock/routes/bookings.mjs, payments.mjs, reminders.mjs, jobs.mjs,
+   gallery.mjs, admin.mjs. Dữ liệu khởi đầu thêm vào mock/data/ (file mới hoặc bổ sung) đúng như
+   mục "Dữ liệu khởi đầu của mock" trong từng contract. Chỉ giữ thay đổi trong bộ nhớ.
+2. Trong mock/server.mjs và mock/lib/ chỉ được ĐĂNG KÝ route mới và export thêm hàm cần dùng
+   chung. Không đổi hành vi của 01–04, không đổi cách xử lý MOCK_MODE, token, log, dạng lỗi.
+3. PATCH /api/bookings/:id gọi lại hàm kiểm tra trùng trong mock/lib/schedule.mjs, không viết
+   lại. Booking "Đã đặt lịch" mới giữ chỗ (04-schedule.md); cọc thành công → GS-1024 giữ chỗ.
+4. Tạo booking, thanh toán, chọn ảnh, nhận ảnh phải cập nhật trạng thái liên quan (hội thoại,
+   booking, payment, nhắc lịch) đúng như contract mô tả, để front-end đọc lại thấy.
+5. Upload preview: đọc multipart/form-data bằng code tay (không package), kiểm tra loại file và
+   dung lượng đúng giới hạn của 08-jobs.md, trả 400 theo field khi sai. Nội dung file có thể bỏ
+   qua; ảnh preview trả về là SVG minh họa qua /api/files/… (không ảnh người thật).
+6. Chế độ empty đã làm ở chỗ chung: kiểm tra list mới (cả list lồng trong object) cũng thành [].
+
+Ràng buộc:
+- Chỉ module có sẵn của Node. Không package.json, không npm install.
+- KHÔNG sửa docs/api/. Nếu contract và mock không khớp được (ví dụ mâu thuẫn, thiếu field, thứ tự
+  ví dụ sai) thì DỪNG và báo cho tôi kèm dòng contract liên quan, không tự đổi contract cho khớp
+  với code, không trả câu trả lời viết cứng riêng cho checker.
+- Không làm hỏng ví dụ của README và 01–04.
+
+Xong khi:
+- Khởi động lại mock rồi `node tools/contract-check.mjs`: mọi ví dụ của README và 01–10 PASS,
+  không còn "no example". Báo số PASS/FAIL và mọi giá trị khác biệt mà tool liệt kê.
+- Thử bằng curl trên mock vừa khởi động: thanh toán thất bại → GS-1024 vẫn "Chờ cọc 30%"; thành
+  công → "Đã đặt lịch"; GS-1023 mở thẳng gallery được; upload sai loại/quá lớn → 400.
+- MOCK_MODE=slow / error / empty đúng với các endpoint mới (error: 500, login vẫn 200; empty:
+  bookings, jobs, reminders, photos, admins là []; GET /api/bookings/GS-1023 vẫn trả object).
+  Restart xong token cũ vẫn dùng được.
+- Log mỗi request một dòng METHOD path status.
+- `git diff -- docs/api` trống.
+````

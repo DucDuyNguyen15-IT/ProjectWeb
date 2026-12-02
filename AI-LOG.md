@@ -491,7 +491,7 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 ## 13. Soát bài trước khi nộp: chạy tay G1–G11 bằng Chrome — 02/12/2026
 - Người làm: Nguyễn Thành Dự
 - Tool: Claude Code (Claude Opus 5.5) + extension Claude in Chrome
-- Request: Prompt 10–12 trong brief.md.
+- Request: Prompt 10–13 trong brief.md.
 - Kết quả: commit 1585ef0 (màn đăng nhập), 3b29bd5 (Routes dùng id có sẵn trong mock),
   c9aaca0, 77a07f0, 1bfede1, 9f7c736 (4 lỗi bên dưới), 06e4f19 (W3C 18 route),
   4f05bb6 (FRONTEND.md mục 7), SELF_ASSESSMENT_REPORT.md cho PA#3.

@@ -358,3 +358,11 @@ Tự chạy tay từng luồng bằng chrome nhé ,rồi lần lượt làm các
 ```
 tôi mở chrome rồi đó bạn
 ```
+
+## Prompt 13 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.5) · 02/12/2026
+
+Đồng ý SELF_ASSESSMENT, brief và AI-LOG assistant soạn, đẩy lên PR cho Duy soát. Nguyên văn:
+
+```
+oke , PR lên đi để Duy xem
+```

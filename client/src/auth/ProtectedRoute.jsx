@@ -5,11 +5,12 @@ import { SimplePage } from '../components/layout.jsx'
 import { ButtonLink } from '../components/ui.jsx'
 
 // Chưa đăng nhập → /dang-nhap, nhớ trang đang mở (pathname + search) trong state.from.
-// Sai vai trò → màn "Không có quyền", không tự chuyển đi.
+// Vừa tự đăng xuất → về /. Sai vai trò → màn "Không có quyền", không tự chuyển đi.
 export function ProtectedRoute({ roles, children }) {
-  const { user } = useAuth()
+  const { user, signedOut } = useAuth()
   const location = useLocation()
 
+  if (!user && signedOut) return <Navigate to="/" replace />
   if (!user) return <Navigate to="/dang-nhap" replace state={{ from: location }} />
 
   if (!roles.includes(user.role)) {

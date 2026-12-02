@@ -13,13 +13,17 @@ export function AuthProvider({ children }) {
   const [status, setStatus] = useState(() => (localStorage.getItem(TOKEN_KEY) ? 'checking' : 'ready'))
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
+  // true khi người dùng tự bấm Đăng xuất: route bảo vệ đưa về / thay vì /dang-nhap kèm trang cũ,
+  // nếu không lần đăng nhập sau (vai trò khác) sẽ bị đưa về trang của người trước.
+  const [signedOut, setSignedOut] = useState(false)
 
-  const logout = useCallback(() => {
+  const logout = useCallback(({ expired = false } = {}) => {
     localStorage.removeItem(TOKEN_KEY)
     setToken(null)
     setUser(null)
     setError(null)
     setStatus('ready')
+    setSignedOut(!expired)
   }, [])
 
   // Mở app có sẵn token: hỏi /me đúng một lần (AbortController hủy lần chạy thừa của StrictMode).
@@ -34,7 +38,7 @@ export function AuthProvider({ children }) {
       })
       .catch((e) => {
         if (e.name === 'AbortError') return
-        if (e.status === 401) logout()
+        if (e.status === 401) logout({ expired: true })
         else {
           setError(e)
           setStatus('error')
@@ -50,14 +54,15 @@ export function AuthProvider({ children }) {
     setUser(data.user)
     setError(null)
     setStatus('ready')
+    setSignedOut(false)
     return data.user
   }, [])
 
   const retry = useCallback(() => setAttempt((n) => n + 1), [])
 
   const value = useMemo(
-    () => ({ user, token, status, error, login, logout, retry }),
-    [user, token, status, error, login, logout, retry],
+    () => ({ user, token, status, error, signedOut, login, logout, retry }),
+    [user, token, status, error, signedOut, login, logout, retry],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
@@ -76,7 +81,7 @@ export function useRequest() {
       try {
         return await apiFetch(path, { ...options, token })
       } catch (e) {
-        if (e.status === 401 && token) logout()
+        if (e.status === 401 && token) logout({ expired: true })
         throw e
       }
     },

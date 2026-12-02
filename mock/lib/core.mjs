@@ -34,7 +34,7 @@ export function requireRole(user, roles, message) {
 export const publicUser = (u) => ({ id: u.id, name: u.name, role: u.role });
 
 // Dữ liệu đọc từ mock/data/*.json mỗi lần khởi động; mọi thay đổi chỉ nằm trong bộ nhớ.
-function load(name, fallback) {
+export function load(name, fallback) {
   const f = path.join(DATA_DIR, `${name}.json`);
   return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : fallback;
 }

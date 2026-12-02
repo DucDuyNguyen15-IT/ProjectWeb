@@ -1,0 +1,30 @@
+[
+  {
+    "id": "GS-1022", "status": "Chờ cọc 30%",
+    "customer": { "id": "u-giabao", "name": "Hồ Gia Bảo · Lớp 12A3 — đại diện lớp" },
+    "conversationId": "c-giabao", "proposalId": null,
+    "service": { "id": "svc-ky-yeu", "name": "Kỷ yếu lớp" },
+    "package": { "id": "pkg-ky-yeu-lop", "name": "Gói Kỷ yếu lớp", "durationMinutes": 180, "editedPhotos": 5 },
+    "shootType": "Kỷ yếu lớp 12A3", "quantity": 35, "date": "2026-10-31",
+    "makeup": null,
+    "shoot": { "start": "08:00", "end": "11:00", "staffId": "u-ha", "staffName": "Hà", "roomId": "room-a", "roomName": "Phòng A" },
+    "extras": [{ "id": "ex-costume", "name": "Thuê trang phục" }],
+    "price": 12250000, "deposit": 3675000, "remaining": 8575000, "paidAmount": 0,
+    "finalLink": null, "note": null, "cancelReason": null, "createdAt": "2026-10-19T20:30:00+07:00",
+    "selectedPhotoIds": []
+  },
+  {
+    "id": "GS-1023", "status": "Đã đặt lịch",
+    "customer": { "id": "u-linh", "name": "Linh" },
+    "conversationId": null, "proposalId": null,
+    "service": { "id": "svc-tot-nghiep", "name": "Tốt nghiệp" },
+    "package": { "id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30 },
+    "shootType": "Tốt nghiệp ngoại cảnh", "quantity": 1, "date": "2026-10-10",
+    "makeup": null,
+    "shoot": { "start": "08:00", "end": "10:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-a", "roomName": "Phòng A" },
+    "extras": [],
+    "price": 1800000, "deposit": 540000, "remaining": 1260000, "paidAmount": 540000,
+    "finalLink": null, "note": null, "cancelReason": null, "createdAt": "2026-09-28T10:00:00+07:00",
+    "selectedPhotoIds": []
+  }
+]

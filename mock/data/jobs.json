@@ -1,0 +1,4 @@
+[
+  { "id": "job-1", "bookingId": "GS-1023", "staffId": "u-tuan", "task": "photo", "title": "Chụp Tốt nghiệp ngoại cảnh cho Linh", "date": "2026-10-10", "start": "08:00", "end": "10:00", "place": "Phòng A", "status": "Đã xong", "updatedAt": "2026-10-10T10:05:00+07:00" },
+  { "id": "job-2", "bookingId": "GS-1023", "staffId": "u-tuan", "task": "edit", "title": "Chỉnh ảnh khách chọn cho Linh (tối đa 30 ảnh)", "date": "2026-10-28", "start": null, "end": null, "place": "Phòng hậu kỳ", "status": "Chưa bắt đầu", "updatedAt": "2026-10-10T10:05:00+07:00" }
+]

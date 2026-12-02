@@ -1,0 +1,3 @@
+[
+  { "id": "rem-1", "bookingId": "GS-1023", "milestone": { "label": "Chụp với Tuấn", "date": "2026-10-10", "start": "08:00" }, "sendAt": "2026-10-09T08:00:00+07:00", "channels": ["email", "account"], "emailStatus": "Đã gửi", "text": "Nhắc lịch GS-1023: thứ Bảy 10/10/2026, chụp với Tuấn ở Phòng A lúc 08:00." }
+]

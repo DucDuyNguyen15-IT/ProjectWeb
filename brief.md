@@ -251,64 +251,45 @@ Xong khi:
 
 ## Prompt 5 — Nguyễn Đức Duy · Claude Code (Claude Opus 5.5) · 02/12/2026
 
-Làm nốt bước 4 theo Prompt 2, sau khi Dự báo PR #2 (contract + mock 05–10) đã xong và đang chờ phần dùng chung. Duy gửi yêu cầu ngắn ("merge xong rồi, làm cả a và b", sau đó "chia ra sub agent làm song song", "push luôn"). Dưới đây là prompt viết lại đầy đủ, không phải nguyên văn.
+Làm nốt bước 4 (theo Prompt 2). Bốn tin gửi lần lượt trong một phiên; tin đầu có dán tin nhắn của Dự.
 
 ````
-Bối cảnh: PA#3 GradStudio. Duy đã merge PR #2 của Dự (contract 05–10 + mock). Bước 4 (phần
-dùng chung cho front-end) đang làm dở: đã có client/src/api/client.js, auth/AuthContext.jsx,
-auth/roles.js nhưng chưa commit. Dự chờ bước 4 được push để làm G7–G11, hạn nhóm 20:00 hôm nay.
+Dự đã xong nhưng phần này và nhắn với mình như sau giờ mình làm gì tiếp theo
+Duy ơi, phần 2b + 3b của mình xong rồi, PR #2: contract 05–10 + mock, contract-check 128/128 PASS. Duy xem rồi merge giúp nhé. Mình đang chờ bước 4 (api client, useAuth, ProtectedRoute, hook tải dữ liệu) để làm G7–G11. Duy push sớm giúp mình, vì hạn nhóm là 20:00 hôm nay. Mục "Cho Duy" trong PR có ghi route thanh toán thử và cách đổi giờ ở G10.
+````
 
-Việc cần làm:
-(a) git pull, khởi động lại mock, chạy node tools/contract-check.mjs để xác nhận 128/128 PASS
-    trên máy Duy. Cho biết Dự đã ghi AI-LOG cho phần của mình chưa.
-(b) Commit riêng 3 file đang có, rồi làm nốt mọi mục còn thiếu của Prompt 2: ProtectedRoute
-    (nhớ trang đang mở, màn "Không có quyền"), hook useApi + LoadingState / ErrorState (Thử lại)
-    / EmptyState, prop error cho Field.jsx (aria-describedby, aria-invalid) + useFormErrors,
-    màn /dang-nhap (G2), /tai-khoan, trang 404, header đọc useAuth() thay DemoNav, gắn
-    AuthProvider và route trong App.jsx.
-    Chia việc độc lập cho sub agent chạy song song cho nhanh (trang đăng nhập; ProtectedRoute
-    + trang tài khoản + 404). Sub agent chỉ viết file của mình; assistant tự nối App.jsx, đọc
-    lại code của sub agent, build và commit.
+````
+làm cả a và b luôn mình merge xong rồi Dự có ghi AI LOG chưa
+````
 
-Ràng buộc: như Prompt 2 và CLAUDE.md. Không sửa docs/api/, mock/. Không thêm dependency.
+````
+chia ra sub agent làm việc song song để nhanh hơn đi
+````
 
-Xong khi: npm run build không lỗi; chạy thử bản preview: route bảo vệ chuyển sang đăng nhập,
-404 cho đường dẫn lạ, đăng nhập 200 / 401 / 400 qua proxy; git diff -- docs/api mock trống;
-commit rồi push lên main để Dự dùng được.
+````
+push luôn đi rồi soạn AI-LOG mục 9
 ````
 
 ## Prompt 6 — Nguyễn Đức Duy · Claude Code (Claude Opus 5.5) · 02/12/2026
 
-Bước 5 (G1–G6). Duy gửi yêu cầu ngắn ("giờ cần làm gì cho xong PA3, bạn làm nốt đi"). Dưới đây là prompt viết lại đầy đủ; kèm tóm tắt 3 prompt assistant giao cho sub agent.
+Bước 5 (G1–G6). Assistant tự chia cho 3 sub agent (G1; G3/G6 phía khách; G4–G6 phía admin), xem AI-LOG mục 10.
 
 ````
-Bối cảnh: PA#3 GradStudio. Bước 4 đã push (api client, useAuth, ProtectedRoute, useApi,
-3 trạng thái dữ liệu, lỗi form, G2). Phần của Duy còn bước 5: G1, G3–G6. Màn PA#2 (/,
-/hoi-thoai) vẫn đọc dữ liệu viết cứng trong client/src/data/.
+giờ mình cần làm gì cho xong pa 3 nữa bạn làm nốt đi
+````
 
-Việc cần làm:
-1. Chốt route để không đụng phần của Dự: / (G1), /tu-van (G3, G6 phía khách, chỉ customer),
-   /admin/hoi-thoai và /admin/hoi-thoai/:id (G4, G5, G6 phía admin, chỉ admin).
-2. Giao 3 sub agent chạy song song, mỗi agent chỉ viết file màn hình của mình, không commit,
-   không build, thiếu endpoint/field thì dừng và báo:
-   - G1: trang chủ đọc GET /api/services, /api/extras, /api/samples, /api/reviews (02); mỗi
-     khối đủ 3 trạng thái; bỏ khung chat PA#2, thay bằng nút theo vai trò (khách vãng lai →
-     /dang-nhap, khách hàng → /tu-van).
-   - G3/G6 khách: GET /api/conversations → hội thoại của mình; thread; gửi tin; form yêu cầu
-     đặt lịch đúng field và giới hạn của 03; đồng ý / từ chối đề xuất; màn cập nhật theo câu
-     trả lời của API; không nói "giữ lịch" trước khi cọc.
-   - G4/G5/G6 admin: danh sách có lọc trạng thái; trả lời; form đề xuất với nhân viên/phòng từ
-     GET /api/resources, lịch bận trong ngày, "Kiểm tra trùng" qua POST /api/schedule/check
-     báo trùng bằng chữ; gửi đề xuất (409 khi trùng); "Tạo booking" (POST /api/bookings) khóa
-     tới khi khách đồng ý, có lý do trên màn.
-3. Assistant nối route và ROLE_LINKS, xóa màn PA#2 /hoi-thoai và data/ không còn dùng, build.
-4. Chạy thử bản build trong trình duyệt headless trên mock vừa khởi động: đi hết câu chuyện
-   của Linh (yêu cầu 09:00 → trùng Mai → đề xuất 13:00/14:00 Tuấn Phòng B → khách đồng ý →
-   GS-1024 Chờ cọc 30%, 1.800.000đ / 540.000đ / 1.260.000đ); 360/768/1280 không cuộn ngang,
-   một h1, tap target ≥ 44px; MOCK_MODE error/empty/slow; không có request lặp. Lỗi tìm được
-   thì sửa tận gốc.
-5. Commit theo từng bước, push, điền Routes và quyết định PO của G1–G6 trong FRONTEND.md.
+## Prompt 7 — Nguyễn Đức Duy · Claude Code (Claude Opus 5.5) · 02/12/2026
 
-Ràng buộc: CLAUDE.md. Không sửa docs/api/, mock/. Không thêm dependency. Không đụng
-/lich-chup và phần G7–G11 của Dự.
+Ghi brief.md và AI-LOG mục 9, 10.
+
+````
+ok ghi brief.md và AI-LOG mục 9, 10 luôn đi bạn cứ ghi prompt tương tự không cần nguyên văn đâu
+````
+
+````
+cứ để vậy không sửa gì hết cứ để là nguyên văn cho mình
+````
+
+````
+ok thay bằng câu nguyên văn của mình đi và giờ mình cần làm gì nữa không nếu không thì báo Dự nhé
 ````

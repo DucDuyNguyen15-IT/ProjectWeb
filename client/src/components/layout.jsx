@@ -91,7 +91,7 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-col gap-2 text-sand">
           <p className="font-semibold text-cream">Về trang này</p>
-          <p>Ảnh minh họa từ Unsplash.</p>
+          <p>Ảnh là hình minh họa, không dùng ảnh người thật.</p>
           <p>Đồ án CSC13008 · Nhóm 24120184 – 24120294.</p>
         </div>
       </div>

@@ -19,9 +19,16 @@ export const ROLE_LINKS = {
   customer: [
     { to: '/', label: 'Dịch vụ', end: true },
     { to: '/tu-van', label: 'Chat với studio' },
+    { to: '/lich-chup', label: 'Lịch chụp' },
     { to: '/tai-khoan', label: 'Tài khoản' },
   ],
-  admin: [{ to: '/admin/hoi-thoai', label: 'Hội thoại' }],
-  staff: [],
-  superadmin: [],
+  admin: [
+    { to: '/admin/hoi-thoai', label: 'Hội thoại' },
+    { to: '/admin/booking', label: 'Booking' },
+  ],
+  staff: [{ to: '/nhan-vien/viec', label: 'Việc của tôi' }],
+  superadmin: [
+    { to: '/superadmin/admin', label: 'Tài khoản admin' },
+    { to: '/superadmin/cai-dat', label: 'Cài đặt' },
+  ],
 }

@@ -33,14 +33,25 @@ Mọi route dạng `/#/…` (HashRouter). Route bảo vệ: chưa đăng nhập 
 
 | Route | Vai trò | Bước | Màn hình | Endpoint |
 |---|---|---|---|---|
-| `/` | mọi người | G1 | Trang chủ: gói chụp, dịch vụ thêm, ảnh mẫu, đánh giá; nút chat theo vai trò | `GET /api/services`, `/api/extras`, `/api/samples`, `/api/reviews` |
-| `/dang-nhap` | khách vãng lai | G2 | Đăng nhập; đã đăng nhập thì chuyển về trang đang mở hoặc trang chủ của vai trò | `POST /api/auth/login` |
-| `/tai-khoan` | customer | G2 | Trang chủ của khách | (user từ `GET /api/auth/me`) |
-| `/tu-van` | customer | G3, G6 | Chat với studio, gửi yêu cầu đặt lịch, đồng ý / từ chối đề xuất | `GET /api/conversations(/:id)`, `POST …/messages`, `POST …/requests`, `POST …/proposals/:proposalId/answer`, `GET /api/services`, `/api/extras` |
-| `/admin/hoi-thoai` | admin | G4 | Danh sách hội thoại, lọc theo trạng thái (`?trang-thai=`) | `GET /api/conversations?status=` |
-| `/admin/hoi-thoai/:id` | admin | G4, G5, G6 | Trả lời khách; kiểm tra trùng + đề xuất lịch; tạo booking sau khi khách đồng ý | `GET /api/conversations/:id`, `POST …/messages`, `GET /api/resources`, `GET /api/schedule?date=`, `POST /api/schedule/check`, `POST …/proposals`, `POST /api/bookings` |
-| _(G7–G11: Dự điền)_ | | | | |
-| `*` | mọi người | | Trang 404 | |
+| `/#/` | mọi người | G1 | Trang chủ: gói chụp, dịch vụ thêm, ảnh mẫu, đánh giá; nút chat theo vai trò | `GET /api/services`, `/api/extras`, `/api/samples`, `/api/reviews` |
+| `/#/dang-nhap` | khách vãng lai | G2 | Đăng nhập; đã đăng nhập thì chuyển về trang đang mở hoặc trang chủ của vai trò | `POST /api/auth/login` |
+| `/#/tai-khoan` | customer | G2 | Trang chủ của khách | (user từ `GET /api/auth/me`) |
+| `/#/tu-van` | customer | G3, G6 | Chat với studio, gửi yêu cầu đặt lịch, đồng ý / từ chối đề xuất | `GET /api/conversations(/:id)`, `POST …/messages`, `POST …/requests`, `POST …/proposals/:proposalId/answer`, `GET /api/services`, `/api/extras` |
+| `/#/admin/hoi-thoai` | admin | G4 | Danh sách hội thoại, lọc theo trạng thái (`?trang-thai=`) | `GET /api/conversations?status=` |
+| `/#/admin/hoi-thoai/c-linh` (mẫu `/#/admin/hoi-thoai/:id`) | admin | G4, G5, G6 | Trả lời khách; kiểm tra trùng + đề xuất lịch; tạo booking sau khi khách đồng ý | `GET /api/conversations/:id`, `POST …/messages`, `GET /api/resources`, `GET /api/schedule?date=`, `POST /api/schedule/check`, `POST …/proposals`, `POST /api/bookings` |
+| `/#/lich-chup` | customer | G7 | Lịch chụp của tôi: các booking, trạng thái, giá và đã trả | `GET /api/bookings` |
+| `/#/lich-chup/GS-1023` (mẫu `/#/lich-chup/:id`) | customer | G7, G9 | Chi tiết booking: ngày giờ, giá / cọc 30% / còn lại 70%; nút thanh toán cọc hoặc phần còn lại; link chọn ảnh khi Đã đặt lịch | `GET /api/bookings/:id`, `POST /api/bookings/:id/payments` |
+| `/#/thanh-toan-thu/pay-1` (mẫu `/#/thanh-toan-thu/:paymentId`; `pay-1` chỉ có sau khi bấm thanh toán) | customer | after G7 | Cổng thanh toán **thử** (ghi rõ, không trừ tiền thật): nút thành công / thất bại, rồi quay về `returnUrl`. Mở khi chưa có giao dịch → câu hướng dẫn + link Lịch chụp | `GET /api/payments/:id`, `POST /api/payments/:id/simulate` |
+| `/#/thanh-toan/ket-qua?paymentId=pay-1` (có sau khi thanh toán) | customer | after G7 | Kết quả thanh toán; thất bại thì có nút Thanh toán lại. Thiếu / sai `paymentId` → câu hướng dẫn | `GET /api/payments/:id`, `POST /api/bookings/:id/payments` |
+| `/#/tai-khoan` (mục Nhắc lịch) | customer | G7 | Nhắc lịch: mốc, giờ gửi, kênh, trạng thái e-mail, nội dung | `GET /api/reminders` |
+| `/#/nhan-vien/viec` | staff | G8 | Việc của tôi: khi nào, ở đâu, làm gì; đổi trạng thái việc | `GET /api/jobs`, `PATCH /api/jobs/:id` |
+| `/#/nhan-vien/booking/GS-1023` (mẫu `/#/nhan-vien/booking/:id`) | staff | G8 | Ảnh preview của booking được giao; tải ảnh (chặn sai loại, > 5 MB, > 20 file trước khi gửi) | `GET /api/bookings/:id`, `GET /api/bookings/:id/gallery`, `POST /api/bookings/:id/previews` |
+| `/#/lich-chup/GS-1023/anh` (mẫu `/#/lich-chup/:id/anh`) | customer | G9 | Chọn ảnh (tối đa `maxSelect`, đếm "Đã chọn x/30"), trả 70%, Nhận ảnh (khóa kèm lý do tới khi có link file và trả đủ) | `GET /api/bookings/:id`, `GET /api/bookings/:id/gallery`, `PUT /api/bookings/:id/selection`, `POST /api/bookings/:id/payments`, `POST /api/bookings/:id/receive` |
+| `/#/admin/booking` | admin | G10 | Mọi booking kèm trạng thái thanh toán, lọc theo trạng thái (`?trang-thai=`); thẻ ở 360/768, bảng ở 1280 | `GET /api/bookings?status=` |
+| `/#/admin/booking/GS-1022` (mẫu `/#/admin/booking/:id`) | admin | G10 | Đổi ngày giờ (kiểm tra trùng có `excludeBookingId`, giờ gợi ý), link file ảnh, hủy (bắt buộc lý do) | `GET /api/bookings/:id`, `GET /api/resources`, `GET /api/schedule?date=`, `POST /api/schedule/check`, `PATCH /api/bookings/:id`, `PUT …/final-link`, `POST …/cancel` |
+| `/#/superadmin/admin` | superadmin | G11 | Danh sách và tạo tài khoản admin | `GET /api/admins`, `POST /api/admins` |
+| `/#/superadmin/cai-dat` | superadmin | G11 | Giờ mở cửa, số giờ gửi nhắc lịch trước buổi chụp | `GET /api/settings`, `PUT /api/settings` |
+| `/#/khong-co-trang-nay` (mọi đường dẫn lạ) | mọi người | | Trang 404 | |
 
 Mở app có sẵn token thì gọi `GET /api/auth/me` một lần trước khi hiện route (đang tải; lỗi → Thử lại).
 
@@ -51,6 +62,10 @@ Mở app có sẵn token thì gọi `GET /api/auth/me` một lần trước khi 
 - Điều kiện "ngày từ hôm nay trở đi" chỉ kiểm tra ở server, vì "hôm nay" của mock cố định là 21/10/2026.
 - Admin không tự nhận tin khi khách trả lời đề xuất: có nút "Xem khách đã trả lời chưa" để tải lại (PA#3 không có realtime).
 - Đề xuất không giữ lịch; mọi câu chữ nói lịch chỉ được giữ khi đặt cọc 30% thành công.
+- Thanh toán (G7, G9): app chuyển sang `redirectUrl` của API và cổng thử quay về `returnUrl` (`/#/thanh-toan/ket-qua?paymentId=…`), giống cổng thật; PA#4 chỉ đổi đích. Thất bại thì có nút Thanh toán lại (tạo giao dịch mới).
+- Hủy booking (G10) bắt buộc nhập lý do thay cho hộp xác nhận; form hủy tách riêng, đặt cuối trang.
+- Nút *Nhận ảnh* (G9) bị khóa tới khi studio gửi link file và khách đã trả đủ; lý do hiện ngay dưới nút.
+- Chọn quá số ảnh của gói: checkbox vẫn bấm được, lỗi hiện ngay dưới bộ đếm, không gửi request.
 
 ## 6. Libraries
 
@@ -60,4 +75,10 @@ Mở app có sẵn token thì gọi `GET /api/auth/me` một lần trước khi 
 
 ## 7. Not done
 
-_(điền trước khi nộp)_
+Kiểm tra ngày 02/12/2026 trên bản build (`npx vite preview`) với mock vừa khởi động: đi hết G1–G11 bằng link và nút của app với 5 tài khoản demo; mở thẳng 18 route ở 360 / 768 / 1280; chạy mock ở `slow`, `error`, `empty`; W3C 0 lỗi (`checks/`); `contract-check` 128/128. Mọi bước G1–G11 đều chạy. Những phần còn thiếu hoặc làm đơn giản hơn bản thật:
+
+- **Giờ mở cửa (G11) chỉ được lưu.** Kiểm tra trùng lịch vẫn dùng 08:00–20:00. Màn Cài đặt ghi rõ điều này.
+- **Không có realtime.** Admin không tự nhận tin khi khách trả lời đề xuất, phải bấm "Xem khách đã trả lời chưa" (mục 5).
+- **Ảnh là hình minh họa SVG do mock trả về** (`/api/files/…`, mô tả trong `docs/api/README.md` phần quy ước). Đường dẫn ảnh không có dòng riêng trong bảng endpoint. Ảnh preview nhân viên tải lên được mock ghi nhận theo tên file, nội dung file bị bỏ qua (rubric cho phép).
+- **E-mail nhắc lịch chưa gửi thật.** Trạng thái e-mail (`Chờ gửi`, `Đã gửi`) do API trả về; e-mail thật gửi ở PA#4.
+- **Thanh toán đi qua cổng thử của mock** (`/#/thanh-toan-thu/:paymentId`). Cổng sandbox thật thay vào ở PA#4.

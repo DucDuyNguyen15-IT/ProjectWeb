@@ -1,5 +1,4 @@
 W3C Nu HTML Checker — https://validator.w3.org/nu/ (Text input / POST, out=json)
-Trang: /#/ (outerHTML của <html> sau khi React render, thêm <!DOCTYPE html>)
-Thời điểm: 2026-11-09T04:32:53.824Z
+Trang: #/ (outerHTML của <html> sau khi React render ở 1280px, thêm <!DOCTYPE html>; chưa đăng nhập, mock vừa khởi động, bản build client/dist qua vite preview)
+Thời điểm: 2026-12-02T08:36:08.017Z
 Kết quả: 0 lỗi, 0 cảnh báo/thông tin
-

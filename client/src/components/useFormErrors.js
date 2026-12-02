@@ -20,6 +20,8 @@ export function useFormErrors(values, validate) {
     setSubmitting(true)
     try {
       await send()
+      // Gửi xong thì form về trạng thái chưa gửi: màn có thể xóa trắng ô nhập mà không hiện lỗi "Nhập …".
+      setTried(false)
       return true
     } catch (e) {
       const byField = e.status === 400 && e.fields

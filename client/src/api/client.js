@@ -15,11 +15,13 @@ export async function apiFetch(path, { method = 'GET', body, token, signal } = {
   if (!path.startsWith('/api/')) throw new Error(`apiFetch chỉ nhận đường dẫn /api/...: ${path}`)
   const headers = { Accept: 'application/json' }
   if (token) headers.Authorization = `Bearer ${token}`
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  // FormData (upload ảnh preview, 08-jobs.md): để trình duyệt tự đặt multipart/form-data kèm boundary.
+  const isForm = body instanceof FormData
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
 
   let res
   try {
-    res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal })
+    res = await fetch(path, { method, headers, body: body === undefined || isForm ? body : JSON.stringify(body), signal })
   } catch (e) {
     if (e.name === 'AbortError') throw e
     throw new ApiError(0, 'NETWORK', 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.')

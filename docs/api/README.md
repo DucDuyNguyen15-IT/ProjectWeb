@@ -65,7 +65,7 @@ Mọi lỗi của mọi endpoint có cùng một dạng:
   - Booking: `"Chờ cọc 30%"`, `"Đã đặt lịch"`, `"Hoàn thành"`, `"Đã hủy"`
   - Thanh toán: `"Chờ thanh toán"`, `"Thành công"`, `"Thất bại"`
 - **Danh sách:** trả về trong một object, có khóa đặt theo tên số nhiều: `{"bookings": [...]}`, không trả mảng trần. Khi `MOCK_MODE=empty`, mọi list (kể cả list nằm trong object) là `[]`, còn một object đơn lẻ vẫn được trả về.
-- **Ảnh:** URL tương đối do server phục vụ (`/api/files/…`), không dùng ảnh người thật.
+- **Ảnh:** URL tương đối do server phục vụ (`/api/files/…`, xem [11-files.md](11-files.md)), không dùng ảnh người thật.
 
 ## Thanh toán thử (G7, G9)
 
@@ -116,6 +116,8 @@ Các file 05–10 do người phụ trách (xem `docs/PHAN-CONG.md`) viết chi 
 | `POST` | `/api/admins` | superadmin | G11 | [10-admin.md](10-admin.md) |
 | `GET` | `/api/settings` | superadmin | G11 | [10-admin.md](10-admin.md) |
 | `PUT` | `/api/settings` | superadmin | G11 | [10-admin.md](10-admin.md) |
+| `GET` | `/api/files/samples/:file` | public | G1 | [11-files.md](11-files.md) |
+| `GET` | `/api/files/previews/:file` | public | G8, G9 | [11-files.md](11-files.md) |
 
 Mọi endpoint trong bảng phải có ít nhất một ví dụ trong file của nó. `contract-check` báo FAIL nếu một dòng trong bảng không có ví dụ nào gọi tới, hoặc nếu một ví dụ gọi tới endpoint không có trong bảng.
 
@@ -132,3 +134,4 @@ Khi vừa khởi động, mock có đúng trạng thái đầu câu chuyện:
 ## Changes
 
 - 26/11/2026 — Tạo file: base path, xác thực, dạng lỗi, mã trạng thái, quy ước, luồng thanh toán thử, bảng endpoint. Chưa có front-end nào gọi tới.
+- 02/12/2026 — Thêm 2 dòng `GET /api/files/samples/:file` và `GET /api/files/previews/:file` vào bảng endpoint, kèm file [11-files.md](11-files.md). Mock và front-end đã dùng hai đường dẫn này từ trước nhưng bảng chưa có, nên log request của mock có dòng không nằm trong bảng. Không đổi hành vi.

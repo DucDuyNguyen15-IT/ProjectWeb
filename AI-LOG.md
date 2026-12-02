@@ -521,3 +521,25 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
   vùng bấm ≥ 44px; slow/error/empty trên 15 màn dữ liệu, Thử lại sau khi về normal tải được không
   reload, mỗi thứ một request; W3C 18/18 0 lỗi 0 cảnh báo; contract-check 128/128;
   git diff main -- docs/api mock rỗng.
+
+## 14. Chấm lại lần cuối sau khi merge và đóng gói — 02/12/2026
+- Người làm: Nguyễn Đức Duy
+- Tool: Claude Code (Claude Opus 5.5)
+- Request: Prompt 14 trong brief.md. Sau khi merge pa3-g7-g11 vào main: chấm lại toàn bộ
+  theo rubric PA#3 trên bản build và mock vừa khởi động, sửa lỗi tìm được, cập nhật
+  SELF_ASSESSMENT_REPORT.md, gắn link bài trả lời của product owner vào FRONTEND.md mục 5, nén zip nộp bài.
+- Kết quả: commit 65b4d86 (link PO), 0c70c47 (contract 11-files), 1a23dfc (tự chấm 93).
+- Changed: FRONTEND.md mục 5 có link bài của product owner (gắn chung cho cả mục, chưa gắn
+  từng quyết định); docs/api/11-files.md + 2 dòng bảng endpoint README cho /api/files/…;
+  tự chấm 88 → 93 (mục 1–5).
+- Sai và đã sửa: log mock có GET /api/files/samples/… và /api/files/previews/…, không có
+  trong bảng endpoint (phát hiện khi đọc log mock của lần chạy script, so với bảng README) →
+  ghi vào contract trước, mock giữ nguyên, contract-check 132/132.
+- Rejected / không làm: khi được hỏi cách sửa việc commit G1–G6 và G7–G11 cùng một phút,
+  không sửa giờ commit (rebase đổi ngày là làm giả lịch sử, rubric cũng chấm như commit gộp),
+  giữ mục 9 là 3/5.
+- Đã kiểm tra: npm run build; script playwright-core + Chrome (thư mục tạm, không thêm
+  dependency): đăng nhập 5 tài khoản qua form, mọi route trong Routes mở thẳng + reload ở
+  360/768/1280, mock restart ở normal/slow/error/empty → không cuộn ngang, tap ≥ 44px, một h1,
+  đủ landmark, không request lặp, Thử lại ở error; grep luật CLAUDE.md; contract-check 132/132
+  trên mock vừa khởi động; git diff -- mock rỗng; giải nén thử zip: có .git và client/dist.

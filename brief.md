@@ -366,3 +366,11 @@ tôi mở chrome rồi đó bạn
 ```
 oke , PR lên đi để Duy xem
 ```
+
+## Prompt 14 — Nguyễn Đức Duy · Claude Code (Claude Opus 5.5) · 02/12/2026
+
+Sau khi merge pa3-g7-g11 vào main: chấm lại lần cuối, sửa lỗi tìm được, nén zip. Nguyên văn:
+
+```
+mình merge vào main rồi bạn chấm lại lần cuối rồi zip lại giúp mình có lỗi gì thì sửa đi để lên điểm
+```

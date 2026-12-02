@@ -293,3 +293,36 @@ cứ để vậy không sửa gì hết cứ để là nguyên văn cho mình
 ````
 ok thay bằng câu nguyên văn của mình đi và giờ mình cần làm gì nữa không nếu không thì báo Dự nhé
 ````
+
+## Prompt 8 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.5) · 02/12/2026
+
+Bố cục các màn G7–G11 trước khi code (chờ Duy push bước 4). Nguyên văn hai tin nhắn của Dự; tin thứ hai trả lời đề xuất của assistant "dùng ui-ux-pro-max phác bố cục G7–G11 theo token PA#2, viết vào docs/design/LAYOUT.md".
+
+```
+Cần design gì không, hãy cài cho tôi skill ui-ux-promax di
+```
+
+```
+có đó nha
+```
+
+## Prompt 9 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.5) · 02/12/2026
+
+Bước 5b (G7–G11) và bước 7. Dự dán tin nhắn của Duy rồi viết thêm một dòng; nguyên văn:
+
+````
+Dự ơi, mình đã merge PR #2 và push lên main: bước 4 (phần dùng chung) và G1–G6 xong rồi. Dự git pull --rebase rồi làm G7–G11 nhé.
+
+Màn đọc dữ liệu: const { data, error, loading, reload, setData } = useApi('/api/...'), rồi hiện LoadingState / ErrorState onRetry={reload} / EmptyState trong components/DataState.jsx.
+Hành động (POST/PATCH): dùng useRequest() trong auth/AuthContext.jsx, xong thì setData(câu trả lời API) hoặc reload().
+Form: useFormErrors(values, validate), thêm prop error cho TextField/SelectField. Lỗi 400 của API tự hiện đúng field theo id.
+Route: thêm vào App.jsx với <ProtectedRoute roles={['staff']}>…; thêm link vào ROLE_LINKS trong auth/roles.js. Trang chủ từng vai trò nằm trong ROLE_HOME: /nhan-vien/viec, /superadmin/admin.
+/lich-chup vẫn là màn PA#2, Dự thay bằng G7, rồi xóa data/lichChup.js và components/lich-chup/.
+Màn admin tạo booking xong thì hiện mã GS-1024; G10 của Dự có thể thêm link từ đó sang trang quản lý booking.
+FRONTEND.md mục Routes có dòng "G7–G11: Dự điền".
+Sau đó là bước 7 (W3C vào checks/, chạy 4 chế độ mock, contract-check). 3 file trong checks/ hiện vẫn là kết quả của PA#2. Hạn nhóm 20:00, xong thì báo mình để mình soát chéo và zip.
+
+ duy gửi cho mình nènè
+````
+
+Assistant làm theo bố cục ở `docs/design/LAYOUT.md` (mục PA#3, Prompt 8) và contract `docs/api/05`–`10`.

@@ -105,7 +105,7 @@ Các file 05–10 do người phụ trách (xem `docs/PHAN-CONG.md`) viết chi 
 | `POST` | `/api/bookings/:id/receive` | customer | G9 | [05-bookings.md](05-bookings.md) |
 | `POST` | `/api/bookings/:id/payments` | customer | G7, G9 | [06-payments.md](06-payments.md) |
 | `GET` | `/api/payments/:id` | customer | G7, G9 | [06-payments.md](06-payments.md) |
-| `POST` | `/api/payments/:id/simulate` | customer | G7, G9 | [06-payments.md](06-payments.md) |
+| `POST` | `/api/payments/vnpay-return` | customer | G7, G9 | [06-payments.md](06-payments.md) |
 | `GET` | `/api/reminders` | customer | G7 | [07-reminders.md](07-reminders.md) |
 | `GET` | `/api/jobs` | staff | G8 | [08-jobs.md](08-jobs.md) |
 | `PATCH` | `/api/jobs/:id` | staff | G8 | [08-jobs.md](08-jobs.md) |
@@ -135,3 +135,4 @@ Khi vừa khởi động, mock có đúng trạng thái đầu câu chuyện:
 
 - 26/11/2026 — Tạo file: base path, xác thực, dạng lỗi, mã trạng thái, quy ước, luồng thanh toán thử, bảng endpoint. Chưa có front-end nào gọi tới.
 - 02/12/2026 — Thêm 2 dòng `GET /api/files/samples/:file` và `GET /api/files/previews/:file` vào bảng endpoint, kèm file [11-files.md](11-files.md). Mock và front-end đã dùng hai đường dẫn này từ trước nhưng bảng chưa có, nên log request của mock có dòng không nằm trong bảng. Không đổi hành vi.
+- 10/12/2026 — Bảng endpoint: thay `POST /api/payments/:id/simulate` bằng `POST /api/payments/vnpay-return` (PA#4, thanh toán qua VNPay sandbox, xem `## Changes` của [06-payments.md](06-payments.md)). Mục *Thanh toán thử* ở trên chưa sửa: chờ người phụ trách README.

@@ -1,28 +1,43 @@
-# Payments — cọc 30%, phần còn lại 70%, cổng thanh toán thử
+# Payments — cọc 30%, phần còn lại 70%, cổng VNPay (sandbox)
 
-Bước G7 (cọc 30%) và G9 (trả 70% còn lại). Dạng lỗi chung và mã trạng thái: xem [README.md](README.md). Tên token trong ví dụ (`linh`, `thao`…): xem [01-auth.md](01-auth.md). Booking và các field tiền (`price`, `deposit`, `remaining`, `paidAmount`, `paymentStatus`): xem [05-bookings.md](05-bookings.md).
+Bước G7 (cọc 30%) và G9 (trả 70% còn lại). Dạng lỗi chung và mã trạng thái: xem [README.md](README.md). Tên token trong ví dụ (`linh`, `customer2`, `thao`…): xem [01-auth.md](01-auth.md). Booking và các field tiền (`price`, `deposit`, `remaining`, `paidAmount`, `paymentStatus`): xem [05-bookings.md](05-bookings.md).
 
-## Luồng thanh toán thử
+## Luồng thanh toán
 
-Đúng như mục *Thanh toán thử* của [README.md](README.md):
+1. Khách bấm *Thanh toán cọc 30%* (hoặc *Thanh toán phần còn lại*). Front-end gọi `POST /api/bookings/:id/payments` với `type`. Server tạo `payment` (`"Chờ thanh toán"`), tính số tiền từ booking, và trả `redirectUrl`: URL trang thanh toán của **VNPay sandbox**, đã ký.
+2. Front-end chuyển trình duyệt tới `redirectUrl`. Khách trả bằng thẻ thử của VNPay (ghi trong `BACKEND.md`, mục *Payments and reminders*), hoặc bấm hủy.
+3. VNPay chuyển trình duyệt về `VNP_RETURN_URL` (biến trong `server/.env.example`, vd. `http://localhost:4173/thanh-toan/ket-qua`), gắn thêm các tham số `vnp_*` có chữ ký. Trang tĩnh ở đường dẫn đó chuyển sang route `/#/thanh-toan/ket-qua`, giữ nguyên các tham số.
+4. Trang kết quả gửi **toàn bộ** tham số `vnp_*` tới `POST /api/payments/vnpay-return`. Server kiểm tra chữ ký và số tiền, rồi mới áp dụng kết quả. Trang hiện `payment` và `booking` trong câu trả lời. Thất bại thì nói rõ booking vẫn `"Chờ cọc 30%"`, chưa giữ lịch, và cho thanh toán lại.
 
-1. Khách bấm *Thanh toán cọc 30%* (hoặc *Thanh toán phần còn lại*). Front-end gọi `POST /api/bookings/:id/payments` với `type` và `returnUrl`. API tạo `payment` (`"Chờ thanh toán"`) và trả `redirectUrl`.
-2. Front-end chuyển trình duyệt tới `redirectUrl`. Ở mock, đó là route trong app `/#/thanh-toan-thu/<payment id>`: trang ghi rõ đây là **thanh toán thử**, hiện số tiền, có nút *Thanh toán thành công* và nút *Thanh toán thất bại*. Ở PA#4, đó là trang sandbox của cổng thật.
-3. Trang thử gọi `POST /api/payments/:id/simulate` với `result`, rồi chuyển tới `payment.returnUrl`.
-4. Trang kết quả (route `returnUrl`) đọc `paymentId` trên URL, gọi `GET /api/payments/:id` và hiện kết quả. Thất bại thì nói rõ booking vẫn `"Chờ cọc 30%"`, chưa giữ lịch, và cho thanh toán lại.
+Server **chỉ** tin kết quả đã kiểm tra chữ ký. Không có IPN hay webhook: máy chấm không nhận được callback từ internet. Một field không ký như `status=success` trên URL không bao giờ làm đổi trạng thái.
 
-PA#4 chỉ thay bước 2 và bước 3 bằng cổng thật. Bước 1 và bước 4 giữ nguyên.
+## Trạng thái seed mà các ví dụ dùng
+
+Mỗi file contract chạy trên một seed mới (`npm run seed`). Các ví dụ dưới đây cần:
+
+- **GS-1024** của Linh, `"Chờ cọc 30%"`, `price` 1.800.000đ, `deposit` 540.000đ, `remaining` 1.260.000đ, `paidAmount` 0.
+- **GS-1023** của Linh, `"Đã đặt lịch"`, đã cọc 540.000đ, còn nợ 1.260.000đ.
+- **GS-1022** của khách khác (Hồ Gia Bảo), `"Chờ cọc 30%"`.
+- Chưa có payment nào. Id payment cấp tuần tự từ seed: `pay-1`, `pay-2`…
 
 ## Quy tắc chung
 
-- **Thứ tự kiểm tra:** `401` (token) → `403` (vai trò) → `404` (id booking / payment trên path) → `403` (không phải của khách đang gọi) → `400` (body) → `409` (trạng thái).
-- **Id mới** cấp tuần tự từ lúc mock khởi động: `pay-1`, `pay-2`… Khi mock vừa khởi động chưa có payment nào. Khoản cọc 540.000đ GS-1023 đã trả nằm sẵn trong `paidAmount` của booking, không có payment riêng.
-- **`returnUrl`:** server thêm `paymentId=<id>` vào cuối (`?paymentId=` nếu `returnUrl` chưa có `?`, ngược lại `&paymentId=`) và lưu vào `payment.returnUrl`. Cổng thật cũng gắn mã giao dịch vào URL trả về như vậy.
-- **Mỗi lần bấm thanh toán là một payment mới.** Thất bại xong có thể tạo payment mới để thử lại. Payment cũ đang `"Chờ thanh toán"` không chặn payment mới.
-- **Kết quả của simulate:**
-  - `failure` → payment `"Thất bại"`, `failureReason` có câu giải thích. Booking không đổi.
-  - `success` với `type: "deposit"` → server kiểm tra lại lịch của booking như `POST /api/schedule/check` ([04-schedule.md](04-schedule.md)). Còn trống: payment `"Thành công"`, `paidAmount` cộng thêm `deposit`, booking chuyển `"Đã đặt lịch"` (bắt đầu giữ chỗ), và tạo nhắc lịch ([07-reminders.md](07-reminders.md)). Không còn trống (có booking khác đã cọc trước): payment `"Thất bại"`, `failureReason` nói ai bận lúc nào, booking giữ `"Chờ cọc 30%"`.
-  - `success` với `type: "remaining"` → payment `"Thành công"`, `paidAmount` bằng `price`, `paymentStatus` `"Đã thanh toán đủ"`. Trạng thái booking giữ `"Đã đặt lịch"` tới khi khách bấm *Nhận ảnh* ([05-bookings.md](05-bookings.md)).
+- **Thứ tự kiểm tra** của `POST /api/bookings/:id/payments` và `GET /api/payments/:id`: `401` (token) → `403` (vai trò) → `404` (id trên path) → `403` (không phải của khách đang gọi) → `400` (body) → `409` (trạng thái). Thứ tự của `POST /api/payments/vnpay-return`: xem endpoint đó.
+- **Số tiền do server quyết định (R3).** `deposit` → `booking.deposit` (30% giá gói); `remaining` → `booking.remaining` (70%). Body chỉ có `type`. Field khác trong body (`amount`, `price`, `returnUrl`…) bị **bỏ qua**, không lưu, không ảnh hưởng số tiền.
+- **Mỗi lần bấm thanh toán là một payment mới**, có `gatewayRef` mới. Thất bại xong có thể tạo payment mới để thử lại. Payment cũ đang `"Chờ thanh toán"` không chặn payment mới.
+- **`gatewayRef`** là mã giao dịch gửi sang VNPay (`vnp_TxnRef`): id payment, gạch nối, rồi số giây Unix lúc tạo (vd. `pay-1-1765380000`). VNPay từ chối `vnp_TxnRef` đã dùng, mà seed lại sẽ cấp lại `pay-1`, nên mã gửi sang cổng phải khác nhau ở mỗi lần seed.
+- **Ngày giờ gửi sang VNPay** (`vnp_CreateDate`, `vnp_ExpireDate`, hết hạn sau 15 phút) lấy theo **giờ thật**, không theo `APP_NOW`. Cổng thật từ chối giao dịch tạo trong quá khứ. `APP_NOW` vẫn dùng cho lịch và nhắc lịch.
+- **Tham số gửi VNPay** (phiên bản `2.1.0`, `vnp_Command=pay`): `vnp_TmnCode` từ `VNP_TMN_CODE`, `vnp_Amount` = số tiền × 100, `vnp_CurrCode=VND`, `vnp_TxnRef` = `gatewayRef`, `vnp_OrderInfo` không dấu (vd. `Thanh toan coc 30% GS-1024`), `vnp_OrderType=other`, `vnp_Locale=vn`, `vnp_ReturnUrl` từ `VNP_RETURN_URL`, `vnp_IpAddr` là IP của request. `redirectUrl` = `VNP_URL` + các tham số đó + `vnp_SecureHash`.
+- **Chữ ký:** HMAC-SHA512, khóa `VNP_HASH_SECRET`, trên mọi tham số `vnp_*` trừ `vnp_SecureHash` và `vnp_SecureHashType`, xếp theo tên tăng dần, nối `key=value` bằng `&` với giá trị đã URL-encode (khoảng trắng thành `+`), như mẫu của VNPay. So sánh chữ ký bằng phép so sánh thời gian hằng.
+- **Áp dụng kết quả** (chỉ khi chữ ký và số tiền đúng, và payment còn `"Chờ thanh toán"`):
+  - `vnp_ResponseCode` và `vnp_TransactionStatus` cùng là `"00"` → thành công:
+    - `type: "deposit"` → server **kiểm tra lại lịch** của booking như `POST /api/schedule/check` ([04-schedule.md](04-schedule.md)) (R4).
+      - Còn trống: payment `"Thành công"`, `paidAmount` cộng thêm `deposit`, booking chuyển `"Đã đặt lịch"` (bắt đầu giữ chỗ), tạo việc cho nhân viên ([08-jobs.md](08-jobs.md)) và tạo nhắc lịch trước mốc sớm nhất, cách mốc đó số giờ trong cài đặt của Superadmin, mặc định 24 giờ ([07-reminders.md](07-reminders.md), [10-admin.md](10-admin.md)).
+      - Không còn trống (một booking khác đã cọc trước và chiếm người hoặc phòng): payment `"Thất bại"`, `failureReason` nói ai hoặc phòng nào bận lúc nào, booking giữ `"Chờ cọc 30%"`, không tạo việc, không tạo nhắc lịch.
+      - Booking đã bị hủy trong lúc khách đang ở trang VNPay: payment `"Thất bại"`, `failureReason` nói booking đã hủy, booking giữ `"Đã hủy"`.
+    - `type: "remaining"` → payment `"Thành công"`, `paidAmount` bằng `price`, `paymentStatus` `"Đã thanh toán đủ"`. Trạng thái booking giữ `"Đã đặt lịch"` tới khi khách bấm *Nhận ảnh* ([05-bookings.md](05-bookings.md)) (R6).
+  - Mã khác (vd. `24` khách hủy, `51` không đủ số dư) → payment `"Thất bại"`, `failureReason` nêu mã và lý do. Booking, việc của nhân viên và nhắc lịch **không đổi**.
+- **Gửi lại cùng một kết quả** (reload trang kết quả, hoặc gửi lại request) → `200` với payment và booking như hiện tại. Không áp dụng lần hai: không cộng tiền, không tạo thêm việc hay nhắc lịch. Một kết quả có chữ ký đúng nhưng **khác** kết quả đã lưu → `409`, không đổi gì. Không bao giờ trả `500`.
 - **Trạng thái payment:** `"Chờ thanh toán"` · `"Thành công"` · `"Thất bại"`.
 
 ## Đối tượng `payment`
@@ -32,10 +47,11 @@ PA#4 chỉ thay bước 2 và bước 3 bằng cổng thật. Bước 1 và bư�
 | `id` | string | `pay-1`… |
 | `bookingId` | string | `GS-1024`… |
 | `type` | string | `deposit` (cọc 30%) · `remaining` (phần còn lại 70%) |
-| `amount` | integer | Đồng. `deposit` → `booking.deposit`; `remaining` → `booking.remaining` |
+| `amount` | integer | Đồng, do server tính: `deposit` → `booking.deposit`; `remaining` → `booking.remaining` |
 | `status` | string | `"Chờ thanh toán"` · `"Thành công"` · `"Thất bại"` |
 | `failureReason` | string \| null | Câu giải thích khi `"Thất bại"` |
-| `returnUrl` | string | `returnUrl` front-end gửi, đã thêm `paymentId` |
+| `gatewayRef` | string | Mã giao dịch gửi sang VNPay (`vnp_TxnRef`) |
+| `gatewayTransactionNo` | string \| null | `vnp_TransactionNo` VNPay trả về, `null` khi chưa có kết quả |
 | `createdAt` | string | Thời điểm |
 | `processedAt` | string \| null | Thời điểm có kết quả, `null` khi còn `"Chờ thanh toán"` |
 
@@ -63,12 +79,13 @@ Khách bắt đầu một lần thanh toán (G7 cọc, G9 phần còn lại).
 | Field | Kiểu | Bắt buộc | Giới hạn |
 |---|---|---|---|
 | `type` | string | có | `deposit` · `remaining` |
-| `returnUrl` | string | có | Route trong app, bắt đầu bằng `/#/`, tối đa 300 ký tự |
 
-**201 Created**: `{"payment": payment, "redirectUrl": string}`. Ở mock, `redirectUrl` = `"/#/thanh-toan-thu/<payment id>"`.
+Field khác bị bỏ qua (xem *Số tiền do server quyết định*).
+
+**201 Created**: `{"payment": payment, "redirectUrl": string}`. `redirectUrl` là URL trang thanh toán VNPay sandbox (`https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?…`), có `vnp_SecureHash`.
 
 **Lỗi**
-- `400 VALIDATION`: mỗi field sai một thông báo trong `fields`.
+- `400 VALIDATION`: thiếu hoặc sai `type`, thông báo ở `fields.type`.
 - `401 UNAUTHENTICATED`: thiếu token hoặc token không hợp lệ.
 - `403 FORBIDDEN`: vai trò không phải customer, hoặc booking của khách khác.
 - `404 NOT_FOUND`: không có booking với id đó.
@@ -83,7 +100,7 @@ POST /api/bookings/GS-1024/payments
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"type": "deposit", "returnUrl": "/#/thanh-toan/ket-qua"}
+{"type": "deposit"}
 ```
 
 ```http
@@ -100,7 +117,7 @@ POST /api/bookings/GS-1022/payments
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"type": "deposit", "returnUrl": "/#/thanh-toan/ket-qua"}
+{"type": "deposit"}
 ```
 
 ```http
@@ -110,6 +127,40 @@ Content-Type: application/json
 {"error": {"code": "FORBIDDEN", "message": "Bạn không có quyền thanh toán booking này."}}
 ```
 
+### Ví dụ: customer2 trả cọc GS-1024 của Linh (S4)
+
+```http
+POST /api/bookings/GS-1024/payments
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"type": "deposit"}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": {"code": "FORBIDDEN", "message": "Bạn không có quyền thanh toán booking này."}}
+```
+
+### Ví dụ: booking không tồn tại
+
+```http
+POST /api/bookings/GS-9999/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"type": "deposit"}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy booking GS-9999."}}
+```
+
 ### Ví dụ: body sai
 
 ```http
@@ -117,14 +168,14 @@ POST /api/bookings/GS-1024/payments
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"type": "full", "returnUrl": "https://example.com/ket-qua"}
+{"type": "full"}
 ```
 
 ```http
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"type": "Loại thanh toán phải là deposit hoặc remaining.", "returnUrl": "Đường dẫn trả về phải là route trong app, bắt đầu bằng /#/."}}}
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"type": "Loại thanh toán phải là deposit hoặc remaining."}}}
 ```
 
 ### Ví dụ: trả 70% khi chưa cọc
@@ -134,7 +185,7 @@ POST /api/bookings/GS-1024/payments
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"type": "remaining", "returnUrl": "/#/thanh-toan/ket-qua"}
+{"type": "remaining"}
 ```
 
 ```http
@@ -144,29 +195,49 @@ Content-Type: application/json
 {"error": {"code": "CONFLICT", "message": "Booking GS-1024 chưa cọc 30%, chưa trả được phần còn lại."}}
 ```
 
-### Ví dụ: Linh bấm Thanh toán cọc 30% cho GS-1024 (pay-1)
+### Ví dụ: Linh bấm Thanh toán cọc 30% cho GS-1024, gửi kèm số tiền khác (pay-1)
+
+Body có `amount: 1000`. Server bỏ qua field này và lấy `deposit` của booking: 540.000đ (R3). `vnp_Amount` trong `redirectUrl` là `54000000`.
 
 ```http
 POST /api/bookings/GS-1024/payments
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"type": "deposit", "returnUrl": "/#/thanh-toan/ket-qua"}
+{"type": "deposit", "amount": 1000}
 ```
 
 ```http
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"payment": {"id": "pay-1", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "Chờ thanh toán", "failureReason": null, "returnUrl": "/#/thanh-toan/ket-qua?paymentId=pay-1", "createdAt": "…", "processedAt": null},
- "redirectUrl": "/#/thanh-toan-thu/pay-1"}
+{"payment": {"id": "pay-1", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "Chờ thanh toán", "failureReason": null, "gatewayRef": "pay-1-…", "gatewayTransactionNo": null, "createdAt": "…", "processedAt": null},
+ "redirectUrl": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=54000000&vnp_Command=pay&…&vnp_SecureHash=…"}
+```
+
+### Ví dụ: Linh trả 70% còn lại của GS-1023 (pay-2)
+
+```http
+POST /api/bookings/GS-1023/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"type": "remaining"}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"payment": {"id": "pay-2", "bookingId": "GS-1023", "type": "remaining", "amount": 1260000, "status": "Chờ thanh toán", "failureReason": null, "gatewayRef": "pay-2-…", "gatewayTransactionNo": null, "createdAt": "…", "processedAt": null},
+ "redirectUrl": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=126000000&vnp_Command=pay&…&vnp_SecureHash=…"}
 ```
 
 ---
 
 ## `GET /api/payments/:id`
 
-Một payment, kèm trạng thái mới của booking. Trang thanh toán thử đọc nó để hiện số tiền; trang kết quả đọc nó để hiện thành công hay thất bại.
+Một payment, kèm trạng thái mới của booking. Trang kết quả và màn booking đọc nó để hiện lại kết quả.
 
 - **Vai trò:** customer (chỉ payment của booking mình).
 
@@ -177,7 +248,7 @@ Một payment, kèm trạng thái mới của booking. Trang thanh toán thử �
 - `403 FORBIDDEN`: vai trò không phải customer, hoặc payment của khách khác.
 - `404 NOT_FOUND`: không có payment với id đó.
 
-### Ví dụ: trang thanh toán thử mở pay-1
+### Ví dụ: Linh xem pay-1 vừa tạo
 
 ```http
 GET /api/payments/pay-1
@@ -188,22 +259,22 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"payment": {"id": "pay-1", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "Chờ thanh toán", "failureReason": null, "returnUrl": "/#/thanh-toan/ket-qua?paymentId=pay-1", "createdAt": "…", "processedAt": null},
+{"payment": {"id": "pay-1", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "Chờ thanh toán", "failureReason": null, "gatewayRef": "pay-1-…", "gatewayTransactionNo": null, "createdAt": "…", "processedAt": null},
  "booking": {"id": "GS-1024", "status": "Chờ cọc 30%", "paidAmount": 0, "paymentStatus": "Chưa thanh toán"}}
 ```
 
-### Ví dụ: payment không tồn tại
+### Ví dụ: customer2 xem payment của Linh (S4)
 
 ```http
-GET /api/payments/pay-99
-Authorization: Bearer {{token:linh}}
+GET /api/payments/pay-1
+Authorization: Bearer {{token:customer2}}
 ```
 
 ```http
-HTTP/1.1 404 Not Found
+HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
-{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy giao dịch pay-99."}}
+{"error": {"code": "FORBIDDEN", "message": "Bạn không có quyền xem giao dịch này."}}
 ```
 
 ### Ví dụ: nhân viên xem payment
@@ -220,82 +291,149 @@ Content-Type: application/json
 {"error": {"code": "FORBIDDEN", "message": "Bạn không có quyền xem giao dịch này."}}
 ```
 
+### Ví dụ: payment không tồn tại
+
+```http
+GET /api/payments/pay-99
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy giao dịch pay-99."}}
+```
+
 ---
 
-## `POST /api/payments/:id/simulate`
+## `POST /api/payments/vnpay-return`
 
-Trang thanh toán thử gửi kết quả (chỉ có ở mock). Ở PA#4, cổng thật báo kết quả cho server, endpoint này không còn được front-end gọi.
+Trang kết quả gửi các tham số VNPay gắn trên URL trả về. Server kiểm tra rồi mới áp dụng kết quả (R4, R6, R8).
 
 - **Vai trò:** customer (chỉ payment của booking mình).
 
-**Body** (`application/json`)
+**Body** (`application/json`): object gồm **mọi** tham số `vnp_*` trên URL trả về, giữ nguyên tên và giá trị (chuỗi). Field không bắt đầu bằng `vnp_` bị bỏ qua và không được tính vào chữ ký.
 
 | Field | Kiểu | Bắt buộc | Giới hạn |
 |---|---|---|---|
-| `result` | string | có | `success` · `failure` |
+| `vnp_TxnRef` | string | có | `gatewayRef` của một payment, tối đa 100 ký tự |
+| `vnp_Amount` | string | có | Chỉ chữ số. Phải bằng `payment.amount` × 100 |
+| `vnp_ResponseCode` | string | có | 2 chữ số |
+| `vnp_TransactionStatus` | string | có | 2 chữ số |
+| `vnp_SecureHash` | string | có | 128 ký tự hex, đúng chữ ký HMAC-SHA512 (xem *Chữ ký*) |
+| `vnp_*` khác | string | không | Như VNPay gửi (`vnp_TmnCode`, `vnp_TransactionNo`, `vnp_BankCode`, `vnp_PayDate`, `vnp_OrderInfo`…). Đều nằm trong chữ ký |
 
-**200 OK**: `{"payment": payment, "booking": bookingPayment}`. Xem *Kết quả của simulate* ở Quy tắc chung.
+**Thứ tự kiểm tra**
+1. `401`: thiếu token hoặc token không hợp lệ.
+2. `403`: vai trò không phải customer.
+3. `400`: thiếu field bắt buộc, sai định dạng, hoặc **chữ ký sai**. Chữ ký sai thì không tin field nào, không tra payment.
+4. `404`: không có payment với `gatewayRef` = `vnp_TxnRef`.
+5. `403`: payment thuộc booking của khách khác.
+6. `400`: `vnp_Amount` khác `payment.amount` × 100, hoặc `vnp_TmnCode` khác `VNP_TMN_CODE`.
+7. Payment đã có kết quả: cùng kết quả → `200`, không đổi gì; kết quả khác → `409`.
+8. Áp dụng kết quả (xem *Áp dụng kết quả* ở Quy tắc chung) → `200`.
+
+**200 OK**: `{"payment": payment, "booking": bookingPayment}`.
 
 **Lỗi**
-- `400 VALIDATION`: thiếu hoặc sai `result`, thông báo ở `fields.result`.
+- `400 VALIDATION`: thông báo ở `fields.<tên tham số>`. Chữ ký sai: `fields.vnp_SecureHash`. Số tiền không khớp: `fields.vnp_Amount`.
 - `401 UNAUTHENTICATED`: thiếu token hoặc token không hợp lệ.
 - `403 FORBIDDEN`: vai trò không phải customer, hoặc payment của khách khác.
-- `404 NOT_FOUND`: không có payment với id đó.
-- `409 CONFLICT`: payment đã có kết quả (không còn `"Chờ thanh toán"`).
+- `404 NOT_FOUND`: không có giao dịch với mã đó.
+- `409 CONFLICT`: payment đã có một kết quả khác.
 
-### Ví dụ: kết quả không hợp lệ
+**Các ví dụ dưới đây chỉ có lần bị từ chối.** Một kết quả có chữ ký đúng chỉ VNPay (hoặc người giữ `VNP_HASH_SECRET`) tạo được, nên không viết sẵn trong contract. Trường hợp thành công, thất bại, gửi lặp và bị chiếm lịch được chứng minh bằng test trong `server/test/` (test tự ký kết quả bằng `VNP_HASH_SECRET` của môi trường test) và bằng lần chạy thật trên VNPay sandbox (xem `BACKEND.md`, mục *Rules and checks*, R4 và R8).
+
+### Ví dụ: chưa đăng nhập
 
 ```http
-POST /api/payments/pay-1/simulate
+POST /api/payments/vnpay-return
+Content-Type: application/json
+
+{"vnp_TxnRef": "pay-1-1765380000", "vnp_Amount": "54000000", "vnp_ResponseCode": "00", "vnp_TransactionStatus": "00", "vnp_SecureHash": "0000"}
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+
+{"error": {"code": "UNAUTHENTICATED", "message": "Bạn cần đăng nhập."}}
+```
+
+### Ví dụ: thiếu tham số
+
+```http
+POST /api/payments/vnpay-return
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"result": "maybe"}
+{"vnp_ResponseCode": "00"}
 ```
 
 ```http
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"result": "Kết quả phải là success hoặc failure."}}}
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"vnp_TxnRef": "Thiếu mã giao dịch.", "vnp_Amount": "Thiếu số tiền.", "vnp_TransactionStatus": "Thiếu trạng thái giao dịch.", "vnp_SecureHash": "Thiếu chữ ký."}}}
 ```
 
-### Ví dụ: Linh bấm Thanh toán thất bại (pay-1)
+### Ví dụ: kết quả giả, sửa số tiền và chữ ký (R8)
+
+Ai đó đổi `vnp_Amount` thành 1.000đ và tự viết chữ ký. Chữ ký không khớp nên server từ chối, không tra payment, không đổi gì.
 
 ```http
-POST /api/payments/pay-1/simulate
+POST /api/payments/vnpay-return
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"result": "failure"}
+{"vnp_TxnRef": "pay-1-1765380000", "vnp_Amount": "100000", "vnp_ResponseCode": "00", "vnp_TransactionStatus": "00", "vnp_TmnCode": "DEMO0001", "vnp_TransactionNo": "14000001", "vnp_SecureHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
 ```
 
 ```http
-HTTP/1.1 200 OK
+HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"payment": {"id": "pay-1", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "Thất bại", "failureReason": "Thanh toán thử thất bại: ngân hàng từ chối giao dịch. Booking vẫn chờ cọc 30%, chưa giữ lịch.", "returnUrl": "/#/thanh-toan/ket-qua?paymentId=pay-1", "createdAt": "…", "processedAt": "…"},
- "booking": {"id": "GS-1024", "status": "Chờ cọc 30%", "paidAmount": 0, "paymentStatus": "Chưa thanh toán"}}
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"vnp_SecureHash": "Chữ ký VNPay không hợp lệ. Kết quả thanh toán không được ghi nhận."}}}
 ```
 
-### Ví dụ: gửi kết quả lần hai cho pay-1
+### Ví dụ: chỉ gửi status=success, không có chữ ký (R8)
 
 ```http
-POST /api/payments/pay-1/simulate
+POST /api/payments/vnpay-return
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"result": "success"}
+{"status": "success", "vnp_TxnRef": "pay-1-1765380000", "vnp_Amount": "54000000", "vnp_ResponseCode": "00", "vnp_TransactionStatus": "00"}
 ```
 
 ```http
-HTTP/1.1 409 Conflict
+HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "CONFLICT", "message": "Giao dịch pay-1 đã có kết quả."}}
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"vnp_SecureHash": "Thiếu chữ ký."}}}
 ```
 
-### Ví dụ: trang kết quả sau khi thất bại
+### Ví dụ: nhân viên gửi kết quả
+
+```http
+POST /api/payments/vnpay-return
+Authorization: Bearer {{token:mai}}
+Content-Type: application/json
+
+{"vnp_TxnRef": "pay-1-1765380000", "vnp_Amount": "54000000", "vnp_ResponseCode": "00", "vnp_TransactionStatus": "00", "vnp_SecureHash": "0000"}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": {"code": "FORBIDDEN", "message": "Chỉ khách hàng mới gửi được kết quả thanh toán."}}
+```
+
+### Ví dụ: sau các lần bị từ chối, GS-1024 không đổi
+
+Mọi kết quả giả ở trên không làm đổi payment hay booking.
 
 ```http
 GET /api/payments/pay-1
@@ -306,101 +444,14 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"payment": {"id": "pay-1", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "Thất bại", "failureReason": "Thanh toán thử thất bại: ngân hàng từ chối giao dịch. Booking vẫn chờ cọc 30%, chưa giữ lịch.", "returnUrl": "/#/thanh-toan/ket-qua?paymentId=pay-1", "createdAt": "…", "processedAt": "…"},
+{"payment": {"id": "pay-1", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "Chờ thanh toán", "failureReason": null, "gatewayRef": "pay-1-…", "gatewayTransactionNo": null, "createdAt": "…", "processedAt": null},
  "booking": {"id": "GS-1024", "status": "Chờ cọc 30%", "paidAmount": 0, "paymentStatus": "Chưa thanh toán"}}
-```
-
-### Ví dụ: Linh thanh toán cọc lại (pay-2)
-
-```http
-POST /api/bookings/GS-1024/payments
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"type": "deposit", "returnUrl": "/#/thanh-toan/ket-qua"}
-```
-
-```http
-HTTP/1.1 201 Created
-Content-Type: application/json
-
-{"payment": {"id": "pay-2", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "Chờ thanh toán", "failureReason": null, "returnUrl": "/#/thanh-toan/ket-qua?paymentId=pay-2", "createdAt": "…", "processedAt": null},
- "redirectUrl": "/#/thanh-toan-thu/pay-2"}
-```
-
-### Ví dụ: Linh bấm Thanh toán thành công (pay-2) — GS-1024 thành Đã đặt lịch
-
-Mai 13:00–14:00, Tuấn 14:00–16:00 và Phòng B ngày 24/10/2026 vẫn trống, nên GS-1024 được giữ chỗ.
-
-```http
-POST /api/payments/pay-2/simulate
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"result": "success"}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{"payment": {"id": "pay-2", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "Thành công", "failureReason": null, "returnUrl": "/#/thanh-toan/ket-qua?paymentId=pay-2", "createdAt": "…", "processedAt": "…"},
- "booking": {"id": "GS-1024", "status": "Đã đặt lịch", "paidAmount": 540000, "paymentStatus": "Đã cọc 30%"}}
-```
-
-### Ví dụ: cọc lần hai cho GS-1024
-
-```http
-POST /api/bookings/GS-1024/payments
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"type": "deposit", "returnUrl": "/#/thanh-toan/ket-qua"}
-```
-
-```http
-HTTP/1.1 409 Conflict
-Content-Type: application/json
-
-{"error": {"code": "CONFLICT", "message": "Booking GS-1024 đã cọc 30%."}}
-```
-
-### Ví dụ: Linh trả 70% còn lại của GS-1023 (pay-3)
-
-```http
-POST /api/bookings/GS-1023/payments
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"type": "remaining", "returnUrl": "/#/thanh-toan/ket-qua"}
-```
-
-```http
-HTTP/1.1 201 Created
-Content-Type: application/json
-
-{"payment": {"id": "pay-3", "bookingId": "GS-1023", "type": "remaining", "amount": 1260000, "status": "Chờ thanh toán", "failureReason": null, "returnUrl": "/#/thanh-toan/ket-qua?paymentId=pay-3", "createdAt": "…", "processedAt": null},
- "redirectUrl": "/#/thanh-toan-thu/pay-3"}
-```
-
-### Ví dụ: thanh toán 70% thành công (pay-3) — GS-1023 đã trả đủ
-
-```http
-POST /api/payments/pay-3/simulate
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"result": "success"}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{"payment": {"id": "pay-3", "bookingId": "GS-1023", "type": "remaining", "amount": 1260000, "status": "Thành công", "failureReason": null, "returnUrl": "/#/thanh-toan/ket-qua?paymentId=pay-3", "createdAt": "…", "processedAt": "…"},
- "booking": {"id": "GS-1023", "status": "Đã đặt lịch", "paidAmount": 1800000, "paymentStatus": "Đã thanh toán đủ"}}
 ```
 
 ## Changes
 
-Chưa có thay đổi.
+- 10/12/2026 — PA#4: thay cổng thanh toán thử bằng **VNPay sandbox** (rubric PA#4, R8: thanh toán qua cổng thật, server chỉ đổi trạng thái khi đã xác nhận kết quả với cổng).
+  - Bỏ `POST /api/payments/:id/simulate`. Thêm `POST /api/payments/vnpay-return`: trang kết quả gửi tham số `vnp_*`, server kiểm tra chữ ký HMAC-SHA512 và số tiền rồi mới áp dụng. Gửi lại cùng kết quả → `200`, không đổi gì; kết quả khác → `409`. Lý do không dùng IPN: máy chấm không nhận được callback.
+  - `POST /api/bookings/:id/payments`: body chỉ còn `type`, bỏ `returnUrl` (địa chỉ trả về lấy từ `VNP_RETURN_URL`). Field lạ (`amount`…) bị bỏ qua, số tiền do server tính (R3). `redirectUrl` là trang VNPay sandbox thay cho route `/#/thanh-toan-thu/…`.
+  - Đối tượng `payment`: bỏ `returnUrl`; thêm `gatewayRef` (mã giao dịch gửi VNPay, không trùng giữa các lần seed) và `gatewayTransactionNo`.
+  - Ví dụ viết lại để chạy trên một seed mới (người chấm seed lại trước mỗi file). **Cần seed có sẵn GS-1024 `"Chờ cọc 30%"`** (README PA#3 ghi GS-1024 chưa tồn tại khi khởi động). Thêm ví dụ `customer2` cho S4. Kết quả có chữ ký đúng không viết được trong contract, nên chỉ có các lần bị từ chối; trường hợp thành công nằm trong test và `BACKEND.md`.

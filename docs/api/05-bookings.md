@@ -32,7 +32,7 @@ Lịch bận có sẵn ngày 24/10/2026 ([04-schedule.md](04-schedule.md)): Mai 
   - Khách bấm *Nhận ảnh* (`POST /api/bookings/:id/receive`), khi đã có link file và đã trả đủ → `"Hoàn thành"`.
   - Admin hủy (`POST /api/bookings/:id/cancel`) → `"Đã hủy"`.
 - **Giữ chỗ (R1):** chỉ booking `"Đã đặt lịch"` chiếm lịch của nhân viên và phòng ([04-schedule.md](04-schedule.md)). Tạo booking không kiểm tra trùng lịch, vì `"Chờ cọc 30%"` chưa giữ chỗ. Lịch được kiểm tra lại khi cọc ([06-payments.md](06-payments.md)) và khi đổi giờ (`PATCH`, R7).
-- **Hủy (R7):** booking `"Đã hủy"` trả lại nhân viên và phòng ngay (không còn trong `GET /api/schedule`, không làm trùng lịch nữa), việc của nhân viên ([08-jobs.md](08-jobs.md)) bị xóa, nhắc lịch chưa gửi ([07-reminders.md](07-reminders.md)) chuyển `"Đã hủy"` và không bao giờ được gửi (R9). Payment còn `"Chờ thanh toán"` nếu có kết quả về sau thì thành `"Thất bại"` ([06-payments.md](06-payments.md)). Tiền đã trả không được hoàn tự động.
+- **Hủy (R7):** booking `"Đã hủy"` trả lại nhân viên và phòng ngay (không còn trong `GET /api/schedule`, không làm trùng lịch nữa), việc của nhân viên ([08-jobs.md](08-jobs.md)) vẫn hiện với `bookingStatus` `"Đã hủy"` và không đổi trạng thái được nữa, nhắc lịch chưa gửi ([07-reminders.md](07-reminders.md)) chuyển `"Đã hủy"` và không bao giờ được gửi (R9). Payment còn `"Chờ thanh toán"` nếu có kết quả về sau thì thành `"Thất bại"` ([06-payments.md](06-payments.md)). Tiền đã trả không được hoàn tự động.
 - **Trạng thái thanh toán** (`paymentStatus`) do server tính từ `paidAmount`: `0` → `"Chưa thanh toán"`; bằng `deposit` → `"Đã cọc 30%"`; bằng `price` → `"Đã thanh toán đủ"`.
 - **Hội thoại:** khi booking có `proposalId` chuyển sang `"Hoàn thành"`, hội thoại của nó cũng chuyển sang `"Hoàn thành"`.
 
@@ -796,7 +796,7 @@ Content-Type: application/json
 
 ## `POST /api/bookings/:id/cancel`
 
-Admin hủy booking (G10, **R7**). Booking chuyển `"Đã hủy"`, trả lại nhân viên và phòng, xóa việc của nhân viên và dừng nhắc lịch chưa gửi (xem *Hủy* ở Quy tắc chung). Tiền đã trả không được hoàn tự động.
+Admin hủy booking (G10, **R7**). Booking chuyển `"Đã hủy"`, trả lại nhân viên và phòng, khóa việc của nhân viên và dừng nhắc lịch chưa gửi (xem *Hủy* ở Quy tắc chung). Tiền đã trả không được hoàn tự động.
 
 - **Vai trò:** admin.
 
@@ -953,6 +953,7 @@ Content-Type: application/json
 
 - 10/12/2026 — PA#4: viết lại để file chạy được một mình trên seed mới (người chấm seed lại trước mỗi file contract) và nêu rõ các rule của rubric PA#4.
   - Thêm mục *Trạng thái seed mà các ví dụ dùng*. Seed là đầu câu chuyện (GS-1024 chưa có). File tự tạo GS-1024 qua API: đề xuất `p-1` (13:00) → Linh đồng ý → Thảo tạo booking. Bỏ câu trỏ sang ví dụ ở file khác. Thêm booking seed **GS-1021** (Linh, đã trả đủ) để có ví dụ *Nhận ảnh* thành công, vì trả đủ cần kết quả VNPay có chữ ký mà ví dụ không tạo được.
-  - R2: ví dụ tạo booking khi khách chưa đồng ý → `409`. R3 và R6: field lạ (`price`, `deposit`, `status`…) bị bỏ qua, có ví dụ. R6: liệt kê các bước đổi trạng thái, ví dụ nhận ảnh khi chưa cọc / còn nợ / thành công / lần hai. R7: ví dụ dời sang 09:00 trùng Mai, hủy GS-1023 rồi xem lịch thấy Tuấn và Phòng A được trả lại; hủy thì xóa việc của nhân viên, nhắc lịch chưa gửi thành `"Đã hủy"`.
+  - R2: ví dụ tạo booking khi khách chưa đồng ý → `409`. R3 và R6: field lạ (`price`, `deposit`, `status`…) bị bỏ qua, có ví dụ. R6: liệt kê các bước đổi trạng thái, ví dụ nhận ảnh khi chưa cọc / còn nợ / thành công / lần hai. R7: ví dụ dời sang 09:00 trùng Mai, hủy GS-1023 rồi xem lịch thấy Tuấn và Phòng A được trả lại; hủy thì việc của nhân viên bị khóa, nhắc lịch chưa gửi thành `"Đã hủy"`.
   - S4: ví dụ `customer2` xem danh sách (chỉ GS-1022), mở GS-1024, nhận ảnh của Linh → `403`; `staff3` mở GS-1024 → `403`; Linh thêm link file, hủy booking → `403`. S1: ví dụ `status=' OR '1'='1` → `400`.
   - "Hôm nay" lấy từ `APP_NOW` thay cho ngày cố định của mock. Mục *Hủy* bỏ chữ "Ở PA#3". `POST /api/bookings/:id/cancel` chuyển xuống cuối file vì ví dụ hủy GS-1023 phải chạy sau các ví dụ link file và nhận ảnh.
+- 10/12/2026 — Sửa mục *Hủy*: việc của nhân viên **không bị xóa** mà vẫn hiện với `bookingStatus` `"Đã hủy"` và không đổi trạng thái được nữa, cho khớp [08-jobs.md](08-jobs.md) (dòng trước ghi "bị xóa" là sai, mâu thuẫn với 08).

@@ -180,3 +180,15 @@ Trả lời khi duyệt prompt (sau khi assistant giải thích vì sao chọn t
 ```
 oke nhé
 ```
+
+Trả lời giữa chừng (sau khi assistant liệt kê việc job-1…job-4 trong seed và hai đề xuất: giữ đổi trạng thái việc tự do, cho nhân viên có việc photo hoặc edit tải ảnh lên booking "Đã đặt lịch", rồi dừng chờ duyệt theo yêu cầu 1 của prompt):
+
+```
+oke nha tí
+```
+
+Trả lời khi duyệt bản nháp AI-LOG mục 3 và việc sửa câu "xóa việc" trong 05-bookings cho khớp 08-jobs (ngoài phạm vi Prompt 3, assistant đã dừng và hỏi):
+
+```
+oke
+```

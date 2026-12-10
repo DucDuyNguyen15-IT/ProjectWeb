@@ -1,82 +1,79 @@
-# PA#3 — Phân chia công việc
+# PA#4 — Phân chia công việc (Back end Express)
 
 **Nhóm:** Nguyễn Đức Duy (24120294) · Nguyễn Thành Dự (24120288)
 **Repo:** https://github.com/DucDuyNguyen15-IT/ProjectWeb
-**Hạn nộp:** 22:00 thứ Tư 2/12/2026. Nhóm nộp trước 20:00. Tên file `24120288-24120294_<tổng điểm>.zip`
-**Đề:** rubric PA#3 + GradStudio final project brief (giữ ở máy trong `classroom-file/`, không commit). Bảng phân công PA#2 vẫn còn trong lịch sử git.
+**Hạn nộp:** 22:00 thứ Tư 16/12/2026. Nhóm nộp trước 20:00. Tên file `24120288-24120294_<tổng điểm>.zip`. Kèm `marking.env` **bên cạnh** zip, không để trong zip, không commit.
+**Đề:** `PA4-rubric-express-back-end.pdf` + GradStudio final project brief (giữ ở máy, không commit). Bảng phân công PA#3 vẫn còn trong lịch sử git.
 
 ---
 
-## 1. Đã chốt
+## 1. Cần chốt ngày 10–11/12 (cả hai)
 
-| Mục | Quyết định |
+| Mục | Đề xuất |
 |---|---|
-| Cấu trúc | `client/` (React + Vite + Tailwind v4 + react-router `HashRouter`), `mock/server.mjs` + `mock/data/`, `docs/api/`, `tools/contract-check.mjs` |
-| Thứ tự bắt buộc | **contract → mock → front-end**. Endpoint phải có trong `docs/api/` (đã commit) trước commit front-end đầu tiên gọi tới nó |
-| Tên file contract | Đánh số theo thứ tự luồng, vì checker chạy ví dụ theo bảng chữ cái trên **một** mock: `01-auth.md`, `02-catalog.md`, `03-conversations.md`, `04-schedule.md`, `05-bookings.md`, `06-payments.md`, `07-reminders.md`, `08-jobs.md`, `09-gallery.md`, `10-admin.md` |
-| Token mock | `token-<user id>`, vẫn dùng được sau khi restart mock |
-| Tài khoản demo | `linh`, `thao`, `mai`, `tuan`, `superadmin` · e-mail `<tên>@gradstudio.test` · mật khẩu `<tên>-demo` |
-| Trạng thái | Hội thoại: Chưa trả lời, Đang tư vấn, Đã chốt lịch, Hoàn thành · Booking: Chờ cọc 30%, Đã đặt lịch, Hoàn thành (thêm Đã hủy cho G10) |
-| Dữ liệu mẫu | Linh, Admin Thảo, Mai (makeup, bận 08:00–12:00), Tuấn (chụp), Phòng B, GS-1024, Gói Tốt nghiệp Premium, 1.800.000đ / 540.000đ / 1.260.000đ. Thêm GS-1023 có sẵn ảnh preview để G9 mở thẳng được |
-| Commit | Ai làm thì người đó commit trên máy mình. **Commit trước mỗi lần giao việc cho AI**. Đọc `git diff -- docs/api mock` sau mỗi lần AI làm xong |
+| Database | **PostgreSQL 17**, giống container người chấm dùng. Chạy ở máy bằng `docker run -e POSTGRES_PASSWORD=... -p 5432:5432 postgres:17`. Chỉ đọc `DATABASE_URL` |
+| Thư viện `server/` | `express`, `pg`, `jsonwebtoken`, `bcryptjs`, `multer`, `nodemailer`, `dotenv` · test: `node:test` + `supertest`. **Không dùng package có install script**: không `bcrypt`, `sharp`, `better-sqlite3`, Prisma. Kiểm tra bằng `npm ci --ignore-scripts` |
+| Schema | File SQL trong `server/src/db/schema.sql` (hoặc thư mục migrations). `npm run seed` xóa bảng rồi tạo lại, nên chạy 2 lần vẫn ra cùng một trạng thái |
+| Cổng thanh toán | **VNPay sandbox**. Xác nhận bằng chữ ký HMAC-SHA512 trên URL trả về, không cần IPN, nên chấm offline được. Dự đăng ký TMN code + hash secret ở sandbox.vnpayment.vn ngay hôm nay |
+| Nhắc lịch (R9) | Lệnh `npm run reminders` (dễ chấm hơn scheduler), gửi qua SMTP bằng `nodemailer`. Ở máy thì thử bằng Mailpit |
+| Ngày hiện tại | `APP_NOW=2026-10-23T14:00` trong `.env.example` |
+| Tài khoản demo | Giữ `linh`, `thao`, `mai`, `tuan`, `superadmin`. **Thêm `customer2`** (có hội thoại/booking riêng) và **`staff3`** (không được giao GS-1024) |
+| Lưu token ở front-end | Quyết định rồi ghi vào `BACKEND.md` mục 7 (ví dụ `sessionStorage`, kèm lý do) |
 
-## 2. Lộ trình và người làm
+**Rủi ro cần thử sớm (Dự):** VNPay chuyển về `VNP_RETURN_URL` và gắn `?vnp_...` vào URL. App đang dùng `HashRouter`. Phải thử ngay trên `vite preview` xem trang kết quả có đọc được query không, trước khi viết contract 06.
 
-| Bước | Ngày | Người làm | Việc | Commit |
-|---|---|---|---|---|
-| 0 | 26/11 | Duy | Push PA#2 (xong). Chuyển app vào `client/` | `refactor: move PA#2 app into client/` (riêng một commit) |
-| 0b | 26/11 | Duy | Cập nhật `CLAUDE.md` cho React + contract. Thêm `tools/contract-check.mjs` | 1–2 commit |
-| 1 | 27/11 sáng | Duy | `docs/api/README.md`: base `/api`, `Authorization: Bearer`, dạng lỗi chung, mã lỗi, **bảng đủ mọi endpoint** (khung) | `docs(api): README ...` |
-| 2 | 27/11 | Duy | `01-auth`, `02-catalog` (G1), `03-conversations` (G3, G4, G6 đồng ý/từ chối), `04-schedule` (G5 kiểm tra trùng) | mỗi file một commit |
-| 2b | 27/11 | **Dự** | `05-bookings` (G6 tạo, G7 xem, G10 đổi/hủy/link file), `06-payments` (cọc 30%, phần còn lại 70%, kết quả thanh toán thử), `07-reminders`, `08-jobs` (G8 + upload preview), `09-gallery` (G9 chọn ảnh, Nhận ảnh), `10-admin` (G11 tài khoản admin, cài đặt) | mỗi file một commit |
-| 3 | 28/11 | Duy | Lõi `mock/server.mjs`: 4 chế độ `MOCK_MODE`, đọc token, log `METHOD path status`, dạng lỗi, `PORT` mặc định 3001. `mock/data/` theo câu chuyện của Linh | `feat(mock): ...` |
-| 3b | 28/11 | **Dự** | Handler mock cho các file 05–10. Chạy `contract-check` trên mock vừa khởi động cho tới khi PASS hết | `feat(mock): ...` |
-| 4 | 29/11 | Duy | Phần dùng chung: `api` client (đường dẫn tương đối, tự gắn token), `AuthContext` + `useAuth`, `ProtectedRoute` (nhớ trang đang mở), trang đăng nhập, hook tải dữ liệu (loading / lỗi + Thử lại / rỗng), trang 404, header theo vai trò. Proxy `/api` trong `vite.config.js` (cả `server` và `preview`) | `feat(client): auth, api client, ...` |
-| 5 | 29–30/11 | Duy | G1 trang chủ + catalog · G2 đăng nhập/đăng xuất · G3 khách chat + gửi yêu cầu đặt lịch · G4 admin danh sách hội thoại + trả lời · G5 kiểm tra trùng + đề xuất giờ · G6 khách đồng ý/từ chối, admin tạo booking | ≥ 1 commit mỗi bước |
-| 5b | 30/11–1/12 | **Dự** | (bắt đầu sau khi bước 4 được push) G7 Lịch chụp của tôi + trang thanh toán thử + nhắc lịch · G8 việc của nhân viên + upload preview · G9 gallery, thanh toán 70%, Nhận ảnh · G10 admin quản lý booking · G11 superadmin | ≥ 1 commit mỗi bước |
-| 6 | 1/12 tối | Cả hai | Kiểm tra chéo: Duy soát G7–G11, Dự soát G1–G6 | commit sửa lỗi |
-| 7 | 2/12 | **Dự** | Chạy đủ 4 chế độ mock, mở thẳng mọi route ở 360 / 768 / 1280, W3C → `checks/`, `contract-check` trên mock vừa khởi động | commit `checks` |
-| 7b | 2/12 | Duy | `FRONTEND.md` (Dự viết phần Routes của G7–G11), `SELF_ASSESSMENT_REPORT.md`, `npm run build` lần cuối, zip, nộp trước 20:00 | bài nộp |
-| Suốt quá trình | | Mỗi người | Dán **nguyên văn** prompt của mình vào `brief.md`. Ghi mục của mình dưới `## PA#3` trong `AI-LOG.md`, nhất là lần AI làm sai và check nào phát hiện ra | |
+## 2. Luật làm việc (từ rubric, bị chấm điểm)
 
-**Phụ thuộc:** Dự viết contract song song với Duy sau khi `README.md` (bước 1) được push, để dùng chung dạng lỗi và tên field. Dự làm màn hình sau khi phần dùng chung (bước 4) được push.
+- **Contract trước:** thay đổi nào trong `docs/api/` cũng phải có một dòng `## Changes` và được commit trước code. Contract PA#3 viết cho **một** mock chạy liên tục. PA#4 thì người chấm **seed lại trước mỗi file contract**, nên mỗi file phải tự chạy được trên dữ liệu seed: nếu cần một trạng thái seed không có, file phải tự tạo trạng thái đó bằng request API và ghi rõ dưới `## Changes`. Mỗi người sửa lại file của mình.
+- **Test trước (tiêu chí 7, 10):** viết test có id rule ở đầu tên (`R3 deposit amount comes from the package`), chạy thấy đỏ đúng lý do, commit. Sau đó mới giao code cho AI. Đọc `git diff -- server/test` sau mỗi lần AI làm, **AI sửa test là reject ngay**. Mỗi test phải có cả request thành công, để không "pass" nhờ một endpoint 404.
+- **Commit trước mỗi lần giao việc cho AI.** Mỗi rule hoặc resource ít nhất một commit. Ai làm thì người đó commit trên máy mình.
+- Mỗi người dán **nguyên văn** prompt vào `brief.md` và ghi mục của mình dưới `## PA#4` trong `AI-LOG.md` (Changed / Rejected / test hay request nào bắt được lỗi). Cần ít nhất 2 mục có AI làm sai.
 
-**Khi thiếu endpoint lúc code:** không để AI tự thêm vào mock. Người phụ trách file đó thêm vào `docs/api/` trước, ghi một dòng `## Changes`, commit, rồi mới cho AI dùng. Ghi lần đó vào AI-LOG.
+## 3. Lộ trình và người làm
 
-## 3. Dự cần làm khi bắt đầu
+Chia theo phần đã làm ở PA#3: **Duy** = lõi + contract 01–04 (G1–G6), **Dự** = contract 05–11 (G7–G11).
 
-```bash
-git clone https://github.com/DucDuyNguyen15-IT/ProjectWeb.git
-cd ProjectWeb
-git config user.name "Nguyễn Thành Dự"
-git config user.email "<email của Dự>"
-# sau khi Duy push bước 0:
-node mock/server.mjs          # terminal 1
-cd client && npm ci && npm run dev   # terminal 2
-```
+| Bước | Ngày | Người | Việc |
+|---|---|---|---|
+| 0 | 10/12 | Duy | Cập nhật `CLAUDE.md` cho server: stack, never list (không commit `.env`, không `cors()` không option, không query ghép chuỗi, không sửa test để pass). Viết `brief.md` PA#4 (giao `docs/api/`, R1–R9, S1–S5, thứ tự test → đỏ → commit → code, `.env.example`, cách kiểm tra "xong"). Nhóm duyệt rồi commit |
+| 0b | 10–11/12 | Dự | Đăng ký VNPay sandbox, thử return URL + HashRouter. Chạy Mailpit ở máy |
+| 1 | 11/12 | Duy | **Lõi `server/`**: `package.json` + `package-lock.json`, `app.js`/`index.js` (`app.listen(PORT)`), config (thiếu `JWT_SECRET` thì dừng và in lỗi; **S2**), pool `pg`, `schema.sql`, `npm run seed` (dữ liệu của Linh + `customer2`, `staff3`, mật khẩu bcryptjs), middleware lỗi chung (JSON hỏng → 400, không trả stack), helper validate, middleware auth (`jwt.verify`, `exp` ≤ 24h, chặn `alg:none`) + kiểm tra vai trò, không CORS (**S3**). `.env.example` đủ mọi biến |
+| 1b | 11/12 | Cả hai | Sửa contract trước khi code: Duy `01-auth` (JWT thật, thêm `customer2`/`staff3`), README (bảng endpoint, dạng lỗi). Dự `06-payments` (VNPay thay `simulate`), `08-jobs` (413), các file 05–11 cho chạy được trên seed mới |
+| 2 | 12/12 | Duy | Test rồi code: `01-auth`, `02-catalog`, `03-conversations`, `04-schedule` → **R1** (service kiểm tra trùng theo người và phòng, dùng chung cho R4, R7), **R2** (tạo booking chỉ sau khi khách đồng ý), **R3** (giá và tiền cọc do server tính). Test **S1** (`' OR '1'='1` ở đăng nhập và mọi tham số search/filter/sort), **S2**, **S3**, **S4** phần hội thoại (`customer2` đọc hội thoại của Linh) |
+| 2b | 12–14/12 | Dự | Test rồi code: `05-bookings` (đọc/đổi/hủy/link file), `06-payments` → **R4** + **R8** (VNPay, kiểm tra chữ ký, gửi lại cùng kết quả chỉ áp dụng 1 lần: 200/409 chứ không 500), `07-reminders` → **R9** (`npm run reminders`, SMTP, không gửi lặp, booking đã hủy không có nhắc), `08-jobs` + upload → **S5** (kiểm tra magic bytes, giới hạn 5 MB → 413/400, tên file do server đặt trong `UPLOAD_DIR`), `09-gallery` → **R5**, `10-admin` → **R7** (đổi giờ thì kiểm tra trùng bằng service R1 của Duy) + settings, `11-files`. Test **S4** phần booking/job/preview/admin |
+| 3 | 14/12 | Duy | Front-end: 401 → xóa token, về `/dang-nhap` kèm thông báo. Hiện lý do server trả (trùng lúc 09:00, bước bị từ chối) ở G1–G6. Rebuild `client/dist/` |
+| 3b | 14/12 | Dự | Front-end: G7/G9 chuyển sang trang sandbox VNPay, trang kết quả đọc kết quả từ server. Upload hiện lỗi 413/400 cạnh field. Lý do từ server ở G7–G11 |
+| 4 | 15/12 | Cả hai, chéo | Duy chạy luồng G7–G11 trên server thật, Dự chạy G1–G6. Restart server **không seed** rồi kiểm tra dữ liệu còn. Restart với `JWT_SECRET` khác → token cũ bị 401 |
+| 5 | 15/12 | Duy | `BACKEND.md` mục 1 Team, 2 How to run, 3 Demo accounts, 4 Data model, 7 Sign-in, 9 PO decisions · các dòng R1–R3, S1–S3 ở mục 5 |
+| 5b | 15/12 | Dự | `BACKEND.md` mục 5 (dòng R4–R9, S4–S5, viết như ví dụ contract: `http` pair, `curl` cho upload, lệnh cho S2), 6 Uploads, 8 Payments and reminders, 10 Not done. `marking.env` |
+| 6 | 16/12 | Dự | Chạy y như người chấm trên **bản clone sạch**: `rm -rf node_modules && npm ci --ignore-scripts`, `.env`, `npm test` trên DB rỗng (< 5 phút), `npm run seed && npm start`, gửi mọi ví dụ `docs/api/` và mọi check trong `BACKEND.md`, mở `client/dist/` bằng `npx vite preview` khi tắt mạng. Quét lịch sử git tìm secret (S2) |
+| 6b | 16/12 | Duy | `SELF_ASSESSMENT_REPORT.md` (mỗi tiêu chí một dòng + bằng chứng), `npm run build` lần cuối, zip (có `.git`, `client/dist/`; không `node_modules/`, `server/.env`, file upload), nộp trước 20:00 |
 
-Đọc `CLAUDE.md` và rubric PA#3 trước. Assistant của Dự cũng đọc `CLAUDE.md`.
+**Phụ thuộc:** Dự bắt đầu code 05–11 sau khi lõi (bước 1) được push. Trong lúc chờ, Dự viết contract và test (test đỏ là bình thường). R4 và R7 gọi service kiểm tra trùng của Duy: Duy push service này trước, chậm nhất sáng 13/12.
 
 ## 4. Bảng điểm và người lo chính
 
 | # | Tiêu chí | Điểm | Người lo chính |
 |---|---|---|---|
-| 1 | Luồng chính G1–G11 | 25 | Duy G1–G6, Dự G7–G11 |
-| 2 | Routing, đăng nhập, state dùng chung | 10 | Duy |
-| 3 | Dữ liệu từ API: loading / lỗi / rỗng | 10 | Duy (hook), cả hai (màn hình) |
-| 4 | Form | 10 | Cả hai, theo bước mình làm |
-| 5 | Contract + mock | 15 | Duy (README, lõi mock), Dự (05–10, `contract-check`) |
-| 6 | Responsive, semantic, W3C | 5 | Dự (kiểm tra) |
-| 7 | `brief.md` + `CLAUDE.md` | 10 | Duy |
-| 8 | `AI-LOG.md` | 10 | Cả hai |
-| 9 | Lịch sử commit | 5 | Cả hai |
+| 1 | Contract, chạy trên server | 15 | Duy 01–04 + README, Dự 05–11 |
+| 2 | Rules R1–R9 | 15 | Duy R1–R3, Dự R4–R9 |
+| 3 | Toàn luồng trên API thật | 10 | Duy G1–G6, Dự G7–G11 |
+| 4 | Cấu trúc, DB, seed | 5 | Duy |
+| 5 | Đăng nhập, JWT, vai trò | 10 | Duy |
+| 6 | S1–S5 | 15 | Duy S1–S3, Dự S5, S4 theo người làm endpoint |
+| 7 | Test | 10 | Cả hai, test trước code |
+| 8 | `brief.md` + `CLAUDE.md` | 5 | Duy |
+| 9 | `AI-LOG.md` | 10 | Cả hai |
+| 10 | Lịch sử commit | 5 | Cả hai |
 
 ## 5. Trước khi nén zip
 
-- [ ] `npm run build` trong `client/` sau thay đổi cuối cùng, có `client/dist/`
-- [ ] `node tools/contract-check.mjs` trên mock vừa khởi động → không FAIL
-- [ ] Mock chạy được không cần `npm install`. Đã thử cả 4 chế độ
-- [ ] Zip **nguyên thư mục repo**, có `.git` và `client/dist/`, không có `node_modules/`, không có `classroom-file/`
-- [ ] Có `FRONTEND.md`, `AI-LOG.md` (mục `## PA#3`), `SELF_ASSESSMENT_REPORT.md`, `brief.md` mới, `CLAUDE.md` đã cập nhật
+- [ ] `npm ci --ignore-scripts` + `npm test` chạy được trên DB rỗng, không cần mạng, dưới 5 phút. Không còn `.skip` / `.only` / `todo`
+- [ ] `npm run seed` chạy 2 lần cho ra cùng một trạng thái. `npm start` trả lời trong 30 giây
+- [ ] Thiếu `JWT_SECRET` thì server dừng kèm thông báo. Không có secret trong commit nào, ở mọi nhánh
+- [ ] Mọi ví dụ trong `docs/api/` chạy được trên seed mới, **từng file một**
+- [ ] `client/dist/` được build lại để chạy trên server. Đã chạy G1–G11 bằng VNPay sandbox
+- [ ] Có `BACKEND.md` (đủ 10 mục), `CLAUDE.md` cập nhật, `brief.md` PA#4, `AI-LOG.md` có `## PA#4`, `SELF_ASSESSMENT_REPORT.md`
 - [ ] Tổng điểm trong `SELF_ASSESSMENT_REPORT.md` trùng với số trong tên file zip
+- [ ] `marking.env` nằm bên cạnh zip
 - [ ] Nộp từ tài khoản `<MSSV>@student.hcmus.edu.vn`

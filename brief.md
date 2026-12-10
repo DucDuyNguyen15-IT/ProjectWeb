@@ -51,6 +51,12 @@ Thấy contract file khác (05, 07, 01-auth) mâu thuẫn hoặc cần đổi th
 sửa. Không thêm endpoint ngoài cái đã duyệt ở bước 2.
 ```
 
+Trả lời giữa chừng (sau khi assistant đề xuất endpoint `POST /api/payments/vnpay-return` và field `gatewayRef`, rồi dừng chờ duyệt theo bước 2 của prompt):
+
+```
+Tôi đồng ý
+```
+
 ## Prompt 2 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.5) · 10/12/2026
 
 Contract 05, 07, 09, 10: chạy trên seed mới, R2, R3, R5, R6, R7, R9, S4.
@@ -105,4 +111,10 @@ Checklist soát lại sau khi viết (lặp tới khi đạt hết):
 
 Thấy contract file khác (01–04, 06, 08, 11) mâu thuẫn hoặc cần đổi theo thì DỪNG và báo, không
 tự sửa. Không thêm endpoint mới.
+```
+
+Trả lời giữa chừng (sau khi assistant liệt kê trạng thái seed cần thêm và đề xuất D1 seed là đầu câu chuyện, D2 customer2 = Hồ Gia Bảo và staff3 = Hà, D3 thêm GS-1021 đã trả đủ, kèm việc sửa lại 06-payments, rồi dừng chờ duyệt theo yêu cầu 1 của prompt):
+
+```
+đồng ý
 ```

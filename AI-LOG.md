@@ -572,3 +572,17 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Tool: Claude Code (Claude Opus 5.5)
 - Request: Prompt 2 trong brief.md. Chỉ sửa 05-bookings, 07-reminders, 09-gallery, 10-admin;
   liệt kê trạng thái seed cần thêm rồi dừng chờ duyệt trước khi viết.
+- Kết quả: commit ec66c7e (docs/api/05, 06, 07, 09, 10).
+- Changed: 5 file chạy được một mình trên seed mới; seed là đầu câu chuyện, file tự tạo GS-1024
+  qua API; thêm booking seed GS-1021 (đã trả đủ) cho ví dụ Nhận ảnh và R5; customer2 = Hồ Gia Bảo,
+  staff3 = Hà; ví dụ R2, R3, R5, R6, R7 (trùng Mai 09:00, hủy trả lại Tuấn và Phòng A), S1, S4;
+  07 thêm mục gửi e-mail (npm run reminders, SMTP, APP_NOW, không gửi lặp) và field sentAt;
+  10: role trong body bị bỏ qua, Thảo tạo admin → 403.
+- Sai và đã sửa: Stage 1 giả định seed có sẵn GS-1024; khi đọc rubric thấy người chấm đi G1–G11
+  sau khi seed, nên seed có GS-1024 thì không đi được G4–G6 → đề xuất D1, Dự duyệt, sửa lại 06.
+  05 lúc đầu ghi hủy booking thì "xóa" nhắc lịch, mâu thuẫn trạng thái "Đã hủy" của 07 → sửa 05
+  theo 07 (phát hiện khi đọc 07). Checklist phát hiện 07 thiếu "Thứ tự kiểm tra" → thêm.
+- Rejected: không có.
+- Đã kiểm tra: checklist Prompt 2 bằng script (không còn câu dựa vào file khác; 17 endpoint đủ vai
+  trò, 2xx, 401, 403, ví dụ; rule có trong đúng file; bảng README khớp 5 file; 151 khối JSON parse
+  được; câu 401/404 giống nhau giữa các file; git diff chỉ 5 file contract).

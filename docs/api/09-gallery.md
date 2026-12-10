@@ -10,6 +10,7 @@ Mỗi file contract chạy trên một seed mới (`npm run seed`).
 - **GS-1021** (Linh, `"Đã đặt lịch"`, Gói Tốt nghiệp Premium, đã trả đủ, chưa có link file): 4 ảnh preview `ph-37` … `ph-40`, tên `GS-1021-001.jpg` … `GS-1021-004.jpg`, do Tuấn tải lên lúc `2026-10-03T18:00:00+07:00`. Chưa chọn ảnh nào.
 - Booking khác (GS-1022 của Hồ Gia Bảo, tài khoản `customer2`): chưa có ảnh. Mai không được giao GS-1021 hay GS-1023; Tuấn chụp cả hai.
 - Ảnh mới tải lên ([08-jobs.md](08-jobs.md)) có id tiếp theo từ `ph-41`.
+- `url` của ảnh cần token khi mở ([11-files.md](11-files.md)).
 
 ## Quy tắc chung
 
@@ -66,42 +67,42 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"gallery": {"bookingId": "GS-1023", "bookingStatus": "Đã đặt lịch", "maxSelect": 30, "selectedCount": 0, "selectionLocked": false, "photos": [
-  {"id": "ph-1", "url": "/api/files/previews/ph-1.svg", "name": "GS-1023-001.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-2", "url": "/api/files/previews/ph-2.svg", "name": "GS-1023-002.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-3", "url": "/api/files/previews/ph-3.svg", "name": "GS-1023-003.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-4", "url": "/api/files/previews/ph-4.svg", "name": "GS-1023-004.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-5", "url": "/api/files/previews/ph-5.svg", "name": "GS-1023-005.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-6", "url": "/api/files/previews/ph-6.svg", "name": "GS-1023-006.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-7", "url": "/api/files/previews/ph-7.svg", "name": "GS-1023-007.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-8", "url": "/api/files/previews/ph-8.svg", "name": "GS-1023-008.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-9", "url": "/api/files/previews/ph-9.svg", "name": "GS-1023-009.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-10", "url": "/api/files/previews/ph-10.svg", "name": "GS-1023-010.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-11", "url": "/api/files/previews/ph-11.svg", "name": "GS-1023-011.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-12", "url": "/api/files/previews/ph-12.svg", "name": "GS-1023-012.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-13", "url": "/api/files/previews/ph-13.svg", "name": "GS-1023-013.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-14", "url": "/api/files/previews/ph-14.svg", "name": "GS-1023-014.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-15", "url": "/api/files/previews/ph-15.svg", "name": "GS-1023-015.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-16", "url": "/api/files/previews/ph-16.svg", "name": "GS-1023-016.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-17", "url": "/api/files/previews/ph-17.svg", "name": "GS-1023-017.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-18", "url": "/api/files/previews/ph-18.svg", "name": "GS-1023-018.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-19", "url": "/api/files/previews/ph-19.svg", "name": "GS-1023-019.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-20", "url": "/api/files/previews/ph-20.svg", "name": "GS-1023-020.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-21", "url": "/api/files/previews/ph-21.svg", "name": "GS-1023-021.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-22", "url": "/api/files/previews/ph-22.svg", "name": "GS-1023-022.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-23", "url": "/api/files/previews/ph-23.svg", "name": "GS-1023-023.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-24", "url": "/api/files/previews/ph-24.svg", "name": "GS-1023-024.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-25", "url": "/api/files/previews/ph-25.svg", "name": "GS-1023-025.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-26", "url": "/api/files/previews/ph-26.svg", "name": "GS-1023-026.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-27", "url": "/api/files/previews/ph-27.svg", "name": "GS-1023-027.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-28", "url": "/api/files/previews/ph-28.svg", "name": "GS-1023-028.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-29", "url": "/api/files/previews/ph-29.svg", "name": "GS-1023-029.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-30", "url": "/api/files/previews/ph-30.svg", "name": "GS-1023-030.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-31", "url": "/api/files/previews/ph-31.svg", "name": "GS-1023-031.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-32", "url": "/api/files/previews/ph-32.svg", "name": "GS-1023-032.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-33", "url": "/api/files/previews/ph-33.svg", "name": "GS-1023-033.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-34", "url": "/api/files/previews/ph-34.svg", "name": "GS-1023-034.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-35", "url": "/api/files/previews/ph-35.svg", "name": "GS-1023-035.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-36", "url": "/api/files/previews/ph-36.svg", "name": "GS-1023-036.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false}
+  {"id": "ph-1", "url": "/api/files/previews/ph-1", "name": "GS-1023-001.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-2", "url": "/api/files/previews/ph-2", "name": "GS-1023-002.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-3", "url": "/api/files/previews/ph-3", "name": "GS-1023-003.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-4", "url": "/api/files/previews/ph-4", "name": "GS-1023-004.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-5", "url": "/api/files/previews/ph-5", "name": "GS-1023-005.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-6", "url": "/api/files/previews/ph-6", "name": "GS-1023-006.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-7", "url": "/api/files/previews/ph-7", "name": "GS-1023-007.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-8", "url": "/api/files/previews/ph-8", "name": "GS-1023-008.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-9", "url": "/api/files/previews/ph-9", "name": "GS-1023-009.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-10", "url": "/api/files/previews/ph-10", "name": "GS-1023-010.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-11", "url": "/api/files/previews/ph-11", "name": "GS-1023-011.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-12", "url": "/api/files/previews/ph-12", "name": "GS-1023-012.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-13", "url": "/api/files/previews/ph-13", "name": "GS-1023-013.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-14", "url": "/api/files/previews/ph-14", "name": "GS-1023-014.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-15", "url": "/api/files/previews/ph-15", "name": "GS-1023-015.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-16", "url": "/api/files/previews/ph-16", "name": "GS-1023-016.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-17", "url": "/api/files/previews/ph-17", "name": "GS-1023-017.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-18", "url": "/api/files/previews/ph-18", "name": "GS-1023-018.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-19", "url": "/api/files/previews/ph-19", "name": "GS-1023-019.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-20", "url": "/api/files/previews/ph-20", "name": "GS-1023-020.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-21", "url": "/api/files/previews/ph-21", "name": "GS-1023-021.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-22", "url": "/api/files/previews/ph-22", "name": "GS-1023-022.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-23", "url": "/api/files/previews/ph-23", "name": "GS-1023-023.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-24", "url": "/api/files/previews/ph-24", "name": "GS-1023-024.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-25", "url": "/api/files/previews/ph-25", "name": "GS-1023-025.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-26", "url": "/api/files/previews/ph-26", "name": "GS-1023-026.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-27", "url": "/api/files/previews/ph-27", "name": "GS-1023-027.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-28", "url": "/api/files/previews/ph-28", "name": "GS-1023-028.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-29", "url": "/api/files/previews/ph-29", "name": "GS-1023-029.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-30", "url": "/api/files/previews/ph-30", "name": "GS-1023-030.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-31", "url": "/api/files/previews/ph-31", "name": "GS-1023-031.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-32", "url": "/api/files/previews/ph-32", "name": "GS-1023-032.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-33", "url": "/api/files/previews/ph-33", "name": "GS-1023-033.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-34", "url": "/api/files/previews/ph-34", "name": "GS-1023-034.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-35", "url": "/api/files/previews/ph-35", "name": "GS-1023-035.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-36", "url": "/api/files/previews/ph-36", "name": "GS-1023-036.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false}
 ]}}
 ```
 
@@ -145,10 +146,10 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"gallery": {"bookingId": "GS-1021", "bookingStatus": "Đã đặt lịch", "maxSelect": 30, "selectedCount": 0, "selectionLocked": false, "photos": [
-  {"id": "ph-37", "url": "/api/files/previews/ph-37.svg", "name": "GS-1021-001.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false},
-  {"id": "ph-38", "url": "/api/files/previews/ph-38.svg", "name": "GS-1021-002.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false},
-  {"id": "ph-39", "url": "/api/files/previews/ph-39.svg", "name": "GS-1021-003.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false},
-  {"id": "ph-40", "url": "/api/files/previews/ph-40.svg", "name": "GS-1021-004.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false}
+  {"id": "ph-37", "url": "/api/files/previews/ph-37", "name": "GS-1021-001.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false},
+  {"id": "ph-38", "url": "/api/files/previews/ph-38", "name": "GS-1021-002.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false},
+  {"id": "ph-39", "url": "/api/files/previews/ph-39", "name": "GS-1021-003.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false},
+  {"id": "ph-40", "url": "/api/files/previews/ph-40", "name": "GS-1021-004.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false}
 ]}}
 ```
 
@@ -293,42 +294,42 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"gallery": {"bookingId": "GS-1023", "bookingStatus": "Đã đặt lịch", "maxSelect": 30, "selectedCount": 30, "selectionLocked": false, "photos": [
-  {"id": "ph-1", "url": "/api/files/previews/ph-1.svg", "name": "GS-1023-001.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-2", "url": "/api/files/previews/ph-2.svg", "name": "GS-1023-002.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-3", "url": "/api/files/previews/ph-3.svg", "name": "GS-1023-003.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-4", "url": "/api/files/previews/ph-4.svg", "name": "GS-1023-004.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-5", "url": "/api/files/previews/ph-5.svg", "name": "GS-1023-005.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-6", "url": "/api/files/previews/ph-6.svg", "name": "GS-1023-006.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-7", "url": "/api/files/previews/ph-7.svg", "name": "GS-1023-007.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-8", "url": "/api/files/previews/ph-8.svg", "name": "GS-1023-008.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-9", "url": "/api/files/previews/ph-9.svg", "name": "GS-1023-009.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-10", "url": "/api/files/previews/ph-10.svg", "name": "GS-1023-010.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-11", "url": "/api/files/previews/ph-11.svg", "name": "GS-1023-011.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-12", "url": "/api/files/previews/ph-12.svg", "name": "GS-1023-012.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-13", "url": "/api/files/previews/ph-13.svg", "name": "GS-1023-013.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-14", "url": "/api/files/previews/ph-14.svg", "name": "GS-1023-014.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-15", "url": "/api/files/previews/ph-15.svg", "name": "GS-1023-015.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-16", "url": "/api/files/previews/ph-16.svg", "name": "GS-1023-016.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-17", "url": "/api/files/previews/ph-17.svg", "name": "GS-1023-017.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-18", "url": "/api/files/previews/ph-18.svg", "name": "GS-1023-018.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-19", "url": "/api/files/previews/ph-19.svg", "name": "GS-1023-019.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-20", "url": "/api/files/previews/ph-20.svg", "name": "GS-1023-020.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-21", "url": "/api/files/previews/ph-21.svg", "name": "GS-1023-021.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-22", "url": "/api/files/previews/ph-22.svg", "name": "GS-1023-022.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-23", "url": "/api/files/previews/ph-23.svg", "name": "GS-1023-023.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-24", "url": "/api/files/previews/ph-24.svg", "name": "GS-1023-024.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-25", "url": "/api/files/previews/ph-25.svg", "name": "GS-1023-025.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-26", "url": "/api/files/previews/ph-26.svg", "name": "GS-1023-026.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-27", "url": "/api/files/previews/ph-27.svg", "name": "GS-1023-027.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-28", "url": "/api/files/previews/ph-28.svg", "name": "GS-1023-028.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-29", "url": "/api/files/previews/ph-29.svg", "name": "GS-1023-029.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-30", "url": "/api/files/previews/ph-30.svg", "name": "GS-1023-030.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  {"id": "ph-31", "url": "/api/files/previews/ph-31.svg", "name": "GS-1023-031.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-32", "url": "/api/files/previews/ph-32.svg", "name": "GS-1023-032.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-33", "url": "/api/files/previews/ph-33.svg", "name": "GS-1023-033.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-34", "url": "/api/files/previews/ph-34.svg", "name": "GS-1023-034.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-35", "url": "/api/files/previews/ph-35.svg", "name": "GS-1023-035.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  {"id": "ph-36", "url": "/api/files/previews/ph-36.svg", "name": "GS-1023-036.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false}
+  {"id": "ph-1", "url": "/api/files/previews/ph-1", "name": "GS-1023-001.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-2", "url": "/api/files/previews/ph-2", "name": "GS-1023-002.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-3", "url": "/api/files/previews/ph-3", "name": "GS-1023-003.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-4", "url": "/api/files/previews/ph-4", "name": "GS-1023-004.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-5", "url": "/api/files/previews/ph-5", "name": "GS-1023-005.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-6", "url": "/api/files/previews/ph-6", "name": "GS-1023-006.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-7", "url": "/api/files/previews/ph-7", "name": "GS-1023-007.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-8", "url": "/api/files/previews/ph-8", "name": "GS-1023-008.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-9", "url": "/api/files/previews/ph-9", "name": "GS-1023-009.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-10", "url": "/api/files/previews/ph-10", "name": "GS-1023-010.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-11", "url": "/api/files/previews/ph-11", "name": "GS-1023-011.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-12", "url": "/api/files/previews/ph-12", "name": "GS-1023-012.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-13", "url": "/api/files/previews/ph-13", "name": "GS-1023-013.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-14", "url": "/api/files/previews/ph-14", "name": "GS-1023-014.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-15", "url": "/api/files/previews/ph-15", "name": "GS-1023-015.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-16", "url": "/api/files/previews/ph-16", "name": "GS-1023-016.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-17", "url": "/api/files/previews/ph-17", "name": "GS-1023-017.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-18", "url": "/api/files/previews/ph-18", "name": "GS-1023-018.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-19", "url": "/api/files/previews/ph-19", "name": "GS-1023-019.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-20", "url": "/api/files/previews/ph-20", "name": "GS-1023-020.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-21", "url": "/api/files/previews/ph-21", "name": "GS-1023-021.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-22", "url": "/api/files/previews/ph-22", "name": "GS-1023-022.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-23", "url": "/api/files/previews/ph-23", "name": "GS-1023-023.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-24", "url": "/api/files/previews/ph-24", "name": "GS-1023-024.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-25", "url": "/api/files/previews/ph-25", "name": "GS-1023-025.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-26", "url": "/api/files/previews/ph-26", "name": "GS-1023-026.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-27", "url": "/api/files/previews/ph-27", "name": "GS-1023-027.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-28", "url": "/api/files/previews/ph-28", "name": "GS-1023-028.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-29", "url": "/api/files/previews/ph-29", "name": "GS-1023-029.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-30", "url": "/api/files/previews/ph-30", "name": "GS-1023-030.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-31", "url": "/api/files/previews/ph-31", "name": "GS-1023-031.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-32", "url": "/api/files/previews/ph-32", "name": "GS-1023-032.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-33", "url": "/api/files/previews/ph-33", "name": "GS-1023-033.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-34", "url": "/api/files/previews/ph-34", "name": "GS-1023-034.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-35", "url": "/api/files/previews/ph-35", "name": "GS-1023-035.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-36", "url": "/api/files/previews/ph-36", "name": "GS-1023-036.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false}
 ]}}
 ```
 
@@ -347,10 +348,10 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"gallery": {"bookingId": "GS-1021", "bookingStatus": "Đã đặt lịch", "maxSelect": 30, "selectedCount": 2, "selectionLocked": false, "photos": [
-  {"id": "ph-37", "url": "/api/files/previews/ph-37.svg", "name": "GS-1021-001.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": true},
-  {"id": "ph-38", "url": "/api/files/previews/ph-38.svg", "name": "GS-1021-002.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": true},
-  {"id": "ph-39", "url": "/api/files/previews/ph-39.svg", "name": "GS-1021-003.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false},
-  {"id": "ph-40", "url": "/api/files/previews/ph-40.svg", "name": "GS-1021-004.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false}
+  {"id": "ph-37", "url": "/api/files/previews/ph-37", "name": "GS-1021-001.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": true},
+  {"id": "ph-38", "url": "/api/files/previews/ph-38", "name": "GS-1021-002.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": true},
+  {"id": "ph-39", "url": "/api/files/previews/ph-39", "name": "GS-1021-003.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false},
+  {"id": "ph-40", "url": "/api/files/previews/ph-40", "name": "GS-1021-004.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false}
 ]}}
 ```
 
@@ -414,3 +415,4 @@ Content-Type: application/json
   - Thêm mục *Trạng thái seed mà các ví dụ dùng*: thêm booking seed GS-1021 (Linh, đã trả đủ) có 4 ảnh `ph-37` … `ph-40`. Bỏ ví dụ GS-1024 dựa vào [08-jobs.md](08-jobs.md) và ví dụ nhận ảnh GS-1023 dựa vào [06-payments.md](06-payments.md); thay bằng GS-1021 (thêm link file → nhận ảnh → lựa chọn bị khóa).
   - R5: nói rõ chỉ khách của booking, chỉ ảnh của booking đó, tối đa số ảnh của gói; ví dụ chọn ảnh của booking khác (`ph-37` vào GS-1023) → `400`, chọn trùng → `400`. S4: ví dụ `customer2` xem gallery và chọn ảnh của Linh → `403`.
   - Ví dụ trả về đủ danh sách ảnh thay cho dấu `…`, để mọi khối JSON parse được.
+- 10/12/2026 — `url` ảnh preview đổi từ `/api/files/previews/<id>.svg` thành `/api/files/previews/<id>` và cần token khi mở (S4, S5; xem `## Changes` của [11-files.md](11-files.md)).

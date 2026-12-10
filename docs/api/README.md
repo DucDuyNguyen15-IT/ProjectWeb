@@ -117,7 +117,7 @@ Các file 05–10 do người phụ trách (xem `docs/PHAN-CONG.md`) viết chi 
 | `GET` | `/api/settings` | superadmin | G11 | [10-admin.md](10-admin.md) |
 | `PUT` | `/api/settings` | superadmin | G11 | [10-admin.md](10-admin.md) |
 | `GET` | `/api/files/samples/:file` | public | G1 | [11-files.md](11-files.md) |
-| `GET` | `/api/files/previews/:file` | public | G8, G9 | [11-files.md](11-files.md) |
+| `GET` | `/api/files/previews/:file` | customer, admin, staff | G8, G9 | [11-files.md](11-files.md) |
 
 Mọi endpoint trong bảng phải có ít nhất một ví dụ trong file của nó. `contract-check` báo FAIL nếu một dòng trong bảng không có ví dụ nào gọi tới, hoặc nếu một ví dụ gọi tới endpoint không có trong bảng.
 
@@ -136,3 +136,4 @@ Khi vừa khởi động, mock có đúng trạng thái đầu câu chuyện:
 - 26/11/2026 — Tạo file: base path, xác thực, dạng lỗi, mã trạng thái, quy ước, luồng thanh toán thử, bảng endpoint. Chưa có front-end nào gọi tới.
 - 02/12/2026 — Thêm 2 dòng `GET /api/files/samples/:file` và `GET /api/files/previews/:file` vào bảng endpoint, kèm file [11-files.md](11-files.md). Mock và front-end đã dùng hai đường dẫn này từ trước nhưng bảng chưa có, nên log request của mock có dòng không nằm trong bảng. Không đổi hành vi.
 - 10/12/2026 — Bảng endpoint: thay `POST /api/payments/:id/simulate` bằng `POST /api/payments/vnpay-return` (PA#4, thanh toán qua VNPay sandbox, xem `## Changes` của [06-payments.md](06-payments.md)). Mục *Thanh toán thử* ở trên chưa sửa: chờ người phụ trách README.
+- 10/12/2026 — Bảng endpoint: `GET /api/files/previews/:file` đổi vai trò từ `public` sang customer, admin, staff (PA#4, S4: ảnh preview cần token; xem `## Changes` của [11-files.md](11-files.md)). Câu *Ảnh* ở mục Quy ước dữ liệu chưa sửa: chờ người phụ trách README.

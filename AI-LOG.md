@@ -551,3 +551,18 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Tool: Claude Code (Claude Opus 5.5)
 - Request: Prompt 1 trong brief.md. Chỉ sửa docs/api/06-payments.md và các dòng của file đó
   trong bảng endpoint README; đề xuất path endpoint nhận kết quả VNPay rồi dừng chờ duyệt.
+- Kết quả: commit ab7e0cb (docs/api/06-payments.md, 2 dòng README).
+- Changed: bỏ POST /api/payments/:id/simulate, thêm POST /api/payments/vnpay-return (kiểm tra
+  chữ ký HMAC-SHA512 → mã giao dịch → chủ booking → số tiền; gửi lặp cùng kết quả 200 không đổi gì,
+  kết quả khác 409); body tạo payment chỉ còn type, amount gửi kèm bị bỏ qua (R3); payment thêm
+  gatewayRef (vnp_TxnRef không trùng giữa các lần seed) và gatewayTransactionNo, bỏ returnUrl;
+  ngày gửi VNPay theo giờ thật, không theo APP_NOW; ví dụ viết lại cho seed mới, thêm customer2 (S4).
+- Sai và đã sửa / phát hiện khi đọc contract cũ: dùng pay-N làm vnp_TxnRef sẽ trùng sau mỗi lần
+  seed (VNPay từ chối mã đã dùng) → thêm gatewayRef. README PA#3 ghi "GS-1024 chưa tồn tại" khi
+  khởi động, trong khi file 06 và S4 của rubric cần GS-1024 trên seed mới → dừng, báo Duy (seed),
+  không tự sửa README. 07-reminders dòng 25 còn dựa vào ví dụ của file 06 → để stage sau.
+- Rejected: dùng 409 cho kết quả gửi lặp (reload trang kết quả sẽ hiện lỗi giả) → chọn 200 không đổi gì.
+- Đã kiểm tra: checklist trong Prompt 1 (vai trò, body, 2xx, 400/401/403/404/409 cho từng endpoint;
+  R3, R4, R6, R8, S4 có trong contract; không còn simulate/thanh toán thử; bảng README khớp tiêu đề;
+  không có TMN code / hash secret thật; git diff chỉ 2 file); 18 khối JSON trong ví dụ đều parse
+  được; thông báo 401 giống các file khác.

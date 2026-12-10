@@ -543,3 +543,11 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
   360/768/1280, mock restart ở normal/slow/error/empty → không cuộn ngang, tap ≥ 44px, một h1,
   đủ landmark, không request lặp, Thử lại ở error; grep luật CLAUDE.md; contract-check 132/132
   trên mock vừa khởi động; git diff -- mock rỗng; giải nén thử zip: có .git và client/dist.
+
+## PA#4
+
+## 1. Contract 06-payments: VNPay sandbox thay thanh toán thử — 10/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.5)
+- Request: Prompt 1 trong brief.md. Chỉ sửa docs/api/06-payments.md và các dòng của file đó
+  trong bảng endpoint README; đề xuất path endpoint nhận kết quả VNPay rồi dừng chờ duyệt.

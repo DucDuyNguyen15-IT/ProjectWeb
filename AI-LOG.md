@@ -592,3 +592,20 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Tool: Claude Code (Claude Opus 5.5)
 - Request: Prompt 3 trong brief.md. Chỉ sửa 08-jobs, 11-files (README, url ảnh trong 09 nếu cần);
   liệt kê các việc cần có trong seed rồi dừng chờ duyệt trước khi viết.
+- Kết quả: commit 5e45133 (docs/api/08-jobs.md, 11-files.md; url ảnh trong 09; 1 dòng README),
+  b9a7290 (sửa câu hủy booking trong 05 cho khớp 08, Dự duyệt riêng).
+- Changed: seed thêm job-3, job-4 (Tuấn, GS-1021); nhân viên chỉ thấy/sửa việc của mình, chỉ
+  người có việc photo/edit mới tải ảnh (S4); upload nhận diện JPEG/PNG/WebP bằng byte đầu, dừng đọc
+  khi quá 5.242.880 byte, một file sai thì không lưu file nào, tên trên đĩa do server đặt trong
+  UPLOAD_DIR, kiểm tra 409 trước khi đọc file (S5); ảnh preview cần token, front-end dùng fetch +
+  blob, nosniff, Content-Type theo loại đã nhận diện, :file chỉ nhận ph-<số> (S4, S5); url bỏ .svg.
+- Sai và đã sửa / phát hiện: prompt 3 ghi "trạng thái việc chỉ đi theo đúng bước" và "chỉ người chụp
+  tải ảnh", khác PA#3 → assistant dừng hỏi; Dự chọn giữ đổi trạng thái tự do, cho cả việc photo/edit.
+  Khi viết 08 thấy 05 (Stage 2) ghi hủy booking thì xóa việc, mâu thuẫn 08 (việc vẫn hiện, "Đã hủy")
+  → không sửa 05 vì ngoài phạm vi prompt, báo lại; Dự duyệt, sửa ở b9a7290. URL có chữ ký bị loại
+  trước khi viết prompt vì request không token mang URL đó vẫn mở được ảnh (S4 của rubric).
+- Rejected: URL có chữ ký cho ảnh preview; trả 413 với code mới (README không có code đó) → dùng 400
+  VALIDATION ở fields.photos, rubric chấp nhận.
+- Đã kiểm tra: checklist Prompt 3 bằng script (không còn câu dựa vào file khác; 5 endpoint đủ vai trò,
+  path/body, 2xx, lỗi, ví dụ; 12 ví dụ S4/S5; bảng README khớp; không còn url .svg trong 08/09;
+  58 khối JSON parse được; câu 401 giống các file khác; diff chỉ 08, 09, 11, README).

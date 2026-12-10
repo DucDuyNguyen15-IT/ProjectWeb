@@ -586,3 +586,9 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Đã kiểm tra: checklist Prompt 2 bằng script (không còn câu dựa vào file khác; 17 endpoint đủ vai
   trò, 2xx, 401, 403, ví dụ; rule có trong đúng file; bảng README khớp 5 file; 151 khối JSON parse
   được; câu 401/404 giống nhau giữa các file; git diff chỉ 5 file contract).
+
+## 3. Contract 08-jobs và 11-files: upload (S5), quyền mở ảnh preview (S4) — 10/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.5)
+- Request: Prompt 3 trong brief.md. Chỉ sửa 08-jobs, 11-files (README, url ảnh trong 09 nếu cần);
+  liệt kê các việc cần có trong seed rồi dừng chờ duyệt trước khi viết.

@@ -118,3 +118,65 @@ Trả lời giữa chừng (sau khi assistant liệt kê trạng thái seed cầ
 ```
 đồng ý
 ```
+
+## Prompt 3 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.5) · 10/12/2026
+
+Contract 08-jobs và 11-files: upload (S5), quyền mở ảnh preview và việc của nhân viên (S4).
+
+```
+Bối cảnh: PA#4 GradStudio (rubric "PA#4 — Back end in Express": mục "Uploads", S4 phần staff3 và
+file preview, S5; bước 5 của "Criteria 1–7": seed lại trước mỗi file contract). Phân công trong
+docs/PHAN-CONG.md: Dự làm contract 05–11. Luật ở CLAUDE.md, mục "Contract và mock". Mẫu đã làm:
+05/06/09 (commit ec66c7e): mục "Trạng thái seed mà các ví dụ dùng", seed là đầu câu chuyện (chưa
+có GS-1024), GS-1021 (Linh, đã trả đủ, ảnh ph-37…ph-40), customer2 = Hồ Gia Bảo, staff3 = Hà.
+
+Việc cần làm: CHỈ sửa contract docs/api/08-jobs.md và 11-files.md (và đúng các dòng của hai file
+này trong bảng endpoint README nếu vai trò/path đổi; url ảnh trong ví dụ của 09-gallery.md nếu
+dạng url đổi). Không viết code, không sửa mock/, client/, test, các file contract khác.
+
+Quyết định đã chốt (không đổi): ảnh preview chỉ mở được khi có token Bearer của người được phép;
+front-end tải ảnh bằng fetch qua src/api/ rồi hiện từ blob. Không dùng URL có chữ ký (S4: request
+không token phải bị từ chối).
+
+Yêu cầu:
+1. 08-jobs và 11-files chạy được một mình trên seed mới; thêm mục "Trạng thái seed mà các ví dụ
+   dùng"; bỏ mọi câu dựa vào ví dụ file khác (vd. job-3, job-4 sinh ra sau khi cọc ở file 06).
+   Liệt kê trước các việc (job) cần có trong seed cho GS-1021, GS-1022, GS-1023 rồi DỪNG chờ duyệt.
+2. 08-jobs, S4: nhân viên chỉ thấy và sửa việc của mình; staff3 sửa việc của booking khác / tải
+   ảnh lên booking không được giao → 403 (hoặc 404 khi booking không tồn tại, vd. GS-1024 trên
+   seed mới). Ghi rõ ai được tải ảnh (nhân viên được giao việc chụp của booking, booking
+   "Đã đặt lịch") và trạng thái việc chỉ đi theo đúng bước (field lạ, status nhảy bước → 409/400).
+3. 08-jobs, upload (S5): multipart/form-data, field photos, 1–20 file, mỗi file tối đa 5 MB
+   (5.242.880 byte), chỉ JPEG / PNG / WebP, server kiểm tra **byte đầu của file** (magic bytes),
+   không tin tên file hay Content-Type khai báo. Ghi rõ: file quá giới hạn 1 byte → 413 (hoặc 400)
+   với dạng lỗi chung, không lưu gì; file HTML đặt tên photo.jpg, khai báo image/jpeg → 400, không
+   lưu gì; một file sai thì cả request không lưu file nào; JPEG thật tên ../../index.js → lưu dưới
+   tên server tự đặt trong UPLOAD_DIR (ngoài server/src/), tên gốc chỉ là chữ hiển thị. Ví dụ cho
+   cả ba trường hợp, theo cú pháp {{file:…}} đang có trong 08.
+4. 11-files: GET /api/files/previews/:file đòi token: không token → 401; khách khác, nhân viên
+   không được giao → 403; admin, khách của booking, nhân viên được giao → 200. Trả về đúng
+   Content-Type ảnh theo loại đã nhận diện, kèm X-Content-Type-Options: nosniff, không bao giờ
+   trả text/html. Tên :file chỉ nhận dạng id server cấp (kiểm tra theo mẫu, chặn ../). Ảnh mẫu
+   /api/files/samples/:file giữ public. Ảnh preview trong seed là PNG/JPEG minh họa (không người
+   thật), không còn SVG.
+5. Mọi endpoint ghi rõ vai trò, path/query/body (kiểu, bắt buộc, giới hạn), 2xx, 400 theo field,
+   401, 403, 404, 409, 413 nếu có, thứ tự kiểm tra, field lạ bỏ qua hay 400.
+6. Mỗi file sửa thêm một dòng vào ## Changes: 10/12/2026, đổi gì, vì sao.
+
+Checklist soát lại sau khi viết (lặp tới khi đạt hết):
+- Không còn câu dựa vào file contract khác hay thứ tự chạy file.
+- Mọi endpoint của 08, 11 có đủ mục ở yêu cầu 5 và ít nhất một ví dụ.
+- S4 (staff3 sửa việc / tải ảnh GS-1024; không token hoặc customer2 mở preview GS-1023) và S5
+  (quá 1 byte, HTML giả JPEG, tên ../../index.js) đều có câu và ví dụ.
+- Bảng endpoint README khớp tiêu đề trong 08, 11; url ảnh trong 09 khớp dạng url mới.
+- Mọi khối JSON parse được; câu 401/403/404 giống các file khác.
+- git diff chỉ có 08, 11 (và README, 09 nếu cần theo yêu cầu trên).
+
+Thấy contract file khác mâu thuẫn hoặc cần đổi theo thì DỪNG và báo, không tự sửa.
+```
+
+Trả lời khi duyệt prompt (sau khi assistant giải thích vì sao chọn token Bearer + fetch blob thay cho URL có chữ ký):
+
+```
+oke nhé
+```

@@ -1,20 +1,23 @@
-# Gallery — ảnh preview của booking, khách chọn ảnh, nhận ảnh
+# Gallery — ảnh preview của booking, khách chọn ảnh
 
-Bước G9: khách xem gallery preview của booking, chọn ảnh để chỉnh (không quá số ảnh của gói), trả 70% còn lại ([06-payments.md](06-payments.md)), rồi bấm *Nhận ảnh* khi đã có link file ([05-bookings.md](05-bookings.md)). Dạng lỗi chung và mã trạng thái: xem [README.md](README.md). Tên token trong ví dụ (`linh`, `thao`…): xem [01-auth.md](01-auth.md). Đối tượng `photo` và cách nhân viên tải ảnh lên: xem [08-jobs.md](08-jobs.md).
+Bước G9: khách xem gallery preview của booking, chọn ảnh để chỉnh (không quá số ảnh của gói), trả 70% còn lại ([06-payments.md](06-payments.md)), rồi bấm *Nhận ảnh* khi đã có link file ([05-bookings.md](05-bookings.md)). Dạng lỗi chung và mã trạng thái: xem [README.md](README.md). Tên token trong ví dụ (`linh`, `customer2`, `thao`, `mai`, `tuan`…): xem [01-auth.md](01-auth.md). Đối tượng `photo` và cách nhân viên tải ảnh lên: xem [08-jobs.md](08-jobs.md).
+
+## Trạng thái seed mà các ví dụ dùng
+
+Mỗi file contract chạy trên một seed mới (`npm run seed`).
+
+- **GS-1023** (Linh, `"Đã đặt lịch"`, Gói Tốt nghiệp Premium, còn nợ 70%, chưa có link file): 36 ảnh preview `ph-1` … `ph-36`, tên `GS-1023-001.jpg` … `GS-1023-036.jpg`, do Tuấn tải lên lúc `2026-10-10T18:00:00+07:00`. Chưa chọn ảnh nào.
+- **GS-1021** (Linh, `"Đã đặt lịch"`, Gói Tốt nghiệp Premium, đã trả đủ, chưa có link file): 4 ảnh preview `ph-37` … `ph-40`, tên `GS-1021-001.jpg` … `GS-1021-004.jpg`, do Tuấn tải lên lúc `2026-10-03T18:00:00+07:00`. Chưa chọn ảnh nào.
+- Booking khác (GS-1022 của Hồ Gia Bảo, tài khoản `customer2`): chưa có ảnh. Mai không được giao GS-1021 hay GS-1023; Tuấn chụp cả hai.
+- Ảnh mới tải lên ([08-jobs.md](08-jobs.md)) có id tiếp theo từ `ph-41`.
 
 ## Quy tắc chung
 
 - **Thứ tự kiểm tra:** `401` (token) → `403` (vai trò) → `404` (id booking) → `403` (booking không phải của người gọi) → `400` (body) → `409` (trạng thái).
-- **Ai xem được gallery:** khách của booking, admin, nhân viên được giao một việc của booking (như `GET /api/bookings/:id`).
-- **Số ảnh tối đa** khách được chọn là `editedPhotos` của gói (`maxSelect`): 30 với Gói Tốt nghiệp Premium.
-- **Chọn ảnh:** mỗi lần gửi là **cả danh sách** ảnh được chọn, thay danh sách cũ (không cộng dồn). Khách sửa lựa chọn thoải mái khi booking còn `"Đã đặt lịch"`. Khi booking `"Hoàn thành"` hoặc `"Đã hủy"`, lựa chọn bị khóa.
+- **Ai xem được gallery (S4):** khách của booking, admin, nhân viên được giao một việc của booking (như `GET /api/bookings/:id`). Người khác → `403`.
+- **Chọn ảnh (R5):** chỉ **khách của booking** chọn được, chỉ chọn trong **ảnh preview của chính booking đó**, và không quá số ảnh của gói (`editedPhotos`, `maxSelect`): 30 với Gói Tốt nghiệp Premium. Server kiểm tra cả ba, không dựa vào front-end.
+- **Mỗi lần gửi là cả danh sách** ảnh được chọn, thay danh sách cũ (không cộng dồn). Khách sửa lựa chọn thoải mái khi booking còn `"Đã đặt lịch"`. Khi booking `"Hoàn thành"` hoặc `"Đã hủy"`, lựa chọn bị khóa.
 - Chọn ảnh không đổi trạng thái booking và không bắt buộc trước khi trả 70%. Studio chỉnh các ảnh đã chọn (việc `edit` ở [08-jobs.md](08-jobs.md)).
-
-## Dữ liệu khởi đầu của mock
-
-- **GS-1023** (Linh, `"Đã đặt lịch"`, Gói Tốt nghiệp Premium): 36 ảnh preview `ph-1` … `ph-36`, tên `GS-1023-001.jpg` … `GS-1023-036.jpg`, do Tuấn tải lên lúc `2026-10-10T18:00:00+07:00`. Chưa chọn ảnh nào.
-- **GS-1024**: sau các ví dụ của [08-jobs.md](08-jobs.md) có 2 ảnh `ph-37`, `ph-38`.
-- Booking khác: chưa có ảnh.
 
 ## Đối tượng `galleryPhoto`
 
@@ -42,7 +45,7 @@ Một `photo` của [08-jobs.md](08-jobs.md) cộng thêm:
 Gallery preview của một booking.
 
 - **Vai trò:** customer (chỉ booking của mình), admin, staff (chỉ booking mình được giao).
-- **Mock:** khi `MOCK_MODE=empty`, `photos` là `[]`. Front-end hiện câu báo rỗng, vd. *"Studio chưa tải ảnh preview."*
+- **Path:** `id`, tối đa 50 ký tự. Không có query; tham số query gửi kèm bị bỏ qua.
 
 **200 OK**: `{"gallery": gallery}`
 
@@ -65,8 +68,55 @@ Content-Type: application/json
 {"gallery": {"bookingId": "GS-1023", "bookingStatus": "Đã đặt lịch", "maxSelect": 30, "selectedCount": 0, "selectionLocked": false, "photos": [
   {"id": "ph-1", "url": "/api/files/previews/ph-1.svg", "name": "GS-1023-001.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
   {"id": "ph-2", "url": "/api/files/previews/ph-2.svg", "name": "GS-1023-002.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
-  …
+  {"id": "ph-3", "url": "/api/files/previews/ph-3.svg", "name": "GS-1023-003.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-4", "url": "/api/files/previews/ph-4.svg", "name": "GS-1023-004.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-5", "url": "/api/files/previews/ph-5.svg", "name": "GS-1023-005.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-6", "url": "/api/files/previews/ph-6.svg", "name": "GS-1023-006.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-7", "url": "/api/files/previews/ph-7.svg", "name": "GS-1023-007.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-8", "url": "/api/files/previews/ph-8.svg", "name": "GS-1023-008.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-9", "url": "/api/files/previews/ph-9.svg", "name": "GS-1023-009.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-10", "url": "/api/files/previews/ph-10.svg", "name": "GS-1023-010.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-11", "url": "/api/files/previews/ph-11.svg", "name": "GS-1023-011.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-12", "url": "/api/files/previews/ph-12.svg", "name": "GS-1023-012.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-13", "url": "/api/files/previews/ph-13.svg", "name": "GS-1023-013.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-14", "url": "/api/files/previews/ph-14.svg", "name": "GS-1023-014.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-15", "url": "/api/files/previews/ph-15.svg", "name": "GS-1023-015.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-16", "url": "/api/files/previews/ph-16.svg", "name": "GS-1023-016.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-17", "url": "/api/files/previews/ph-17.svg", "name": "GS-1023-017.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-18", "url": "/api/files/previews/ph-18.svg", "name": "GS-1023-018.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-19", "url": "/api/files/previews/ph-19.svg", "name": "GS-1023-019.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-20", "url": "/api/files/previews/ph-20.svg", "name": "GS-1023-020.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-21", "url": "/api/files/previews/ph-21.svg", "name": "GS-1023-021.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-22", "url": "/api/files/previews/ph-22.svg", "name": "GS-1023-022.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-23", "url": "/api/files/previews/ph-23.svg", "name": "GS-1023-023.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-24", "url": "/api/files/previews/ph-24.svg", "name": "GS-1023-024.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-25", "url": "/api/files/previews/ph-25.svg", "name": "GS-1023-025.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-26", "url": "/api/files/previews/ph-26.svg", "name": "GS-1023-026.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-27", "url": "/api/files/previews/ph-27.svg", "name": "GS-1023-027.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-28", "url": "/api/files/previews/ph-28.svg", "name": "GS-1023-028.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-29", "url": "/api/files/previews/ph-29.svg", "name": "GS-1023-029.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-30", "url": "/api/files/previews/ph-30.svg", "name": "GS-1023-030.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-31", "url": "/api/files/previews/ph-31.svg", "name": "GS-1023-031.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-32", "url": "/api/files/previews/ph-32.svg", "name": "GS-1023-032.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-33", "url": "/api/files/previews/ph-33.svg", "name": "GS-1023-033.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-34", "url": "/api/files/previews/ph-34.svg", "name": "GS-1023-034.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-35", "url": "/api/files/previews/ph-35.svg", "name": "GS-1023-035.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-36", "url": "/api/files/previews/ph-36.svg", "name": "GS-1023-036.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false}
 ]}}
+```
+
+### Ví dụ: customer2 mở gallery của Linh (S4)
+
+```http
+GET /api/bookings/GS-1023/gallery
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": {"code": "FORBIDDEN", "message": "Bạn không có quyền xem gallery này."}}
 ```
 
 ### Ví dụ: Mai xem gallery booking không được giao
@@ -83,10 +133,10 @@ Content-Type: application/json
 {"error": {"code": "FORBIDDEN", "message": "Bạn không có quyền xem gallery này."}}
 ```
 
-### Ví dụ: Tuấn xem gallery GS-1024 vừa tải lên
+### Ví dụ: Tuấn xem gallery GS-1021 mình đã chụp
 
 ```http
-GET /api/bookings/GS-1024/gallery
+GET /api/bookings/GS-1021/gallery
 Authorization: Bearer {{token:tuan}}
 ```
 
@@ -94,9 +144,11 @@ Authorization: Bearer {{token:tuan}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"gallery": {"bookingId": "GS-1024", "bookingStatus": "Đã đặt lịch", "maxSelect": 30, "selectedCount": 0, "selectionLocked": false, "photos": [
-  {"id": "ph-37", "url": "/api/files/previews/ph-37.svg", "name": "GS-1024-001.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "…", "selected": false},
-  {"id": "ph-38", "url": "/api/files/previews/ph-38.svg", "name": "GS-1024-002.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "…", "selected": false}
+{"gallery": {"bookingId": "GS-1021", "bookingStatus": "Đã đặt lịch", "maxSelect": 30, "selectedCount": 0, "selectionLocked": false, "photos": [
+  {"id": "ph-37", "url": "/api/files/previews/ph-37.svg", "name": "GS-1021-001.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false},
+  {"id": "ph-38", "url": "/api/files/previews/ph-38.svg", "name": "GS-1021-002.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false},
+  {"id": "ph-39", "url": "/api/files/previews/ph-39.svg", "name": "GS-1021-003.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false},
+  {"id": "ph-40", "url": "/api/files/previews/ph-40.svg", "name": "GS-1021-004.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false}
 ]}}
 ```
 
@@ -118,7 +170,7 @@ Content-Type: application/json
 
 ## `PUT /api/bookings/:id/selection`
 
-Khách lưu danh sách ảnh muốn chỉnh (G9). Danh sách gửi lên thay toàn bộ lựa chọn cũ.
+Khách lưu danh sách ảnh muốn chỉnh (G9, **R5**). Danh sách gửi lên thay toàn bộ lựa chọn cũ.
 
 - **Vai trò:** customer (chỉ booking của mình).
 
@@ -126,18 +178,20 @@ Khách lưu danh sách ảnh muốn chỉnh (G9). Danh sách gửi lên thay to�
 
 | Field | Kiểu | Bắt buộc | Giới hạn |
 |---|---|---|---|
-| `photoIds` | string[] | có | 1 tới `maxSelect` phần tử (30 với Gói Tốt nghiệp Premium), không trùng nhau, mỗi phần tử là id một ảnh trong gallery của booking này |
+| `photoIds` | string[] | có | 1 tới `maxSelect` phần tử (30 với Gói Tốt nghiệp Premium), không trùng nhau, mỗi phần tử là id một ảnh trong gallery **của booking này** |
+
+Field khác bị bỏ qua.
 
 **200 OK**: `{"gallery": gallery}` sau khi lưu (các ảnh trong `photoIds` có `selected: true`).
 
 **Lỗi**
-- `400 VALIDATION`: thiếu `photoIds`, rỗng, quá `maxSelect`, trùng, hoặc có id không thuộc gallery. Thông báo ở `fields.photoIds`.
+- `400 VALIDATION`: thiếu `photoIds`, không phải mảng chuỗi, rỗng, quá `maxSelect`, trùng, hoặc có id không thuộc gallery của booking này (kể cả ảnh của booking khác). Thông báo ở `fields.photoIds`.
 - `401 UNAUTHENTICATED`: thiếu token hoặc token không hợp lệ.
-- `403 FORBIDDEN`: vai trò không phải customer, hoặc booking của khách khác.
+- `403 FORBIDDEN`: vai trò không phải customer, hoặc booking của khách khác (S4).
 - `404 NOT_FOUND`: không có booking với id đó.
 - `409 CONFLICT`: lựa chọn đã khóa (booking `"Hoàn thành"` hoặc `"Đã hủy"`), hoặc booking chưa có ảnh preview nào.
 
-### Ví dụ: chọn quá 30 ảnh
+### Ví dụ: chọn quá 30 ảnh (R5)
 
 ```http
 PUT /api/bookings/GS-1023/selection
@@ -154,7 +208,9 @@ Content-Type: application/json
 {"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"photoIds": "Gói của bạn cho chọn tối đa 30 ảnh, bạn đang chọn 31."}}}
 ```
 
-### Ví dụ: ảnh không có trong gallery
+### Ví dụ: chọn ảnh của booking khác (R5)
+
+`ph-37` là ảnh của GS-1021, cũng của Linh, nhưng không thuộc GS-1023.
 
 ```http
 PUT /api/bookings/GS-1023/selection
@@ -171,7 +227,24 @@ Content-Type: application/json
 {"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"photoIds": "Ảnh ph-37 không có trong gallery của booking này."}}}
 ```
 
-### Ví dụ: admin chọn ảnh thay khách
+### Ví dụ: chọn trùng ảnh
+
+```http
+PUT /api/bookings/GS-1023/selection
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"photoIds": ["ph-1", "ph-1"]}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"photoIds": "Ảnh ph-1 được chọn hai lần."}}}
+```
+
+### Ví dụ: admin chọn ảnh thay khách (R5)
 
 ```http
 PUT /api/bookings/GS-1023/selection
@@ -186,6 +259,23 @@ HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
 {"error": {"code": "FORBIDDEN", "message": "Chỉ khách hàng mới chọn ảnh được."}}
+```
+
+### Ví dụ: customer2 chọn ảnh của Linh (S4, R5)
+
+```http
+PUT /api/bookings/GS-1023/selection
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"photoIds": ["ph-1"]}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": {"code": "FORBIDDEN", "message": "Bạn không có quyền chọn ảnh của booking này."}}
 ```
 
 ### Ví dụ: Linh chọn 30 ảnh của GS-1023
@@ -204,20 +294,93 @@ Content-Type: application/json
 
 {"gallery": {"bookingId": "GS-1023", "bookingStatus": "Đã đặt lịch", "maxSelect": 30, "selectedCount": 30, "selectionLocked": false, "photos": [
   {"id": "ph-1", "url": "/api/files/previews/ph-1.svg", "name": "GS-1023-001.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
-  …
+  {"id": "ph-2", "url": "/api/files/previews/ph-2.svg", "name": "GS-1023-002.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-3", "url": "/api/files/previews/ph-3.svg", "name": "GS-1023-003.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-4", "url": "/api/files/previews/ph-4.svg", "name": "GS-1023-004.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-5", "url": "/api/files/previews/ph-5.svg", "name": "GS-1023-005.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-6", "url": "/api/files/previews/ph-6.svg", "name": "GS-1023-006.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-7", "url": "/api/files/previews/ph-7.svg", "name": "GS-1023-007.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-8", "url": "/api/files/previews/ph-8.svg", "name": "GS-1023-008.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-9", "url": "/api/files/previews/ph-9.svg", "name": "GS-1023-009.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-10", "url": "/api/files/previews/ph-10.svg", "name": "GS-1023-010.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-11", "url": "/api/files/previews/ph-11.svg", "name": "GS-1023-011.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-12", "url": "/api/files/previews/ph-12.svg", "name": "GS-1023-012.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-13", "url": "/api/files/previews/ph-13.svg", "name": "GS-1023-013.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-14", "url": "/api/files/previews/ph-14.svg", "name": "GS-1023-014.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-15", "url": "/api/files/previews/ph-15.svg", "name": "GS-1023-015.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-16", "url": "/api/files/previews/ph-16.svg", "name": "GS-1023-016.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-17", "url": "/api/files/previews/ph-17.svg", "name": "GS-1023-017.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-18", "url": "/api/files/previews/ph-18.svg", "name": "GS-1023-018.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-19", "url": "/api/files/previews/ph-19.svg", "name": "GS-1023-019.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-20", "url": "/api/files/previews/ph-20.svg", "name": "GS-1023-020.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-21", "url": "/api/files/previews/ph-21.svg", "name": "GS-1023-021.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-22", "url": "/api/files/previews/ph-22.svg", "name": "GS-1023-022.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-23", "url": "/api/files/previews/ph-23.svg", "name": "GS-1023-023.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-24", "url": "/api/files/previews/ph-24.svg", "name": "GS-1023-024.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-25", "url": "/api/files/previews/ph-25.svg", "name": "GS-1023-025.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-26", "url": "/api/files/previews/ph-26.svg", "name": "GS-1023-026.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-27", "url": "/api/files/previews/ph-27.svg", "name": "GS-1023-027.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-28", "url": "/api/files/previews/ph-28.svg", "name": "GS-1023-028.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-29", "url": "/api/files/previews/ph-29.svg", "name": "GS-1023-029.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-30", "url": "/api/files/previews/ph-30.svg", "name": "GS-1023-030.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-31", "url": "/api/files/previews/ph-31.svg", "name": "GS-1023-031.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-32", "url": "/api/files/previews/ph-32.svg", "name": "GS-1023-032.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-33", "url": "/api/files/previews/ph-33.svg", "name": "GS-1023-033.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-34", "url": "/api/files/previews/ph-34.svg", "name": "GS-1023-034.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-35", "url": "/api/files/previews/ph-35.svg", "name": "GS-1023-035.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-36", "url": "/api/files/previews/ph-36.svg", "name": "GS-1023-036.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false}
+]}}
+```
+
+### Ví dụ: Linh chọn 2 ảnh của GS-1021
+
+```http
+PUT /api/bookings/GS-1021/selection
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"photoIds": ["ph-37", "ph-38"]}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"gallery": {"bookingId": "GS-1021", "bookingStatus": "Đã đặt lịch", "maxSelect": 30, "selectedCount": 2, "selectionLocked": false, "photos": [
+  {"id": "ph-37", "url": "/api/files/previews/ph-37.svg", "name": "GS-1021-001.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": true},
+  {"id": "ph-38", "url": "/api/files/previews/ph-38.svg", "name": "GS-1021-002.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": true},
+  {"id": "ph-39", "url": "/api/files/previews/ph-39.svg", "name": "GS-1021-003.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false},
+  {"id": "ph-40", "url": "/api/files/previews/ph-40.svg", "name": "GS-1021-004.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-03T18:00:00+07:00", "selected": false}
 ]}}
 ```
 
 ---
 
-## Nhận ảnh (G9, tiếp)
+## Khóa lựa chọn sau khi nhận ảnh
 
-Tới đây GS-1023 đã đủ điều kiện nhận ảnh: admin đã thêm link file ([05-bookings.md](05-bookings.md)), Linh đã trả 70% còn lại (`pay-3`, [06-payments.md](06-payments.md)). Endpoint `POST /api/bookings/:id/receive` được mô tả ở [05-bookings.md](05-bookings.md); ví dụ thành công đặt ở đây vì checker chạy file theo bảng chữ cái.
+Ba request dưới đây dùng endpoint của [05-bookings.md](05-bookings.md) để đưa GS-1021 tới `"Hoàn thành"` (đã trả đủ nên chỉ cần link file), rồi cho thấy lựa chọn bị khóa (R6).
 
-### Ví dụ: Linh bấm Nhận ảnh — GS-1023 Hoàn thành
+### Ví dụ: chuẩn bị — Thảo thêm link file cho GS-1021
 
 ```http
-POST /api/bookings/GS-1023/receive
+PUT /api/bookings/GS-1021/final-link
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"url": "https://drive.example.com/gradstudio/GS-1021"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"booking": {"id": "GS-1021", "status": "Đã đặt lịch", "customer": {"id": "u-linh", "name": "Linh"}, "conversationId": null, "proposalId": null, "service": {"id": "svc-tot-nghiep", "name": "Tốt nghiệp"}, "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30}, "shootType": "Tốt nghiệp cùng gia đình", "quantity": 1, "date": "2026-10-03", "makeup": null, "shoot": {"start": "08:00", "end": "10:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-a", "roomName": "Phòng A"}, "extras": [], "price": 1800000, "deposit": 540000, "remaining": 1260000, "paidAmount": 1800000, "paymentStatus": "Đã thanh toán đủ", "finalLink": "https://drive.example.com/gradstudio/GS-1021", "note": null, "cancelReason": null, "createdAt": "2026-09-20T09:00:00+07:00"}}
+```
+
+### Ví dụ: chuẩn bị — Linh nhận ảnh GS-1021
+
+```http
+POST /api/bookings/GS-1021/receive
 Authorization: Bearer {{token:linh}}
 ```
 
@@ -225,26 +388,29 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"booking": {"id": "GS-1023", "status": "Hoàn thành", "customer": {"id": "u-linh", "name": "Linh"}, "conversationId": null, "proposalId": null, "service": {"id": "svc-tot-nghiep", "name": "Tốt nghiệp"}, "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30}, "shootType": "Tốt nghiệp ngoại cảnh", "quantity": 1, "date": "2026-10-10", "makeup": null, "shoot": {"start": "08:00", "end": "10:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-a", "roomName": "Phòng A"}, "extras": [], "price": 1800000, "deposit": 540000, "remaining": 1260000, "paidAmount": 1800000, "paymentStatus": "Đã thanh toán đủ", "finalLink": "https://drive.example.com/gradstudio/GS-1023", "note": null, "cancelReason": null, "createdAt": "2026-09-28T10:00:00+07:00"}}
+{"booking": {"id": "GS-1021", "status": "Hoàn thành", "customer": {"id": "u-linh", "name": "Linh"}, "conversationId": null, "proposalId": null, "service": {"id": "svc-tot-nghiep", "name": "Tốt nghiệp"}, "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30}, "shootType": "Tốt nghiệp cùng gia đình", "quantity": 1, "date": "2026-10-03", "makeup": null, "shoot": {"start": "08:00", "end": "10:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-a", "roomName": "Phòng A"}, "extras": [], "price": 1800000, "deposit": 540000, "remaining": 1260000, "paidAmount": 1800000, "paymentStatus": "Đã thanh toán đủ", "finalLink": "https://drive.example.com/gradstudio/GS-1021", "note": null, "cancelReason": null, "createdAt": "2026-09-20T09:00:00+07:00"}}
 ```
 
 ### Ví dụ: đổi ảnh đã chọn sau khi nhận ảnh
 
 ```http
-PUT /api/bookings/GS-1023/selection
+PUT /api/bookings/GS-1021/selection
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"photoIds": ["ph-31"]}
+{"photoIds": ["ph-39"]}
 ```
 
 ```http
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "CONFLICT", "message": "Booking GS-1023 đã hoàn thành, không đổi ảnh đã chọn được nữa."}}
+{"error": {"code": "CONFLICT", "message": "Booking GS-1021 đã hoàn thành, không đổi ảnh đã chọn được nữa."}}
 ```
 
 ## Changes
 
-Chưa có thay đổi.
+- 10/12/2026 — PA#4: viết lại để file chạy được một mình trên seed mới và nêu rõ rule R5 của rubric PA#4.
+  - Thêm mục *Trạng thái seed mà các ví dụ dùng*: thêm booking seed GS-1021 (Linh, đã trả đủ) có 4 ảnh `ph-37` … `ph-40`. Bỏ ví dụ GS-1024 dựa vào [08-jobs.md](08-jobs.md) và ví dụ nhận ảnh GS-1023 dựa vào [06-payments.md](06-payments.md); thay bằng GS-1021 (thêm link file → nhận ảnh → lựa chọn bị khóa).
+  - R5: nói rõ chỉ khách của booking, chỉ ảnh của booking đó, tối đa số ảnh của gói; ví dụ chọn ảnh của booking khác (`ph-37` vào GS-1023) → `400`, chọn trùng → `400`. S4: ví dụ `customer2` xem gallery và chọn ảnh của Linh → `403`.
+  - Ví dụ trả về đủ danh sách ảnh thay cho dấu `…`, để mọi khối JSON parse được.

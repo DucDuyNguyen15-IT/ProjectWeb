@@ -15,9 +15,9 @@ Server **chỉ** tin kết quả đã kiểm tra chữ ký. Không có IPN hay w
 
 Mỗi file contract chạy trên một seed mới (`npm run seed`). Các ví dụ dưới đây cần:
 
-- **GS-1024** của Linh, `"Chờ cọc 30%"`, `price` 1.800.000đ, `deposit` 540.000đ, `remaining` 1.260.000đ, `paidAmount` 0.
+- **GS-1024 chưa tồn tại** (seed là đầu câu chuyện, [05-bookings.md](05-bookings.md)). Ba ví dụ *chuẩn bị* đầu tiên tạo nó qua API: Thảo gửi đề xuất `p-1` (makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn ở Phòng B, 24/10/2026), Linh đồng ý, Thảo tạo booking. GS-1024 khi đó ở `"Chờ cọc 30%"`, `price` 1.800.000đ, `deposit` 540.000đ, `remaining` 1.260.000đ, `paidAmount` 0.
 - **GS-1023** của Linh, `"Đã đặt lịch"`, đã cọc 540.000đ, còn nợ 1.260.000đ.
-- **GS-1022** của khách khác (Hồ Gia Bảo), `"Chờ cọc 30%"`.
+- **GS-1022** của Hồ Gia Bảo (tài khoản `customer2`), `"Chờ cọc 30%"`.
 - Chưa có payment nào. Id payment cấp tuần tự từ seed: `pay-1`, `pay-2`…
 
 ## Quy tắc chung
@@ -92,6 +92,63 @@ Field khác bị bỏ qua (xem *Số tiền do server quyết định*).
 - `409 CONFLICT`:
   - `deposit` khi booking không ở `"Chờ cọc 30%"` (đã cọc, đã hoàn thành, đã hủy).
   - `remaining` khi booking chưa cọc (`"Chờ cọc 30%"`), đã trả đủ, đã hoàn thành hoặc đã hủy.
+
+### Ví dụ: chuẩn bị — Thảo gửi đề xuất 13:00 cho Linh (p-1)
+
+Request của [03-conversations.md](03-conversations.md), tạo trạng thái cho các ví dụ sau.
+
+```http
+POST /api/conversations/c-linh/proposals
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-24", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "roomId": "room-b"}}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"proposal": {"id": "p-1", "date": "2026-10-24", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Chờ khách trả lời", "createdAt": "…"}, "message": {"id": "…", "type": "proposal", "sender": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Đề xuất lịch 24/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn ở Phòng B.", "sentAt": "…", "requestDetails": null, "proposalId": "p-1"}}
+```
+
+### Ví dụ: chuẩn bị — Linh đồng ý p-1
+
+Request của [03-conversations.md](03-conversations.md).
+
+```http
+POST /api/conversations/c-linh/proposals/p-1/answer
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"answer": "accept"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"proposal": {"id": "p-1", "date": "2026-10-24", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Đã đồng ý", "createdAt": "…"}, "conversation": {"id": "c-linh", "status": "Đã chốt lịch"}}
+```
+
+### Ví dụ: chuẩn bị — Thảo tạo GS-1024
+
+Request của [05-bookings.md](05-bookings.md).
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"conversationId": "c-linh", "proposalId": "p-1", "packageId": "pkg-tn-premium", "shootType": "Tốt nghiệp cá nhân", "extraIds": ["ex-makeup"]}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"booking": {"id": "GS-1024", "status": "Chờ cọc 30%", "customer": {"id": "u-linh", "name": "Linh"}, "conversationId": "c-linh", "proposalId": "p-1", "service": {"id": "svc-tot-nghiep", "name": "Tốt nghiệp"}, "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30}, "shootType": "Tốt nghiệp cá nhân", "quantity": 1, "date": "2026-10-24", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "extras": [{"id": "ex-makeup", "name": "Makeup"}], "price": 1800000, "deposit": 540000, "remaining": 1260000, "paidAmount": 0, "paymentStatus": "Chưa thanh toán", "finalLink": null, "note": null, "cancelReason": null, "createdAt": "…"}}
+```
 
 ### Ví dụ: admin thanh toán thay khách
 
@@ -454,4 +511,5 @@ Content-Type: application/json
   - Bỏ `POST /api/payments/:id/simulate`. Thêm `POST /api/payments/vnpay-return`: trang kết quả gửi tham số `vnp_*`, server kiểm tra chữ ký HMAC-SHA512 và số tiền rồi mới áp dụng. Gửi lại cùng kết quả → `200`, không đổi gì; kết quả khác → `409`. Lý do không dùng IPN: máy chấm không nhận được callback.
   - `POST /api/bookings/:id/payments`: body chỉ còn `type`, bỏ `returnUrl` (địa chỉ trả về lấy từ `VNP_RETURN_URL`). Field lạ (`amount`…) bị bỏ qua, số tiền do server tính (R3). `redirectUrl` là trang VNPay sandbox thay cho route `/#/thanh-toan-thu/…`.
   - Đối tượng `payment`: bỏ `returnUrl`; thêm `gatewayRef` (mã giao dịch gửi VNPay, không trùng giữa các lần seed) và `gatewayTransactionNo`.
-  - Ví dụ viết lại để chạy trên một seed mới (người chấm seed lại trước mỗi file). **Cần seed có sẵn GS-1024 `"Chờ cọc 30%"`** (README PA#3 ghi GS-1024 chưa tồn tại khi khởi động). Thêm ví dụ `customer2` cho S4. Kết quả có chữ ký đúng không viết được trong contract, nên chỉ có các lần bị từ chối; trường hợp thành công nằm trong test và `BACKEND.md`.
+  - Ví dụ viết lại để chạy trên một seed mới (người chấm seed lại trước mỗi file). Thêm ví dụ `customer2` cho S4. Kết quả có chữ ký đúng không viết được trong contract, nên chỉ có các lần bị từ chối; trường hợp thành công nằm trong test và `BACKEND.md`.
+- 10/12/2026 — Seed là đầu câu chuyện, chưa có GS-1024 (nhóm chốt để người chấm đi được G4–G6 trên seed mới; các request S4 vào GS-1024 trên seed mới trả `404`, rubric chấp nhận). Thêm 3 ví dụ *chuẩn bị* đầu file tạo GS-1024 qua API (đề xuất `p-1` → Linh đồng ý → Thảo tạo booking), bỏ câu "cần seed có sẵn GS-1024". `customer2` là Hồ Gia Bảo, chủ GS-1022.

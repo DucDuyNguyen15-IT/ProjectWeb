@@ -566,3 +566,9 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
   R3, R4, R6, R8, S4 có trong contract; không còn simulate/thanh toán thử; bảng README khớp tiêu đề;
   không có TMN code / hash secret thật; git diff chỉ 2 file); 18 khối JSON trong ví dụ đều parse
   được; thông báo 401 giống các file khác.
+
+## 2. Contract 05, 07, 09, 10 cho seed mới và các rule R2, R3, R5, R6, R7, R9, S4 — 10/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.5)
+- Request: Prompt 2 trong brief.md. Chỉ sửa 05-bookings, 07-reminders, 09-gallery, 10-admin;
+  liệt kê trạng thái seed cần thêm rồi dừng chờ duyệt trước khi viết.

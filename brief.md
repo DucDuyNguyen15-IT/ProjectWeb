@@ -50,3 +50,59 @@ Checklist soát lại sau khi viết (lặp tới khi đạt hết):
 Thấy contract file khác (05, 07, 01-auth) mâu thuẫn hoặc cần đổi theo thì DỪNG và báo, không tự
 sửa. Không thêm endpoint ngoài cái đã duyệt ở bước 2.
 ```
+
+## Prompt 2 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.5) · 10/12/2026
+
+Contract 05, 07, 09, 10: chạy trên seed mới, R2, R3, R5, R6, R7, R9, S4.
+
+```
+Bối cảnh: PA#4 GradStudio (rubric "PA#4 — Back end in Express": R2, R5, R6, R7, R9, S4; mục
+"Demo accounts"; bước 5 của "Criteria 1–7": người chấm seed lại trước mỗi file contract). Phân
+công trong docs/PHAN-CONG.md: Dự làm contract 05–11. Luật ở CLAUDE.md, mục "Contract và mock".
+Mẫu đã làm: docs/api/06-payments.md (commit ab7e0cb), có mục "Trạng thái seed mà các ví dụ dùng".
+
+Việc cần làm: CHỈ sửa contract docs/api/05-bookings.md, 07-reminders.md, 09-gallery.md,
+10-admin.md (và đúng các dòng của các file này trong bảng endpoint README nếu path đổi). Không
+viết code, không sửa mock/, client/, test, không sửa 01–04, 06, 08, 11.
+
+Yêu cầu:
+1. Mỗi file chạy được một mình trên seed mới. Đầu mỗi file thêm mục "Trạng thái seed mà các ví dụ
+   dùng" (như 06). Bỏ mọi câu "sau các ví dụ của file X" và mọi ví dụ dựa vào file khác. Ví dụ nào
+   cần trạng thái seed không có thì tự tạo bằng request API trước, ghi rõ. Trước khi viết, liệt kê
+   trạng thái seed cần thêm so với README hiện tại (vd. GS-1024 "Chờ cọc 30%", một đề xuất khách
+   đã đồng ý mà chưa có booking cho ví dụ tạo booking của R2, một booking "Đã đặt lịch" có lịch để
+   ví dụ đổi giờ của R7, customer2, staff3) rồi DỪNG chờ duyệt, vì seed là việc của Duy.
+2. 05-bookings: R2 (tạo booking từ đề xuất khách chưa đồng ý → 409; đã đồng ý → "Chờ cọc 30%",
+   gắn với hội thoại đó); R3 (giá và tiền do server tính, price/deposit/remaining trong body bị bỏ
+   qua); R6 (chỉ đổi trạng thái theo đúng các bước; Nhận ảnh chỉ khi đã trả đủ và có link file →
+   "Hoàn thành"; mọi bước nhảy khác 409; không có field nào cho client tự đặt status); R7 (admin
+   đổi giờ → kiểm tra trùng như 04-schedule, trùng thì 409 nêu ai/phòng nào bận lúc nào; hủy →
+   "Đã hủy", trả lại người và phòng, xóa nhắc lịch chưa gửi). S4: danh sách booking của customer
+   chỉ có booking của mình; ví dụ customer2 đọc GS-1024 → 403 hoặc 404; linh tạo / đổi / hủy
+   booking / thêm link file → 403.
+3. 07-reminders: R4 (nhắc lịch tạo khi cọc thành công, trước mốc sớm nhất, cách mốc số giờ trong
+   cài đặt, mặc định 24) và R9 (gửi e-mail qua SMTP tới e-mail của khách, nêu booking, giờ, nơi;
+   chạy lệnh gửi lần nữa không gửi lại; booking đã hủy không có nhắc; nhắc lịch cũng hiện trong
+   tài khoản khách). Ghi rõ cách gửi: lệnh `npm run reminders` trong server/, so giờ với APP_NOW.
+   Không thêm endpoint mới cho việc gửi.
+4. 09-gallery: R5 (chỉ khách của booking chọn, chỉ ảnh preview của booking đó, tối đa đúng số ảnh
+   của gói, 30); ví dụ ảnh của booking khác → 400 hoặc 409; customer2 chọn ảnh GS-1024 → 403/404.
+5. 10-admin: S4 (thao tạo tài khoản admin → 403; thao đổi cài đặt → 403); cài đặt số giờ nhắc
+   trước có giới hạn rõ (kiểu, min, max). Body tạo tài khoản có `role` thì bỏ qua (role không bao
+   giờ lấy từ body).
+6. Mọi endpoint ghi rõ: vai trò, path/query (giới hạn, sort/filter field chỉ nhận trong danh sách
+   cho phép — S1), body (kiểu, bắt buộc, giới hạn), 2xx, 400 theo field, 401, 403, 404, 409, và
+   thứ tự kiểm tra. Field lạ trong body: ghi rõ bỏ qua hay 400.
+7. Mỗi file thêm một dòng vào ## Changes: 10/12/2026, đổi gì, vì sao.
+
+Checklist soát lại sau khi viết (lặp tới khi đạt hết):
+- Không còn câu dựa vào file contract khác hay thứ tự chạy file.
+- Mọi endpoint của 4 file có đủ mục ở yêu cầu 6 và ít nhất một ví dụ.
+- R2, R3, R5, R6, R7, R9 và các request S4 của rubric thuộc 4 file này đều có câu và ví dụ.
+- Bảng endpoint README khớp tiêu đề trong 4 file.
+- Mọi khối JSON trong ví dụ parse được; thông báo 401/403/404 cùng câu với các file khác.
+- git diff chỉ có 4 file này (và README nếu path đổi).
+
+Thấy contract file khác (01–04, 06, 08, 11) mâu thuẫn hoặc cần đổi theo thì DỪNG và báo, không
+tự sửa. Không thêm endpoint mới.
+```

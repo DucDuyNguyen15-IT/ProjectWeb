@@ -1,4 +1,4 @@
-# CLAUDE.md — luật dự án GradStudio (PA#3)
+# CLAUDE.md — luật dự án GradStudio (PA#3, PA#4)
 
 Nhóm: Nguyễn Đức Duy (24120294) · Nguyễn Thành Dự (24120288) — CSC13008.
 Mọi assistant và mọi thành viên làm việc trong repo này đều tuân theo file này. Không tự sửa file này nếu chưa được nhóm đồng ý. Bản PA#2 của file vẫn còn trong lịch sử git.
@@ -7,7 +7,7 @@ Mọi assistant và mọi thành viên làm việc trong repo này đều tuân 
 
 App **React** chạy toàn bộ luồng chính GradStudio, bước **G1–G11**, cho 4 vai trò: khách hàng, admin, nhân viên, superadmin. Đề: rubric PA#3 và *GradStudio final project brief*. Phân công nằm trong `docs/PHAN-CONG.md`.
 
-**Mọi dữ liệu đều lấy từ API.** API được viết thành contract trong `docs/api/` **trước**, sau đó `mock/server.mjs` trả lời đúng như contract, rồi mới đến front-end gọi nó. Ở PA#4, server Express thay chỗ mock trên cùng cổng 3001, front-end giữ nguyên.
+**Mọi dữ liệu đều lấy từ API.** API được viết thành contract trong `docs/api/` **trước**, sau đó `mock/server.mjs` trả lời đúng như contract, rồi mới đến front-end gọi nó. **PA#4:** server Express trong `server/` thay chỗ mock trên cùng cổng 3001 (đề: rubric *PA#4 — Back end in Express*), front-end giữ nguyên trừ thanh toán VNPay, ảnh preview cần token và 401 → đăng nhập. Luật của server: mục **Server (PA#4)** bên dưới.
 
 Câu chuyện mẫu: Linh, Admin Thảo, makeup Mai (bận 08:00–12:00, nên 09:00 bị trùng), thợ chụp Tuấn, Phòng B, booking GS-1024, *Gói Tốt nghiệp Premium* (2 giờ, 30 ảnh), 1.800.000đ, cọc 540.000đ, còn lại 1.260.000đ. Đề xuất: makeup 13:00–14:00, chụp 14:00–16:00, thứ Bảy 24/10/2026.
 
@@ -85,6 +85,44 @@ FRONTEND.md              # team, cách chạy, tài khoản demo, Routes, quyế
 - Nút bị khóa chỉ được dùng ở chỗ luồng tự khóa (*Tạo booking* trước khi khách đồng ý), và phải có lý do hiển thị trên màn hình.
 - Đổi vai trò = đăng xuất rồi đăng nhập tài khoản khác. **Không có nút demo** kiểu Màn 1/2/3, Đặt lại demo, Mô phỏng…
 
+## Server (PA#4)
+
+**Stack (không thêm package khác khi chưa hỏi nhóm):** Node 22, Express 5, ES modules (`"type": "module"`), PostgreSQL 17 qua `pg` (SQL viết tay, có placeholder `$1`), `jsonwebtoken` (HS256), `bcryptjs`, `multer` (memory storage, có `limits`), `nodemailer` (SMTP), `dotenv`. Test: `node:test` + `supertest`. **Không package có install script** (không `bcrypt`, `sharp`, `better-sqlite3`, Prisma…): mọi thứ phải chạy sau `npm ci --ignore-scripts`. Cổng thanh toán: VNPay sandbox (chữ ký HMAC-SHA512 trên kết quả trả về qua trình duyệt, không IPN).
+
+```bash
+cd server
+npm ci --ignore-scripts
+cp .env.example .env        # rồi đặt DATABASE_URL, JWT_SECRET dài ngẫu nhiên, VNP_*, SMTP_*
+npm test                    # node --test, trên DB rỗng trong DATABASE_URL; test tự seed thứ chúng cần
+npm run seed                # xóa và tạo lại bảng + dữ liệu câu chuyện; chạy lại bao nhiêu lần cũng ra cùng trạng thái
+npm start                   # app.listen(PORT), API dưới /api
+npm run reminders           # gửi e-mail nhắc lịch tới hạn theo APP_NOW (R9)
+docker run -d --name gs-pg -e POSTGRES_PASSWORD=... -p 5432:5432 postgres:17   # DB ở máy
+docker run -d --name gs-mailpit -p 8025:8025 -p 1025:1025 axllent/mailpit       # bắt e-mail ở máy
+```
+
+**Cấu trúc:** `server/src/config.js` là module **duy nhất** đọc `process.env` · `src/db/` (pool, `schema.sql`, seed) · `src/middleware/` (auth, lỗi, kiểm tra) · `src/services/` (kiểm tra trùng lịch dùng chung R1/R4/R7, booking, VNPay, e-mail) · `src/routes/` (một file một resource, theo `docs/api/`) · `test/` (`*.test.js`).
+
+**Luật bắt buộc:**
+- Contract trước: cần thứ gì khác `docs/api/` thì sửa contract + dòng `## Changes`, commit, rồi mới code.
+- **Test trước:** test tên bắt đầu bằng id rule (`R3 deposit amount comes from the package`), gửi HTTP thật tới app (supertest), có cả request phải thành công. Chạy thấy đỏ đúng lý do, commit, rồi mới viết code. Sau mỗi lần assistant làm: `git diff -- server/test`.
+- Kiểm tra mọi body/path/query trước khi dùng; lỗi `400` có `fields`, đúng dạng lỗi của README. Field lạ bị bỏ qua. Một error handler cho cả app, không trả stack.
+- Vai trò lấy từ token (`jwt.verify` với `algorithms: ['HS256']`), không bao giờ từ body. Mật khẩu chỉ lưu dạng băm.
+- Tiền (giá, cọc 30%, còn lại 70%) và trạng thái booking do server tính; chỉ đổi trạng thái ở các bước contract cho phép, bước khác `409`.
+- Ownership trong câu truy vấn: khách chỉ thấy của mình, nhân viên chỉ việc của mình.
+- Upload: kiểm tra byte đầu và dung lượng, tên file do server đặt trong `UPLOAD_DIR`, file bị từ chối không ở lại.
+- Thời điểm "hôm nay" của luồng lấy từ `APP_NOW`, không từ `new Date()`.
+
+**NEVER (server):**
+- Commit `.env`, `marking.env`, secret, mật khẩu DB hay khóa JWT — kể cả trong test, ví dụ, log. `.env.example` chỉ có placeholder.
+- Giá trị mặc định cho secret (`process.env.JWT_SECRET || 'secret'`). Thiếu `JWT_SECRET` thì server dừng kèm thông báo.
+- `cors()` không option, `Access-Control-Allow-Origin: *`, hay echo origin. App dùng proxy của Vite nên **không cần CORS**.
+- Query ghép chuỗi hay template string có dữ liệu request. Tên cột sắp xếp/lọc phải nằm trong danh sách cho phép.
+- **Sửa, xóa, `.skip`/`.only`/`todo` một test để nó pass**, hay sửa contract/seed để test pass. Gặp trường hợp đó: dừng lại và báo.
+- `jwt.decode` thay `jwt.verify`. Tin field không ký từ cổng thanh toán (`status=success`).
+- Dùng tên file gốc làm đường dẫn trên đĩa; trả file tải lên với kiểu `text/html`.
+- Package có install script, ORM tải engine, database dạng file trong repo, cloud database.
+
 ## Design token và spacing (giữ từ PA#2)
 
 - Token khai báo trong `@theme` của `client/src/index.css`.
@@ -136,5 +174,5 @@ FRONTEND.md              # team, cách chạy, tài khoản demo, Routes, quyế
 
 ## AI-LOG và brief
 
-- `brief.md` = prompt **nguyên văn** đã gửi assistant cho PA#3, theo thứ tự.
-- `AI-LOG.md`: mỗi việc giao assistant một mục dưới `## PA#3` (tool, yêu cầu, Changed, Rejected, check nào phát hiện lỗi). Assistant **không tự ghi** AI-LOG: soạn nội dung, đưa người dùng duyệt, được đồng ý mới ghi.
+- `brief.md` = prompt **nguyên văn** đã gửi assistant cho PA#4, theo thứ tự (bản PA#3 còn trong lịch sử git).
+- `AI-LOG.md`: mỗi việc giao assistant một mục dưới `## PA#4` (tool, yêu cầu, Changed, Rejected, test hay request nào phát hiện lỗi, đã đọc `git diff -- server/test` chưa). Assistant **không tự ghi** AI-LOG: soạn nội dung, đưa người dùng duyệt, được đồng ý mới ghi.

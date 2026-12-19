@@ -1,0 +1,183 @@
+// The one clash check shared by POST /api/schedule/check (04), proposals (03, R1),
+// the deposit result (R4) and rescheduling (05, R7). Busy = fixed busy blocks + bookings "Đã đặt lịch".
+// Every function takes a pg client (or the pool) so callers can run it inside their transaction.
+import { isObject, isRealDate, isTime, toMinutes, toTime } from '../middleware/check.js';
+import { today } from './time.js';
+
+const OPEN = toMinutes('08:00');
+const CLOSE = toMinutes('20:00');
+
+// Staff and rooms of the studio: [{id, name, skill|null, kind}]
+export async function resources(db) {
+  const { rows } = await db.query(
+    `SELECT s.id, u.name, s.skill, 'staff' AS kind, s.sort FROM staff s JOIN users u ON u.id = s.id
+     UNION ALL SELECT id, name, NULL, 'room', sort + 1000 FROM rooms ORDER BY sort`);
+  return rows;
+}
+
+// Field messages for date/makeup/shoot (keys like "shoot.end"). futureOnly: date ≥ today of APP_NOW.
+export function validateSlot(body, res, { futureOnly = false } = {}) {
+  const fields = {};
+  const byId = (id) => res.find((r) => r.id === id);
+  if (!isRealDate(body.date)) fields.date = 'Ngày phải có dạng YYYY-MM-DD.';
+  else if (futureOnly && body.date < today()) fields.date = 'Ngày phải từ hôm nay trở đi.';
+
+  const timeErr = (prefix, part, label) => {
+    let ok = true;
+    if (!isTime(part.start)) { fields[`${prefix}.start`] = `Nhập giờ bắt đầu ${label} (HH:mm).`; ok = false; }
+    else if (toMinutes(part.start) < OPEN || toMinutes(part.start) >= CLOSE) { fields[`${prefix}.start`] = 'Giờ phải trong giờ mở cửa 08:00–20:00.'; ok = false; }
+    if (!isTime(part.end)) { fields[`${prefix}.end`] = `Nhập giờ kết thúc ${label}.`; ok = false; }
+    else if (ok && toMinutes(part.end) <= toMinutes(part.start)) { fields[`${prefix}.end`] = 'Giờ kết thúc phải sau giờ bắt đầu.'; ok = false; }
+    else if (toMinutes(part.end) > CLOSE) { fields[`${prefix}.end`] = 'Giờ kết thúc không được sau 20:00.'; ok = false; }
+    return ok;
+  };
+
+  const { makeup, shoot } = body;
+  let shootOk = false;
+  if (!isObject(shoot)) fields.shoot = 'Nhập giờ chụp, thợ chụp và phòng.';
+  else {
+    shootOk = timeErr('shoot', shoot, 'buổi chụp');
+    const st = byId(shoot.staffId);
+    if (!st || st.kind !== 'staff') fields['shoot.staffId'] = 'Chọn thợ chụp.';
+    else if (st.skill !== 'photo') fields['shoot.staffId'] = `${st.name} không chụp ảnh. Chọn thợ chụp.`;
+    const room = byId(shoot.roomId);
+    if (!room || room.kind !== 'room') fields['shoot.roomId'] = 'Phòng không tồn tại.';
+  }
+  if (makeup !== undefined && makeup !== null) {
+    if (!isObject(makeup)) fields.makeup = 'Makeup phải là object hoặc null.';
+    else {
+      const ok = timeErr('makeup', makeup, 'makeup');
+      if (ok && shootOk && toMinutes(makeup.end) > toMinutes(shoot.start)) fields['makeup.end'] = 'Makeup phải xong trước giờ chụp.';
+      const st = byId(makeup.staffId);
+      if (!st || st.kind !== 'staff') fields['makeup.staffId'] = 'Chọn thợ makeup.';
+      else if (st.skill !== 'makeup') fields['makeup.staffId'] = `${st.name} không làm makeup. Chọn thợ makeup.`;
+    }
+  }
+  return fields;
+}
+
+// Only the fields the slot is made of, so unknown body fields never reach storage.
+export const pickSlot = (b) => ({
+  date: b.date,
+  makeup: b.makeup ? { start: b.makeup.start, end: b.makeup.end, staffId: b.makeup.staffId } : null,
+  shoot: { start: b.shoot.start, end: b.shoot.end, staffId: b.shoot.staffId, roomId: b.shoot.roomId },
+});
+
+// All busy blocks of one date, grouped by resource id: [{start,end,label,activity,bookingId?}]
+export async function busyOfDate(db, date, excludeBookingId = null) {
+  const map = new Map();
+  const add = (rid, b) => { if (!map.has(rid)) map.set(rid, []); map.get(rid).push(b); };
+  const fixed = await db.query('SELECT resource_id, start_time, end_time, label, activity FROM busy_blocks WHERE date = $1', [date]);
+  for (const r of fixed.rows) add(r.resource_id, { start: r.start_time, end: r.end_time, label: r.label, activity: r.activity });
+  const bk = await db.query(
+    `SELECT b.id, b.makeup, b.shoot, u.name FROM bookings b JOIN users u ON u.id = b.customer_id
+     WHERE b.status = 'Đã đặt lịch' AND b.date = $1 AND ($2::text IS NULL OR b.id <> $2)`, [date, excludeBookingId]);
+  for (const b of bk.rows) {
+    const label = `${b.id} · ${b.name}`;
+    if (b.makeup) add(b.makeup.staffId, { start: b.makeup.start, end: b.makeup.end, label, activity: `makeup cho booking ${b.id}`, bookingId: b.id });
+    add(b.shoot.staffId, { start: b.shoot.start, end: b.shoot.end, label, activity: `chụp booking ${b.id}`, bookingId: b.id });
+    add(b.shoot.roomId, { start: b.shoot.start, end: b.shoot.end, label, activity: `dùng cho booking ${b.id}`, bookingId: b.id });
+  }
+  for (const list of map.values()) list.sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+  return map;
+}
+
+const overlaps = (s, e, b) => s < toMinutes(b.end) && toMinutes(b.start) < e;
+const listVi = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} và ${names.at(-1)}`);
+
+function parts(slot) {
+  const list = [];
+  if (slot.makeup) list.push([slot.makeup.staffId, slot.makeup.start, slot.makeup.end, 'makeup']);
+  list.push([slot.shoot.staffId, slot.shoot.start, slot.shoot.end, 'chụp']);
+  list.push([slot.shoot.roomId, slot.shoot.start, slot.shoot.end, 'chụp']);
+  return list;
+}
+
+function findClashes(slot, busy, nameOf) {
+  const clashes = [];
+  for (const [rid, start, end, label] of parts(slot)) {
+    const s = toMinutes(start), e = toMinutes(end);
+    for (const b of busy.get(rid) || []) {
+      if (!overlaps(s, e, b)) continue;
+      const name = nameOf(rid);
+      const os = toTime(Math.max(s, toMinutes(b.start))), oe = toTime(Math.min(e, toMinutes(b.end)));
+      clashes.push({ resourceId: rid, resourceName: name, busyStart: b.start, busyEnd: b.end,
+        reason: `${name} đang ${b.activity || b.label} từ ${b.start} đến ${b.end}, trùng giờ ${label} ${os}–${oe}.` });
+    }
+  }
+  return clashes;
+}
+
+// Free and at least 60 minutes after the busy block before it (rule for suggestions only, 04).
+const freeWithBuffer = (busy, rid, s, e) => (busy.get(rid) || []).every((b) =>
+  !overlaps(s, e, b) && (toMinutes(b.end) > s || s - toMinutes(b.end) >= 60));
+
+function suggest(slot, busy, res) {
+  const nameOf = (id) => res.find((r) => r.id === id)?.name ?? id;
+  const dm = slot.makeup ? toMinutes(slot.makeup.end) - toMinutes(slot.makeup.start) : 0;
+  const ds = toMinutes(slot.shoot.end) - toMinutes(slot.shoot.start);
+  const wanted = toMinutes(slot.makeup ? slot.makeup.start : slot.shoot.start);
+  const withSkill = (skill, first) => [first, ...res.filter((r) => r.skill === skill && r.id !== first).map((r) => r.id)];
+  const makeupStaff = slot.makeup ? withSkill('makeup', slot.makeup.staffId) : [null];
+  const shootStaff = withSkill('photo', slot.shoot.staffId);
+  const rooms = [slot.shoot.roomId, ...res.filter((r) => r.kind === 'room' && r.id !== slot.shoot.roomId).map((r) => r.id)];
+
+  const found = [];
+  for (let start = OPEN; start + dm + ds <= CLOSE; start += 60) {
+    const ms = start, ss = start + dm, se = ss + ds;
+    const m = makeupStaff.find((id) => id === null || freeWithBuffer(busy, id, ms, ss));
+    const p = shootStaff.find((id) => freeWithBuffer(busy, id, ss, se));
+    const r = rooms.find((id) => freeWithBuffer(busy, id, ss, se));
+    if (m === undefined || !p || !r) continue;
+    found.push({
+      start, date: slot.date,
+      makeup: m === null ? null : { start: toTime(ms), end: toTime(ss), staffId: m, staffName: nameOf(m) },
+      shoot: { start: toTime(ss), end: toTime(se), staffId: p, staffName: nameOf(p), roomId: r, roomName: nameOf(r) },
+    });
+  }
+  found.sort((a, b) => Math.abs(a.start - wanted) - Math.abs(b.start - wanted) || a.start - b.start);
+  return found.slice(0, 2).map(({ start, ...s }, i, arr) => {
+    const diff = (start - arr[0].start) / 60;
+    return { ...s, label: i === 0 ? 'Gần nhất' : diff > 0 ? `Muộn hơn ${diff} giờ` : `Sớm hơn ${-diff} giờ` };
+  });
+}
+
+// The answer of POST /api/schedule/check for a valid slot. excludeBookingId: the booking being moved (R7).
+export async function checkSlot(db, slot, excludeBookingId = null) {
+  const res = await resources(db);
+  const nameOf = (id) => res.find((r) => r.id === id)?.name ?? id;
+  const busy = await busyOfDate(db, slot.date, excludeBookingId);
+  const clashes = findClashes(slot, busy, nameOf);
+  const first = slot.makeup ? slot.makeup.start : slot.shoot.start;
+  if (!clashes.length) {
+    const names = [slot.makeup && nameOf(slot.makeup.staffId), nameOf(slot.shoot.staffId), nameOf(slot.shoot.roomId)].filter(Boolean);
+    return { available: true, summary: `${first}–${slot.shoot.end} còn trống: ${listVi(names)} đều rảnh.`, clashes: [], suggestions: [] };
+  }
+  const suggestions = suggest(slot, busy, res);
+  let summary = `${first} bị trùng: ${clashes.map((c) => `${c.resourceName} đã có lịch ${c.busyStart}–${c.busyEnd}`).join(', ')}.`;
+  if (!suggestions.length) summary += ' Ngày này không còn giờ trống phù hợp.';
+  return { available: false, summary, clashes, suggestions };
+}
+
+// "Giờ trống gần nhất: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn ở Phòng B."
+export function suggestionText(result) {
+  const s = result.suggestions[0];
+  if (!s) return 'Ngày này không còn giờ trống phù hợp.';
+  const parts = [];
+  if (s.makeup) parts.push(`makeup ${s.makeup.start}–${s.makeup.end} với ${s.makeup.staffName}`);
+  parts.push(`chụp ${s.shoot.start}–${s.shoot.end} với ${s.shoot.staffName} ở ${s.shoot.roomName}`);
+  return `Giờ trống gần nhất: ${parts.join(', ')}.`;
+}
+
+// Slot with staff/room names, as proposals and bookings return it.
+export async function namedSlot(db, slot) {
+  const res = await resources(db);
+  const nameOf = (id) => res.find((r) => r.id === id)?.name ?? id;
+  return {
+    makeup: slot.makeup ? { ...slot.makeup, staffName: nameOf(slot.makeup.staffId) } : null,
+    shoot: { ...slot.shoot, staffName: nameOf(slot.shoot.staffId), roomName: nameOf(slot.shoot.roomId) },
+  };
+}
+
+// Locks the schedule for the rest of the transaction, so two requests cannot both take the same free slot.
+export const lockSchedule = (client) => client.query('SELECT pg_advisory_xact_lock(42)');

@@ -78,10 +78,10 @@ FRONTEND.md              # team, cách chạy, tài khoản demo, Routes, quyế
 - **Mỗi màn có dữ liệu có đủ 3 trạng thái:** đang tải; lỗi kèm nút **Thử lại** (tải lại mà không reload trang); rỗng (có thông báo, không để vùng trắng). Mỗi thứ chỉ gửi một request, không gửi lặp.
 - User và token nằm trong **một context**, đọc qua `useAuth()`. Đăng xuất là xóa cả hai. Mọi request sau khi đăng nhập có `Authorization: Bearer`.
 - Route bảo vệ: chưa đăng nhập thì chuyển sang `/dang-nhap` và nhớ trang đang mở để quay lại sau khi đăng nhập. Vai trò khác mở vào thì bị chặn, có thông báo. Đường dẫn lạ thì hiện trang 404.
-- **Mỗi route mở thẳng (sau khi đăng nhập) phải tự tải trạng thái hiện tại từ API**, không phụ thuộc state của màn trước. Route chỉ có sau một bước của luồng (vd. trang thanh toán thử, `after G7`) mà mở trước bước đó thì hiện thông báo, không để trang trắng.
+- **Mỗi route mở thẳng (sau khi đăng nhập) phải tự tải trạng thái hiện tại từ API**, không phụ thuộc state của màn trước. Route chỉ có sau một bước của luồng (vd. trang kết quả thanh toán, `after G7`) mà mở trước bước đó thì hiện thông báo, không để trang trắng.
 - Sau một hành động (gửi tin, tạo booking…), màn hình cập nhật theo câu trả lời của API, không reload trang.
 - **Form:** label hiển thị cho mọi input. Kiểm tra theo contract trước khi gửi. Sau lần gửi đầu, lỗi hiện **cạnh từng field**, gắn bằng `aria-describedby`. Lỗi 400 từ API hiện đúng field. Giữ nguyên chữ đã nhập khi lỗi. Nút submit bị khóa khi request đang chạy. Upload preview chặn sai loại hoặc quá dung lượng trước khi gửi, theo giới hạn trong contract.
-- Thanh toán đi qua cổng thử của mock: API trả về một URL route trong app (ghi rõ đây là thanh toán thử), có nút thành công và nút thất bại, rồi quay lại trang kết quả. Giữ đúng luồng chuyển hướng như cổng thật, để PA#4 chỉ cần đổi đích.
+- Thanh toán (PA#4) đi qua VNPay sandbox: app chuyển trình duyệt tới `redirectUrl` của API; VNPay trả về `/thanh-toan/ket-qua` (trang tĩnh trong `client/public/`, chuyển sang `/#/thanh-toan/ket-qua`), trang kết quả gửi mọi tham số `vnp_*` tới `POST /api/payments/vnpay-return` và chỉ hiện kết quả server đã kiểm tra chữ ký.
 - Nút bị khóa chỉ được dùng ở chỗ luồng tự khóa (*Tạo booking* trước khi khách đồng ý), và phải có lý do hiển thị trên màn hình.
 - Đổi vai trò = đăng xuất rồi đăng nhập tài khoản khác. **Không có nút demo** kiểu Màn 1/2/3, Đặt lại demo, Mô phỏng…
 
@@ -149,7 +149,7 @@ docker run -d --name gs-mailpit -p 8025:8025 -p 1025:1025 axllent/mailpit       
 - Mock dùng package npm.
 - `!important` hay tiền tố `!` của Tailwind. Framework CSS thứ hai. Framework JS khác (Next, Remix framework mode…). Dependency mới khi chưa hỏi.
 - Width/height cố định bằng px cho khối bố cục. `overflow-x-hidden` trên `html`, `body`, `#root` hay wrapper.
-- Chuyển màn bằng `onClick` + `useNavigate`, hay `window.location`. Ngoại lệ: chuyển hướng sau đăng nhập, khi bị chặn và khi tới cổng thanh toán thử.
+- Chuyển màn bằng `onClick` + `useNavigate`, hay `window.location`. Ngoại lệ: chuyển hướng sau đăng nhập, khi bị chặn và khi tới cổng thanh toán VNPay.
 - `href="#"`, `<div onClick>`, input chỉ có placeholder, Lorem ipsum.
 - Sửa tay hay commit `client/dist/`. Commit `node_modules/` hay `classroom-file/`.
 

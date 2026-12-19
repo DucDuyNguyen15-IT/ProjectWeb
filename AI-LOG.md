@@ -609,3 +609,37 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Đã kiểm tra: checklist Prompt 3 bằng script (không còn câu dựa vào file khác; 5 endpoint đủ vai trò,
   path/body, 2xx, lỗi, ví dụ; 12 ví dụ S4/S5; bảng README khớp; không còn url .svg trong 08/09;
   58 khối JSON parse được; câu 401 giống các file khác; diff chỉ 08, 09, 11, README).
+
+## 4. Server Express cho PA#4: contract, test trước, code R1–R9/S1–S5, client VNPay, BACKEND.md — 19/12/2026
+- Người làm: Nguyễn Đức Duy
+- Tool: Claude Code (Claude Opus 5.5), có dùng subagent chạy song song (4 agent viết test, 3 agent viết route, 1 agent sửa client)
+- Request (viết lại đầy đủ từ prompt 4 và 5 trong brief.md):
+  > Bối cảnh: PA#4 GradStudio, rubric "PA#4 — Back end in Express" (d:\HK1-26-27\Web\PA4-rubric-express-back-end.pdf). Dự đã làm contract 05–11 trên nhánh pa4-contract-payments (Prompt 1–3); main chỉ có docs/PHAN-CONG.md. Phần của Duy: server lõi, contract 01–04, R1–R3, S1–S3, seed.
+  > Mục tiêu: clone repo vào thư mục PA4, xem Dự đã làm tới đâu, rồi hoàn thiện cả PA#4 để đạt từ 95 điểm.
+  > Yêu cầu: (1) đọc rubric và đối chiếu contract hiện có; chỗ nào contract trái rubric thì sửa contract trước, kèm dòng ## Changes. (2) Server Express trong server/ theo luật mục "Server (PA#4)" của CLAUDE.md: PostgreSQL qua DATABASE_URL, seed chạy lại vẫn ra cùng trạng thái, JWT HS256, bcryptjs, một error handler, upload kiểm tra byte đầu. (3) Viết test trước cho từng rule R1–R9 và S1–S5, tên test bắt đầu bằng id rule, mỗi test có request phải thành công, commit test trước code, mỗi rule một commit. (4) Front-end chuyển sang VNPay sandbox, ảnh preview kèm token, hết phiên thì về đăng nhập. (5) contract-check từng file trên seed mới không FAIL. (6) Viết BACKEND.md đủ 10 mục.
+  > Ràng buộc: không sửa hay xóa test để pass; không commit .env, marking.env hay secret; không push khi chưa hỏi. Được gọi nhiều subagent chạy song song, mỗi agent một database riêng.
+  > Kết quả mong muốn: npm test xanh trên DB rỗng, contract-check 0 FAIL, lịch sử commit đúng thứ tự contract → test → code.
+- Kết quả: 27 commit trên nhánh pa4-server (3e1a6fc … dda9a24).
+- Changed:
+  - Contract (3e1a6fc): thêm JWT, customer2/staff3 (01); APP_NOW; câu 409 trùng lịch có "Giờ trống gần nhất: …" (03, 05). R6: trả 70% chỉ sau khi job chụp "Đã xong" và đã chọn ảnh (06, 09). Ví dụ upload dùng file thật trong docs/api/files (08).
+  - CLAUDE.md mục Server (PA#4) (4281bf6).
+  - Test: test lõi AUTH/S2/S3/API (72e740a), rồi mỗi rule một commit test đỏ (0388e54 … 9fba72e).
+  - Server: lõi (0ee9585); một hàm kiểm tra trùng lịch dùng chung (8100b71); route theo resource (5b5fa04 … c2a04a1).
+  - Client: VNPay, AuthImage, hết phiên (939b9b2).
+  - BACKEND.md (dda9a24).
+- Sai và đã sửa (assistant làm sai, phát hiện bằng gì):
+  1. **Test S5 không gửi được đường dẫn `../../index.js`.** Test do subagent viết dùng `attach(..., { filename })`, mà form-data cắt bỏ phần đường dẫn của filename. Kết quả là server nhận "index.js", nên test kiểm tra một tấn công không hề được gửi. Phát hiện khi test đỏ ở `assert.equal(photo.name, '../../index.js')`: subagent C bắt gói request thô và thấy `filename="index.js"`. Sửa: đổi sang `filepath` để tên độc hại thật sự tới server. Test mạnh hơn chứ không yếu đi. Commit riêng fa19cd2, đã đọc `git diff -- server/test` (2 dòng).
+  2. **Test S2 ".env.example lists every variable" đỏ.** Lý do: config.js đọc biến qua `env[name]`, nên regex của test không thấy tên biến. Sửa config.js để mỗi biến được đọc bằng `env.TÊN`, không có giá trị mặc định. Phát hiện bằng `npm test`.
+  3. **Seed gọi `Promise.all` nhiều query trên một client trong transaction**, làm pg cảnh báo "already executing a query". Subagent A báo khi chạy test. Sửa thành chạy tuần tự (78dfcb7).
+  4. **Ảnh mẫu bị loại khi đọc lại.** File JPEG nhỏ assistant viết bằng base64 từ trí nhớ không phải ảnh hợp lệ, và file thay thế `{{file:…}}` của contract-check toàn khoảng trắng, nên sẽ bị chính kiểm tra byte đầu từ chối. Sửa: tạo JPEG thật bằng System.Drawing, cho ví dụ 08 dùng file thật.
+- Rejected: không có đề xuất nào của assistant bị từ chối trong việc này (các điểm subagent tự quyết, ví dụ không tạo job chỉnh ảnh lúc cọc, ghi trong BACKEND.md §9 để Duy xem lại).
+- Đã kiểm tra:
+  - `npm test`: 84/84 pass trên DB rỗng.
+  - contract-check từng file 01–11, mỗi file trên seed mới: 182/182, 0 FAIL. Các NOTE còn lại chỉ là timestamp và body ảnh.
+  - `JWT_SECRET= node src/index.js` dừng, exit 1, kèm thông báo.
+  - Request có `Origin: http://attacker.example` không nhận header CORS nào.
+  - Bản build qua proxy của vite preview: đăng nhập được, `/thanh-toan/ket-qua` chuyển sang `#/thanh-toan/ket-qua`.
+  - Đã đọc `git diff -- server/test` trước khi commit route: thay đổi test duy nhất sau các commit test là mục 1.
+- Chưa làm:
+  - Chưa chạy thanh toán thật trên VNPay sandbox: chưa có TMN code và hash secret.
+  - Chưa đi lại G1–G11 bằng trình duyệt trên server thật.

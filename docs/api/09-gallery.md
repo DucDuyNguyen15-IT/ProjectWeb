@@ -18,7 +18,7 @@ Mỗi file contract chạy trên một seed mới (`npm run seed`).
 - **Ai xem được gallery (S4):** khách của booking, admin, nhân viên được giao một việc của booking (như `GET /api/bookings/:id`). Người khác → `403`.
 - **Chọn ảnh (R5):** chỉ **khách của booking** chọn được, chỉ chọn trong **ảnh preview của chính booking đó**, và không quá số ảnh của gói (`editedPhotos`, `maxSelect`): 30 với Gói Tốt nghiệp Premium. Server kiểm tra cả ba, không dựa vào front-end.
 - **Mỗi lần gửi là cả danh sách** ảnh được chọn, thay danh sách cũ (không cộng dồn). Khách sửa lựa chọn thoải mái khi booking còn `"Đã đặt lịch"`. Khi booking `"Hoàn thành"` hoặc `"Đã hủy"`, lựa chọn bị khóa.
-- Chọn ảnh không đổi trạng thái booking và không bắt buộc trước khi trả 70%. Studio chỉnh các ảnh đã chọn (việc `edit` ở [08-jobs.md](08-jobs.md)).
+- Chọn ảnh không đổi trạng thái booking, nhưng **bắt buộc trước khi trả 70%** (R6, [06-payments.md](06-payments.md)). Studio chỉnh các ảnh đã chọn (việc `edit` ở [08-jobs.md](08-jobs.md)).
 
 ## Đối tượng `galleryPhoto`
 
@@ -416,3 +416,4 @@ Content-Type: application/json
   - R5: nói rõ chỉ khách của booking, chỉ ảnh của booking đó, tối đa số ảnh của gói; ví dụ chọn ảnh của booking khác (`ph-37` vào GS-1023) → `400`, chọn trùng → `400`. S4: ví dụ `customer2` xem gallery và chọn ảnh của Linh → `403`.
   - Ví dụ trả về đủ danh sách ảnh thay cho dấu `…`, để mọi khối JSON parse được.
 - 10/12/2026 — `url` ảnh preview đổi từ `/api/files/previews/<id>.svg` thành `/api/files/previews/<id>` và cần token khi mở (S4, S5; xem `## Changes` của [11-files.md](11-files.md)).
+- 19/12/2026 — PA#4 (Duy): theo R6 của rubric, chọn ảnh là điều kiện để trả 70% còn lại (trước đây ghi "không bắt buộc"). Không đổi endpoint hay ví dụ.

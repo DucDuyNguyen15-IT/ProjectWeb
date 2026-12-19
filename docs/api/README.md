@@ -1,8 +1,8 @@
-# GradStudio API — contract (PA#3)
+# GradStudio API — contract (PA#3, PA#4)
 
-Contract này là **nguồn sự thật** giữa front-end (`client/`) và server. Ở PA#3, `mock/server.mjs` trả lời đúng như các file ở đây. Ở PA#4, server Express thay chỗ mock trên cùng cổng **3001**, front-end giữ nguyên.
+Contract này là **nguồn sự thật** giữa front-end (`client/`) và server. Ở PA#3, `mock/server.mjs` trả lời đúng như các file ở đây. Ở PA#4, server Express trong `server/` thay chỗ mock trên cùng cổng **3001**, front-end giữ nguyên.
 
-Mỗi resource có một file. Tên file đánh số theo thứ tự luồng G1–G11, vì `tools/contract-check.mjs` gửi ví dụ của file này trước, rồi các file khác theo bảng chữ cái, tất cả tới **một** mock vừa khởi động. Ví dụ ở file sau có thể dựa vào kết quả của file trước (vd. `05-bookings.md` tạo GS-1024 từ đề xuất đã được đồng ý trong `03-conversations.md`).
+Mỗi resource có một file, đánh số theo thứ tự luồng G1–G11. **PA#4: mỗi file chạy được một mình trên một seed mới** (`cd server && npm run seed`, rồi `npm start`): người chấm seed lại trước mỗi file. File nào cần một trạng thái mà seed không có thì tự tạo trạng thái đó bằng request API ở đầu file (ví dụ *chuẩn bị*), và ghi rõ dưới `## Changes` của file đó.
 
 ## Base path
 
@@ -18,9 +18,9 @@ Mọi endpoint bắt đầu bằng `/api`. Front-end chỉ gọi đường dẫn
   ```
 
 - Vai trò (`role`): `customer`, `admin`, `staff`, `superadmin`.
-- Ở mock, token có dạng `token-<user id>` (vd. `token-u-linh`), nên vẫn dùng được sau khi restart mock. PA#4 thay bằng token thật, front-end không cần biết token có dạng gì.
+- PA#4: token là **JWT** ký HS256 bằng `JWT_SECRET`, hết hạn sau 8 giờ (`exp`). Vai trò đọc từ token, không bao giờ từ body. Token sai chữ ký, `alg: none`, hết hạn hay bị sửa payload → `401`. (Ở mock PA#3, token có dạng `token-<user id>`.) Front-end không cần biết token có dạng gì.
 - Đăng xuất chỉ diễn ra ở front-end: xóa token và user khỏi context. Không có endpoint đăng xuất.
-- Tài khoản demo: xem bảng *Demo accounts* trong `FRONTEND.md`. Trong ví dụ, token được viết `{{token:linh}}`, `{{token:thao}}`, `{{token:mai}}`, `{{token:tuan}}`, `{{token:superadmin}}`.
+- Tài khoản demo: bảng *Demo accounts* trong `FRONTEND.md` và `BACKEND.md` (thêm `customer2`, `staff3`). Trong ví dụ, token được viết `{{token:linh}}`, `{{token:customer2}}`, `{{token:thao}}`, `{{token:mai}}`, `{{token:tuan}}`, `{{token:staff3}}`, `{{token:superadmin}}`.
 
 Endpoint ghi vai trò `public` thì không cần token. Endpoint khác mà thiếu token, hoặc token không hợp lệ, trả `401`. Đúng token nhưng sai vai trò, hoặc tài nguyên không thuộc về người gọi (vd. Linh xem booking của khách khác), trả `403`.
 
@@ -48,12 +48,14 @@ Mọi lỗi của mọi endpoint có cùng một dạng:
 |---|---|---|
 | `200 OK` | — | Đọc hoặc cập nhật thành công |
 | `201 Created` | — | Tạo mới thành công (tin nhắn, booking, thanh toán, tài khoản…) |
-| `400 Bad Request` | `VALIDATION` | Body hoặc query sai: thiếu field bắt buộc, sai kiểu, vượt giới hạn, file sai loại hoặc quá lớn. Có `fields` |
+| `400 Bad Request` | `VALIDATION` | Body hoặc query sai: thiếu field bắt buộc, sai kiểu, vượt giới hạn, file sai loại hoặc quá lớn, body không phải JSON hợp lệ (`fields.body`). Có `fields` |
 | `401 Unauthorized` | `UNAUTHENTICATED` | Thiếu token, token không hợp lệ, hoặc sai e-mail/mật khẩu khi đăng nhập |
 | `403 Forbidden` | `FORBIDDEN` | Vai trò không được gọi endpoint này, hoặc tài nguyên không phải của người gọi |
 | `404 Not Found` | `NOT_FOUND` | Không có tài nguyên với id đó, hoặc đường dẫn không tồn tại |
 | `409 Conflict` | `CONFLICT` | Đúng dữ liệu nhưng sai trạng thái của luồng: trùng lịch, tạo booking khi khách chưa đồng ý, nhận ảnh khi chưa có link… |
-| `500 Internal Server Error` | `SERVER_ERROR` | Lỗi server. Mock trả mã này cho mọi request trừ đăng nhập khi `MOCK_MODE=error` |
+| `500 Internal Server Error` | `SERVER_ERROR` | Lỗi server không lường trước. Không bao giờ kèm stack trace. Mock trả mã này cho mọi request trừ đăng nhập khi `MOCK_MODE=error` |
+
+Field không có trong bảng body của một endpoint bị bỏ qua, không bao giờ được lưu.
 
 ## Quy ước dữ liệu
 
@@ -65,15 +67,16 @@ Mọi lỗi của mọi endpoint có cùng một dạng:
   - Booking: `"Chờ cọc 30%"`, `"Đã đặt lịch"`, `"Hoàn thành"`, `"Đã hủy"`
   - Thanh toán: `"Chờ thanh toán"`, `"Thành công"`, `"Thất bại"`
 - **Danh sách:** trả về trong một object, có khóa đặt theo tên số nhiều: `{"bookings": [...]}`, không trả mảng trần. Khi `MOCK_MODE=empty`, mọi list (kể cả list nằm trong object) là `[]`, còn một object đơn lẻ vẫn được trả về.
-- **Ảnh:** URL tương đối do server phục vụ (`/api/files/…`, xem [11-files.md](11-files.md)), không dùng ảnh người thật.
+- **Ảnh:** URL tương đối do server phục vụ (`/api/files/…`, xem [11-files.md](11-files.md)), không dùng ảnh người thật. Ảnh mẫu là public; ảnh preview cần token.
+- **"Hôm nay"** (PA#4) là ngày của biến `APP_NOW` trong `server/.env.example` (`2026-10-23T14:00`, giờ Việt Nam), vì các ngày của brief (10/2026) đã qua khi chấm. Dùng cho mọi kiểm tra "từ hôm nay trở đi" và cho lệnh gửi nhắc lịch. Thời điểm ghi trong bản ghi mới (`sentAt`, `createdAt`…) là giờ thật.
 
-## Thanh toán thử (G7, G9)
+## Thanh toán (G7, G9) — VNPay sandbox
 
-1. Front-end gọi `POST /api/bookings/:id/payments`. API trả `payment` và `redirectUrl`.
-2. Front-end chuyển trình duyệt tới `redirectUrl`. Ở mock, đó là route trong app `/#/thanh-toan-thu/<payment id>`, trang ghi rõ đây là **thanh toán thử** và có nút thành công, nút thất bại. Ở PA#4, đó là trang sandbox của cổng thật.
-3. Trang thử gọi `POST /api/payments/:id/simulate`, sau đó quay lại `returnUrl` mà front-end đã gửi ở bước 1. Trang kết quả đọc `GET /api/payments/:id` và hiện kết quả.
+1. Front-end gọi `POST /api/bookings/:id/payments` với `type`. API trả `payment` và `redirectUrl`: trang thanh toán của VNPay sandbox, đã ký.
+2. Front-end chuyển trình duyệt tới `redirectUrl`. Khách trả bằng thẻ thử của VNPay (xem `BACKEND.md`), hoặc hủy.
+3. VNPay chuyển trình duyệt về `VNP_RETURN_URL` kèm các tham số `vnp_*` có chữ ký. Trang kết quả gửi các tham số đó tới `POST /api/payments/vnpay-return`; server kiểm tra chữ ký và số tiền rồi mới áp dụng. Chi tiết: [06-payments.md](06-payments.md).
 
-PA#4 chỉ thay bước 2 và bước 3 bằng cổng thật. Bước 1 và trang kết quả giữ nguyên.
+(PA#3: bước 2–3 là trang thanh toán thử trong app và `POST /api/payments/:id/simulate`, đã bỏ ở PA#4.)
 
 ## Bảng endpoint
 
@@ -119,11 +122,13 @@ Các file 05–10 do người phụ trách (xem `docs/PHAN-CONG.md`) viết chi 
 | `GET` | `/api/files/samples/:file` | public | G1 | [11-files.md](11-files.md) |
 | `GET` | `/api/files/previews/:file` | customer, admin, staff | G8, G9 | [11-files.md](11-files.md) |
 
+Đường dẫn không có trong bảng → `404 NOT_FOUND`.
+
 Mọi endpoint trong bảng phải có ít nhất một ví dụ trong file của nó. `contract-check` báo FAIL nếu một dòng trong bảng không có ví dụ nào gọi tới, hoặc nếu một ví dụ gọi tới endpoint không có trong bảng.
 
-## Dữ liệu khởi đầu của mock
+## Dữ liệu khởi đầu (mock PA#3, seed PA#4)
 
-Khi vừa khởi động, mock có đúng trạng thái đầu câu chuyện:
+Khi vừa khởi động (mock) hoặc vừa `npm run seed` (server), dữ liệu là đầu câu chuyện. Seed PA#4 thêm GS-1021 (Linh, đã trả đủ) và dùng `customer2` = Hồ Gia Bảo (GS-1022), `staff3` = Hà (xem `## Trạng thái seed` của từng file):
 
 - Hội thoại `c-linh` (`"Đang tư vấn"`): Linh hỏi *"Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?"*, studio trả lời sẽ kiểm tra. Có thêm vài hội thoại của khách khác ở các trạng thái còn lại.
 - Mai (makeup) bận 08:00–12:00 ngày 24/10/2026, nên kiểm tra 09:00 thì trùng. 13:00–14:00 makeup với Mai và 14:00–16:00 chụp với Tuấn ở Phòng B thì trống.
@@ -137,3 +142,4 @@ Khi vừa khởi động, mock có đúng trạng thái đầu câu chuyện:
 - 02/12/2026 — Thêm 2 dòng `GET /api/files/samples/:file` và `GET /api/files/previews/:file` vào bảng endpoint, kèm file [11-files.md](11-files.md). Mock và front-end đã dùng hai đường dẫn này từ trước nhưng bảng chưa có, nên log request của mock có dòng không nằm trong bảng. Không đổi hành vi.
 - 10/12/2026 — Bảng endpoint: thay `POST /api/payments/:id/simulate` bằng `POST /api/payments/vnpay-return` (PA#4, thanh toán qua VNPay sandbox, xem `## Changes` của [06-payments.md](06-payments.md)). Mục *Thanh toán thử* ở trên chưa sửa: chờ người phụ trách README.
 - 10/12/2026 — Bảng endpoint: `GET /api/files/previews/:file` đổi vai trò từ `public` sang customer, admin, staff (PA#4, S4: ảnh preview cần token; xem `## Changes` của [11-files.md](11-files.md)). Câu *Ảnh* ở mục Quy ước dữ liệu chưa sửa: chờ người phụ trách README.
+- 19/12/2026 — PA#4 (Duy): cập nhật README cho server Express. Token là JWT (HS256, `exp` 8 giờ, vai trò trong token); thêm `customer2`, `staff3` vào danh sách token; "hôm nay" lấy từ `APP_NOW`; mục *Thanh toán thử* viết lại theo VNPay sandbox (bỏ `simulate`); `400` cho body không phải JSON; field lạ bị bỏ qua; đường dẫn lạ `404`; mỗi file chạy một mình trên seed mới. Không đổi endpoint nào.

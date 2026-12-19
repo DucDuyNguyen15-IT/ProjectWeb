@@ -16,7 +16,7 @@ Server **chỉ** tin kết quả đã kiểm tra chữ ký. Không có IPN hay w
 Mỗi file contract chạy trên một seed mới (`npm run seed`). Các ví dụ dưới đây cần:
 
 - **GS-1024 chưa tồn tại** (seed là đầu câu chuyện, [05-bookings.md](05-bookings.md)). Ba ví dụ *chuẩn bị* đầu tiên tạo nó qua API: Thảo gửi đề xuất `p-1` (makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn ở Phòng B, 24/10/2026), Linh đồng ý, Thảo tạo booking. GS-1024 khi đó ở `"Chờ cọc 30%"`, `price` 1.800.000đ, `deposit` 540.000đ, `remaining` 1.260.000đ, `paidAmount` 0.
-- **GS-1023** của Linh, `"Đã đặt lịch"`, đã cọc 540.000đ, còn nợ 1.260.000đ.
+- **GS-1023** của Linh, `"Đã đặt lịch"`, đã cọc 540.000đ, còn nợ 1.260.000đ. Buổi chụp đã xong (việc `photo` `job-1` của Tuấn `"Đã xong"`), có 36 ảnh preview, **chưa chọn ảnh**: file tự chọn 2 ảnh qua API (ví dụ *chuẩn bị*) trước khi trả 70%.
 - **GS-1022** của Hồ Gia Bảo (tài khoản `customer2`), `"Chờ cọc 30%"`.
 - Chưa có payment nào. Id payment cấp tuần tự từ seed: `pay-1`, `pay-2`…
 
@@ -91,7 +91,7 @@ Field khác bị bỏ qua (xem *Số tiền do server quyết định*).
 - `404 NOT_FOUND`: không có booking với id đó.
 - `409 CONFLICT`:
   - `deposit` khi booking không ở `"Chờ cọc 30%"` (đã cọc, đã hoàn thành, đã hủy).
-  - `remaining` khi booking chưa cọc (`"Chờ cọc 30%"`), đã trả đủ, đã hoàn thành hoặc đã hủy.
+  - `remaining` khi booking chưa cọc (`"Chờ cọc 30%"`), đã hoàn thành hoặc đã hủy, đã trả đủ; khi **buổi chụp chưa xong** (việc `photo` của booking chưa `"Đã xong"`, [08-jobs.md](08-jobs.md)); hoặc khi **khách chưa chọn ảnh** nào ([09-gallery.md](09-gallery.md)) (R6). Kiểm tra theo đúng thứ tự này, `message` nói lý do.
 
 ### Ví dụ: chuẩn bị — Thảo gửi đề xuất 13:00 cho Linh (p-1)
 
@@ -272,7 +272,82 @@ Content-Type: application/json
  "redirectUrl": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=54000000&vnp_Command=pay&…&vnp_SecureHash=…"}
 ```
 
+### Ví dụ: Linh trả 70% của GS-1023 khi chưa chọn ảnh (R6)
+
+```http
+POST /api/bookings/GS-1023/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"type": "remaining"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "Chọn ảnh muốn chỉnh của booking GS-1023 trước khi trả phần còn lại."}}
+```
+
+### Ví dụ: chuẩn bị — Linh chọn 2 ảnh của GS-1023
+
+Request của [09-gallery.md](09-gallery.md).
+
+```http
+PUT /api/bookings/GS-1023/selection
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"photoIds": ["ph-1", "ph-2"]}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"gallery": {"bookingId": "GS-1023", "bookingStatus": "Đã đặt lịch", "maxSelect": 30, "selectedCount": 2, "selectionLocked": false, "photos": [
+  {"id": "ph-1", "url": "/api/files/previews/ph-1", "name": "GS-1023-001.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-2", "url": "/api/files/previews/ph-2", "name": "GS-1023-002.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": true},
+  {"id": "ph-3", "url": "/api/files/previews/ph-3", "name": "GS-1023-003.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-4", "url": "/api/files/previews/ph-4", "name": "GS-1023-004.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-5", "url": "/api/files/previews/ph-5", "name": "GS-1023-005.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-6", "url": "/api/files/previews/ph-6", "name": "GS-1023-006.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-7", "url": "/api/files/previews/ph-7", "name": "GS-1023-007.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-8", "url": "/api/files/previews/ph-8", "name": "GS-1023-008.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-9", "url": "/api/files/previews/ph-9", "name": "GS-1023-009.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-10", "url": "/api/files/previews/ph-10", "name": "GS-1023-010.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-11", "url": "/api/files/previews/ph-11", "name": "GS-1023-011.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-12", "url": "/api/files/previews/ph-12", "name": "GS-1023-012.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-13", "url": "/api/files/previews/ph-13", "name": "GS-1023-013.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-14", "url": "/api/files/previews/ph-14", "name": "GS-1023-014.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-15", "url": "/api/files/previews/ph-15", "name": "GS-1023-015.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-16", "url": "/api/files/previews/ph-16", "name": "GS-1023-016.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-17", "url": "/api/files/previews/ph-17", "name": "GS-1023-017.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-18", "url": "/api/files/previews/ph-18", "name": "GS-1023-018.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-19", "url": "/api/files/previews/ph-19", "name": "GS-1023-019.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-20", "url": "/api/files/previews/ph-20", "name": "GS-1023-020.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-21", "url": "/api/files/previews/ph-21", "name": "GS-1023-021.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-22", "url": "/api/files/previews/ph-22", "name": "GS-1023-022.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-23", "url": "/api/files/previews/ph-23", "name": "GS-1023-023.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-24", "url": "/api/files/previews/ph-24", "name": "GS-1023-024.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-25", "url": "/api/files/previews/ph-25", "name": "GS-1023-025.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-26", "url": "/api/files/previews/ph-26", "name": "GS-1023-026.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-27", "url": "/api/files/previews/ph-27", "name": "GS-1023-027.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-28", "url": "/api/files/previews/ph-28", "name": "GS-1023-028.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-29", "url": "/api/files/previews/ph-29", "name": "GS-1023-029.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-30", "url": "/api/files/previews/ph-30", "name": "GS-1023-030.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-31", "url": "/api/files/previews/ph-31", "name": "GS-1023-031.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-32", "url": "/api/files/previews/ph-32", "name": "GS-1023-032.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-33", "url": "/api/files/previews/ph-33", "name": "GS-1023-033.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-34", "url": "/api/files/previews/ph-34", "name": "GS-1023-034.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-35", "url": "/api/files/previews/ph-35", "name": "GS-1023-035.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false},
+  {"id": "ph-36", "url": "/api/files/previews/ph-36", "name": "GS-1023-036.jpg", "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-10T18:00:00+07:00", "selected": false}
+]}}
+```
+
 ### Ví dụ: Linh trả 70% còn lại của GS-1023 (pay-2)
+
+Buổi chụp đã xong và đã chọn ảnh, nên được trả.
 
 ```http
 POST /api/bookings/GS-1023/payments
@@ -513,3 +588,4 @@ Content-Type: application/json
   - Đối tượng `payment`: bỏ `returnUrl`; thêm `gatewayRef` (mã giao dịch gửi VNPay, không trùng giữa các lần seed) và `gatewayTransactionNo`.
   - Ví dụ viết lại để chạy trên một seed mới (người chấm seed lại trước mỗi file). Thêm ví dụ `customer2` cho S4. Kết quả có chữ ký đúng không viết được trong contract, nên chỉ có các lần bị từ chối; trường hợp thành công nằm trong test và `BACKEND.md`.
 - 10/12/2026 — Seed là đầu câu chuyện, chưa có GS-1024 (nhóm chốt để người chấm đi được G4–G6 trên seed mới; các request S4 vào GS-1024 trên seed mới trả `404`, rubric chấp nhận). Thêm 3 ví dụ *chuẩn bị* đầu file tạo GS-1024 qua API (đề xuất `p-1` → Linh đồng ý → Thảo tạo booking), bỏ câu "cần seed có sẵn GS-1024". `customer2` là Hồ Gia Bảo, chủ GS-1022.
+- 19/12/2026 — PA#4 (Duy): R6 của rubric PA#4 nói *phần còn lại 70% chỉ trả được sau buổi chụp và sau khi chọn ảnh*; file cũ chỉ chặn khi chưa cọc. `remaining` thêm hai lý do `409`: buổi chụp chưa xong (việc `photo` của booking chưa `"Đã xong"`) và khách chưa chọn ảnh. Vì seed không có lựa chọn ảnh cho GS-1023, file thêm ví dụ `409` khi chưa chọn rồi ví dụ *chuẩn bị* Linh chọn 2 ảnh (`PUT /api/bookings/GS-1023/selection`) trước ví dụ trả 70% (`pay-2`). [09-gallery.md](09-gallery.md) sửa câu "không bắt buộc trước khi trả 70%".

@@ -2,3 +2,7 @@ node_modules/
 *.pdf
 dist/
 classroom-file/
+!docs/api/files/*.pdf
+server/.env
+server/uploads/
+marking.env

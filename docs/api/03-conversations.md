@@ -8,7 +8,7 @@ Mỗi khách có **đúng một** hội thoại với studio. Yêu cầu đặt 
 
 - **Thứ tự kiểm tra:** `401` (token) → `403` (vai trò) → `404` (id hội thoại / đề xuất) → `403` (hội thoại không phải của khách đang gọi) → `400` (body, query) → `409` (trạng thái, trùng lịch). Request bị lỗi không thay đổi gì và không tốn id.
 - **Id mới** cấp tuần tự từ lúc mock khởi động: tin nhắn `m-3`, `m-4`…, đề xuất `p-1`, `p-2`…
-- **"Hôm nay" của mock** cố định là `2026-10-21` (ngày trong câu chuyện), để ví dụ ngày `2026-10-24` vẫn hợp lệ dù chạy vào ngày thật nào. `sentAt` / `createdAt` của tin nhắn, đề xuất mới cũng là thời điểm trong ngày đó. PA#4 dùng ngày thật.
+- **"Hôm nay" của mock** cố định là `2026-10-21` (ngày trong câu chuyện), để ví dụ ngày `2026-10-24` vẫn hợp lệ dù chạy vào ngày thật nào. `sentAt` / `createdAt` của tin nhắn, đề xuất mới cũng là thời điểm trong ngày đó. **Server PA#4:** "hôm nay" là ngày của `APP_NOW` (`2026-10-23`, xem README); `sentAt` / `createdAt` của bản ghi mới là giờ thật.
 - **Giờ mở cửa:** 08:00–20:00. Mọi giờ (`HH:mm`) trong yêu cầu và đề xuất phải nằm trong khoảng này.
 - **Trạng thái hội thoại** chỉ đổi ở các chỗ sau trong file này:
   - Admin gửi tin nhắn vào hội thoại `"Chưa trả lời"` → `"Đang tư vấn"`.
@@ -163,6 +163,50 @@ HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
 {"error": {"code": "FORBIDDEN", "message": "Bạn không có quyền xem hội thoại này."}}
+```
+
+### Ví dụ: customer2 đọc hội thoại của Linh (S4)
+
+```http
+GET /api/conversations/c-linh
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": {"code": "FORBIDDEN", "message": "Bạn không có quyền xem hội thoại này."}}
+```
+
+### Ví dụ: customer2 chỉ thấy hội thoại của mình (S4)
+
+```http
+GET /api/conversations
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"conversations": [
+  {"id": "c-giabao", "customer": {"id": "u-giabao", "name": "Hồ Gia Bảo · Lớp 12A3 — đại diện lớp"}, "status": "Đã chốt lịch", "lastMessage": {"text": "Cảm ơn studio, hẹn gặp ngày chụp!", "sentAt": "2026-10-19T20:10:00+07:00"}, "unread": 0, "updatedAt": "2026-10-19T20:10:00+07:00"}
+]}
+```
+
+### Ví dụ: lọc bằng chuỗi SQL (S1)
+
+```http
+GET /api/conversations?status=%27%20OR%20%271%27%3D%271
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"status": "Trạng thái phải là Chưa trả lời, Đang tư vấn, Đã chốt lịch hoặc Hoàn thành."}}}
 ```
 
 ### Ví dụ: Admin Thảo xem tất cả hội thoại
@@ -422,7 +466,7 @@ Admin gửi đề xuất lịch (G5). Server kiểm tra trùng lịch như `POST
 - `401 UNAUTHENTICATED`: thiếu token hoặc token không hợp lệ.
 - `403 FORBIDDEN`: vai trò không phải admin.
 - `404 NOT_FOUND`: không có hội thoại với id đó.
-- `409 CONFLICT`: giờ đề xuất trùng lịch của nhân viên makeup, thợ chụp hoặc phòng (`message` nói rõ ai bận lúc nào); hoặc hội thoại đã `"Đã chốt lịch"` / `"Hoàn thành"`.
+- `409 CONFLICT`: giờ đề xuất trùng lịch của nhân viên makeup, thợ chụp hoặc phòng (`message` nói rõ ai bận lúc nào, rồi giờ trống gần nhất như gợi ý đầu tiên của `POST /api/schedule/check`, R1); hoặc hội thoại đã `"Đã chốt lịch"` / `"Hoàn thành"`.
 
 ### Ví dụ: đề xuất trùng lịch của Mai
 
@@ -438,7 +482,7 @@ Content-Type: application/json
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "CONFLICT", "message": "Trùng lịch: Mai đã có lịch 08:00–12:00 ngày 24/10/2026."}}
+{"error": {"code": "CONFLICT", "message": "Trùng lịch: Mai đã có lịch 08:00–12:00, Tuấn đã có lịch 09:00–11:00 ngày 24/10/2026. Giờ trống gần nhất: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn ở Phòng B."}}
 ```
 
 ### Ví dụ: đề xuất sai dữ liệu
@@ -661,3 +705,4 @@ Content-Type: application/json
 ## Changes
 
 - 26/11/2026 — Tạo file. Chưa có front-end nào gọi tới.
+- 19/12/2026 — PA#4 (Duy): "hôm nay" là ngày của `APP_NOW`, thời điểm bản ghi mới là giờ thật. R1: `409` trùng lịch của đề xuất kể đủ người/phòng bận và thêm giờ trống gần nhất (sửa luôn câu ví dụ, trước đây thiếu Tuấn). S4: ví dụ `customer2` đọc hội thoại của Linh (`403`) và chỉ thấy hội thoại của mình. S1: ví dụ `status=' OR '1'='1` → `400`. File chạy một mình trên seed mới như trước (seed là đầu câu chuyện).

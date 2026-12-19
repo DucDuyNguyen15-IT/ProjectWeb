@@ -13,7 +13,6 @@ import TuVan from './pages/TuVan.jsx'
 import AdminHoiThoai from './pages/AdminHoiThoai.jsx'
 import AdminHoiThoaiChiTiet from './pages/AdminHoiThoaiChiTiet.jsx'
 import LichChupChiTiet from './pages/LichChupChiTiet.jsx'
-import ThanhToanThu from './pages/ThanhToanThu.jsx'
 import KetQuaThanhToan from './pages/KetQuaThanhToan.jsx'
 import ChonAnh from './pages/ChonAnh.jsx'
 import NhanVienViec from './pages/NhanVienViec.jsx'
@@ -111,14 +110,6 @@ export default function App() {
             element={
               <ProtectedRoute roles={['customer']}>
                 <ChonAnh />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/thanh-toan-thu/:paymentId"
-            element={
-              <ProtectedRoute roles={['customer']}>
-                <ThanhToanThu />
               </ProtectedRoute>
             }
           />

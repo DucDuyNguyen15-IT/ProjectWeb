@@ -19,7 +19,7 @@ function validate({ email, password }) {
 }
 
 export default function DangNhap() {
-  const { user, login } = useAuth()
+  const { user, expired, login } = useAuth()
   const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -42,6 +42,11 @@ export default function DangNhap() {
         <h1 className="font-serif text-3xl text-center">Đăng nhập</h1>
         <div className={`${CARD} w-full max-w-md p-6`}>
           <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
+            {expired && !formError && (
+              <p role="alert" className="font-semibold text-danger">
+                Phiên đăng nhập đã hết hạn hoặc không còn hợp lệ. Vui lòng đăng nhập lại.
+              </p>
+            )}
             {formError && <p role="alert" className="font-semibold text-danger">{formError}</p>}
             <TextField
               id="email"

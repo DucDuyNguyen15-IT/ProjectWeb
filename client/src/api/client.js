@@ -32,3 +32,20 @@ export async function apiFetch(path, { method = 'GET', body, token, signal } = {
   const err = data?.error
   throw new ApiError(res.status, err?.code ?? 'SERVER_ERROR', err?.message ?? `Máy chủ trả lỗi ${res.status}.`, err?.fields)
 }
+
+// Ảnh preview cần token (11-files.md): <img> không gửi được Authorization, nên tải bằng fetch rồi trả Blob.
+// Lỗi vẫn là JSON theo dạng lỗi chung → ApiError như apiFetch.
+export async function apiBlob(path, { token, signal } = {}) {
+  if (!path.startsWith('/api/')) throw new Error(`apiBlob chỉ nhận đường dẫn /api/...: ${path}`)
+  const headers = token ? { Authorization: `Bearer ${token}` } : {}
+  let res
+  try {
+    res = await fetch(path, { headers, signal })
+  } catch (e) {
+    if (e.name === 'AbortError') throw e
+    throw new ApiError(0, 'NETWORK', 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.')
+  }
+  if (res.ok) return res.blob()
+  const err = (await res.json().catch(() => null))?.error
+  throw new ApiError(res.status, err?.code ?? 'SERVER_ERROR', err?.message ?? `Máy chủ trả lỗi ${res.status}.`, err?.fields)
+}

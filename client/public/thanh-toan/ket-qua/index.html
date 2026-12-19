@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đang mở kết quả thanh toán · GradStudio</title>
+<script>
+  // VNPay trả về VNP_RETURN_URL (/thanh-toan/ket-qua?vnp_…): chuyển sang route của HashRouter, giữ nguyên tham số
+  // (06-payments.md). Giữ thư mục gốc của app, phòng khi dist/ không nằm ở gốc server.
+  var root = location.pathname.replace(/thanh-toan\/ket-qua(\.html|\/(index\.html)?)?$/, '');
+  location.replace(root + '#/thanh-toan/ket-qua' + location.search);
+</script>
+</head>
+<body>
+<main>
+<h1>Đang mở kết quả thanh toán…</h1>
+<p>Nếu trang không tự chuyển, <a href="../../#/thanh-toan/ket-qua">mở trang kết quả thanh toán</a>.</p>
+</main>
+</body>
+</html>

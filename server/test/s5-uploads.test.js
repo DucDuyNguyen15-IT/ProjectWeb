@@ -21,7 +21,8 @@ const previewCount = async () => {
 // files: [[buffer, filename, contentType], ...]
 const upload = async (files) => {
   const req = api().post('/api/bookings/GS-1023/previews').set(await bearer('tuan'));
-  for (const [buf, filename, contentType = 'image/jpeg'] of files) req.attach('photos', buf, { filename, contentType });
+  // filepath, not filename: form-data cuts the path out of filename, so a ../ name would never reach the server.
+  for (const [buf, filename, contentType = 'image/jpeg'] of files) req.attach('photos', buf, { filepath: filename, contentType });
   return req;
 };
 const assertNothingStored = async (count, files) => {

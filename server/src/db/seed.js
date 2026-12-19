@@ -24,7 +24,7 @@ export async function seed() {
 
   await tx(async (db) => {
     await db.query(schema);
-    const ins = (sql, ...rows) => Promise.all(rows.map((r) => db.query(sql, r)));
+    const ins = async (sql, ...rows) => { for (const r of rows) await db.query(sql, r); };
 
     for (const u of data.users) {
       await db.query('INSERT INTO users (id, name, role, email, password_hash, created_at) VALUES ($1,$2,$3,$4,$5,$6)',

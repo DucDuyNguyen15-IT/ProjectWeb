@@ -261,3 +261,9 @@ Tự chấm điểm PA#4 và đóng gói bài nộp, sau Prompt 6.
 ```
 có nhé. sau đó là viết SELF_ASESSMENT_REPORT tự chấm điểm + zip lại nha
 ```
+
+Trả lời giữa chừng (sau khi assistant đề xuất: chạy script kiểm tra 400 cho mọi endpoint, sửa `BACKEND.md` §8 và §10, cập nhật điểm tự chấm, merge PR #8, rồi nén zip):
+
+```
+oke nè
+```

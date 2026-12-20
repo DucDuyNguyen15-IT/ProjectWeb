@@ -126,7 +126,7 @@ git grep -F <giá trị> $(git rev-list --all)                         # TMN cod
 
 ## Ghi chú (không phải FAIL)
 
-- **Giờ ghi nhận dùng giờ thật.** `sentAt`, `createdAt`, `uploadedAt` lấy giờ máy (`new Date()`, `now()`); `APP_NOW` chỉ dùng cho kiểm tra ngày và nhắc lịch đến hạn, như `BACKEND.md` ghi. Hệ quả: tin mới trong chat hiện "20/12/2026" giữa các tin tháng 10/2026 của seed. Nhóm cần chốt: giữ nguyên, hoặc ghi rõ trong `BACKEND.md` §9.
+- **Giờ ghi nhận dùng giờ thật.** `sentAt`, `createdAt`, `uploadedAt` lấy giờ máy (`new Date()`, `now()`); `APP_NOW` chỉ dùng cho kiểm tra ngày và nhắc lịch đến hạn, như `BACKEND.md` ghi. Hệ quả: tin mới trong chat hiện "20/12/2026" giữa các tin tháng 10/2026 của seed. Đây là quyết định đã ghi trong `BACKEND.md` §9 ("Timestamps: new records get the real time").
 - **Server không in log mỗi request** (chỉ in dòng khởi động). Bước 2 của "Định nghĩa xong" trong `CLAUDE.md` (xem log không có request lặp) vì vậy không kiểm được bằng log server.
 - Lần đầu mở `localhost:4173` trong Chrome, trang đăng nhập hiện "Phiên đăng nhập đã hết hạn …": token cũ của một lần chạy trước bị server từ chối (`401` → về đăng nhập), đúng như thiết kế.
 

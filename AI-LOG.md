@@ -663,3 +663,11 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Trong cùng phiên, ngoài Prompt 6: merge PR #6 và mở rồi merge PR #7 (sau khi chạy `npm test`);
   đăng ký tài khoản VNPay sandbox (Dự bấm captcha); điền key vào `server/.env` và `server/marking.env`
   (không commit); chạy thử cọc trên cổng 5173.
+
+## 6. SELF_ASSESSMENT_REPORT.md cho PA#4 và đóng gói zip — 20/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.5)
+- Request: Prompt 7 trong brief.md. Push nhánh pa4-grader-run và mở PR; viết SELF_ASSESSMENT_REPORT.md
+  cho PA#4 theo 10 tiêu chí của rubric, mỗi dòng có bằng chứng (file, test, check trong BACKEND.md,
+  commit); build lại client/dist; nén zip theo mục "What you hand in" của rubric, marking.env để
+  bên cạnh zip.

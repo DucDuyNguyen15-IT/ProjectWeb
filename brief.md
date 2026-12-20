@@ -253,3 +253,11 @@ Trả lời giữa chừng (sau khi assistant báo mục 1 mới chạy G8–G11
 ```
  khoảng 70%: G1–G7 đã chạy trên giao diện, G8–G11 mới chạy bằng API chạy đi ní
 ```
+
+## Prompt 7 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.5) · 20/12/2026
+
+Tự chấm điểm PA#4 và đóng gói bài nộp, sau Prompt 6.
+
+```
+có nhé. sau đó là viết SELF_ASESSMENT_REPORT tự chấm điểm + zip lại nha
+```

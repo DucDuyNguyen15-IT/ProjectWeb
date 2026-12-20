@@ -649,3 +649,16 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Tool: Claude Code (Claude Opus 5.5)
 - Request: Prompt 6 trong brief.md. Chỉ kiểm tra, không sửa code, test, contract hay seed; gặp lỗi
   thì ghi lại rồi dừng và báo. Kết quả lưu vào checks/pa4-grader-run.md, không ghi secret.
+- Kết quả: commit 81baf25 (`checks/pa4-grader-run.md`). Không sửa code, test, contract hay seed.
+- Changed: không có (chỉ kiểm tra).
+- Phát hiện: giờ ghi nhận (`sentAt`, `createdAt`, `uploadedAt`) dùng giờ thật, không theo `APP_NOW` →
+  ghi chú, chờ nhóm chốt. Server không in log mỗi request. contract-check cả bộ trên một seed cho
+  147/182, đúng như thiết kế "seed lại trước mỗi file" của README.
+- Rejected: không có.
+- Đã kiểm tra: `npm test` 84/84 trong 54 giây trên DB rỗng (clone sạch); contract-check 182/182;
+  restart không seed; đổi `JWT_SECRET` → 401; S2; G1–G7 trên Chrome với VNPay sandbox thật; G8–G11
+  bằng API; R9 qua Mailpit.
+- Chưa làm: G8–G11 trên giao diện; trả 70% qua VNPay và Nhận ảnh; tắt mạng thật khi mở `dist`.
+- Trong cùng phiên, ngoài Prompt 6: merge PR #6 và mở rồi merge PR #7 (sau khi chạy `npm test`);
+  đăng ký tài khoản VNPay sandbox (Dự bấm captcha); điền key vào `server/.env` và `server/marking.env`
+  (không commit); chạy thử cọc trên cổng 5173.

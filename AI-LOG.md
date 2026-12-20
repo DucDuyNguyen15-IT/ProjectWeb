@@ -543,3 +543,69 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
   360/768/1280, mock restart ở normal/slow/error/empty → không cuộn ngang, tap ≥ 44px, một h1,
   đủ landmark, không request lặp, Thử lại ở error; grep luật CLAUDE.md; contract-check 132/132
   trên mock vừa khởi động; git diff -- mock rỗng; giải nén thử zip: có .git và client/dist.
+
+## PA#4
+
+## 1. Contract 06-payments: VNPay sandbox thay thanh toán thử — 10/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.5)
+- Request: Prompt 1 trong brief.md. Chỉ sửa docs/api/06-payments.md và các dòng của file đó
+  trong bảng endpoint README; đề xuất path endpoint nhận kết quả VNPay rồi dừng chờ duyệt.
+- Kết quả: commit ab7e0cb (docs/api/06-payments.md, 2 dòng README).
+- Changed: bỏ POST /api/payments/:id/simulate, thêm POST /api/payments/vnpay-return (kiểm tra
+  chữ ký HMAC-SHA512 → mã giao dịch → chủ booking → số tiền; gửi lặp cùng kết quả 200 không đổi gì,
+  kết quả khác 409); body tạo payment chỉ còn type, amount gửi kèm bị bỏ qua (R3); payment thêm
+  gatewayRef (vnp_TxnRef không trùng giữa các lần seed) và gatewayTransactionNo, bỏ returnUrl;
+  ngày gửi VNPay theo giờ thật, không theo APP_NOW; ví dụ viết lại cho seed mới, thêm customer2 (S4).
+- Sai và đã sửa / phát hiện khi đọc contract cũ: dùng pay-N làm vnp_TxnRef sẽ trùng sau mỗi lần
+  seed (VNPay từ chối mã đã dùng) → thêm gatewayRef. README PA#3 ghi "GS-1024 chưa tồn tại" khi
+  khởi động, trong khi file 06 và S4 của rubric cần GS-1024 trên seed mới → dừng, báo Duy (seed),
+  không tự sửa README. 07-reminders dòng 25 còn dựa vào ví dụ của file 06 → để stage sau.
+- Rejected: dùng 409 cho kết quả gửi lặp (reload trang kết quả sẽ hiện lỗi giả) → chọn 200 không đổi gì.
+- Đã kiểm tra: checklist trong Prompt 1 (vai trò, body, 2xx, 400/401/403/404/409 cho từng endpoint;
+  R3, R4, R6, R8, S4 có trong contract; không còn simulate/thanh toán thử; bảng README khớp tiêu đề;
+  không có TMN code / hash secret thật; git diff chỉ 2 file); 18 khối JSON trong ví dụ đều parse
+  được; thông báo 401 giống các file khác.
+
+## 2. Contract 05, 07, 09, 10 cho seed mới và các rule R2, R3, R5, R6, R7, R9, S4 — 10/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.5)
+- Request: Prompt 2 trong brief.md. Chỉ sửa 05-bookings, 07-reminders, 09-gallery, 10-admin;
+  liệt kê trạng thái seed cần thêm rồi dừng chờ duyệt trước khi viết.
+- Kết quả: commit ec66c7e (docs/api/05, 06, 07, 09, 10).
+- Changed: 5 file chạy được một mình trên seed mới; seed là đầu câu chuyện, file tự tạo GS-1024
+  qua API; thêm booking seed GS-1021 (đã trả đủ) cho ví dụ Nhận ảnh và R5; customer2 = Hồ Gia Bảo,
+  staff3 = Hà; ví dụ R2, R3, R5, R6, R7 (trùng Mai 09:00, hủy trả lại Tuấn và Phòng A), S1, S4;
+  07 thêm mục gửi e-mail (npm run reminders, SMTP, APP_NOW, không gửi lặp) và field sentAt;
+  10: role trong body bị bỏ qua, Thảo tạo admin → 403.
+- Sai và đã sửa: Stage 1 giả định seed có sẵn GS-1024; khi đọc rubric thấy người chấm đi G1–G11
+  sau khi seed, nên seed có GS-1024 thì không đi được G4–G6 → đề xuất D1, Dự duyệt, sửa lại 06.
+  05 lúc đầu ghi hủy booking thì "xóa" nhắc lịch, mâu thuẫn trạng thái "Đã hủy" của 07 → sửa 05
+  theo 07 (phát hiện khi đọc 07). Checklist phát hiện 07 thiếu "Thứ tự kiểm tra" → thêm.
+- Rejected: không có.
+- Đã kiểm tra: checklist Prompt 2 bằng script (không còn câu dựa vào file khác; 17 endpoint đủ vai
+  trò, 2xx, 401, 403, ví dụ; rule có trong đúng file; bảng README khớp 5 file; 151 khối JSON parse
+  được; câu 401/404 giống nhau giữa các file; git diff chỉ 5 file contract).
+
+## 3. Contract 08-jobs và 11-files: upload (S5), quyền mở ảnh preview (S4) — 10/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.5)
+- Request: Prompt 3 trong brief.md. Chỉ sửa 08-jobs, 11-files (README, url ảnh trong 09 nếu cần);
+  liệt kê các việc cần có trong seed rồi dừng chờ duyệt trước khi viết.
+- Kết quả: commit 5e45133 (docs/api/08-jobs.md, 11-files.md; url ảnh trong 09; 1 dòng README),
+  b9a7290 (sửa câu hủy booking trong 05 cho khớp 08, Dự duyệt riêng).
+- Changed: seed thêm job-3, job-4 (Tuấn, GS-1021); nhân viên chỉ thấy/sửa việc của mình, chỉ
+  người có việc photo/edit mới tải ảnh (S4); upload nhận diện JPEG/PNG/WebP bằng byte đầu, dừng đọc
+  khi quá 5.242.880 byte, một file sai thì không lưu file nào, tên trên đĩa do server đặt trong
+  UPLOAD_DIR, kiểm tra 409 trước khi đọc file (S5); ảnh preview cần token, front-end dùng fetch +
+  blob, nosniff, Content-Type theo loại đã nhận diện, :file chỉ nhận ph-<số> (S4, S5); url bỏ .svg.
+- Sai và đã sửa / phát hiện: prompt 3 ghi "trạng thái việc chỉ đi theo đúng bước" và "chỉ người chụp
+  tải ảnh", khác PA#3 → assistant dừng hỏi; Dự chọn giữ đổi trạng thái tự do, cho cả việc photo/edit.
+  Khi viết 08 thấy 05 (Stage 2) ghi hủy booking thì xóa việc, mâu thuẫn 08 (việc vẫn hiện, "Đã hủy")
+  → không sửa 05 vì ngoài phạm vi prompt, báo lại; Dự duyệt, sửa ở b9a7290. URL có chữ ký bị loại
+  trước khi viết prompt vì request không token mang URL đó vẫn mở được ảnh (S4 của rubric).
+- Rejected: URL có chữ ký cho ảnh preview; trả 413 với code mới (README không có code đó) → dùng 400
+  VALIDATION ở fields.photos, rubric chấp nhận.
+- Đã kiểm tra: checklist Prompt 3 bằng script (không còn câu dựa vào file khác; 5 endpoint đủ vai trò,
+  path/body, 2xx, lỗi, ví dụ; 12 ví dụ S4/S5; bảng README khớp; không còn url .svg trong 08/09;
+  58 khối JSON parse được; câu 401 giống các file khác; diff chỉ 08, 09, 11, README).

@@ -210,3 +210,40 @@ gọi thêm nhiều subagent làm việc cho nhanh
 ```
 
 Các prompt assistant gửi cho subagent (soạn từ Prompt 4, Duy không viết tay) nằm trong lịch sử phiên làm việc. Mục AI-LOG số 4 tóm tắt việc từng subagent làm.
+
+## Prompt 6 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.5) · 20/12/2026
+
+Chạy kiểm tra PA#4 như người chấm sau khi merge PR #7 (bước 4 và 6 của `docs/PHAN-CONG.md`).
+
+```
+Prompt 6 — Chạy kiểm tra PA#4 như người chấm (Dự)
+
+Trên main sau khi merge PR #7, chỉ kiểm tra, không sửa code, test, contract hay seed. Gặp lỗi thì
+ghi lại (bước, lệnh, kết quả mong đợi, kết quả thật) rồi dừng và báo, không tự sửa.
+
+1. Chạy chéo G1–G11 trên server thật (npm run seed && npm start, client vite preview ở 4173 với
+   marking.env), bằng Chrome và các tài khoản demo trong BACKEND.md §3:
+   - Linh: chat → nhận đề xuất → đồng ý → trả cọc GS-1024 trên VNPay sandbox (thẻ NCB test) → kết
+     quả về /thanh-toan/ket-qua.
+   - Thảo: đề xuất 09:00 bị trùng (R1) → đề xuất 13:00/14:00 → tạo booking.
+   - Tuấn: cập nhật job, upload preview (1 file đúng, 1 file HTML đổi tên .jpg).
+   - Linh: chọn ảnh → trả 70% → nhận ảnh. Superadmin: settings.
+   - Ghi mỗi bước: route, request trong log, kết quả.
+2. Bền dữ liệu và JWT: restart server không seed → dữ liệu vẫn còn; đổi JWT_SECRET rồi restart →
+   token cũ nhận 401, đăng nhập lại được.
+3. Bản clone sạch: git clone vào thư mục tạm, npm ci --ignore-scripts, .env từ .env.example +
+   marking.env, npm test trên DB rỗng (ghi thời gian, phải < 5 phút), npm run seed && npm start,
+   gửi mọi ví dụ http trong docs/api/ và mọi check trong BACKEND.md §5, mở client/dist bằng
+   npx vite preview khi tắt mạng.
+4. S2: git log --all --name-only không có .env/marking.env; git grep không thấy TMN code, hash
+   secret hay JWT_SECRET thật.
+
+Kết quả: một bảng PASS/FAIL theo từng mục, kèm bằng chứng (lệnh + output ngắn), lưu vào
+checks/pa4-grader-run.md. Không ghi giá trị secret vào file này.
+```
+
+Trả lời khi duyệt prompt:
+
+```
+oke , nhớ làm rồi test lại xem có đủ đúng yêu cầu không nhé
+```

@@ -643,3 +643,9 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Chưa làm:
   - Chưa chạy thanh toán thật trên VNPay sandbox: chưa có TMN code và hash secret.
   - Chưa đi lại G1–G11 bằng trình duyệt trên server thật.
+
+## 5. Chạy kiểm tra PA#4 như người chấm: G1–G11 trên server thật, dữ liệu bền, JWT, clone sạch, S2 — 20/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.5)
+- Request: Prompt 6 trong brief.md. Chỉ kiểm tra, không sửa code, test, contract hay seed; gặp lỗi
+  thì ghi lại rồi dừng và báo. Kết quả lưu vào checks/pa4-grader-run.md, không ghi secret.

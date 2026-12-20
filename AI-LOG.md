@@ -643,3 +643,48 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Chưa làm:
   - Chưa chạy thanh toán thật trên VNPay sandbox: chưa có TMN code và hash secret.
   - Chưa đi lại G1–G11 bằng trình duyệt trên server thật.
+
+## 5. Chạy kiểm tra PA#4 như người chấm: G1–G11 trên server thật, dữ liệu bền, JWT, clone sạch, S2 — 20/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.5)
+- Request: Prompt 6 trong brief.md. Chỉ kiểm tra, không sửa code, test, contract hay seed; gặp lỗi
+  thì ghi lại rồi dừng và báo. Kết quả lưu vào checks/pa4-grader-run.md, không ghi secret.
+- Kết quả: commit 81baf25 (`checks/pa4-grader-run.md`). Không sửa code, test, contract hay seed.
+- Changed: không có (chỉ kiểm tra).
+- Phát hiện: giờ ghi nhận (`sentAt`, `createdAt`, `uploadedAt`) dùng giờ thật, không theo `APP_NOW` →
+  ghi chú, chờ nhóm chốt. Server không in log mỗi request. contract-check cả bộ trên một seed cho
+  147/182, đúng như thiết kế "seed lại trước mỗi file" của README.
+- Rejected: không có.
+- Đã kiểm tra: `npm test` 84/84 trong 54 giây trên DB rỗng (clone sạch); contract-check 182/182;
+  restart không seed; đổi `JWT_SECRET` → 401; S2; G1–G7 trên Chrome với VNPay sandbox thật; G8–G11
+  bằng API; R9 qua Mailpit.
+- Chưa làm: tắt mạng thật khi mở `dist` (VNPay cần mạng). G8–G11 trên giao diện, trả 70% và Nhận ảnh
+  đã chạy thêm theo trả lời giữa chừng của Dự (commit 2e0e6cf).
+- Trong cùng phiên, ngoài Prompt 6: merge PR #6 và mở rồi merge PR #7 (sau khi chạy `npm test`);
+  đăng ký tài khoản VNPay sandbox (Dự bấm captcha); điền key vào `server/.env` và `server/marking.env`
+  (không commit); chạy thử cọc trên cổng 5173.
+
+## 6. SELF_ASSESSMENT_REPORT.md cho PA#4 và đóng gói zip — 20/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.5)
+- Request: Prompt 7 trong brief.md. Push nhánh pa4-grader-run và mở PR; viết SELF_ASSESSMENT_REPORT.md
+  cho PA#4 theo 10 tiêu chí của rubric, mỗi dòng có bằng chứng (file, test, check trong BACKEND.md,
+  commit); build lại client/dist; nén zip theo mục "What you hand in" của rubric, marking.env để
+  bên cạnh zip.
+- Kết quả: PR #8; commit be5a394, 09ff5a9, 28f1ae6, e9346c7 (`SELF_ASSESSMENT_REPORT.md`,
+  `checks/pa4-validation.*`, `BACKEND.md` §8 và §10); zip `24120288-24120294_91.zip`, `marking.env`
+  để bên cạnh.
+- Changed: bản tự đánh giá PA#4 (91/100, mỗi tiêu chí có bằng chứng); kiểm tra 400 cho 18 endpoint
+  ghi dữ liệu (53/53); `BACKEND.md` §8 ghi lần chạy sandbox thật và URL trả về khi chạy dev, §10 ghi
+  không có IPN và không có log mỗi request.
+- Sai và đã sửa: assistant viết vào `BACKEND.md` §10 rằng phần kiểm tra "không có request lặp" đã
+  làm qua tab mạng của trình duyệt, nhưng việc đó chưa hề làm. Phát hiện khi đọc lại trước khi
+  commit, đã sửa thành câu đúng. Báo cáo kiểm tra ghi chuyện giờ ghi nhận là "chờ nhóm chốt", trong
+  khi `BACKEND.md` §9 đã ghi là quyết định của nhóm. Đã sửa báo cáo cho khớp.
+- Rejected: không viết lại `brief.md` của Prompt 4, không chia lại lịch sử commit, không thêm dòng
+  `## Changes` cho test S5. Cả ba đều làm hồ sơ sai với sự thật, nên chấp nhận bị trừ ở tiêu chí
+  7, 8, 10.
+- Đã kiểm tra: tại mỗi commit thêm test (13 commit), test của rule đó đều đỏ; bản gốc của test S5
+  chạy trên code cuối cho 5 pass, 1 fail; JWT (`alg: none`, payload bị sửa, secret khác, token hết
+  hạn → 401); seed trên DB rỗng và seed lại trên DB có sẵn cho cùng kết quả; tổng điểm trong bảng =
+  91 = số trong tên file zip.

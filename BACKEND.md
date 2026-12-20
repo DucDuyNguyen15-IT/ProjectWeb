@@ -393,6 +393,8 @@ The front end keeps the token in **`localStorage`** (one key, read through `useA
   - **Success:** both `vnp_ResponseCode` and `vnp_TransactionStatus` must be `00`.
   - **No IPN:** there is no IPN, so the marking machine needs no inbound connection.
   - **Replay:** a replayed result is applied once.
+- **Real sandbox run (20/12/2026):** with our merchant code and secret from `marking.env`, on a clean clone of `main` and the build served by `vite preview` on port 4173. Linh paid GS-1024's deposit (540.000đ) and then the remaining 70% (1.260.000đ) on the sandbox page with the NCB test card. Both times VNPay sent the browser back to `http://localhost:4173/thanh-toan/ket-qua?vnp_…`, the server checked the signature, and the booking became *Đã đặt lịch* and then *Đã thanh toán đủ*. Reloading the result page sent the same signed result again, and nothing new was stored. Log: `checks/pa4-grader-run.md` §1.
+- **Working on `npm run dev` (port 5173):** set `VNP_RETURN_URL=http://localhost:5173/thanh-toan/ket-qua/index.html`. Vite's dev server answers `/thanh-toan/ket-qua` with the app's own `index.html`, which drops the `vnp_*` parameters, while `vite preview` serves the static return page at the path without `index.html`.
 - **Reminders:**
   - **When:** a reminder is planned when the deposit succeeds, and moved when the booking is rescheduled. It is sent `reminderHoursBefore` hours (24 by default, set by the superadmin) before the earliest milestone.
   - **How they go out:** we run `npm run reminders` in `server/`. It sends every reminder that is *Chờ gửi* with send time ≤ `APP_NOW`, over SMTP (`SMTP_*`, `MAIL_FROM`). It marks each one *Đã gửi* after the SMTP server accepts it, prints one line per e-mail and a total, and exits.
@@ -410,6 +412,7 @@ The product owner's post that we rely on: https://www.facebook.com/share/p/1LcQB
 
 ## 10. Not done
 
-- **No real sandbox run is recorded here yet.** We need our VNPay sandbox merchant code and secret for it, and they go in `marking.env`, never in git. The signed-result path is proven by the tests, which sign with the test secret.
+- **No IPN.** A payment counts only when the browser brings VNPay's signed result back to the app. If the customer closes the tab on VNPay's page before the redirect, the payment stays *Chờ thanh toán*. IPN needs a public URL, and the marking network has none.
+- **No line per request in the server log.** The server prints only its start line, so a repeated request cannot be seen in its log. The PA#3 front end was checked for repeated requests against the mock's log, and the screens did not change for PA#4 except payments and previews.
 - **Opening hours (G11) are only stored.** The clash check still uses 08:00–20:00, as in PA#3.
 - **No scheduler.** Reminders go out only when `npm run reminders` is run.

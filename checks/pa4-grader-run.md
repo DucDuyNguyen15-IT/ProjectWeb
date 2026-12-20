@@ -21,7 +21,7 @@
 
 ## 1. Luồng G1–G11
 
-Chrome, bản build của bản clone (`npm run build`, `npx vite preview --port 4173`), server của bản clone sau `npm run seed`.
+Chrome, bản build của bản clone (`npm run build`, `npx vite preview --port 4173`), server của bản clone sau `npm run seed`. Bảng dưới: G1–G7 bấm trên màn hình; các dòng từ G8 trở đi (và R9) gọi thẳng endpoint bằng `curl` với token của từng vai trò. G8–G11 trên màn hình nằm ở bảng sau.
 
 | Bước | Vai trò | Thao tác | Kết quả |
 |---|---|---|---|

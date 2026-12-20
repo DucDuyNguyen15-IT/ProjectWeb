@@ -192,3 +192,21 @@ Trả lời khi duyệt bản nháp AI-LOG mục 3 và việc sửa câu "xóa v
 ```
 oke
 ```
+
+## Prompt 4 — Nguyễn Đức Duy · Claude Code (Claude Opus 5.5) · 19/12/2026
+
+Server Express cho cả PA#4: đọc rubric, xem phần Dự đã làm, hoàn thiện.
+
+```
+đọc rubric PA4 và tạo folder PA4 xong pull từ main về xem Dự đã làm tới đâu của PA4 rồi hoàn thiện PA4 với số điểm 95+
+```
+
+## Prompt 5 — Nguyễn Đức Duy · Claude Code (Claude Opus 5.5) · 19/12/2026
+
+Gửi giữa lúc assistant đang làm Prompt 4.
+
+```
+gọi thêm nhiều subagent làm việc cho nhanh
+```
+
+Các prompt assistant gửi cho subagent (soạn từ Prompt 4, Duy không viết tay) nằm trong lịch sử phiên làm việc. Mục AI-LOG số 4 tóm tắt việc từng subagent làm.

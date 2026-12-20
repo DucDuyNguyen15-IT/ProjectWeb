@@ -19,6 +19,8 @@ export function AuthProvider({ children }) {
   // Cờ chỉ dùng cho đúng lần đăng xuất đó: về tới / thì tắt, để sau đó mở thẳng một route bảo vệ
   // vẫn sang /dang-nhap và nhớ trang đang mở.
   const [signedOut, setSignedOut] = useState(false)
+  // expired: phiên bị server từ chối (401) → trang đăng nhập báo lý do; tắt khi đăng nhập lại hoặc tự đăng xuất.
+  const [expired, setExpired] = useState(false)
   const { pathname } = useLocation()
   useEffect(() => {
     if (signedOut && pathname === '/') setSignedOut(false)
@@ -31,6 +33,7 @@ export function AuthProvider({ children }) {
     setError(null)
     setStatus('ready')
     setSignedOut(!expired)
+    setExpired(expired)
   }, [])
 
   // Mở app có sẵn token: hỏi /me đúng một lần (AbortController hủy lần chạy thừa của StrictMode).
@@ -62,14 +65,15 @@ export function AuthProvider({ children }) {
     setError(null)
     setStatus('ready')
     setSignedOut(false)
+    setExpired(false)
     return data.user
   }, [])
 
   const retry = useCallback(() => setAttempt((n) => n + 1), [])
 
   const value = useMemo(
-    () => ({ user, token, status, error, signedOut, login, logout, retry }),
-    [user, token, status, error, signedOut, login, logout, retry],
+    () => ({ user, token, status, error, signedOut, expired, login, logout, retry }),
+    [user, token, status, error, signedOut, expired, login, logout, retry],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

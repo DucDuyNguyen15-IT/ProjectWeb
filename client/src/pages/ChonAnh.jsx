@@ -8,6 +8,7 @@ import { FieldError } from '../components/Field.jsx'
 import { ActionButton, CARD } from '../components/ui.jsx'
 import { BackLink, Done, FormError, StatusChip, formatMoney } from '../components/booking/shared.jsx'
 import { usePayment } from '../components/booking/usePayment.js'
+import { AuthImage } from '../components/AuthImage.jsx'
 
 /** Lưới ảnh chọn được: mỗi ảnh là <label> bọc ảnh + checkbox thật + chữ "Đã chọn" (không chỉ bằng viền). */
 function PhotoPicker({ gallery, picked, toggle }) {
@@ -21,7 +22,7 @@ function PhotoPicker({ gallery, picked, toggle }) {
           return (
             <li key={p.id}>
               <label className={`flex cursor-pointer flex-col gap-2 rounded-2xl border-2 p-2 ${on ? 'border-brand bg-brand-soft' : 'border-line bg-paper'}`}>
-                <img src={p.url} alt={`Ảnh preview ${p.name}`} loading="lazy" className="aspect-4/3 h-auto w-full max-w-full rounded-lg bg-sand object-cover" />
+                <AuthImage src={p.url} alt={`Ảnh preview ${p.name}`} loading="lazy" className="aspect-4/3 h-auto w-full max-w-full rounded-lg bg-sand object-cover" />
                 <span className="flex min-h-11 items-center gap-2">
                   <input type="checkbox" className="size-5 accent-brand" checked={on} onChange={() => toggle(p.id)} />
                   <span className="min-w-0 break-words text-sm">
@@ -38,7 +39,7 @@ function PhotoPicker({ gallery, picked, toggle }) {
 }
 
 /** Bước cuối: trả phần còn lại, link file, Nhận ảnh (POST …/receive). */
-function Finish({ booking, onReceived }) {
+function Finish({ booking, selectedCount, onReceived }) {
   const request = useRequest()
   const { pay, paying, error: payError } = usePayment(booking.id)
   const [receiving, setReceiving] = useState(false)
@@ -83,6 +84,8 @@ function Finish({ booking, onReceived }) {
               {paying ? 'Đang chuyển tới trang thanh toán…' : `Thanh toán phần còn lại · ${formatMoney(owed)}`}
             </ActionButton>
           )}
+          {owed > 0 && selectedCount === 0 && <p className="text-muted">Chọn ảnh trước khi thanh toán phần còn lại.</p>}
+          {/* 409 của server (buổi chụp chưa xong, chưa chọn ảnh — R6) hiện nguyên văn cạnh nút. */}
           <FormError>{payError}</FormError>
           {booking.finalLink && <p className="break-all">Link file: {booking.finalLink}</p>}
           <ActionButton
@@ -201,7 +204,7 @@ export default function ChonAnh() {
           ) : booking.error ? (
             <ErrorState error={booking.error} onRetry={booking.reload} />
           ) : (
-            <Finish booking={b} onReceived={onReceived} />
+            <Finish booking={b} selectedCount={g?.selectedCount} onReceived={onReceived} />
           )}
         </div>
       </div>

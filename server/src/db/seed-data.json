@@ -1,0 +1,865 @@
+{
+ "users": [
+  {
+   "id": "u-linh",
+   "name": "Linh",
+   "role": "customer",
+   "email": "linh@gradstudio.test",
+   "password": "linh-demo",
+   "createdAt": "2026-09-01T07:00:00+07:00"
+  },
+  {
+   "id": "u-thao",
+   "name": "Thảo",
+   "role": "admin",
+   "email": "thao@gradstudio.test",
+   "password": "thao-demo",
+   "createdAt": "2026-09-01T08:00:00+07:00"
+  },
+  {
+   "id": "u-mai",
+   "name": "Mai",
+   "role": "staff",
+   "email": "mai@gradstudio.test",
+   "password": "mai-demo",
+   "createdAt": "2026-09-01T07:00:00+07:00"
+  },
+  {
+   "id": "u-tuan",
+   "name": "Tuấn",
+   "role": "staff",
+   "email": "tuan@gradstudio.test",
+   "password": "tuan-demo",
+   "createdAt": "2026-09-01T07:00:00+07:00"
+  },
+  {
+   "id": "u-superadmin",
+   "name": "Superadmin",
+   "role": "superadmin",
+   "email": "superadmin@gradstudio.test",
+   "password": "superadmin-demo",
+   "createdAt": "2026-09-01T07:00:00+07:00"
+  },
+  {
+   "id": "u-ha",
+   "name": "Hà",
+   "role": "staff",
+   "email": "ha@gradstudio.test",
+   "password": "ha-demo",
+   "createdAt": "2026-09-01T07:00:00+07:00"
+  },
+  {
+   "id": "u-khoa",
+   "name": "Trần Minh Khoa",
+   "role": "customer",
+   "email": "khoa@gradstudio.test",
+   "password": null,
+   "createdAt": "2026-09-01T07:00:00+07:00"
+  },
+  {
+   "id": "u-giabao",
+   "name": "Hồ Gia Bảo · Lớp 12A3 — đại diện lớp",
+   "role": "customer",
+   "email": "giabao@gradstudio.test",
+   "password": "giabao-demo",
+   "createdAt": "2026-09-01T07:00:00+07:00"
+  },
+  {
+   "id": "u-anh",
+   "name": "Phạm Hoàng Anh",
+   "role": "customer",
+   "email": "anh@gradstudio.test",
+   "password": null,
+   "createdAt": "2026-09-01T07:00:00+07:00"
+  }
+ ],
+ "services": [
+  {
+   "id": "svc-ky-yeu",
+   "name": "Kỷ yếu lớp",
+   "description": "Chụp kỷ yếu cho cả lớp tại trường hoặc ngoại cảnh, giá tính theo từng người.",
+   "priceUnit": "người",
+   "packages": [
+    {
+     "id": "pkg-ky-yeu-lop",
+     "name": "Gói Kỷ yếu lớp",
+     "price": 350000,
+     "durationMinutes": 180,
+     "editedPhotos": 5,
+     "includes": [
+      "Chụp tập thể và cá nhân",
+      "1 nhiếp ảnh gia cho 30 người",
+      "Ảnh gốc qua link tải"
+     ]
+    },
+    {
+     "id": "pkg-ky-yeu-tron-ngay",
+     "name": "Gói Kỷ yếu lớp ngoại cảnh trọn ngày kèm quay phim flycam và album in bìa cứng",
+     "price": 650000,
+     "durationMinutes": 480,
+     "editedPhotos": 10,
+     "includes": [
+      "Chụp ngoại cảnh trọn ngày",
+      "Quay phim flycam",
+      "Album in bìa cứng"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "svc-tot-nghiep",
+   "name": "Tốt nghiệp",
+   "description": "Chụp ảnh tốt nghiệp cá nhân hoặc cùng gia đình, có thể thêm makeup.",
+   "priceUnit": "gói",
+   "packages": [
+    {
+     "id": "pkg-tn-premium",
+     "name": "Gói Tốt nghiệp Premium",
+     "price": 1800000,
+     "durationMinutes": 120,
+     "editedPhotos": 30,
+     "includes": [
+      "Chụp tại studio và khuôn viên trường",
+      "Áo cử nhân",
+      "30 ảnh chỉnh sửa"
+     ]
+    },
+    {
+     "id": "pkg-tn-gia-dinh",
+     "name": "Gói Tốt nghiệp cùng gia đình",
+     "price": 2500000,
+     "durationMinutes": 180,
+     "editedPhotos": 45,
+     "includes": [
+      "Chụp cùng bố mẹ, người thân",
+      "Áo cử nhân và hoa",
+      "45 ảnh chỉnh sửa"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "svc-chan-dung",
+   "name": "Chân dung/CV",
+   "description": "Ảnh chân dung cho CV, hồ sơ xin việc hoặc trang cá nhân.",
+   "priceUnit": "gói",
+   "packages": [
+    {
+     "id": "pkg-cv-co-ban",
+     "name": "Gói Chân dung CV cơ bản",
+     "price": 690000,
+     "durationMinutes": 45,
+     "editedPhotos": 5,
+     "includes": [
+      "Phông nền studio",
+      "Hướng dẫn tạo dáng",
+      "5 ảnh chỉnh sửa"
+     ]
+    },
+    {
+     "id": "pkg-cv-nang-cao",
+     "name": "Gói Chân dung cá nhân nâng cao",
+     "price": 1200000,
+     "durationMinutes": 90,
+     "editedPhotos": 12,
+     "includes": [
+      "2 bộ trang phục",
+      "Studio và ngoại cảnh gần studio",
+      "12 ảnh chỉnh sửa"
+     ]
+    }
+   ]
+  }
+ ],
+ "extras": [
+  {
+   "id": "ex-makeup",
+   "name": "Makeup",
+   "price": 300000,
+   "durationMinutes": 60,
+   "description": "Trang điểm trước buổi chụp, làm trước giờ chụp 60 phút."
+  },
+  {
+   "id": "ex-costume",
+   "name": "Thuê trang phục",
+   "price": 150000,
+   "durationMinutes": 0,
+   "description": "Thuê áo dài hoặc vest tại studio cho buổi chụp."
+  }
+ ],
+ "samples": [
+  {
+   "id": "smp-1",
+   "serviceId": "svc-ky-yeu",
+   "title": "Kỷ yếu lớp dưới tán phượng",
+   "alt": "Hình minh họa một lớp học đứng xếp hàng dưới cây phượng đỏ"
+  },
+  {
+   "id": "smp-2",
+   "serviceId": "svc-ky-yeu",
+   "title": "Cả lớp tung áo trên sân trường",
+   "alt": "Hình minh họa cả lớp tung áo đồng phục lên trời trên sân trường"
+  },
+  {
+   "id": "smp-3",
+   "serviceId": "svc-tot-nghiep",
+   "title": "Tung mũ cử nhân",
+   "alt": "Hình minh họa tân cử nhân tung mũ trước giảng đường"
+  },
+  {
+   "id": "smp-4",
+   "serviceId": "svc-tot-nghiep",
+   "title": "Tốt nghiệp cùng gia đình",
+   "alt": "Hình minh họa tân cử nhân chụp cùng bố mẹ, cầm bó hoa"
+  },
+  {
+   "id": "smp-5",
+   "serviceId": "svc-chan-dung",
+   "title": "Chân dung CV phông sáng",
+   "alt": "Hình minh họa ảnh chân dung bán thân trên phông nền sáng"
+  }
+ ],
+ "reviews": [
+  {
+   "id": "rv-1",
+   "authorName": "Minh Anh",
+   "serviceId": "svc-tot-nghiep",
+   "rating": 5,
+   "text": "Ekip dễ thương, makeup nhẹ nhàng, ảnh trả đúng hẹn.",
+   "createdAt": "2026-09-20T18:30:00+07:00"
+  },
+  {
+   "id": "rv-2",
+   "authorName": "Quốc Bảo",
+   "serviceId": "svc-ky-yeu",
+   "rating": 5,
+   "text": "Cả lớp 40 bạn mà studio sắp xếp rất gọn, ai cũng có ảnh cá nhân đẹp.",
+   "createdAt": "2026-08-30T21:05:00+07:00"
+  },
+  {
+   "id": "rv-3",
+   "authorName": "Thu Hà",
+   "serviceId": "svc-chan-dung",
+   "rating": 4,
+   "text": "Ảnh CV sáng, tự nhiên. Chờ chỉnh ảnh hơi lâu một chút.",
+   "createdAt": "2026-07-12T09:40:00+07:00"
+  }
+ ],
+ "staff": [
+  {
+   "id": "u-mai",
+   "name": "Mai",
+   "skill": "makeup"
+  },
+  {
+   "id": "u-tuan",
+   "name": "Tuấn",
+   "skill": "photo"
+  },
+  {
+   "id": "u-ha",
+   "name": "Hà",
+   "skill": "photo"
+  }
+ ],
+ "rooms": [
+  {
+   "id": "room-a",
+   "name": "Phòng A"
+  },
+  {
+   "id": "room-b",
+   "name": "Phòng B"
+  }
+ ],
+ "busy": [
+  {
+   "date": "2026-10-24",
+   "resourceId": "u-mai",
+   "start": "08:00",
+   "end": "12:00",
+   "label": "Makeup cho lớp 12A1",
+   "activity": "makeup cho lớp 12A1"
+  },
+  {
+   "date": "2026-10-24",
+   "resourceId": "u-tuan",
+   "start": "09:00",
+   "end": "11:00",
+   "label": "Gia đình Ngọc",
+   "activity": "chụp cho Gia đình Ngọc"
+  },
+  {
+   "date": "2026-10-24",
+   "resourceId": "u-ha",
+   "start": "14:00",
+   "end": "16:00",
+   "label": "Kỷ yếu lớp 12A1",
+   "activity": "chụp Kỷ yếu lớp 12A1"
+  },
+  {
+   "date": "2026-10-24",
+   "resourceId": "room-a",
+   "start": "14:00",
+   "end": "16:00",
+   "label": "Kỷ yếu lớp 12A1",
+   "activity": "dùng cho Kỷ yếu lớp 12A1"
+  }
+ ],
+ "conversations": [
+  {
+   "id": "c-linh",
+   "customerId": "u-linh",
+   "status": "Đang tư vấn",
+   "topic": "Gói Tốt nghiệp Premium",
+   "messages": [
+    {
+     "id": "m-1",
+     "type": "text",
+     "senderId": "u-linh",
+     "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?",
+     "sentAt": "2026-10-20T17:20:00+07:00",
+     "requestDetails": null
+    },
+    {
+     "id": "m-2",
+     "type": "text",
+     "senderId": "u-thao",
+     "text": "Để mình kiểm tra lịch cho bạn nhé",
+     "sentAt": "2026-10-20T17:25:00+07:00",
+     "requestDetails": null
+    }
+   ]
+  },
+  {
+   "id": "c-khoa",
+   "customerId": "u-khoa",
+   "status": "Chưa trả lời",
+   "topic": "Gói Kỷ yếu",
+   "messages": [
+    {
+     "id": "m-khoa-1",
+     "type": "text",
+     "senderId": "u-khoa",
+     "text": "Cho mình hỏi giá gói kỷ yếu cho lớp 40 bạn ạ.",
+     "sentAt": "2026-10-21T08:05:00+07:00",
+     "requestDetails": null
+    }
+   ]
+  },
+  {
+   "id": "c-giabao",
+   "customerId": "u-giabao",
+   "status": "Đã chốt lịch",
+   "topic": "Gói Kỷ yếu",
+   "messages": [
+    {
+     "id": "m-giabao-1",
+     "type": "text",
+     "senderId": "u-giabao",
+     "text": "Lớp 12A3 muốn chụp kỷ yếu ở trường sáng 02/11 ạ.",
+     "sentAt": "2026-10-18T19:30:00+07:00",
+     "requestDetails": null
+    },
+    {
+     "id": "m-giabao-2",
+     "type": "text",
+     "senderId": "u-thao",
+     "text": "Sáng 02/11 studio còn lịch, mình chốt 08:00–11:00 với anh Hà nhé.",
+     "sentAt": "2026-10-19T09:00:00+07:00",
+     "requestDetails": null
+    },
+    {
+     "id": "m-giabao-3",
+     "type": "text",
+     "senderId": "u-giabao",
+     "text": "Cảm ơn studio, hẹn gặp ngày chụp!",
+     "sentAt": "2026-10-19T20:10:00+07:00",
+     "requestDetails": null
+    }
+   ]
+  },
+  {
+   "id": "c-anh",
+   "customerId": "u-anh",
+   "status": "Hoàn thành",
+   "topic": "Gói Chân dung",
+   "messages": [
+    {
+     "id": "m-anh-1",
+     "type": "text",
+     "senderId": "u-thao",
+     "text": "Studio đã gửi link ảnh chân dung của bạn rồi nhé.",
+     "sentAt": "2026-10-15T09:00:00+07:00",
+     "requestDetails": null
+    },
+    {
+     "id": "m-anh-2",
+     "type": "text",
+     "senderId": "u-anh",
+     "text": "Ảnh đẹp lắm, cảm ơn studio!",
+     "sentAt": "2026-10-15T10:30:00+07:00",
+     "requestDetails": null
+    }
+   ]
+  }
+ ],
+ "bookings": [
+  {
+   "id": "GS-1021",
+   "status": "Đã đặt lịch",
+   "customerId": "u-linh",
+   "conversationId": null,
+   "proposalId": null,
+   "packageId": "pkg-tn-premium",
+   "shootType": "Tốt nghiệp cùng gia đình",
+   "quantity": 1,
+   "date": "2026-10-03",
+   "makeup": null,
+   "shoot": {
+    "start": "08:00",
+    "end": "10:00",
+    "staffId": "u-tuan",
+    "staffName": "Tuấn",
+    "roomId": "room-a",
+    "roomName": "Phòng A"
+   },
+   "extras": [],
+   "paidAmount": 1800000,
+   "createdAt": "2026-09-20T09:00:00+07:00"
+  },
+  {
+   "id": "GS-1022",
+   "status": "Chờ cọc 30%",
+   "customerId": "u-giabao",
+   "conversationId": "c-giabao",
+   "proposalId": null,
+   "packageId": "pkg-ky-yeu-lop",
+   "shootType": "Kỷ yếu lớp 12A3",
+   "quantity": 35,
+   "date": "2026-10-31",
+   "makeup": null,
+   "shoot": {
+    "start": "08:00",
+    "end": "11:00",
+    "staffId": "u-ha",
+    "staffName": "Hà",
+    "roomId": "room-a",
+    "roomName": "Phòng A"
+   },
+   "extras": [
+    {
+     "id": "ex-costume",
+     "name": "Thuê trang phục"
+    }
+   ],
+   "paidAmount": 0,
+   "createdAt": "2026-10-19T20:30:00+07:00"
+  },
+  {
+   "id": "GS-1023",
+   "status": "Đã đặt lịch",
+   "customerId": "u-linh",
+   "conversationId": null,
+   "proposalId": null,
+   "packageId": "pkg-tn-premium",
+   "shootType": "Tốt nghiệp ngoại cảnh",
+   "quantity": 1,
+   "date": "2026-10-10",
+   "makeup": null,
+   "shoot": {
+    "start": "08:00",
+    "end": "10:00",
+    "staffId": "u-tuan",
+    "staffName": "Tuấn",
+    "roomId": "room-a",
+    "roomName": "Phòng A"
+   },
+   "extras": [],
+   "paidAmount": 540000,
+   "createdAt": "2026-09-28T10:00:00+07:00"
+  }
+ ],
+ "jobs": [
+  {
+   "id": "job-1",
+   "bookingId": "GS-1023",
+   "staffId": "u-tuan",
+   "task": "photo",
+   "title": "Chụp Tốt nghiệp ngoại cảnh cho Linh",
+   "date": "2026-10-10",
+   "start": "08:00",
+   "end": "10:00",
+   "place": "Phòng A",
+   "status": "Đã xong",
+   "updatedAt": "2026-10-10T10:05:00+07:00"
+  },
+  {
+   "id": "job-2",
+   "bookingId": "GS-1023",
+   "staffId": "u-tuan",
+   "task": "edit",
+   "title": "Chỉnh ảnh khách chọn cho Linh (tối đa 30 ảnh)",
+   "date": "2026-10-28",
+   "start": null,
+   "end": null,
+   "place": "Phòng hậu kỳ",
+   "status": "Chưa bắt đầu",
+   "updatedAt": "2026-10-10T10:05:00+07:00"
+  },
+  {
+   "id": "job-3",
+   "bookingId": "GS-1021",
+   "staffId": "u-tuan",
+   "task": "photo",
+   "title": "Chụp Tốt nghiệp cùng gia đình cho Linh",
+   "date": "2026-10-03",
+   "start": "08:00",
+   "end": "10:00",
+   "place": "Phòng A",
+   "status": "Đã xong",
+   "updatedAt": "2026-10-03T10:05:00+07:00"
+  },
+  {
+   "id": "job-4",
+   "bookingId": "GS-1021",
+   "staffId": "u-tuan",
+   "task": "edit",
+   "title": "Chỉnh ảnh khách chọn cho Linh (tối đa 30 ảnh)",
+   "date": "2026-10-17",
+   "start": null,
+   "end": null,
+   "place": "Phòng hậu kỳ",
+   "status": "Đã xong",
+   "updatedAt": "2026-10-16T17:00:00+07:00"
+  }
+ ],
+ "reminders": [
+  {
+   "id": "rem-1",
+   "bookingId": "GS-1023",
+   "milestone": {
+    "label": "Chụp với Tuấn",
+    "date": "2026-10-10",
+    "start": "08:00"
+   },
+   "sendAt": "2026-10-09T08:00:00+07:00",
+   "emailStatus": "Đã gửi",
+   "text": "Nhắc lịch GS-1023: thứ Bảy 10/10/2026, chụp với Tuấn ở Phòng A lúc 08:00.",
+   "sentAt": "2026-10-09T08:00:30+07:00"
+  },
+  {
+   "id": "rem-2",
+   "bookingId": "GS-1021",
+   "milestone": {
+    "label": "Chụp với Tuấn",
+    "date": "2026-10-03",
+    "start": "08:00"
+   },
+   "sendAt": "2026-10-02T08:00:00+07:00",
+   "emailStatus": "Đã gửi",
+   "sentAt": "2026-10-02T08:00:30+07:00",
+   "text": "Nhắc lịch GS-1021: thứ Bảy 03/10/2026, chụp với Tuấn ở Phòng A lúc 08:00."
+  }
+ ],
+ "photos": [
+  {
+   "id": "ph-1",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-001.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-2",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-002.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-3",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-003.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-4",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-004.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-5",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-005.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-6",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-006.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-7",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-007.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-8",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-008.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-9",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-009.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-10",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-010.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-11",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-011.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-12",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-012.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-13",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-013.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-14",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-014.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-15",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-015.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-16",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-016.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-17",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-017.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-18",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-018.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-19",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-019.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-20",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-020.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-21",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-021.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-22",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-022.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-23",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-023.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-24",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-024.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-25",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-025.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-26",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-026.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-27",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-027.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-28",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-028.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-29",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-029.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-30",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-030.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-31",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-031.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-32",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-032.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-33",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-033.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-34",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-034.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-35",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-035.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-36",
+   "bookingId": "GS-1023",
+   "name": "GS-1023-036.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-10T18:00:00+07:00"
+  },
+  {
+   "id": "ph-37",
+   "bookingId": "GS-1021",
+   "name": "GS-1021-001.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-03T18:00:00+07:00"
+  },
+  {
+   "id": "ph-38",
+   "bookingId": "GS-1021",
+   "name": "GS-1021-002.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-03T18:00:00+07:00"
+  },
+  {
+   "id": "ph-39",
+   "bookingId": "GS-1021",
+   "name": "GS-1021-003.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-03T18:00:00+07:00"
+  },
+  {
+   "id": "ph-40",
+   "bookingId": "GS-1021",
+   "name": "GS-1021-004.jpg",
+   "uploadedBy": "u-tuan",
+   "uploadedAt": "2026-10-03T18:00:00+07:00"
+  }
+ ],
+ "settings": {
+  "openingHours": {
+   "open": "08:00",
+   "close": "20:00"
+  },
+  "reminderHoursBefore": 24,
+  "updatedAt": "2026-09-01T08:00:00+07:00"
+ },
+ "counters": {
+  "m": 3,
+  "p": 1,
+  "GS": 1024,
+  "pay": 1,
+  "job": 5,
+  "rem": 3,
+  "ph": 41,
+  "u-admin": 1
+ }
+}

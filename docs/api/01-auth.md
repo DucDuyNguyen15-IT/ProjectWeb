@@ -2,7 +2,7 @@
 
 Bước G2. Dạng lỗi chung và mã trạng thái: xem [README.md](README.md).
 
-Tài khoản demo (e-mail, mật khẩu, tên dùng trong ví dụ) nằm trong bảng *Demo accounts* của `FRONTEND.md`.
+Tài khoản demo (e-mail, mật khẩu, tên dùng trong ví dụ) nằm trong bảng *Demo accounts* của `FRONTEND.md` và `BACKEND.md`.
 
 | Tên trong ví dụ | Id | Vai trò |
 |---|---|---|
@@ -11,6 +11,8 @@ Tài khoản demo (e-mail, mật khẩu, tên dùng trong ví dụ) nằm trong 
 | `mai` | `u-mai` | `staff` |
 | `tuan` | `u-tuan` | `staff` |
 | `superadmin` | `u-superadmin` | `superadmin` |
+| `customer2` | `u-giabao` (Hồ Gia Bảo, chủ GS-1022) | `customer` |
+| `staff3` | `u-ha` (Hà, không được giao GS-1024) | `staff` |
 
 ## Đối tượng `user`
 
@@ -28,6 +30,7 @@ Tài khoản demo (e-mail, mật khẩu, tên dùng trong ví dụ) nằm trong 
 
 - **Vai trò:** public (không cần token).
 - **Mock:** vẫn trả lời bình thường khi `MOCK_MODE=error`. Token có dạng `token-<user id>`.
+- **Server (PA#4):** `token` là JWT HS256 ký bằng `JWT_SECRET`, payload `{sub: user id, role, iat, exp}`, `exp` = 8 giờ sau khi ký. Mật khẩu chỉ lưu dạng băm (bcryptjs). E-mail không có và sai mật khẩu nhận **cùng một** câu trả lời `401`. Field lạ trong body (vd. `role`) bị bỏ qua.
 
 **Body** (`application/json`)
 
@@ -90,6 +93,56 @@ Content-Type: application/json
 {"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"email": "E-mail chưa đúng dạng.", "password": "Nhập mật khẩu."}}}
 ```
 
+### Ví dụ: e-mail không có trong hệ thống
+
+Cùng câu trả lời với sai mật khẩu.
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{"email": "khong-co@gradstudio.test", "password": "linh-demo"}
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+
+{"error": {"code": "UNAUTHENTICATED", "message": "E-mail hoặc mật khẩu không đúng."}}
+```
+
+### Ví dụ: chuỗi SQL trong e-mail (S1)
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{"email": "' OR '1'='1'@x.vn", "password": "' OR '1'='1"}
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+
+{"error": {"code": "UNAUTHENTICATED", "message": "E-mail hoặc mật khẩu không đúng."}}
+```
+
+### Ví dụ: body không phải JSON hợp lệ
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{"email": "linh@gradstudio.test",
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"body": "Body không phải JSON hợp lệ."}}}
+```
+
 ### Ví dụ: sai mật khẩu
 
 ```http
@@ -118,7 +171,7 @@ Trả về user của token đang gửi. Front-end gọi khi mở app có sẵn 
 **200 OK**: `{"user": user}`
 
 **Lỗi**
-- `401 UNAUTHENTICATED`: thiếu token, hoặc token không ứng với user nào.
+- `401 UNAUTHENTICATED`: thiếu token, token sai chữ ký, `alg: none`, hết hạn, bị sửa payload, hoặc không ứng với user nào. Mọi endpoint không public trả đúng câu trả lời này cho các token đó.
 
 ### Ví dụ: Linh
 
@@ -178,3 +231,4 @@ Content-Type: application/json
 ## Changes
 
 - 26/11/2026 — Tạo file. Chưa có front-end nào gọi tới.
+- 19/12/2026 — PA#4 (Duy): token là JWT thật (HS256, `exp` 8 giờ, vai trò trong token), mật khẩu băm bằng bcryptjs, e-mail không có và sai mật khẩu cùng một câu trả lời, field lạ bị bỏ qua. Thêm tài khoản `customer2` (Hồ Gia Bảo) và `staff3` (Hà) cho các ví dụ S4. Thêm ví dụ e-mail không có, chuỗi SQL ở đăng nhập (S1), body không phải JSON (`400`). Các token bị từ chối (sai chữ ký, `alg: none`, hết hạn, sửa payload) được chứng minh bằng test vì ví dụ không ký được token.

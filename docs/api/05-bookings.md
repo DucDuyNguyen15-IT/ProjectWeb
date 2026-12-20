@@ -29,7 +29,7 @@ Lịch bận có sẵn ngày 24/10/2026 ([04-schedule.md](04-schedule.md)): Mai 
 - **Trạng thái booking chỉ đổi ở các chỗ sau (R6)**, mọi bước nhảy khác bị từ chối bằng `409`:
   - Tạo booking từ đề xuất đã được đồng ý → `"Chờ cọc 30%"` (R2).
   - Cọc thành công đã được VNPay xác nhận ([06-payments.md](06-payments.md)) → `"Đã đặt lịch"` (R4).
-  - Khách bấm *Nhận ảnh* (`POST /api/bookings/:id/receive`), khi đã có link file và đã trả đủ → `"Hoàn thành"`.
+  - Khách bấm *Nhận ảnh* (`POST /api/bookings/:id/receive`), khi đã có link file và đã trả đủ → `"Hoàn thành"`. Trả đủ (70% còn lại) chỉ được sau buổi chụp và sau khi khách chọn ảnh ([06-payments.md](06-payments.md)).
   - Admin hủy (`POST /api/bookings/:id/cancel`) → `"Đã hủy"`.
 - **Giữ chỗ (R1):** chỉ booking `"Đã đặt lịch"` chiếm lịch của nhân viên và phòng ([04-schedule.md](04-schedule.md)). Tạo booking không kiểm tra trùng lịch, vì `"Chờ cọc 30%"` chưa giữ chỗ. Lịch được kiểm tra lại khi cọc ([06-payments.md](06-payments.md)) và khi đổi giờ (`PATCH`, R7).
 - **Hủy (R7):** booking `"Đã hủy"` trả lại nhân viên và phòng ngay (không còn trong `GET /api/schedule`, không làm trùng lịch nữa), việc của nhân viên ([08-jobs.md](08-jobs.md)) vẫn hiện với `bookingStatus` `"Đã hủy"` và không đổi trạng thái được nữa, nhắc lịch chưa gửi ([07-reminders.md](07-reminders.md)) chuyển `"Đã hủy"` và không bao giờ được gửi (R9). Payment còn `"Chờ thanh toán"` nếu có kết quả về sau thì thành `"Thất bại"` ([06-payments.md](06-payments.md)). Tiền đã trả không được hoàn tự động.
@@ -488,7 +488,7 @@ Front-end nên gọi `POST /api/schedule/check` với `excludeBookingId` trướ
 - `401 UNAUTHENTICATED`: thiếu token hoặc token không hợp lệ.
 - `403 FORBIDDEN`: vai trò không phải admin.
 - `404 NOT_FOUND`: không có booking với id đó.
-- `409 CONFLICT`: booking đã `"Hoàn thành"` hoặc `"Đã hủy"`; hoặc giờ mới trùng lịch (`message` nói rõ ai bận lúc nào, cùng dạng với [03-conversations.md](03-conversations.md)).
+- `409 CONFLICT`: booking đã `"Hoàn thành"` hoặc `"Đã hủy"`; hoặc giờ mới trùng lịch (`message` nói rõ ai bận lúc nào và giờ trống gần nhất, cùng dạng với [03-conversations.md](03-conversations.md)).
 
 ### Ví dụ: đổi giờ sai dữ liệu
 
@@ -523,7 +523,7 @@ Content-Type: application/json
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "CONFLICT", "message": "Trùng lịch: Mai đã có lịch 08:00–12:00, Tuấn đã có lịch 09:00–11:00 ngày 24/10/2026."}}
+{"error": {"code": "CONFLICT", "message": "Trùng lịch: Mai đã có lịch 08:00–12:00, Tuấn đã có lịch 09:00–11:00 ngày 24/10/2026. Giờ trống gần nhất: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn ở Phòng B."}}
 ```
 
 ### Ví dụ: đổi sang giờ bị trùng phòng (R7)
@@ -540,7 +540,7 @@ Content-Type: application/json
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "CONFLICT", "message": "Trùng lịch: Hà đã có lịch 14:00–16:00, Phòng A đã có lịch 14:00–16:00 ngày 24/10/2026."}}
+{"error": {"code": "CONFLICT", "message": "Trùng lịch: Hà đã có lịch 14:00–16:00, Phòng A đã có lịch 14:00–16:00 ngày 24/10/2026. Giờ trống gần nhất: chụp 14:00–17:00 với Tuấn ở Phòng B."}}
 ```
 
 ### Ví dụ: khách đổi giờ
@@ -957,3 +957,4 @@ Content-Type: application/json
   - S4: ví dụ `customer2` xem danh sách (chỉ GS-1022), mở GS-1024, nhận ảnh của Linh → `403`; `staff3` mở GS-1024 → `403`; Linh thêm link file, hủy booking → `403`. S1: ví dụ `status=' OR '1'='1` → `400`.
   - "Hôm nay" lấy từ `APP_NOW` thay cho ngày cố định của mock. Mục *Hủy* bỏ chữ "Ở PA#3". `POST /api/bookings/:id/cancel` chuyển xuống cuối file vì ví dụ hủy GS-1023 phải chạy sau các ví dụ link file và nhận ảnh.
 - 10/12/2026 — Sửa mục *Hủy*: việc của nhân viên **không bị xóa** mà vẫn hiện với `bookingStatus` `"Đã hủy"` và không đổi trạng thái được nữa, cho khớp [08-jobs.md](08-jobs.md) (dòng trước ghi "bị xóa" là sai, mâu thuẫn với 08).
+- 19/12/2026 — PA#4 (Duy): `409` trùng lịch khi đổi giờ (R7) thêm giờ trống gần nhất sau danh sách người/phòng bận (R1), sửa câu của hai ví dụ. Quy tắc R6 trỏ tới điều kiện trả 70% mới của [06-payments.md](06-payments.md).

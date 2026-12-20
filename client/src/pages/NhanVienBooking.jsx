@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, LoadingState } from '../components/DataState.js
 import { FieldError } from '../components/Field.jsx'
 import { ActionButton, CARD } from '../components/ui.jsx'
 import { BackLink, Done, FormError, SlotList, StatusChip, dayText } from '../components/booking/shared.jsx'
+import { AuthImage } from '../components/AuthImage.jsx'
 
 // Giới hạn của POST /api/bookings/:id/previews (08-jobs.md).
 const TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -59,7 +60,8 @@ function UploadForm({ bookingId, onUploaded }) {
       setTried(false)
       input.current.value = ''
     } catch (err) {
-      if (err.status === 400 && err.fields?.photos) setServerError(err.fields.photos)
+      // 400 fields.photos (tên file sai) và 413 (quá dung lượng) hiện cạnh ô chọn file.
+      if (err.fields?.photos || err.status === 413) setServerError(err.fields?.photos ?? err.message)
       else setFormError(err.message)
     } finally {
       setSending(false)
@@ -105,7 +107,7 @@ function UploadForm({ bookingId, onUploaded }) {
 export function PhotoFigure({ photo }) {
   return (
     <figure className="flex flex-col gap-1">
-      <img src={photo.url} alt={`Ảnh preview ${photo.name}`} loading="lazy" className="aspect-4/3 h-auto w-full max-w-full rounded-lg bg-sand object-cover" />
+      <AuthImage src={photo.url} alt={`Ảnh preview ${photo.name}`} loading="lazy" className="aspect-4/3 h-auto w-full max-w-full rounded-lg bg-sand object-cover" />
       <figcaption className="break-words text-sm text-muted">{photo.name}</figcaption>
     </figure>
   )

@@ -38,7 +38,7 @@ Mỗi file contract chạy trên một seed mới (`npm run seed`). Seed là đ�
 - **Nơi lưu:** thư mục `UPLOAD_DIR` (biến trong `server/.env.example`, nằm ngoài `server/src/`). Server tự đặt tên file trên đĩa (chuỗi ngẫu nhiên + đuôi theo loại đã nhận diện), không bao giờ dùng tên gốc làm đường dẫn. Tên gốc chỉ được lưu làm chữ hiển thị (`name`), cắt còn tối đa 255 ký tự.
 - **Mở ảnh:** chỉ qua `GET /api/files/previews/:file` có token của người được phép, trả đúng kiểu ảnh, không bao giờ là HTML ([11-files.md](11-files.md)).
 - Front-end chặn trước khi gửi theo đúng các giới hạn này (loại file, dung lượng, số file), và hiện lỗi cạnh ô chọn file. Server vẫn kiểm tra lại.
-- **Cú pháp file trong ví dụ:** `{{file:<tên>:<kích thước>}}` là một file có tên và kích thước đó. Thêm `:<nội dung>` khi nội dung không phải ảnh JPEG/PNG thật đúng với đuôi tên: `:html` (một trang HTML), `:pdf`. Kích thước ghi `B` là số byte chính xác.
+- **File trong ví dụ:** `@files/<tên>` là file mẫu có thật trong `docs/api/files/` (`preview-a.jpg` là JPEG thật, `preview-b.png` là PNG thật, `not-an-image.html` là trang HTML, `hop-dong.pdf` là PDF); `filename=` là tên gửi lên. `{{file:<tên>:<kích thước>}}` là file do `tools/contract-check.mjs` tạo ra, đúng kích thước đó (`B` là số byte chính xác), nội dung không phải ảnh.
 
 ## Đối tượng `job`
 
@@ -300,7 +300,7 @@ Nhân viên tải ảnh preview độ phân giải thấp lên booking (G8). Ả
 ```sh
 curl -i http://localhost:3001/api/bookings/GS-1023/previews \
   -H "Authorization: Bearer {{token:staff3}}" \
-  -F "photos=@{{file:GS-1023-037.jpg:300KB}};type=image/jpeg"
+  -F "photos=@files/preview-a.jpg;type=image/jpeg;filename=GS-1023-037.jpg"
 ```
 
 ```http
@@ -317,7 +317,7 @@ Trên seed mới GS-1024 chưa tồn tại, nên trả `404` (rubric S4 chấp n
 ```sh
 curl -i http://localhost:3001/api/bookings/GS-1024/previews \
   -H "Authorization: Bearer {{token:staff3}}" \
-  -F "photos=@{{file:GS-1024-001.jpg:300KB}};type=image/jpeg"
+  -F "photos=@files/preview-a.jpg;type=image/jpeg;filename=GS-1024-001.jpg"
 ```
 
 ```http
@@ -332,7 +332,7 @@ Content-Type: application/json
 ```sh
 curl -i http://localhost:3001/api/bookings/GS-1023/previews \
   -H "Authorization: Bearer {{token:linh}}" \
-  -F "photos=@{{file:selfie.jpg:100KB}};type=image/jpeg"
+  -F "photos=@files/preview-a.jpg;type=image/jpeg;filename=selfie.jpg"
 ```
 
 ```http
@@ -344,7 +344,7 @@ Content-Type: application/json
 
 ### Ví dụ: file lớn hơn giới hạn 1 byte (S5)
 
-Một ảnh JPEG thật dài 5.242.881 byte. Server dừng đọc khi vượt giới hạn, không lưu gì.
+Một file dài 5.242.881 byte (người chấm gửi một JPEG thật cùng độ dài; câu trả lời như nhau vì server kiểm tra dung lượng trong lúc đọc, trước khi xem byte đầu). Server dừng đọc khi vượt giới hạn, không lưu gì.
 
 ```sh
 curl -i http://localhost:3001/api/bookings/GS-1023/previews \
@@ -366,7 +366,7 @@ Byte đầu là `<!DOCTYPE html>`, không phải chữ ký của ảnh. Không l
 ```sh
 curl -i http://localhost:3001/api/bookings/GS-1023/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
-  -F "photos=@{{file:photo.jpg:2KB:html}};type=image/jpeg"
+  -F "photos=@files/not-an-image.html;type=image/jpeg;filename=photo.jpg"
 ```
 
 ```http
@@ -381,8 +381,8 @@ Content-Type: application/json
 ```sh
 curl -i http://localhost:3001/api/bookings/GS-1023/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
-  -F "photos=@{{file:GS-1023-037.jpg:300KB}};type=image/jpeg" \
-  -F "photos=@{{file:hop-dong.pdf:200KB:pdf}};type=application/pdf"
+  -F "photos=@files/preview-a.jpg;type=image/jpeg;filename=GS-1023-037.jpg" \
+  -F "photos=@files/hop-dong.pdf;type=application/pdf"
 ```
 
 ```http
@@ -399,8 +399,8 @@ Các request bị từ chối ở trên không lưu file và không tốn id, n�
 ```sh
 curl -i http://localhost:3001/api/bookings/GS-1023/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
-  -F "photos=@{{file:GS-1023-037.jpg:300KB}};type=image/jpeg" \
-  -F "photos=@{{file:GS-1023-038.png:400KB}};type=image/png"
+  -F "photos=@files/preview-a.jpg;type=image/jpeg;filename=GS-1023-037.jpg" \
+  -F "photos=@files/preview-b.png;type=image/png;filename=GS-1023-038.png"
 ```
 
 ```http
@@ -420,7 +420,7 @@ Byte đầu là chữ ký JPEG nên file được nhận. Server lưu nó trong 
 ```sh
 curl -i http://localhost:3001/api/bookings/GS-1023/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
-  -F "photos=@{{file:../../index.js:50KB:jpeg}};type=image/jpeg"
+  -F "photos=@files/preview-a.jpg;type=image/jpeg;filename=../../index.js"
 ```
 
 ```http
@@ -472,7 +472,7 @@ Content-Type: application/json
 ```sh
 curl -i http://localhost:3001/api/bookings/GS-1021/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
-  -F "photos=@{{file:GS-1021-005.jpg:300KB}};type=image/jpeg"
+  -F "photos=@files/preview-a.jpg;type=image/jpeg;filename=GS-1021-005.jpg"
 ```
 
 ```http
@@ -490,3 +490,4 @@ Content-Type: application/json
   - S5: nhận diện loại file bằng byte đầu, không tin tên và `Content-Type`; file quá 5.242.880 byte → `400` và server dừng đọc; một file sai thì không lưu file nào; file lưu trong `UPLOAD_DIR` dưới tên server tự đặt. Ví dụ: quá 1 byte, HTML đặt tên `photo.jpg`, JPEG tên `../../index.js`. Upload kiểm tra `409` trước khi đọc file.
   - `photo.url` đổi từ `/api/files/previews/<id>.svg` thành `/api/files/previews/<id>`, mở bằng token ([11-files.md](11-files.md)). Ảnh preview của seed là PNG, không còn SVG.
   - Thêm cú pháp `{{file:<tên>:<kích thước>:<nội dung>}}` cho ví dụ có nội dung khác đuôi tên.
+- 19/12/2026 — PA#4 (Duy): ví dụ upload dùng file mẫu có thật trong `docs/api/files/` (JPEG, PNG, HTML, PDF) và `filename=` cho tên gửi lên, thay cho `{{file:…:<nội dung>}}`. Lý do: `tools/contract-check.mjs` không hiểu phần `:<nội dung>` và tạo file toàn dấu cách, nên một "JPEG" do nó tạo bị server (kiểm tra byte đầu, S5) từ chối và ví dụ `201` không bao giờ đúng. Không đổi endpoint, giới hạn hay câu trả lời nào.

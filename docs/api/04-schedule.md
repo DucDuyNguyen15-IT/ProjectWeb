@@ -224,6 +224,8 @@ Cách tìm gợi ý: cùng ngày, giữ độ dài makeup và độ dài chụp,
 - `403 FORBIDDEN`: token không phải admin.
 - `404 NOT_FOUND`: `excludeBookingId` không ứng với booking nào. Chỉ kiểm tra sau khi body đã hợp lệ.
 
+Server PA#4 dùng **cùng một hàm** kiểm tra trùng cho endpoint này, cho đề xuất ([03](03-conversations.md)), cho đổi giờ booking và cho lần kiểm tra lại khi cọc ([05](05-bookings.md), [06](06-payments.md)) (R1, R4, R7).
+
 ### Ví dụ: 09:00 bị trùng (G5)
 
 ```http
@@ -295,3 +297,4 @@ Content-Type: application/json
 ## Changes
 
 - 26/11/2026 — Tạo file. Chưa có front-end nào gọi tới.
+- 19/12/2026 — PA#4 (Duy): ghi rõ server dùng chung một hàm kiểm tra trùng cho 03, 04, 05, 06. Không đổi endpoint, field hay ví dụ.

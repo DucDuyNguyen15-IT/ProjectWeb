@@ -11,7 +11,7 @@
 |---|---|---|
 | 1 | G1–G7 bằng Chrome trên bản build (`vite preview`, cổng 4173) | PASS |
 | 1 | G8–G11 phía server (gọi đúng các endpoint app dùng) | PASS |
-| 1 | G8–G11 bằng giao diện; trả 70% qua VNPay; *Nhận ảnh* | CHƯA CHẠY (xem "Chưa chạy") |
+| 1 | G8–G11 bằng giao diện, trả 70% qua VNPay sandbox, *Nhận ảnh* → Hoàn thành | PASS |
 | 2 | Restart không seed: dữ liệu còn | PASS |
 | 2 | Đổi `JWT_SECRET`: token cũ `401`, đăng nhập lại được; thiếu `JWT_SECRET` thì server dừng | PASS |
 | 3 | `npm ci --ignore-scripts` + `npm test` trên DB rỗng | PASS — 84/84, 54 giây |
@@ -52,6 +52,28 @@ Chrome, bản build của bản clone (`npm run build`, `npx vite preview --port
 | G11 | superadmin | `PUT /api/settings` giờ đóng trước giờ mở, nhắc trước 0 giờ | `400`, lỗi theo từng field |
 | G11 | superadmin | `PUT /api/settings` 08:00–20:00, 24 giờ | `200` |
 | R9 | — | `npm run reminders` (APP_NOW 2026-10-23T14:00), chạy 2 lần | Lần 1: "rem-3 GS-1024 -> linh@gradstudio.test Đã gửi", "Đã gửi 1, lỗi 0"; Mailpit nhận 1 e-mail "Nhắc lịch GS-1024: 24/10/2026 13:00". Lần 2: "Đã gửi 0, lỗi 0" |
+
+### G8–G11 bằng giao diện (chạy thêm, cùng ngày)
+
+| Bước | Vai trò | Thao tác trên màn hình | Kết quả |
+|---|---|---|---|
+| G9 | Linh | `/lich-chup/GS-1024/anh`: bỏ chọn 1 ảnh → *Lưu*, chọn lại → *Lưu* | Ảnh preview hiện (tải kèm token); API trả `selectedCount` 1 rồi 2; "Đã lưu 2 ảnh bạn chọn." |
+| G9 | Linh | *Nhận ảnh* khi còn nợ | Nút khóa, có lý do "Còn 1.260.000đ chưa thanh toán." |
+| G9 | Linh | *Thanh toán phần còn lại · 1.260.000đ* → VNPay sandbox, thẻ NCB test | Về `localhost:4173/thanh-toan/ket-qua` → "Thanh toán thành công", `pay-3` 1.260.000đ, "Đã thanh toán đủ" (R6, R8) |
+| G9 | Linh | *Nhận ảnh* | "Bạn đã nhận ảnh. Booking chuyển sang Hoàn thành."; lựa chọn khóa; có link *Tải file ảnh* |
+| G8 | Tuấn | `/nhan-vien/viec` | Danh sách việc của Tuấn; đổi việc chỉnh ảnh GS-1023 sang "Đang làm" → "Đã lưu: Đang làm" |
+| G8 | Tuấn | `/nhan-vien/booking/GS-1024` | Booking Hoàn thành: form tải ảnh ẩn, có lý do "Chỉ tải được ảnh preview khi booking ở trạng thái Đã đặt lịch." |
+| G8 | Tuấn | GS-1023: chọn `not-an-image.html` | Chặn trước khi gửi, lỗi cạnh field "chỉ nhận ảnh JPEG, PNG hoặc WebP" |
+| G8 | Tuấn | GS-1023: chọn file HTML đặt tên `photo.jpg` | Server trả `400`, lỗi cạnh field "photo.jpg: nội dung không phải ảnh JPEG, PNG hoặc WebP." (S5) |
+| G8 | Tuấn | GS-1023: chọn `GS-1023-037.jpg` (JPEG thật) | Tải lên được, ảnh hiện trong danh sách |
+| G10 | Thảo | `/admin/booking` | 4 booking, lọc theo trạng thái; GS-1024 "Hoàn thành", "Đã thanh toán đủ" |
+| G10 | Thảo | GS-1022: đổi sang 24/10/2026 14:00–17:00, Hà, Phòng A | Bị chặn, có chữ "Trùng lịch: Hà đã có lịch 14:00–16:00, Phòng A đã có lịch …" (R7) |
+| G11 | superadmin | `/superadmin/admin`: gửi form trống | Lỗi cạnh từng field (họ tên, e-mail, mật khẩu) |
+| G11 | superadmin | `/superadmin/cai-dat`: nhắc trước 48 giờ → *Lưu cài đặt* | "Đã lưu cài đặt." |
+| — | superadmin | Mở `/nhan-vien/viec` | "Không có quyền — Trang này dành cho Nhân viên …" |
+| — | — | Mở `/khong-co-trang-nay` | Trang 404 "Không tìm thấy trang" |
+
+Ghi chú: `pay-2` (tạo bằng API khi kiểm R3) vẫn "Chờ thanh toán": lần trả bỏ dở không đổi gì, `pay-3` trả thành công. *Hủy booking* không bấm trên giao diện (đã có trong contract-check và test).
 
 ## 2. Dữ liệu bền và JWT
 
@@ -110,7 +132,5 @@ git grep -F <giá trị> $(git rev-list --all)                         # TMN cod
 
 ## Chưa chạy
 
-- G8–G11 **bằng giao diện** (màn nhân viên, upload bằng nút chọn file, màn chọn ảnh, màn admin booking, màn superadmin): đã kiểm phía server bằng đúng các endpoint, chưa bấm trên màn hình. Lý do: cửa sổ Chrome chạy nền, chụp màn hình bị timeout và nút *Đăng xuất* không phản hồi khi điều khiển tự động.
-- Trả 70% qua VNPay sandbox và *Nhận ảnh* → "Hoàn thành": đã có `pay-2` (1.260.000đ, `redirectUrl`), chưa trả trên trang VNPay.
 - Tắt mạng thật khi mở `client/dist`: chỉ kiểm bằng cách quét URL trong `dist` (VNPay cần mạng nên không tắt mạng trong lần chạy này).
 - 360 / 768 / 1280 và W3C: không thuộc Prompt 6.

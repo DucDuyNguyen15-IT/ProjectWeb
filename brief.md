@@ -247,3 +247,9 @@ Trả lời khi duyệt prompt:
 ```
 oke , nhớ làm rồi test lại xem có đủ đúng yêu cầu không nhé
 ```
+
+Trả lời giữa chừng (sau khi assistant báo mục 1 mới chạy G8–G11 bằng API, chưa chạy trên giao diện):
+
+```
+ khoảng 70%: G1–G7 đã chạy trên giao diện, G8–G11 mới chạy bằng API chạy đi ní
+```

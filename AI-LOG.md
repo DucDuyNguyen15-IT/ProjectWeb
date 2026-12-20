@@ -671,3 +671,20 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
   cho PA#4 theo 10 tiêu chí của rubric, mỗi dòng có bằng chứng (file, test, check trong BACKEND.md,
   commit); build lại client/dist; nén zip theo mục "What you hand in" của rubric, marking.env để
   bên cạnh zip.
+- Kết quả: PR #8; commit be5a394, 09ff5a9, 28f1ae6, e9346c7 (`SELF_ASSESSMENT_REPORT.md`,
+  `checks/pa4-validation.*`, `BACKEND.md` §8 và §10); zip `24120288-24120294_91.zip`, `marking.env`
+  để bên cạnh.
+- Changed: bản tự đánh giá PA#4 (91/100, mỗi tiêu chí có bằng chứng); kiểm tra 400 cho 18 endpoint
+  ghi dữ liệu (53/53); `BACKEND.md` §8 ghi lần chạy sandbox thật và URL trả về khi chạy dev, §10 ghi
+  không có IPN và không có log mỗi request.
+- Sai và đã sửa: assistant viết vào `BACKEND.md` §10 rằng phần kiểm tra "không có request lặp" đã
+  làm qua tab mạng của trình duyệt, nhưng việc đó chưa hề làm. Phát hiện khi đọc lại trước khi
+  commit, đã sửa thành câu đúng. Báo cáo kiểm tra ghi chuyện giờ ghi nhận là "chờ nhóm chốt", trong
+  khi `BACKEND.md` §9 đã ghi là quyết định của nhóm. Đã sửa báo cáo cho khớp.
+- Rejected: không viết lại `brief.md` của Prompt 4, không chia lại lịch sử commit, không thêm dòng
+  `## Changes` cho test S5. Cả ba đều làm hồ sơ sai với sự thật, nên chấp nhận bị trừ ở tiêu chí
+  7, 8, 10.
+- Đã kiểm tra: tại mỗi commit thêm test (13 commit), test của rule đó đều đỏ; bản gốc của test S5
+  chạy trên code cuối cho 5 pass, 1 fail; JWT (`alg: none`, payload bị sửa, secret khác, token hết
+  hạn → 401); seed trên DB rỗng và seed lại trên DB có sẵn cho cùng kết quả; tổng điểm trong bảng =
+  91 = số trong tên file zip.

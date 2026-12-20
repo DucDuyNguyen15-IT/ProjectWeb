@@ -267,3 +267,9 @@ Trả lời giữa chừng (sau khi assistant đề xuất: chạy script kiểm
 ```
 oke nè
 ```
+
+Trả lời giữa chừng (sau khi assistant đề xuất nâng tiêu chí 7 lên 9, tổng 92, hoặc giữ 91; và hỏi duyệt bản nháp AI-LOG mục 6 cùng 4 bước: ghi AI-LOG, merge PR #8, build, nén zip):
+
+```
+oke làm 4 bước kia thôi
+```

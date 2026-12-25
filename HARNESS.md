@@ -44,14 +44,16 @@ File luật là `CLAUDE.md`. Xem lịch sử: `git log --follow -p -- CLAUDE.md`
 | 25/12/2026 | `8ae0e41` (Duy) | Thêm 6 lệnh gate giống CI. NEVER thêm: "Làm gate xanh bằng cách nới nó: `eslint-disable`, tắt rule, `continue-on-error`. Sửa code, hoặc dừng và báo." | Gate mới của PA#5: `1e62be0`, `213bd2e`, `c0ec48b`; AI-LOG PA#5 mục 1. |
 | 25/12/2026 | `d208949` (Duy) | NEVER thêm: "Assistant tự merge hay push vào `main`, chạy `npm run seed` hay `npm run reminders` ngoài DB và SMTP ở máy, khi người chưa yêu cầu rõ việc đó." | Các bước ở mục 6 không hoàn tác được bằng một lệnh. |
 | 25/12/2026 | `42c89ab` (Duy) | Quy ước thêm: "Test tấn công phải kiểm tra dữ liệu xấu đã tới server nguyên vẹn." | Incident PA#4 ở mục 5: test S5 không gửi đi tên file tấn công (`fa19cd2`). |
+| 25/12/2026 | `a3511a1` (Duy) | Quy ước thêm: "Query trong transaction chạy tuần tự, không `Promise.all` trên một client." Trước đó luật nằm trong `docs/RULES.md` (`8d8e2fe`). | Incident PA#4 ở mục 5: seed gửi nhiều query cùng lúc trên một client (`78dfcb7`). |
 
 **Luật truy được về AI-LOG hoặc incident:**
 
 1. Cho phép React, `HashRouter` và danh sách dependency (`cb8a976`) ← AI-LOG PA#2 mục 5.
 2. Thanh toán qua VNPay sandbox, chỉ tin kết quả đã kiểm tra chữ ký (`5594835`) ← AI-LOG PA#4 mục 1 và 4.
 3. Test tấn công phải kiểm tra dữ liệu xấu đã tới server (`42c89ab`) ← incident S5 ở mục 5, AI-LOG PA#4 mục 4.
+4. Query trong transaction chạy tuần tự (`a3511a1`) ← incident seed ở mục 5, AI-LOG PA#4 mục 4.
 
-Từ `3ece4a6`, luật chi tiết nằm trong `docs/RULES.md`. File đó có thêm một luật từ incident seed ở mục 5: `8d8e2fe`.
+Từ `3ece4a6`, luật chi tiết nằm trong `docs/RULES.md`.
 
 ## 5. Self-review
 
@@ -81,7 +83,7 @@ Từ `3ece4a6`, luật chi tiết nằm trong `docs/RULES.md`. File đó có th�
 - **Assistant làm ra:** `server/src/db/seed.js` (`0ee9585`) chèn các dòng bằng `Promise.all` trên cùng một client đang mở transaction.
 - **Cái gì phát hiện:** cảnh báo của `pg` in ra khi chạy test: `Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0`. Đây là cảnh báo, **không làm test đỏ**; subagent đọc output rồi báo lại (`AI-LOG.md` PA#4 mục 4).
 - **Commit sửa:** `78dfcb7`, một dòng, chèn tuần tự. Chạy lại ngày 25/12: ở `0ee9585` có cảnh báo, ở `78dfcb7` không còn.
-- **Luật:** thêm ngày 25/12 ở PA#5 (`8d8e2fe`, `docs/RULES.md` mục Server): "Query trong transaction chạy tuần tự, không `Promise.all` trên một client."
+- **Luật:** thêm ngày 25/12 ở PA#5 (`8d8e2fe` trong `docs/RULES.md`, chuyển sang `CLAUDE.md` ở `a3511a1`): "Query trong transaction chạy tuần tự, không `Promise.all` trên một client."
 
 ### Phần của Dự
 

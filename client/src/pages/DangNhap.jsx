@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router'
+import photo from '../assets/img/tot-nghiep.jpg'
 import { PageShell } from '../components/layout.jsx'
 import { TextField } from '../components/Field.jsx'
 import { useFormErrors } from '../components/useFormErrors.js'
@@ -38,42 +39,47 @@ export default function DangNhap() {
 
   return (
     <PageShell title="Đăng nhập">
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-8 md:py-12">
-        <h1 className="font-serif text-3xl text-center">Đăng nhập</h1>
-        <div className={`${CARD} w-full max-w-md p-6`}>
-          <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-            {expired && !formError && (
-              <p role="alert" className="font-semibold text-danger">
-                Phiên đăng nhập đã hết hạn hoặc không còn hợp lệ. Vui lòng đăng nhập lại.
-              </p>
-            )}
-            {formError && (
-              <p role="alert" className="font-semibold text-danger">
-                {formError}
-              </p>
-            )}
-            <TextField
-              id="email"
-              label="E-mail"
-              type="email"
-              autoComplete="username"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              error={errors.email}
-            />
-            <TextField
-              id="password"
-              label="Mật khẩu"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              error={errors.password}
-            />
-            <ActionButton type="submit" variant="primary" disabled={submitting} full>
-              {submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
-            </ActionButton>
-          </form>
+      <div className="grid flex-1 xl:grid-cols-2">
+        <div className="relative hidden xl:block">
+          <img src={photo} alt="" width="1200" height="800" className="absolute inset-0 size-full object-cover" />
+        </div>
+        <div className="flex flex-col items-center justify-center gap-6 px-4 py-8 md:py-12">
+          <h1 className="font-serif text-3xl text-center">Đăng nhập</h1>
+          <div className={`${CARD} w-full max-w-md p-6`}>
+            <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
+              {expired && !formError && (
+                <p role="alert" className="font-semibold text-danger">
+                  Phiên đăng nhập đã hết hạn hoặc không còn hợp lệ. Vui lòng đăng nhập lại.
+                </p>
+              )}
+              {formError && (
+                <p role="alert" className="font-semibold text-danger">
+                  {formError}
+                </p>
+              )}
+              <TextField
+                id="email"
+                label="E-mail"
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                error={errors.email}
+              />
+              <TextField
+                id="password"
+                label="Mật khẩu"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                error={errors.password}
+              />
+              <ActionButton type="submit" variant="primary" disabled={submitting} full>
+                {submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
+              </ActionButton>
+            </form>
+          </div>
         </div>
       </div>
     </PageShell>

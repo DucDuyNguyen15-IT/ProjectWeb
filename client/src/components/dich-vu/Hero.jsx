@@ -1,20 +1,22 @@
+import heroPhoto from '../../assets/img/hero.jpg'
 import { useAuth } from '../../auth/AuthContext.jsx'
+import { canBook } from '../../auth/roles.js'
 import { ActionButton, ButtonLink, Eyebrow, CONTAINER } from '../ui.jsx'
 
 const POINTS = ['Tư vấn trực tiếp trên web', 'Không lo trùng lịch', 'Chọn ảnh ngay trong tài khoản']
 
 /**
- * Hero trang chủ (G1). Chat với studio nằm ở /tu-van (G3), chỉ dành cho khách đã đăng nhập.
- * Hai nút cuộn trong trang là <button>, không dùng href="#…" vì HashRouter coi đó là một route.
+ * Hero trang chủ (G1). Đặt lịch mở /tu-van (G3); khách chưa đăng nhập qua /dang-nhap rồi quay lại.
+ * Nút cuộn trong trang là <button>, không dùng href="#…" vì HashRouter coi đó là một route.
  */
 export default function Hero({ onSeePackages }) {
   const { user } = useAuth()
   return (
     <section aria-labelledby="hero-title" className="bg-ink-2 text-paper">
-      <div className={`${CONTAINER} flex flex-col gap-8 pt-12 pb-12 md:pt-16 xl:pb-16`}>
-        <div className="flex min-w-0 max-w-4xl flex-col gap-6">
+      <div className={`${CONTAINER} grid gap-8 py-12 xl:grid-cols-2 xl:items-center xl:gap-12 xl:py-16`}>
+        <div className="flex min-w-0 flex-col gap-6">
           <Eyebrow tone="light">Studio ảnh tốt nghiệp &amp; chân dung</Eyebrow>
-          <h1 id="hero-title" className="text-4xl text-balance md:text-5xl xl:text-7xl">
+          <h1 id="hero-title" className="text-4xl text-balance md:text-5xl xl:text-6xl">
             Lưu lại ngày <em className="text-gold-light">ra trường</em> theo cách của bạn
           </h1>
           <p className="max-w-xl text-sand">
@@ -22,15 +24,14 @@ export default function Hero({ onSeePackages }) {
             bạn.
           </p>
           <div className="flex flex-wrap gap-3">
+            {canBook(user) && (
+              <ButtonLink to="/tu-van" variant="gold">
+                Đặt lịch
+              </ButtonLink>
+            )}
             <ActionButton variant="light" onClick={onSeePackages}>
               Xem gói chụp
             </ActionButton>
-            {!user && (
-              <ButtonLink to="/dang-nhap" variant="light">
-                Đăng nhập để chat với studio
-              </ButtonLink>
-            )}
-            {user?.role === 'customer' && <ButtonLink to="/tu-van">Chat với studio</ButtonLink>}
           </div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sand">
             {POINTS.map((p) => (
@@ -41,6 +42,14 @@ export default function Hero({ onSeePackages }) {
             ))}
           </ul>
         </div>
+        <img
+          src={heroPhoto}
+          alt="Tân cử nhân đội mũ, nhìn từ sau lưng, trước bậc thềm dẫn lên trường"
+          width="1600"
+          height="1066"
+          fetchPriority="high"
+          className="aspect-3/2 h-auto w-full rounded-2xl object-cover"
+        />
       </div>
     </section>
   )

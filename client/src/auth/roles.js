@@ -33,3 +33,6 @@ export const ROLE_LINKS = {
     { to: '/superadmin/cai-dat', label: 'Cài đặt' },
   ],
 }
+
+/** Ai thấy nút đặt lịch: khách hàng và khách chưa đăng nhập. Quyền thật do server kiểm tra. */
+export const canBook = (user) => !user || user.role === 'customer'

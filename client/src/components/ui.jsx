@@ -12,6 +12,8 @@ const VARIANTS = {
   outline: 'border-brand text-brand hover:bg-brand-soft',
   // Nút viền trên nền tối của hero.
   light: 'border-paper text-paper hover:bg-paper/10',
+  // Nút chính trên nền tối của hero (chữ ink trên gold-light: 9:1).
+  gold: 'border-gold-light bg-gold-light text-ink hover:border-paper hover:bg-paper',
   // Nút chưa nối (Not wired yet).
   off: 'cursor-not-allowed border-dashed border-line-strong text-muted',
 }

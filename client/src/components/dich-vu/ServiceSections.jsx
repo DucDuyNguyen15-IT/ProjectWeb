@@ -1,9 +1,17 @@
+import kyYeu from '../../assets/img/ky-yeu.jpg'
+import totNghiep from '../../assets/img/tot-nghiep.jpg'
+import chanDung from '../../assets/img/chan-dung.jpg'
+import { useAuth } from '../../auth/AuthContext.jsx'
+import { canBook } from '../../auth/roles.js'
 import Section from '../Section.jsx'
-import { Avatar, Eyebrow, CARD } from '../ui.jsx'
+import { Avatar, ButtonLink, Eyebrow, CARD } from '../ui.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../DataState.jsx'
 import { useApi } from '../../api/useApi.js'
 
 // Mọi dữ liệu catalog lấy từ docs/api/02-catalog.md (public, không cần token).
+
+// Ảnh trang trí của thẻ dịch vụ. Dịch vụ không có ở đây vẫn hiện, chỉ không có ảnh.
+const SERVICE_PHOTOS = { 'svc-ky-yeu': kyYeu, 'svc-tot-nghiep': totNghiep, 'svc-chan-dung': chanDung }
 
 export const formatPrice = (n) => `${n.toLocaleString('vi-VN')}đ`
 
@@ -20,46 +28,66 @@ function DataBlock({ state, list, empty, children }) {
 export function PackageList() {
   const services = useApi('/api/services')
   const extras = useApi('/api/extras')
+  const { user } = useAuth()
   return (
     <Section id="goi-chup" title="Gói chụp" intro="Giá tham khảo. Studio báo giá chính xác trong chat.">
       <DataBlock state={services} list="services" empty="Studio chưa có dịch vụ nào.">
         {(items) => (
           <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {items.map((s) => (
-              <li key={s.id} className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
-                <Eyebrow>{s.name}</Eyebrow>
-                <p className="text-muted">{s.description}</p>
-                <p>
-                  <span className="text-muted">Từ </span>
-                  <strong className="text-brand">
-                    {formatPrice(s.fromPrice)}/{s.priceUnit}
-                  </strong>
-                </p>
-                {s.packages.length === 0 ? (
-                  <EmptyState>Dịch vụ này chưa có gói.</EmptyState>
-                ) : (
-                  <ul className="flex flex-col gap-4">
-                    {s.packages.map((p) => (
-                      <li key={p.id} className="flex flex-col gap-2 border-t border-line pt-4">
-                        <h3 className="text-lg break-words xl:text-xl">{p.name}</h3>
-                        <p>
-                          <strong className="text-brand">
-                            {formatPrice(p.price)}/{s.priceUnit}
-                          </strong>
-                          <span className="text-muted">
-                            {' '}
-                            · {p.durationMinutes} phút · {p.editedPhotos} ảnh chỉnh sửa
-                          </span>
-                        </p>
-                        <ul className="flex list-disc flex-col gap-1 pl-6 text-muted">
-                          {p.includes.map((x) => (
-                            <li key={x}>{x}</li>
-                          ))}
-                        </ul>
-                      </li>
-                    ))}
-                  </ul>
+              <li key={s.id} className={`${CARD} flex flex-col overflow-hidden`}>
+                {SERVICE_PHOTOS[s.id] && (
+                  <img
+                    src={SERVICE_PHOTOS[s.id]}
+                    alt=""
+                    width="1200"
+                    height="800"
+                    loading="lazy"
+                    className="aspect-3/2 h-auto w-full object-cover"
+                  />
                 )}
+                <div className="flex flex-col gap-4 p-4 md:p-6">
+                  <Eyebrow>{s.name}</Eyebrow>
+                  <p className="text-muted">{s.description}</p>
+                  <p>
+                    <span className="text-muted">Từ </span>
+                    <strong className="text-brand">
+                      {formatPrice(s.fromPrice)}/{s.priceUnit}
+                    </strong>
+                  </p>
+                  {s.packages.length === 0 ? (
+                    <EmptyState>Dịch vụ này chưa có gói.</EmptyState>
+                  ) : (
+                    <ul className="flex flex-col gap-4">
+                      {s.packages.map((p) => (
+                        <li key={p.id} className="flex flex-col gap-2 border-t border-line pt-4">
+                          <h3 className="text-lg break-words xl:text-xl">{p.name}</h3>
+                          <p>
+                            <strong className="text-brand">
+                              {formatPrice(p.price)}/{s.priceUnit}
+                            </strong>
+                            <span className="text-muted">
+                              {' '}
+                              · {p.durationMinutes} phút · {p.editedPhotos} ảnh chỉnh sửa
+                            </span>
+                          </p>
+                          <ul className="flex list-disc flex-col gap-1 pl-6 text-muted">
+                            {p.includes.map((x) => (
+                              <li key={x}>{x}</li>
+                            ))}
+                          </ul>
+                          {canBook(user) && (
+                            <ButtonLink to={`/tu-van?goi=${p.id}`} variant="outline" className="mt-2 self-start">
+                              <span>
+                                Đặt gói này<span className="sr-only">: {p.name}</span>
+                              </span>
+                            </ButtonLink>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
@@ -88,14 +116,22 @@ export function PackageList() {
 export function Gallery() {
   const samples = useApi('/api/samples')
   return (
-    <Section id="anh-mau" title="Ảnh mẫu" intro="Một vài buổi chụp gần đây của studio." tone="bg-paper">
+    <Section id="anh-mau" title="Ảnh mẫu" intro="Phong cách ảnh bạn có thể chọn." tone="bg-paper">
       <DataBlock state={samples} list="samples" empty="Chưa có ảnh mẫu.">
         {(items) => (
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:gap-6">
-            {items.map((g) => (
-              <li key={g.id}>
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4 xl:gap-6">
+            {items.map((g, i) => (
+              // Ảnh đầu lớn gấp đôi: cả hàng ở 360, hai cột và hai hàng từ 768.
+              <li key={g.id} className={i === 0 ? 'col-span-2 md:row-span-2' : ''}>
                 <figure className="flex flex-col gap-2">
-                  <img src={g.imageUrl} alt={g.alt} className="h-auto w-full max-w-full rounded-2xl" />
+                  <img
+                    src={g.imageUrl}
+                    alt={g.alt}
+                    width="1200"
+                    height="800"
+                    loading="lazy"
+                    className="aspect-3/2 h-auto w-full rounded-2xl object-cover"
+                  />
                   <figcaption className="text-sm text-muted">{g.title}</figcaption>
                 </figure>
               </li>

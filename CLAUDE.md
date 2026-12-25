@@ -50,6 +50,7 @@ cd server && npm test                                          # cần PostgreSQ
 - Gọi cổng thanh toán ngoài VNPay sandbox; tin kết quả thanh toán chưa kiểm tra chữ ký.
 - Ghép dữ liệu request vào SQL; mở CORS; tin tên file người dùng gửi lên.
 - Làm gate xanh bằng cách nới nó: `eslint-disable`, tắt rule, `continue-on-error`. Sửa code, hoặc dừng và báo.
+- Assistant tự merge hay push vào `main`, chạy `npm run seed` hay `npm run reminders` ngoài DB và SMTP ở máy, khi người chưa yêu cầu rõ việc đó.
 - Thêm dependency, hay package có install script, khi chưa hỏi nhóm.
 - Sửa `docs/api/` hay `mock/` khi không được yêu cầu.
 - Viết cứng dữ liệu luồng chính trong client.

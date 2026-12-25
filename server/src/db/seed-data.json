@@ -167,32 +167,32 @@
     {
       "id": "smp-1",
       "serviceId": "svc-ky-yeu",
-      "title": "Kỷ yếu lớp dưới tán phượng",
-      "alt": "Hình minh họa một lớp học đứng xếp hàng dưới cây phượng đỏ"
+      "title": "Nhóm bạn ngày tốt nghiệp",
+      "alt": "Bốn tân cử nhân áo xanh khoác tay nhau, nhìn từ sau lưng, hai bạn giơ cao mũ"
     },
     {
       "id": "smp-2",
       "serviceId": "svc-ky-yeu",
-      "title": "Cả lớp tung áo trên sân trường",
-      "alt": "Hình minh họa cả lớp tung áo đồng phục lên trời trên sân trường"
+      "title": "Cùng giơ cao mũ cử nhân",
+      "alt": "Những cánh tay giơ cao mũ cử nhân trước tòa nhà trắng"
     },
     {
       "id": "smp-3",
       "serviceId": "svc-tot-nghiep",
-      "title": "Tung mũ cử nhân",
-      "alt": "Hình minh họa tân cử nhân tung mũ trước giảng đường"
+      "title": "Tốt nghiệp giữa rừng xanh",
+      "alt": "Tân cử nhân đội mũ, nhìn từ sau lưng, trước con đường trong rừng cây"
     },
     {
       "id": "smp-4",
       "serviceId": "svc-tot-nghiep",
-      "title": "Tốt nghiệp cùng gia đình",
-      "alt": "Hình minh họa tân cử nhân chụp cùng bố mẹ, cầm bó hoa"
+      "title": "Hoa và bằng tốt nghiệp",
+      "alt": "Hai người đứng cạnh nhau, tay cầm bó hoa và cuộn bằng"
     },
     {
       "id": "smp-5",
       "serviceId": "svc-chan-dung",
-      "title": "Chân dung CV phông sáng",
-      "alt": "Hình minh họa ảnh chân dung bán thân trên phông nền sáng"
+      "title": "Phòng chụp chân dung CV",
+      "alt": "Phòng chụp có phông sáng, hai đèn softbox và bàn làm việc"
     }
   ],
   "reviews": [

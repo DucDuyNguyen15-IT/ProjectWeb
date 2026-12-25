@@ -127,9 +127,26 @@ Từ `3ece4a6`, luật chi tiết nằm trong `docs/RULES.md`. File đó có th�
 - **Commit sửa:** `78dfcb7`, một dòng, chèn tuần tự. Chạy lại ngày 25/12: ở `0ee9585` có cảnh báo, ở `78dfcb7` không còn.
 - **Luật:** thêm ngày 25/12 ở PA#5 (`8d8e2fe`, `docs/RULES.md` mục Server): "Query trong transaction chạy tuần tự, không `Promise.all` trên một client."
 
-### Phần của Dự
+### PA#3 — Form báo lỗi "Nhập …" ngay sau khi gửi thành công (`c9aaca0`)
 
-Dự viết: `c9aaca0`, `77a07f0` (PA#3) và lỗi lint `5187939` (PA#5).
+- **Assistant làm ra:** hook `useFormErrors` (`d446693`) nhớ là form đã gửi (`tried`) nhưng không xóa cờ này khi gửi thành công. Ở G3, tin nhắn gửi xong, ô nhập được xóa trắng, và form kiểm tra ngay ô trống đó rồi hiện "Nhập nội dung tin nhắn."
+- **Cái gì phát hiện:** chạy tay luồng G1–G11 trên Chrome ngày 02/12 (`AI-LOG.md` PA#3 mục 13). Lỗi cùng nguyên nhân đã gặp trước đó ở form tạo admin của G11 và chỉ được xử lý riêng cho màn đó bằng cách đổi `key` (`AI-LOG.md` PA#3 mục 12).
+- **Commit sửa:** `c9aaca0`, thêm `setTried(false)` sau khi gửi thành công, trong hook, nên áp dụng cho mọi form dùng hook.
+- **Luật:** không thêm luật. Mọi form kiểm tra lỗi qua một hook, nên sửa ở hook là đủ.
+
+### PA#3 — Đăng xuất xong, mở route bảo vệ bị đưa về trang chủ (`77a07f0`)
+
+- **Assistant làm ra:** `448cc11` thêm cờ `signedOut` để người vừa đăng xuất được đưa về `/`. Cờ chỉ tắt ở lần đăng nhập sau. Vì vậy sau khi đăng xuất, mở thẳng `/#/admin/hoi-thoai/c-linh` cũng bị đưa về `/`, thay vì sang `/dang-nhap` và nhớ trang đang mở. Đây là lỗi do chính một bản sửa lỗi tạo ra.
+- **Cái gì phát hiện:** chạy tay trên Chrome ngày 02/12 (`AI-LOG.md` PA#3 mục 13).
+- **Commit sửa:** `77a07f0`, tắt cờ khi người dùng đã về `/`.
+- **Luật:** không thêm luật. Luật route bảo vệ (chuyển sang `/dang-nhap` và nhớ trang) đã có trong `CLAUDE.md` từ `9a06e10`; bản sửa trước làm sai luật đó.
+
+### PA#5 — Gate lint bắt 4 lỗi nằm sẵn trong code (`5187939`)
+
+- **Assistant làm ra:** hai chỗ gọi `setState` ngay trong effect ở `AuthContext.jsx` (`dd8c840`, và chính bản sửa `77a07f0` ở trên), làm React render thêm một lượt; import thừa `FormError` ở `NhanVienViec.jsx` (`f55c5ba`) và `pool` ở `seed.js` (`0ee9585`).
+- **Cái gì phát hiện:** gate lint trên CI, [run 51738380783](https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions/runs/51738380783), luật `react-hooks/set-state-in-effect` và `no-unused-vars`. Người dùng chưa thấy lỗi nào từ bốn chỗ này.
+- **Commit sửa:** `5187939`. `'checking'` chuyển vào `retry()`, cờ `signedOut` tắt ngay lúc render, bỏ hai import. Không tắt luật nào. Vì đụng tới đăng nhập, các luồng đăng xuất, đổi vai trò, reload và Thử lại được chạy lại trên Chrome (`AI-LOG.md` PA#5 mục 2).
+- **Luật:** `8ae0e41` thêm vào `CLAUDE.md` các lệnh gate phải chạy trước khi push, và luật cấm làm gate xanh bằng cách nới nó.
 
 ## 6. Human gates
 

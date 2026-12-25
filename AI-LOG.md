@@ -729,3 +729,12 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Tool: Claude Code (Claude Opus 5.6)
 - Request: PA#5 Prompt 3 trong brief.md. Viết bảng gates, cách chạy từ bản clone sạch (chạy thử thật) và
   các incident của Dự; mọi commit nhắc tới phải có thật; không sửa phần của Duy.
+- Kết quả: HARNESS.md mục 2, mục 3 và ba incident ở mục 5, mỗi phần một commit, nhánh pa5-harness.
+- Changed: bảng 4 gate kèm commit và lần đỏ; hướng dẫn chạy từ bản clone sạch, chỉ phải đổi
+  DATABASE_URL; incident c9aaca0, 77a07f0 (PA#3) và 5187939 (PA#5, gate lint bắt trên CI).
+- Sai và đã sửa: Prompt 3 gợi ý lấy 72e740a làm lần đỏ của test; đổi sang 0388e54 và c2a04a1 vì đã
+  chạy lại được và thấy test đỏ ở assertion, không chỉ vì chưa có code server.
+- Rejected: không có.
+- Đã kiểm tra: chạy từng dòng của mục 3 trên bản clone mới, 6 gate đạt (npm test báo 84); 0388e54 đỏ
+  5/5 test R1, c2a04a1 đỏ 1 test S5, fa19cd2 xanh; mọi hash trong file đều nằm trên nhánh. Build chưa
+  có lần đỏ nào trong lịch sử, ghi đúng như vậy.

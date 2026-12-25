@@ -103,7 +103,7 @@ Mockup trước khi code: canvas "GradStudio PA#2 — 3 màn × 3 độ rộng" 
 
 ## 7. Nguồn ảnh
 
-Mọi ảnh lấy từ Pexels ngày 25/12/2026, theo [Pexels License](https://www.pexels.com/license/): được dùng miễn phí và chỉnh sửa, không bắt buộc ghi tên tác giả. Nhóm đã cắt về tỉ lệ 3:2, thu nhỏ và xóa EXIF. Không ảnh nào chụp cận mặt; ảnh không phải do studio chụp.
+Mọi ảnh lấy từ Pexels ngày 25/12/2026, theo [Pexels License](https://www.pexels.com/license/): được dùng miễn phí và chỉnh sửa, không bắt buộc ghi tên tác giả. Nhóm đã cắt về tỉ lệ 3:2, thu nhỏ và xóa EXIF. Không ảnh nào nhận ra mặt ai: `ky-yeu.jpg` chỉ giữ phần trời và mũ của ảnh gốc, `smp-2.jpg` cắt bỏ phần có mặt, `smp-5.jpg` xóa chữ hiệu đèn. Ảnh không phải do studio chụp.
 
 | File | Tác giả | Trang nguồn |
 |---|---|---|

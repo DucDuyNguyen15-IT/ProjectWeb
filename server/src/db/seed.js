@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
-import { pool, tx } from './pool.js';
+import { tx } from './pool.js';
 import { config } from '../config.js';
 import { pricing } from '../services/money.js';
 import { previewPng } from '../services/images.js';

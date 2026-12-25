@@ -6,7 +6,7 @@ import { SimplePage } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
 import { SelectField } from '../components/Field.jsx'
 import { ActionButton, CARD } from '../components/ui.jsx'
-import { FormError, StatusChip, dayText } from '../components/booking/shared.jsx'
+import { StatusChip, dayText } from '../components/booking/shared.jsx'
 
 const JOB_STATUSES = ['Chưa bắt đầu', 'Đang làm', 'Đã xong']
 

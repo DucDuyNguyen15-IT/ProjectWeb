@@ -706,3 +706,9 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
   ra 83, vì npm test đếm cả test/helpers.js là một test.
 - Rejected: không có.
 - Đã kiểm tra: chạy mọi gate ở máy trước khi push (83 test đạt trên PostgreSQL 17 tạm), kết quả khớp CI.
+
+## 2. Làm CI xanh: format toàn bộ code, sửa lỗi lint — 25/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.6)
+- Request: PA#5 Prompt 2 trong brief.md. Một commit chỉ format, một commit sửa 4 lỗi lint trong code;
+  không nới gate, không đổi nội dung test.

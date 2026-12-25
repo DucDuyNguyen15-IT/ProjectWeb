@@ -315,3 +315,45 @@ một container postgres:17 tạm, dùng cổng riêng. Các container đang ch�
 Sau đó push và theo dõi run. Báo cho tôi: hash 3 commit, link run đỏ, gate nào đỏ và số lỗi của từng
 gate. Không sửa lỗi nào của code. Soạn phần kết quả cho mục AI-LOG rồi chờ tôi duyệt.
 ```
+
+Trả lời (sau khi assistant báo run đỏ, đưa bản nháp AI-LOG mục 1 và hỏi có chạy tiếp Prompt 2 không):
+
+```
+Tiếp tục gợi ý prompt bước 2 và tiếp tục làm task 2 nhé
+```
+
+## PA#5 · Prompt 2 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 25/12/2026
+
+Làm CI xanh: format toàn bộ code, sửa 4 lỗi lint, không nới gate.
+
+```
+Bối cảnh: PA#5, plan docs/superpowers/plans/2026-12-25-pa5-du-gates-ci.md, Task 2. CI trên nhánh
+pa5-gates đang đỏ ở format và lint. Việc: làm cho xanh bằng cách sửa code, không nới gate.
+
+Commit 1, chỉ format: chạy "npm run format" ở client/ và server/, không sửa tay gì thêm. Push riêng
+commit này để CI cho thấy format xanh, lint còn đỏ.
+
+Commit 2, sửa lỗi lint:
+- client/src/pages/NhanVienViec.jsx: bỏ import FormError không dùng.
+- server/src/db/seed.js: bỏ import pool không dùng.
+- client/src/auth/AuthContext.jsx, setStatus('checking') trong effect hỏi /me: chuyển vào retry(),
+  vì trạng thái ban đầu đã là 'checking' khi có token.
+- client/src/auth/AuthContext.jsx, setSignedOut(false) trong effect: chuyển thành chỉnh state lúc
+  render, có điều kiện signedOut && pathname === '/'.
+Nếu cách sửa AuthContext không giữ được hành vi cũ thì dừng và báo, đừng tắt rule.
+
+CẤM: eslint-disable, tắt hay hạ rule, sửa eslint.config.js, .prettierrc.json, .prettierignore, ci.yml;
+sửa nội dung test, .skip, .only, todo. server/test chỉ được đổi do Prettier.
+
+Kiểm tra trước khi push commit 2:
+- Chạy song song: format:check và lint (cả hai thư mục), build, npm test (postgres:17 tạm, cổng riêng).
+  Tất cả phải đạt, test vẫn 84.
+- Trên trình duyệt với server thật (DB tạm đã seed) và vite preview: (a) Linh đăng xuất ở /tu-van thì về
+  /; (b) sau đó mở thẳng /#/admin/hoi-thoai/c-linh thì sang /dang-nhap, đăng nhập Thảo thì quay lại
+  đúng trang; (c) reload khi đang đăng nhập vẫn còn phiên; (d) tắt server, reload, thấy lỗi, bật lại
+  server, bấm Thử lại thì thấy đang tải rồi vào được.
+
+Push, theo dõi run tới khi xanh, rồi mở PR vào main, không tự merge. Báo: hash 2 commit, link từng run,
+kết quả (a)–(d), tóm tắt git diff -- server/test. Soạn mục AI-LOG (Changed, Sai và đã sửa, Rejected chỉ
+ghi điều có thật) rồi chờ tôi duyệt.
+```

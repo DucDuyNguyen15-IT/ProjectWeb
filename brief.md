@@ -357,3 +357,43 @@ Push, theo dõi run tới khi xanh, rồi mở PR vào main, không tự merge. 
 kết quả (a)–(d), tóm tắt git diff -- server/test. Soạn mục AI-LOG (Changed, Sai và đã sửa, Rejected chỉ
 ghi điều có thật) rồi chờ tôi duyệt.
 ```
+
+Trả lời (sau khi assistant báo CI xanh, PR #10, và hỏi duyệt bản nháp AI-LOG mục 2):
+
+```
+Có nhé
+```
+
+## PA#5 · Prompt 3 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 25/12/2026
+
+`HARNESS.md` mục 2, 3 và các incident của Dự ở mục 5.
+
+```
+Bối cảnh: PA#5, plan docs/superpowers/plans/2026-12-25-pa5-du-gates-ci.md, Task 3. Đọc rubric
+"/home/thanhdu/PA#5 rubric - PA5-rubric-harness-and-ai-dossier.pdf" (mục HARNESS.md, tiêu chí 2 và 3).
+
+Việc: viết phần của Dự trong HARNESS.md, trên nhánh mới từ origin/main. Nếu file chưa có thì tạo với đủ
+7 tiêu đề của rubric; các mục 1, 4, 6 ghi "Duy viết", mục 7 ghi "cả hai viết". Đã có thì không sửa phần
+của Duy. Mỗi mục một commit.
+
+Mục 2, The gates: mỗi gate một dòng (format, lint, test, build): kiểm tra gì, công cụ, lệnh, chạy ở đâu,
+commit thêm vào, một run hoặc commit đã đỏ. Format và lint: run đỏ của Task 1. Test: kiểm tra lại commit
+test viết trước code ngày 19/12 (ví dụ 72e740a) có thật sự đỏ không, bằng cách chạy ở bản clone tạm.
+Build: nếu chưa từng đỏ thì ghi đúng như vậy, không tạo run đỏ giả. Ghi rõ CI chỉ có từ PA#5, trước đó
+gate chạy ở máy.
+
+Mục 3, How to run them: từ bản clone mới: Node 22, postgres:17 bằng docker, cách tạo server/.env từ
+.env.example (nêu từng biến phải đổi và giá trị giả dùng được cho test), npm ci --ignore-scripts từng
+thư mục, rồi mỗi gate một dòng lệnh chạy từ gốc repo. Lệnh trùng với ci.yml. Có link trang Actions.
+
+Mục 5, Self-review, phần của Dự: hai incident PA#3:
+- c9aaca0: form hiện lỗi "Nhập …" ngay sau khi gửi thành công.
+- 77a07f0: sau khi đăng xuất, mở thẳng route bảo vệ bị đưa về / (cờ thêm ở 448cc11).
+Và một incident PA#5 từ gate lint, nếu commit cho thấy lỗi thật. Mỗi incident: assistant tạo ra gì,
+check nào bắt được, commit sửa, luật thêm sau đó hoặc vì sao không cần luật. Đối chiếu với AI-LOG PA#3
+mục 13 và git show; nguồn nào không nói thì không viết.
+
+Kiểm tra: clone sạch vào thư mục tạm, làm ĐÚNG từng dòng mục 3, sửa hướng dẫn tới khi chạy được. Mọi
+hash trong file đều qua git cat-file -e. Báo kết quả từng gate, những câu bạn không tìm được bằng chứng,
+và soạn mục AI-LOG chờ tôi duyệt.
+```

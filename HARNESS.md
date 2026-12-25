@@ -105,7 +105,9 @@ GitHub chỉ ghi tài khoản nào đã merge, không ghi người bấm hay ass
 
 **Việc nhóm giữ lại, không giao cho assistant**
 
-Cài ruleset `protect-main`: Duy tự làm trên GitHub ngày 25/12, assistant chỉ đọc lại qua API. `TODO(Duy): vì sao không giao, và mục AI-LOG Tool: none.`
+Cài ruleset `protect-main`: Duy tự làm trên GitHub ngày 25/12, assistant chỉ đọc lại qua API. Lý do: ruleset là khóa kỹ thuật từ bên ngoài để chặn chính assistant (push thẳng, force-push, merge khi CI đỏ). Nếu để assistant tự cài qua CLI hay API thì nó cũng có quyền sửa hoặc tắt cái khóa đang kiểm soát nó. Ghi ở `AI-LOG.md` PA#5 mục 5 (`Tool: none`).
+
+Giới hạn: GitHub CLI trên máy Duy vẫn đăng nhập bằng tài khoản admin của repo, nên về kỹ thuật assistant chạy trên máy đó vẫn sửa được ruleset. Ruleset chặn push và merge sai quy trình; việc không sửa ruleset là thỏa thuận.
 
 ## 7. What we would change
 

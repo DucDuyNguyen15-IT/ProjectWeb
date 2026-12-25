@@ -688,3 +688,11 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
   chạy trên code cuối cho 5 pass, 1 fail; JWT (`alg: none`, payload bị sửa, secret khác, token hết
   hạn → 401); seed trên DB rỗng và seed lại trên DB có sẵn cho cùng kết quả; tổng điểm trong bảng =
   91 = số trong tên file zip.
+
+## PA#5
+
+## 1. Gate và CI: Prettier, ESLint, GitHub Actions — 25/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.6)
+- Request: PA#5 Prompt 1 trong brief.md. Thêm format check, lint và CI thành 3 commit riêng, chưa sửa
+  code, để CI đỏ thật trước.

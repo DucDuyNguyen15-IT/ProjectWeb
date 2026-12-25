@@ -38,6 +38,7 @@ CI là `.github/workflows/ci.yml` (`c0ec48b`), chạy ở **mọi push, mọi nh
 - Formatter, linter và CI chỉ có từ PA#5 (25/12). Trước đó không có run nào trên Actions; ở PA#4 test chạy tay trên máy.
 - Hai lần đỏ của test được chạy lại ngày 25/12 trên bản clone ở đúng commit đó, vì lúc ấy chưa có CI để lưu kết quả.
 - Lint có một lựa chọn nới: `ignoreRestSiblings: true`, để `const { a, ...rest } = x` được phép bỏ field `a`. Lựa chọn có từ commit đầu tiên của gate, lý do ghi trong `eslint.config.js`.
+- `server/src/middleware/errors.js` có một dòng `eslint-disable-next-line no-unused-vars` không ghi lý do từ PA#4 (`0ee9585`), trước khi có gate lint. Vì vậy các run ở bảng trên không báo dòng này. Đã bỏ ở `5f37c51` bằng cách sửa code, không tắt luật.
 - Prettier và ESLint chỉ kiểm tra `client/` và `server/`, không kiểm tra `mock/`, `tools/` và `checks/`. Client chưa có test tự động.
 
 ## 3. How to run them

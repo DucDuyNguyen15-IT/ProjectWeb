@@ -38,7 +38,21 @@ Cả hai viết.
 
 ## 6. Human gates
 
-Duy viết.
+GitHub chỉ ghi tài khoản nào đã merge, không ghi người bấm hay assistant bấm. Vì vậy bảng dưới nói rõ chỗ nào assistant là bên chạy lệnh. Ở những chỗ đó, phần của người là yêu cầu hoặc duyệt trước.
+
+| Bước không hoàn tác được bằng một lệnh | Ai chạy | Ghi ở đâu, cái gì chặn |
+|---|---|---|
+| **`npm run seed`**: xóa và tạo lại mọi bảng (`DROP TABLE` trong `server/src/db/schema.sql`), mất dữ liệu đang có | Phiên làm việc của Dự với assistant ngày 20/12, trên PostgreSQL cục bộ; Dự duyệt prompt trước khi chạy. Dự án chưa có database thật | `AI-LOG.md` PA#4 mục 5, `brief.md` Prompt 6, `checks/pa4-grader-run.md`. Khối lệnh trong `CLAUDE.md` ghi "seed XÓA mọi bảng" (`3ece4a6`). Không có hook hay setting nào chặn |
+| **Merge vào `main`** | PR #1–#4: tài khoản của Duy. PR #5–#8: tài khoản của Dự; AI-LOG ghi #6 và #7 được merge trong phiên assistant, #8 merge sau khi Dự duyệt bước đó. **PR #9 (25/12): assistant merge qua GitHub CLI bằng tài khoản của Duy, theo yêu cầu rõ ràng của Duy.** PR #10 (25/12): Duy tự merge. PR của nhánh `pa5-rules-human-gates` (25/12): assistant mở và merge, theo yêu cầu rõ ràng của Duy | Merge commit `708f936`, `04bb832`, `22c80fd` (PR #3, vào nhánh của PR #2), `ab6e4a4`, `9517117`, `0c232e3`, `2a2a223`, `955051b`, `d85a178`, `71026c1`; `AI-LOG.md` PA#4 mục 5; `brief.md` Prompt 7. `main` chưa có branch protection, nên đây là thỏa thuận trong never list của `CLAUDE.md`, chưa phải khóa kỹ thuật |
+| **Gửi e-mail nhắc lịch** (`npm run reminders`): thư đã gửi thì không thu lại được | Phiên của Dự với assistant ngày 20/12, chỉ gửi vào Mailpit trên máy. Repo không ghi lần nào gửi tới địa chỉ thật | `checks/pa4-grader-run.md` dòng R9 (người nhận `linh@gradstudio.test`). `.env.example` trỏ SMTP về `localhost:1025`, tài khoản mẫu dùng đuôi `.test` |
+| **Thanh toán VNPay ngoài sandbox** | Không ai: chỉ chạy sandbox. Dự tự bấm captcha khi đăng ký tài khoản sandbox; lần trả cọc và trả 70% chạy trong phiên của Dự với assistant, bằng thẻ test | `AI-LOG.md` PA#4 mục 5, `BACKEND.md` §8. Never list của `CLAUDE.md`: "Gọi cổng thanh toán ngoài VNPay sandbox" (`3ece4a6`) |
+| **Commit secret**: xóa ở commit sau vẫn còn trong lịch sử | Chưa xảy ra: ngày 25/12 đã quét mọi commit trên mọi nhánh, không có `.env`, `marking.env` hay key VNPay của nhóm | Never list của `CLAUDE.md` (từ `4281bf6`), `.gitignore`, test S2 (`server/test/s2-secrets.test.js`) |
+| **Viết lại lịch sử commit** (rebase đổi ngày, chia lại commit) | Không ai: nhóm không làm | `AI-LOG.md` PA#3 mục 14 và PA#4 mục 6, dòng Rejected |
+| **Nộp zip lên Classroom** | PA#2–PA#4: repo không ghi ai nộp. PA#5: Duy nộp theo phân công, Dự kiểm tra zip trước | `docs/PHAN-CONG.md` §5. Zip PA#4 do assistant nén sau khi Dự duyệt (`brief.md` Prompt 7, `AI-LOG.md` PA#4 mục 6) |
+
+**Việc nhóm giữ lại, không giao cho assistant**
+
+`TODO(Duy, Dự): chưa có việc nào trong repo đủ bằng chứng.` AI-LOG chưa có mục nào ghi `Tool: none`, và chưa có dòng Rejected nào nói nhóm giữ một việc để tự làm. Chọn một việc thật sự tự làm, viết ở đây **việc gì và vì sao không giao**, rồi thêm mục AI-LOG có ngày, `Tool: none` và commit tương ứng. Không ghi lùi ngày.
 
 ## 7. What we would change
 

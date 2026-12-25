@@ -54,6 +54,7 @@ Mockup trước khi code: canvas "GradStudio PA#2 — 3 màn × 3 độ rộng" 
 | Hero dùng nền nâu tối thay cho slideshow 4 ảnh; ảnh gói và ảnh mẫu tạm là khối màu có chú thích | Chưa có bộ ảnh được phép đưa vào repo; slideshow tự chuyển gây chuyển động liên tục |
 | 25/12/2026: hero, từng gói chụp và ảnh mẫu dùng ảnh thật có giấy phép (mục 7), mỗi gói có nút **Đặt gói này** | Khách xem giá xong không thấy ảnh và không biết bấm gì tiếp |
 | 25/12/2026: sáu gói trôi liên tục sang phải, không nút, không thanh cuộn; đứng lại khi rê chuột, nhấn giữ hoặc Tab vào thẻ; máy bật giảm chuyển động thì xếp đủ sáu gói và đứng yên | Mỗi gói có ảnh riêng, trang ngắn hơn trên điện thoại |
+| 25/12/2026: ảnh hero phủ kín màn hình đầu, chữ và header nằm đè lên một lớp tối | Ảnh là điều đầu tiên khách của studio muốn thấy; lớp tối giữ tương phản chữ ít nhất 4.5:1 |
 | Bỏ hiệu ứng "đang gõ…" | Hiệu ứng động không mang thông tin |
 | "Bạn" / "Tài khoản của tôi" thay cho tên "Linh" | Trang khách dùng lời chung cho mọi khách; trang Admin giữ tên thật |
 | "Xem gói chụp", "Chat với studio" là nút cuộn trong trang | `href="#goi-chup"` sẽ bị HashRouter hiểu là một route khác |

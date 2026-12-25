@@ -28,7 +28,7 @@ const TONE = {
 /** Nhãn trạng thái (booking, thanh toán, việc, e-mail nhắc lịch). */
 export function StatusChip({ children }) {
   return (
-    <Chip tone={TONE[children] ?? 'plain'} dot>
+    <Chip tone={TONE[children] ?? 'plain'} dot className="whitespace-nowrap">
       {children}
     </Chip>
   )

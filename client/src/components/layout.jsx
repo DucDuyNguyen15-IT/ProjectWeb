@@ -9,20 +9,20 @@ import { Avatar, CONTAINER } from './ui.jsx'
 
 function Logo({ to, tone }) {
   return (
-    <Link to={to} className={`inline-flex min-h-11 items-center font-serif text-2xl ${tone}`}>
+    <Link to={to} className={`inline-flex min-h-11 flex-none items-center font-serif text-2xl ${tone}`}>
       Grad<em>Studio</em>
     </Link>
   )
 }
 
 function navLinkClass(active, tone, idle) {
-  return `inline-flex min-h-11 items-center gap-2 border-b-2 px-1 ${
+  return `inline-flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-1 ${
     active ? `border-gold font-semibold ${tone}` : `border-transparent ${idle}`
   }`
 }
 
 /** Header dùng chung, đọc useAuth(): khách vãng lai → Dịch vụ + Đăng nhập; đã đăng nhập → link
- *  của vai trò (ROLE_LINKS), tên, vai trò và nút Đăng xuất. 360: 2 hàng; từ 768: 1 hàng. */
+ *  của vai trò (ROLE_LINKS), tên, vai trò và nút Đăng xuất. 360: 2 hàng; từ 768: 1 hàng. Tên dài bị cắt gọn; tên vai trò chỉ hiện từ 1280. */
 export function SiteHeader({ dark = false }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
@@ -40,21 +40,21 @@ export function SiteHeader({ dark = false }) {
       <div
         className={`${CONTAINER} flex flex-col gap-1 py-2 md:flex-row md:items-center md:justify-between md:gap-6 md:py-3`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 md:contents">
+        <div className="flex items-center justify-between gap-3 md:contents">
           <Logo to={user ? ROLE_HOME[user.role] : '/'} tone={tone} />
           {user ? (
-            <div className={`flex items-center gap-3 md:order-last ${tone}`}>
-              <p className="flex items-center gap-2">
+            <div className={`flex min-w-0 items-center gap-3 md:order-last ${tone}`}>
+              <p className="flex min-w-0 items-center gap-2">
                 <Avatar size="sm">{user.name.charAt(0)}</Avatar>
-                <span className="flex flex-col">
-                  <strong>{user.name}</strong>
-                  <span className={`text-sm ${idle}`}>{ROLE_LABEL[user.role]}</span>
+                <span className="flex min-w-0 flex-col">
+                  <strong className="truncate">{user.name}</strong>
+                  <span className={`hidden truncate text-sm xl:block ${idle}`}>{ROLE_LABEL[user.role]}</span>
                 </span>
               </p>
               <button
                 type="button"
                 onClick={signOut}
-                className={`inline-flex min-h-11 items-center px-2 font-semibold underline ${tone}`}
+                className={`inline-flex min-h-11 flex-none items-center whitespace-nowrap px-2 font-semibold underline ${tone}`}
               >
                 Đăng xuất
               </button>
@@ -69,11 +69,18 @@ export function SiteHeader({ dark = false }) {
           )}
         </div>
         <nav aria-label="Điều hướng chính">
-          <ul className="flex flex-wrap gap-x-6 gap-y-1 md:gap-8">
+          <ul className="flex gap-4 xl:gap-8">
             {links.map((l) => (
               <li key={l.to}>
                 <NavLink to={l.to} end={l.end} className={({ isActive }) => navLinkClass(isActive, tone, idle)}>
-                  {l.label}
+                  {l.short ? (
+                    <>
+                      <span className="xl:hidden">{l.short}</span>
+                      <span className="hidden xl:inline">{l.label}</span>
+                    </>
+                  ) : (
+                    l.label
+                  )}
                 </NavLink>
               </li>
             ))}
@@ -102,7 +109,7 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-col gap-2 text-sand">
           <p className="font-semibold text-cream">Về trang này</p>
-          <p>Ảnh là hình minh họa, không dùng ảnh người thật.</p>
+          <p>Ảnh có giấy phép từ Pexels, nguồn ghi trong PROTOTYPE.md.</p>
           <p>Đồ án CSC13008 · Nhóm 24120288 – 24120294.</p>
         </div>
       </div>

@@ -52,6 +52,9 @@ Mockup trước khi code: canvas "GradStudio PA#2 — 3 màn × 3 độ rộng" 
 |---|---|
 | Khung chat không nổi, không thu nhỏ; ở 1280 nằm bên phải hero, ở 360/768 nằm ngay dưới chữ hero | Chat là việc quan trọng nhất của màn, luôn hiện; khung nổi che nội dung ở 360px |
 | Hero dùng nền nâu tối thay cho slideshow 4 ảnh; ảnh gói và ảnh mẫu tạm là khối màu có chú thích | Chưa có bộ ảnh được phép đưa vào repo; slideshow tự chuyển gây chuyển động liên tục |
+| 25/12/2026: hero, từng gói chụp và ảnh mẫu dùng ảnh thật có giấy phép (mục 7), mỗi gói có nút **Đặt gói này** | Khách xem giá xong không thấy ảnh và không biết bấm gì tiếp |
+| 25/12/2026: sáu gói trôi liên tục sang phải, không nút, không thanh cuộn; đứng lại khi rê chuột, nhấn giữ hoặc Tab vào thẻ; máy bật giảm chuyển động thì xếp đủ sáu gói và đứng yên | Mỗi gói có ảnh riêng, trang ngắn hơn trên điện thoại |
+| 25/12/2026: ảnh hero phủ kín màn hình đầu, chữ và header nằm đè lên một lớp tối | Ảnh là điều đầu tiên khách của studio muốn thấy; lớp tối giữ tương phản chữ ít nhất 4.5:1 |
 | Bỏ hiệu ứng "đang gõ…" | Hiệu ứng động không mang thông tin |
 | "Bạn" / "Tài khoản của tôi" thay cho tên "Linh" | Trang khách dùng lời chung cho mọi khách; trang Admin giữ tên thật |
 | "Xem gói chụp", "Chat với studio" là nút cuộn trong trang | `href="#goi-chup"` sẽ bị HashRouter hiểu là một route khác |
@@ -75,13 +78,24 @@ Mockup trước khi code: canvas "GradStudio PA#2 — 3 màn × 3 độ rộng" 
 | Ở 360/768 thẻ booking đứng trước lịch tuần | Khách mở trên điện thoại thấy ngay tiền cọc và giờ đến |
 | "Ngày của Linh" → "Ngày của bạn" | Trang khách dùng lời chung |
 
+### Các màn khác (25/12/2026)
+
+| Thay đổi | Lý do |
+|---|---|
+| Lịch chụp và chi tiết booking có ảnh của gói, 4 bước tiến trình và câu "Bước tiếp theo" | Khách biết ngay booking đang ở đâu và phải làm gì; các bước suy từ trạng thái và số tiền server trả về |
+| Chọn ảnh: ảnh to hơn, nút "Xem lớn" mở `<dialog>` gốc, thanh "Đã chọn x/y" kèm nút Lưu dính đáy màn hình | Phải nhìn rõ mới chọn được; trước đây nút Lưu nằm trên đầu lưới 36 ảnh |
+| Đăng nhập có ảnh bên trái từ 1280; Tài khoản có hai lối vào bằng ảnh | Đồng bộ với trang chủ; màn hẹp giữ form lên đầu |
+| Trang admin và superadmin có banner ảnh; bộ lọc thành ô số liệu kèm số lượng | Trước đây chỉ có chữ và bảng; admin thấy ngay còn bao nhiêu việc ở mỗi trạng thái |
+| Danh sách booking là thẻ có ảnh gói, tờ lịch, thanh tiền đã thu và câu "đang chờ gì", thay cho bảng | Đọc nhanh hơn, dùng chung một bố cục cho 360, 768 và 1280 |
+| Lịch bận vẽ thành thanh giờ 08:00–20:00, có khung của giờ đang chọn; chữ giờ bận vẫn ghi bên dưới | Nhìn là thấy chỗ trống; không truyền thông tin chỉ bằng màu |
+
 ## 5. Not wired yet
 
 | Màn | Điều khiển | Hiển thị |
 |---|---|---|
 | Màn 1 | Menu "Tài khoản của tôi" | `<button disabled>` |
 | Màn 1 | Gửi tin nhắn thật (nút **Gửi** chỉ chuyển sang Màn 2) | — |
-| Màn 1 | Mở lớn ảnh mẫu; ảnh thật cho hero, gói chụp, ảnh mẫu | khối màu có chú thích |
+| Màn 1 | Mở lớn ảnh mẫu | ảnh không bấm được |
 | Màn 2 | Menu Booking, Lịch studio, Tài nguyên, Nhân sự | chữ |
 | Màn 2 | Chuông thông báo | `<button disabled>` |
 | Màn 2 | Mở các hội thoại khác trong danh sách | chữ |
@@ -99,3 +113,22 @@ Mockup trước khi code: canvas "GradStudio PA#2 — 3 màn × 3 độ rộng" 
 - **Spacing scale:** chỉ các bậc Tailwind 1, 2, 3, 4, 6, 8, 12, 16 = 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 px cho padding, margin, gap.
 - **Breakpoints (mobile first):** không tiền tố = 360px · `md:` ≥ 768px · `xl:` ≥ 1280px. Không dùng `sm:`, `lg:`, `2xl:`.
 - **Chữ:** thân 16px; 14px chỉ cho meta, giờ, nhãn. Nút và link đứng riêng cao tối thiểu 44px (`min-h-11`).
+
+## 7. Nguồn ảnh
+
+Mọi ảnh lấy từ Pexels ngày 25/12/2026, theo [Pexels License](https://www.pexels.com/license/): được dùng miễn phí và chỉnh sửa, không bắt buộc ghi tên tác giả. Nhóm đã cắt về tỉ lệ 3:2, thu nhỏ và xóa EXIF. Không ảnh nào nhận ra mặt ai: `ky-yeu.jpg` chỉ giữ phần trời và mũ của ảnh gốc, `smp-2.jpg` cắt bỏ phần có mặt, `smp-5.jpg` xóa chữ hiệu đèn. Ảnh không phải do studio chụp.
+
+| File | Tác giả | Trang nguồn |
+|---|---|---|
+| `client/src/assets/img/hero.jpg` | RDNE Stock project | https://www.pexels.com/photo/a-graduate-wearing-a-mortarboard-and-a-graduation-gown-7713511/ |
+| `client/src/assets/img/ky-yeu.jpg` | Sun (`sun-286671774`) | https://www.pexels.com/photo/joyful-graduation-celebration-in-vietnam-30562665/ |
+| `client/src/assets/img/ky-yeu-tron-ngay.jpg` | olia danilevich | https://www.pexels.com/photo/silhouette-of-people-wearing-graduation-gown-8093042/ |
+| `client/src/assets/img/tot-nghiep.jpg` | Fenn | https://www.pexels.com/photo/graduation-celebration-with-white-rose-bouquet-35817941/ |
+| `client/src/assets/img/tot-nghiep-gia-dinh.jpg` | Feedyourvision | https://www.pexels.com/photo/person-wearing-academic-dress-1184578/ |
+| `client/src/assets/img/chan-dung.jpg` | Rene Terp | https://www.pexels.com/photo/modeling-room-1932666/ |
+| `client/src/assets/img/chan-dung-nang-cao.jpg` | Sóc Năng Động | https://www.pexels.com/photo/female-photographer-capturing-nature-outdoors-33766737/ |
+| `server/src/assets/samples/smp-1.jpg` | Berna | https://www.pexels.com/photo/women-standing-in-gowns-and-with-academic-hats-in-anitkabir-26821582/ |
+| `server/src/assets/samples/smp-2.jpg` | RDNE Stock project | https://www.pexels.com/photo/woman-in-white-and-pink-dress-holding-black-textile-7713351/ |
+| `server/src/assets/samples/smp-3.jpg` | Tristan W | https://www.pexels.com/photo/back-view-of-graduate-in-cap-and-gown-outdoors-37543450/ |
+| `server/src/assets/samples/smp-4.jpg` | nurse (`nurse-438605684`) | https://www.pexels.com/photo/diverse-graduates-celebrate-with-flowers-and-diplomas-32140268/ |
+| `server/src/assets/samples/smp-5.jpg` | Hc Digital | https://www.pexels.com/photo/black-and-white-photo-of-a-studio-7383644/ |

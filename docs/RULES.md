@@ -133,7 +133,7 @@ docker run -d --name gs-mailpit -p 8025:8025 -p 1025:1025 axllent/mailpit       
 - Không cuộn ngang ở 360 / 768 / 1280. Không có gì bị cắt. Ảnh `max-w-full h-auto`. Bảng rộng nằm trong wrapper `overflow-x-auto`.
 - Mỗi màn có `<header>`, `<nav>`, `<main>`, `<footer>`. Đúng một `<h1>`, không nhảy cấp heading.
 - Hành động là `<button type="button">`. Chuyển màn là `<Link>` (`<a href>`) hoặc nút submit. Mọi `<img>` có `alt`.
-- Không dùng ảnh người thật: dùng minh họa hoặc chữ cái đầu.
+- Ảnh có người: chỉ dùng ảnh có giấy phép, không nhận ra mặt, nguồn ghi trong `PROTOTYPE.md` mục 7. Còn lại dùng minh họa hoặc chữ cái đầu.
 - Ô chat không được nổi đè lên nội dung ở 360px. Form và lịch tài nguyên không bị cắt chữ. Trùng lịch không được báo bằng màu đơn thuần mà phải có chữ.
 - Màn giới thiệu quy trình không hứa "giữ lịch" trước khi đặt cọc thành công.
 

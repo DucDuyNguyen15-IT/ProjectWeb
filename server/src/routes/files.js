@@ -1,4 +1,4 @@
-// 11-files.md — sample illustrations (public). Every image answer has an image Content-Type and nosniff.
+// 11-files.md — sample photos (public). Every image answer has an image Content-Type and nosniff.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { Router } from 'express';
@@ -9,14 +9,25 @@ import { notFound, forbidden } from '../middleware/errors.js';
 import { mayView } from './gallery.js';
 import { sampleSvg } from '../services/images.js';
 
+const SAMPLE_DIR = path.join(import.meta.dirname, '..', 'assets', 'samples');
+
 const r = Router();
 
+// .jpg: the licensed photo in src/assets/samples, found from the database row, never from :file. .svg: the old drawing.
 r.get('/files/samples/:file', async (req, res) => {
-  const m = /^(smp-\d{1,9})\.svg$/.exec(req.params.file);
+  const m = /^(smp-\d{1,9})\.(jpg|svg)$/.exec(req.params.file);
   if (!m) throw notFound('Không có ảnh này.');
-  const { rows } = await query('SELECT title, sort FROM samples WHERE id = $1', [m[1]]);
+  const { rows } = await query('SELECT id, title, sort FROM samples WHERE id = $1', [m[1]]);
   if (!rows[0]) throw notFound('Không có ảnh này.');
-  res.type('image/svg+xml').send(sampleSvg(rows[0].title, rows[0].sort));
+  if (m[2] === 'svg') return res.type('image/svg+xml').send(sampleSvg(rows[0].title, rows[0].sort));
+  let photo;
+  try {
+    photo = await fs.readFile(path.join(SAMPLE_DIR, `${rows[0].id}.jpg`));
+  } catch (err) {
+    if (err.code === 'ENOENT') throw notFound('Không có ảnh này.');
+    throw err;
+  }
+  res.type('image/jpeg').send(photo);
 });
 
 // Preview photos need a token (S4). The file on disk is found from the database row, never from :file (S5).

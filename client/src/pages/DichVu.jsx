@@ -9,7 +9,7 @@ export default function DichVu() {
     <PageShell
       title="Dịch vụ"
       header={
-        <div className="bg-ink-2">
+        <div className="absolute inset-x-0 top-0 z-10">
           <SiteHeader dark />
         </div>
       }

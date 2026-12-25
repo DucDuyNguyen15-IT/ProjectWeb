@@ -61,7 +61,9 @@ export function RequestForm({ conversationId, onSent, initialPackageId = null })
     if (service) setValues((v) => ({ ...v, serviceId: service.id, packageId: initialPackageId }))
   }
   useEffect(() => {
-    if (prefill === 'filled') scrollToId('yeu-cau')
+    if (prefill !== 'filled') return
+    scrollToId('yeu-cau')
+    document.getElementById('yeu-cau')?.focus({ preventScroll: true })
   }, [prefill])
 
   const set = (field) => (e) => setValues((v) => ({ ...v, [field]: e.target.value }))
@@ -208,7 +210,7 @@ export function RequestForm({ conversationId, onSent, initialPackageId = null })
 
   return (
     <section aria-labelledby="yeu-cau" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
-      <h2 id="yeu-cau" className="scroll-mt-4 text-2xl">
+      <h2 id="yeu-cau" tabIndex={-1} className="scroll-mt-4 text-2xl">
         Gửi yêu cầu đặt lịch
       </h2>
       {body}

@@ -712,3 +712,29 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Tool: Claude Code (Claude Opus 5.6)
 - Request: PA#5 Prompt 2 trong brief.md. Một commit chỉ format, một commit sửa 4 lỗi lint trong code;
   không nới gate, không đổi nội dung test.
+- Kết quả: commit f1698e9 (chỉ format, 72 file), 5187939 (sửa lint), PR #10. CI: f1698e9 format xanh,
+  lint đỏ (https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions/runs/51744492100); 5187939 xanh hết
+  (https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions/runs/51744700606).
+- Changed: AuthContext.jsx không còn gọi setState trong effect: 'checking' chuyển vào retry(), cờ
+  signedOut tắt ngay lúc render khi đã về /. Bỏ import thừa FormError (NhanVienViec.jsx), pool (seed.js).
+- Sai và đã sửa: 4 lỗi lint nằm trong code assistant viết ở PA#3 (dd8c840, 77a07f0, f55c5ba) và PA#4
+  (0ee9585); gate lint mới bắt được.
+- Rejected: không có.
+- Đã kiểm tra: 83 test đạt; Chrome headless trên server thật: đăng xuất ở /tu-van về /, mở route bảo vệ
+  sang /dang-nhap rồi Thảo quay lại đúng trang, reload còn phiên, server tắt thì Thử lại vào được.
+  git diff c0ec48b..5187939 trên các file cấu hình gate: không đổi.
+
+## 3. HARNESS.md mục 2, 3 và incident của Dự ở mục 5 — 25/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.6)
+- Request: PA#5 Prompt 3 trong brief.md. Viết bảng gates, cách chạy từ bản clone sạch (chạy thử thật) và
+  các incident của Dự; mọi commit nhắc tới phải có thật; không sửa phần của Duy.
+- Kết quả: HARNESS.md mục 2, mục 3 và ba incident ở mục 5, mỗi phần một commit, nhánh pa5-harness.
+- Changed: bảng 4 gate kèm commit và lần đỏ; hướng dẫn chạy từ bản clone sạch, chỉ phải đổi
+  DATABASE_URL; incident c9aaca0, 77a07f0 (PA#3) và 5187939 (PA#5, gate lint bắt trên CI).
+- Sai và đã sửa: Prompt 3 gợi ý lấy 72e740a làm lần đỏ của test; đổi sang 0388e54 và c2a04a1 vì đã
+  chạy lại được và thấy test đỏ ở assertion, không chỉ vì chưa có code server.
+- Rejected: không có.
+- Đã kiểm tra: chạy từng dòng của mục 3 trên bản clone mới, 6 gate đạt (npm test báo 84); 0388e54 đỏ
+  5/5 test R1, c2a04a1 đỏ 1 test S5, fa19cd2 xanh; mọi hash trong file đều nằm trên nhánh. Build chưa
+  có lần đỏ nào trong lịch sử, ghi đúng như vậy.

@@ -22,11 +22,55 @@ Bảng ghi việc mỗi người đã làm theo tác giả commit và dòng *Ng�
 
 ## 2. The gates
 
-Dự viết.
+CI là `.github/workflows/ci.yml` (`c0ec48b`), chạy ở **mọi push, mọi nhánh**. Không có pre-commit hook.
+
+| Gate | Kiểm tra gì | Công cụ | Lệnh | Chạy ở đâu | Commit thêm vào | Lần đỏ |
+|---|---|---|---|---|---|---|
+| Format | Code trong `client/` và `server/` đúng kiểu của `.prettierrc.json` | Prettier 3 | `npm run format:check` | Máy, CI | `1e62be0` | [Run 51738380783](https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions/runs/51738380783) ở `c0ec48b`: 33 file client, 39 file server. Xanh từ `f1698e9` |
+| Lint | Biến, import thừa; lỗi của `@eslint/js`; luật React hooks ở client. Không cho warning | ESLint 10 | `npm run lint` | Máy, CI | `213bd2e` | [Run 51738380783](https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions/runs/51738380783) và [run 51744492100](https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions/runs/51744492100) ở `f1698e9`: 4 lỗi. Xanh từ `5187939`, [run 51744700606](https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions/runs/51744700606) |
+| Test | R1–R9, S1–S5, đăng nhập và dạng lỗi, gửi HTTP tới server với PostgreSQL thật | `node:test`, `supertest` | `npm test` (`server/`) | Máy từ PA#4, CI từ PA#5 | `72e740a` | Trên máy: `0388e54` (test R1 viết trước code), 5/5 test R1 đỏ; `c2a04a1`, 1 test S5 đỏ, sửa ở `fa19cd2`. Trên CI chưa đỏ lần nào |
+| Build | Bản build của client tạo được: import đúng file, cú pháp đúng | Vite | `npm run build` (`client/`) | Máy từ PA#2, CI từ PA#5 | `c0ec48b` (vào CI) | **Chưa có lần đỏ nào được ghi lại.** Thử ngày 25/12 trên bản sao: đổi một import sang file không tồn tại thì lệnh trả về mã 1 |
+
+**Run đỏ rồi xanh:** `c0ec48b` (đỏ format, lint) → `f1698e9` (chỉ format; còn đỏ lint) → `5187939` (sửa code; xanh). Cấu hình của các gate không đổi giữa ba commit: `git diff c0ec48b 5187939 -- .prettierrc.json .prettierignore client/eslint.config.js server/eslint.config.js .github` không ra dòng nào.
+
+**Giới hạn:**
+
+- Formatter, linter và CI chỉ có từ PA#5 (25/12). Trước đó không có run nào trên Actions; ở PA#4 test chạy tay trên máy.
+- Hai lần đỏ của test được chạy lại ngày 25/12 trên bản clone ở đúng commit đó, vì lúc ấy chưa có CI để lưu kết quả.
+- Lint có một lựa chọn nới: `ignoreRestSiblings: true`, để `const { a, ...rest } = x` được phép bỏ field `a`. Lựa chọn có từ commit đầu tiên của gate, lý do ghi trong `eslint.config.js`.
+- Prettier và ESLint chỉ kiểm tra `client/` và `server/`, không kiểm tra `mock/`, `tools/` và `checks/`. Client chưa có test tự động.
 
 ## 3. How to run them
 
-Dự viết.
+Cần Node 22 (`server/package.json` yêu cầu từ 22 trở lên), Docker và bash. Mọi lệnh chạy từ gốc repo.
+
+**Chuẩn bị** (một lần, trên bản clone mới):
+
+```bash
+(cd client && npm ci --ignore-scripts)
+(cd server && npm ci --ignore-scripts)
+docker run -d --name gs-gate-pg -e POSTGRES_PASSWORD=local-only -p 5433:5432 postgres:17
+sed 's#^DATABASE_URL=.*#DATABASE_URL=postgres://postgres:local-only@localhost:5433/postgres#' server/.env.example > server/.env
+```
+
+Chỉ `DATABASE_URL` phải đổi so với `.env.example`. Các giá trị mẫu còn lại (`JWT_SECRET`, `VNP_*`, `APP_NOW`, `UPLOAD_DIR`, `SMTP_*`) đủ để chạy test: test tự ký kết quả VNPay bằng giá trị mẫu, không cần tài khoản VNPay. Database phải là database riêng cho test, vì **test xóa và tạo lại mọi bảng**. Chờ vài giây cho PostgreSQL khởi động rồi mới chạy test.
+
+**Gate**, mỗi gate một dòng, giống CI (`.github/workflows/ci.yml`) và `CLAUDE.md`:
+
+```bash
+(cd client && npm run format:check)
+(cd client && npm run lint)
+(cd client && npm run build)
+(cd server && npm run format:check)
+(cd server && npm run lint)
+(cd server && npm test)
+```
+
+Lệnh nào trả về mã khác 0 là gate đỏ. `npm test` mất từ một đến hai phút và báo 84 test: 83 test thật, cộng `test/helpers.js` được Node đếm như một test.
+
+Chạy xong thì xóa database: `docker rm -f gs-gate-pg`. Muốn chạy app (seed, VNPay sandbox, Mailpit) thì xem `BACKEND.md` §2.
+
+**Trang Actions:** https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions
 
 ## 4. Rules file timeline
 
@@ -83,9 +127,26 @@ Từ `3ece4a6`, luật chi tiết nằm trong `docs/RULES.md`. File đó có th�
 - **Commit sửa:** `78dfcb7`, một dòng, chèn tuần tự. Chạy lại ngày 25/12: ở `0ee9585` có cảnh báo, ở `78dfcb7` không còn.
 - **Luật:** thêm ngày 25/12 ở PA#5 (`8d8e2fe`, `docs/RULES.md` mục Server): "Query trong transaction chạy tuần tự, không `Promise.all` trên một client."
 
-### Phần của Dự
+### PA#3 — Form báo lỗi "Nhập …" ngay sau khi gửi thành công (`c9aaca0`)
 
-Dự viết: `c9aaca0`, `77a07f0` (PA#3) và lỗi lint `5187939` (PA#5).
+- **Assistant làm ra:** hook `useFormErrors` (`d446693`) nhớ là form đã gửi (`tried`) nhưng không xóa cờ này khi gửi thành công. Ở G3, tin nhắn gửi xong, ô nhập được xóa trắng, và form kiểm tra ngay ô trống đó rồi hiện "Nhập nội dung tin nhắn."
+- **Cái gì phát hiện:** chạy tay luồng G1–G11 trên Chrome ngày 02/12 (`AI-LOG.md` PA#3 mục 13). Lỗi cùng nguyên nhân đã gặp trước đó ở form tạo admin của G11 và chỉ được xử lý riêng cho màn đó bằng cách đổi `key` (`AI-LOG.md` PA#3 mục 12).
+- **Commit sửa:** `c9aaca0`, thêm `setTried(false)` sau khi gửi thành công, trong hook, nên áp dụng cho mọi form dùng hook.
+- **Luật:** không thêm luật. Mọi form kiểm tra lỗi qua một hook, nên sửa ở hook là đủ.
+
+### PA#3 — Đăng xuất xong, mở route bảo vệ bị đưa về trang chủ (`77a07f0`)
+
+- **Assistant làm ra:** `448cc11` thêm cờ `signedOut` để người vừa đăng xuất được đưa về `/`. Cờ chỉ tắt ở lần đăng nhập sau. Vì vậy sau khi đăng xuất, mở thẳng `/#/admin/hoi-thoai/c-linh` cũng bị đưa về `/`, thay vì sang `/dang-nhap` và nhớ trang đang mở. Đây là lỗi do chính một bản sửa lỗi tạo ra.
+- **Cái gì phát hiện:** chạy tay trên Chrome ngày 02/12 (`AI-LOG.md` PA#3 mục 13).
+- **Commit sửa:** `77a07f0`, tắt cờ khi người dùng đã về `/`.
+- **Luật:** không thêm luật. Luật route bảo vệ (chuyển sang `/dang-nhap` và nhớ trang) đã có trong `CLAUDE.md` từ `9a06e10`; bản sửa trước làm sai luật đó.
+
+### PA#5 — Gate lint bắt 4 lỗi nằm sẵn trong code (`5187939`)
+
+- **Assistant làm ra:** hai chỗ gọi `setState` ngay trong effect ở `AuthContext.jsx` (`dd8c840`, và chính bản sửa `77a07f0` ở trên), làm React render thêm một lượt; import thừa `FormError` ở `NhanVienViec.jsx` (`f55c5ba`) và `pool` ở `seed.js` (`0ee9585`).
+- **Cái gì phát hiện:** gate lint trên CI, [run 51738380783](https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions/runs/51738380783), luật `react-hooks/set-state-in-effect` và `no-unused-vars`. Người dùng chưa thấy lỗi nào từ bốn chỗ này.
+- **Commit sửa:** `5187939`. `'checking'` chuyển vào `retry()`, cờ `signedOut` tắt ngay lúc render, bỏ hai import. Không tắt luật nào. Vì đụng tới đăng nhập, các luồng đăng xuất, đổi vai trò, reload và Thử lại được chạy lại trên Chrome (`AI-LOG.md` PA#5 mục 2).
+- **Luật:** `8ae0e41` thêm vào `CLAUDE.md` các lệnh gate phải chạy trước khi push, và luật cấm làm gate xanh bằng cách nới nó.
 
 ## 6. Human gates
 

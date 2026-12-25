@@ -1,23 +1,8 @@
-import kyYeuLop from '../../assets/img/ky-yeu.jpg'
-import kyYeuTronNgay from '../../assets/img/ky-yeu-tron-ngay.jpg'
-import totNghiep from '../../assets/img/tot-nghiep.jpg'
-import totNghiepGiaDinh from '../../assets/img/tot-nghiep-gia-dinh.jpg'
-import chanDung from '../../assets/img/chan-dung.jpg'
-import chanDungNangCao from '../../assets/img/chan-dung-nang-cao.jpg'
 import { useAuth } from '../../auth/AuthContext.jsx'
 import { canBook } from '../../auth/roles.js'
 import { ButtonLink, CARD, Eyebrow } from '../ui.jsx'
+import { PACKAGE_PHOTOS } from '../packagePhotos.js'
 import { formatPrice } from './price.js'
-
-// Ảnh trang trí theo gói. Gói không có ở đây vẫn hiện, chỉ không có ảnh.
-const PHOTOS = {
-  'pkg-ky-yeu-lop': kyYeuLop,
-  'pkg-ky-yeu-tron-ngay': kyYeuTronNgay,
-  'pkg-tn-premium': totNghiep,
-  'pkg-tn-gia-dinh': totNghiepGiaDinh,
-  'pkg-cv-co-ban': chanDung,
-  'pkg-cv-nang-cao': chanDungNangCao,
-}
 
 /** Một lượt đủ các gói. copy: bản lặp để vòng chạy liền mạch, ẩn với trình đọc màn hình và phím Tab. */
 function PackageRow({ packages, bookable, copy = false }) {
@@ -28,9 +13,9 @@ function PackageRow({ packages, bookable, copy = false }) {
     >
       {packages.map((p) => (
         <li key={p.id} className={`${CARD} relative flex w-72 shrink-0 flex-col overflow-hidden md:w-80`}>
-          {PHOTOS[p.id] && (
+          {PACKAGE_PHOTOS[p.id] && (
             <img
-              src={PHOTOS[p.id]}
+              src={PACKAGE_PHOTOS[p.id]}
               alt=""
               width="1200"
               height="800"

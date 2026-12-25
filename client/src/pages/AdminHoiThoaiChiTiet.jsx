@@ -2,14 +2,23 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
 import { useRequest } from '../auth/AuthContext.jsx'
-import { PageShell } from '../components/layout.jsx'
+import kyYeu from '../assets/img/ky-yeu.jpg'
+import chanDung from '../assets/img/chan-dung.jpg'
+import totNghiep from '../assets/img/tot-nghiep.jpg'
+import PhotoPage from '../components/PhotoPage.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
 import { TextField } from '../components/Field.jsx'
 import { useFormErrors } from '../components/useFormErrors.js'
-import { ActionButton, Avatar, Chip, CARD, CONTAINER } from '../components/ui.jsx'
+import { ActionButton, Avatar, Chip, CARD } from '../components/ui.jsx'
 import { STATUS_TONE, formatDateTime, slotText } from '../components/hoi-thoai/admin.jsx'
 import ProposalForm from '../components/hoi-thoai/ProposalForm.jsx'
 import CreateBookingForm from '../components/hoi-thoai/CreateBookingForm.jsx'
+
+/** Ảnh banner theo dịch vụ khách hỏi (chỉ trang trí). */
+function topicPhoto(topic = '') {
+  if (topic.includes('Kỷ yếu')) return kyYeu
+  return topic.includes('Chân dung') ? chanDung : totNghiep
+}
 
 const validateReply = ({ text }) => {
   const t = text.trim()
@@ -25,7 +34,7 @@ function Message({ m, proposals }) {
   return (
     <li className={`flex flex-col gap-1 ${studio ? 'items-end' : 'items-start'}`}>
       <div
-        className={`flex max-w-full flex-col gap-2 rounded-2xl px-4 py-3 text-ink-soft md:max-w-4/5 ${studio ? 'rounded-br-sm bg-brand-soft' : 'rounded-bl-sm bg-sand'}`}
+        className={`flex max-w-full flex-col gap-2 rounded-2xl px-4 py-3 text-ink-soft md:max-w-4/5 ${studio ? 'rounded-br-sm bg-brand-soft' : 'rounded-bl-sm bg-paper shadow-card'}`}
       >
         {m.type === 'request' && <strong>Yêu cầu đặt lịch</strong>}
         {m.type === 'proposal' && <strong>Đề xuất lịch</strong>}
@@ -109,86 +118,83 @@ export default function AdminHoiThoaiChiTiet() {
   const closed = c && (c.status === 'Đã chốt lịch' || c.status === 'Hoàn thành')
 
   return (
-    <PageShell title={c ? `Hội thoại với ${c.customer.name}` : 'Hội thoại'}>
-      <div className={`${CONTAINER} flex flex-col gap-6 py-8 md:py-12`}>
-        <p>
-          <Link to="/admin/hoi-thoai" className="inline-flex min-h-11 items-center font-semibold text-brand underline">
-            ← Tất cả hội thoại
-          </Link>
-        </p>
-        {loading ? (
-          <>
-            <h1 className="font-serif text-3xl">Hội thoại</h1>
-            <LoadingState label="Đang tải hội thoại…" />
-          </>
-        ) : error ? (
-          <>
-            <h1 className="font-serif text-3xl">Hội thoại</h1>
-            <ErrorState error={error} onRetry={reload} />
-          </>
+    <PhotoPage
+      title={c ? `Hội thoại với ${c.customer.name}` : 'Hội thoại'}
+      heading={
+        c ? (
+          <span className="flex items-center gap-3">
+            <Avatar size="lg">{c.customer.name.charAt(0)}</Avatar>
+            <span className="min-w-0 break-words">{c.customer.name}</span>
+          </span>
         ) : (
-          <>
-            <div className="flex flex-col gap-3">
-              <h1 className="flex items-center gap-3 font-serif text-3xl">
-                <Avatar size="lg">{c.customer.name.charAt(0)}</Avatar>
-                <span className="min-w-0 break-words">{c.customer.name}</span>
-              </h1>
-              <p className="flex flex-wrap gap-2" aria-live="polite">
-                <Chip tone="brand">Đang hỏi về: {c.topic}</Chip>
-                <Chip tone={STATUS_TONE[c.status]} dot>
-                  {c.status}
-                </Chip>
-              </p>
-            </div>
+          'Hội thoại'
+        )
+      }
+      photo={topicPhoto(c?.topic)}
+      back={
+        <Link to="/admin/hoi-thoai" className="inline-flex min-h-11 items-center self-start font-semibold underline">
+          ← Tất cả hội thoại
+        </Link>
+      }
+      banner={
+        c && (
+          <p className="flex flex-wrap gap-2" aria-live="polite">
+            <Chip tone="brand">Đang hỏi về: {c.topic}</Chip>
+            <Chip tone={STATUS_TONE[c.status]} dot>
+              {c.status}
+            </Chip>
+          </p>
+        )
+      }
+    >
+      {loading ? (
+        <LoadingState label="Đang tải hội thoại…" />
+      ) : error ? (
+        <ErrorState error={error} onRetry={reload} />
+      ) : (
+        <div className="flex flex-col gap-6 xl:grid xl:grid-cols-12 xl:items-start">
+          <section aria-labelledby="chat" className={`${CARD} flex min-w-0 flex-col gap-4 p-4 md:p-6 xl:col-span-7`}>
+            <h2 id="chat" className="text-2xl">
+              Chat với {c.customer.name}
+            </h2>
+            {c.messages.length === 0 ? (
+              <EmptyState>Chưa có tin nhắn nào.</EmptyState>
+            ) : (
+              <ol className="flex flex-col gap-4 rounded-2xl bg-sand-soft p-4" aria-live="polite">
+                {c.messages.map((m) => (
+                  <Message key={m.id} m={m} proposals={c.proposals} />
+                ))}
+              </ol>
+            )}
+            <ReplyForm conversationId={c.id} customerName={c.customer.name} onSent={onSent} />
+          </section>
 
-            <div className="flex flex-col gap-6 xl:grid xl:grid-cols-12 xl:items-start">
-              <section
-                aria-labelledby="chat"
-                className={`${CARD} flex min-w-0 flex-col gap-4 p-4 md:p-6 xl:col-span-7`}
-              >
-                <h2 id="chat" className="text-2xl">
-                  Chat với {c.customer.name}
+          <div className="flex min-w-0 flex-col gap-6 xl:col-span-5">
+            {closed ? (
+              <p className={`${CARD} p-4 md:p-6`}>Hội thoại đang ở trạng thái {c.status}, không gửi đề xuất mới.</p>
+            ) : pending ? (
+              <section aria-labelledby="dang-cho" className={`${CARD} flex flex-col gap-2 p-4 md:p-6`}>
+                <h2 id="dang-cho" className="text-2xl">
+                  Đang chờ khách trả lời
                 </h2>
-                {c.messages.length === 0 ? (
-                  <EmptyState>Chưa có tin nhắn nào.</EmptyState>
-                ) : (
-                  <ol className="flex flex-col gap-4" aria-live="polite">
-                    {c.messages.map((m) => (
-                      <Message key={m.id} m={m} proposals={c.proposals} />
-                    ))}
-                  </ol>
-                )}
-                <ReplyForm conversationId={c.id} customerName={c.customer.name} onSent={onSent} />
+                <p>{slotText(pending)}.</p>
+                <p className="text-muted">Đề xuất chưa giữ lịch. Lịch chỉ được giữ khi khách đặt cọc thành công.</p>
+                <ActionButton onClick={reload} className="self-start">
+                  Xem khách đã trả lời chưa
+                </ActionButton>
               </section>
-
-              <div className="flex min-w-0 flex-col gap-6 xl:col-span-5">
-                {closed ? (
-                  <p className={`${CARD} p-4 md:p-6`}>Hội thoại đang ở trạng thái {c.status}, không gửi đề xuất mới.</p>
-                ) : pending ? (
-                  <section aria-labelledby="dang-cho" className={`${CARD} flex flex-col gap-2 p-4 md:p-6`}>
-                    <h2 id="dang-cho" className="text-2xl">
-                      Đang chờ khách trả lời
-                    </h2>
-                    <p>{slotText(pending)}.</p>
-                    <p className="text-muted">Đề xuất chưa giữ lịch. Lịch chỉ được giữ khi khách đặt cọc thành công.</p>
-                    <ActionButton onClick={reload} className="self-start">
-                      Xem khách đã trả lời chưa
-                    </ActionButton>
-                  </section>
-                ) : (
-                  <ProposalForm
-                    key={c.proposals.length}
-                    conversationId={c.id}
-                    latestRequest={latestRequest}
-                    onProposed={onProposed}
-                  />
-                )}
-                <CreateBookingForm conversationId={c.id} proposals={c.proposals} latestRequest={latestRequest} />
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-    </PageShell>
+            ) : (
+              <ProposalForm
+                key={c.proposals.length}
+                conversationId={c.id}
+                latestRequest={latestRequest}
+                onProposed={onProposed}
+              />
+            )}
+            <CreateBookingForm conversationId={c.id} proposals={c.proposals} latestRequest={latestRequest} />
+          </div>
+        </div>
+      )}
+    </PhotoPage>
   )
 }

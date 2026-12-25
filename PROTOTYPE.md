@@ -99,3 +99,19 @@ Mockup trước khi code: canvas "GradStudio PA#2 — 3 màn × 3 độ rộng" 
 - **Spacing scale:** chỉ các bậc Tailwind 1, 2, 3, 4, 6, 8, 12, 16 = 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 px cho padding, margin, gap.
 - **Breakpoints (mobile first):** không tiền tố = 360px · `md:` ≥ 768px · `xl:` ≥ 1280px. Không dùng `sm:`, `lg:`, `2xl:`.
 - **Chữ:** thân 16px; 14px chỉ cho meta, giờ, nhãn. Nút và link đứng riêng cao tối thiểu 44px (`min-h-11`).
+
+## 7. Nguồn ảnh
+
+Mọi ảnh lấy từ Pexels ngày 25/12/2026, theo [Pexels License](https://www.pexels.com/license/): được dùng miễn phí và chỉnh sửa, không bắt buộc ghi tên tác giả. Nhóm đã cắt về tỉ lệ 3:2, thu nhỏ và xóa EXIF. Không ảnh nào chụp cận mặt; ảnh không phải do studio chụp.
+
+| File | Tác giả | Trang nguồn |
+|---|---|---|
+| `client/src/assets/img/hero.jpg` | RDNE Stock project | https://www.pexels.com/photo/a-graduate-wearing-a-mortarboard-and-a-graduation-gown-7713511/ |
+| `client/src/assets/img/ky-yeu.jpg` | Sun (`sun-286671774`) | https://www.pexels.com/photo/joyful-graduation-celebration-in-vietnam-30562665/ |
+| `client/src/assets/img/tot-nghiep.jpg` | Fenn | https://www.pexels.com/photo/graduation-celebration-with-white-rose-bouquet-35817941/ |
+| `client/src/assets/img/chan-dung.jpg` | Rene Terp | https://www.pexels.com/photo/modeling-room-1932666/ |
+| `server/src/assets/samples/smp-1.jpg` | Berna | https://www.pexels.com/photo/women-standing-in-gowns-and-with-academic-hats-in-anitkabir-26821582/ |
+| `server/src/assets/samples/smp-2.jpg` | RDNE Stock project | https://www.pexels.com/photo/woman-in-white-and-pink-dress-holding-black-textile-7713351/ |
+| `server/src/assets/samples/smp-3.jpg` | Tristan W | https://www.pexels.com/photo/back-view-of-graduate-in-cap-and-gown-outdoors-37543450/ |
+| `server/src/assets/samples/smp-4.jpg` | nurse (`nurse-438605684`) | https://www.pexels.com/photo/diverse-graduates-celebrate-with-flowers-and-diplomas-32140268/ |
+| `server/src/assets/samples/smp-5.jpg` | Hc Digital | https://www.pexels.com/photo/black-and-white-photo-of-a-studio-7383644/ |

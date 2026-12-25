@@ -22,7 +22,23 @@ Bảng ghi việc mỗi người đã làm theo tác giả commit và dòng *Ng�
 
 ## 2. The gates
 
-Dự viết.
+CI là `.github/workflows/ci.yml` (`c0ec48b`), chạy ở **mọi push, mọi nhánh**. Không có pre-commit hook.
+
+| Gate | Kiểm tra gì | Công cụ | Lệnh | Chạy ở đâu | Commit thêm vào | Lần đỏ |
+|---|---|---|---|---|---|---|
+| Format | Code trong `client/` và `server/` đúng kiểu của `.prettierrc.json` | Prettier 3 | `npm run format:check` | Máy, CI | `1e62be0` | [Run 51738380783](https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions/runs/51738380783) ở `c0ec48b`: 33 file client, 39 file server. Xanh từ `f1698e9` |
+| Lint | Biến, import thừa; lỗi của `@eslint/js`; luật React hooks ở client. Không cho warning | ESLint 10 | `npm run lint` | Máy, CI | `213bd2e` | [Run 51738380783](https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions/runs/51738380783) và [run 51744492100](https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions/runs/51744492100) ở `f1698e9`: 4 lỗi. Xanh từ `5187939`, [run 51744700606](https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions/runs/51744700606) |
+| Test | R1–R9, S1–S5, đăng nhập và dạng lỗi, gửi HTTP tới server với PostgreSQL thật | `node:test`, `supertest` | `npm test` (`server/`) | Máy từ PA#4, CI từ PA#5 | `72e740a` | Trên máy: `0388e54` (test R1 viết trước code), 5/5 test R1 đỏ; `c2a04a1`, 1 test S5 đỏ, sửa ở `fa19cd2`. Trên CI chưa đỏ lần nào |
+| Build | Bản build của client tạo được: import đúng file, cú pháp đúng | Vite | `npm run build` (`client/`) | Máy từ PA#2, CI từ PA#5 | `c0ec48b` (vào CI) | **Chưa có lần đỏ nào được ghi lại.** Thử ngày 25/12 trên bản sao: đổi một import sang file không tồn tại thì lệnh trả về mã 1 |
+
+**Run đỏ rồi xanh:** `c0ec48b` (đỏ format, lint) → `f1698e9` (chỉ format; còn đỏ lint) → `5187939` (sửa code; xanh). Cấu hình của các gate không đổi giữa ba commit: `git diff c0ec48b 5187939 -- .prettierrc.json .prettierignore client/eslint.config.js server/eslint.config.js .github` không ra dòng nào.
+
+**Giới hạn:**
+
+- Formatter, linter và CI chỉ có từ PA#5 (25/12). Trước đó không có run nào trên Actions; ở PA#4 test chạy tay trên máy.
+- Hai lần đỏ của test được chạy lại ngày 25/12 trên bản clone ở đúng commit đó, vì lúc ấy chưa có CI để lưu kết quả.
+- Lint có một lựa chọn nới: `ignoreRestSiblings: true`, để `const { a, ...rest } = x` được phép bỏ field `a`. Lựa chọn có từ commit đầu tiên của gate, lý do ghi trong `eslint.config.js`.
+- Prettier và ESLint chỉ kiểm tra `client/` và `server/`, không kiểm tra `mock/`, `tools/` và `checks/`. Client chưa có test tự động.
 
 ## 3. How to run them
 

@@ -85,7 +85,9 @@ Mockup trước khi code: canvas "GradStudio PA#2 — 3 màn × 3 độ rộng" 
 | Lịch chụp và chi tiết booking có ảnh của gói, 4 bước tiến trình và câu "Bước tiếp theo" | Khách biết ngay booking đang ở đâu và phải làm gì; các bước suy từ trạng thái và số tiền server trả về |
 | Chọn ảnh: ảnh to hơn, nút "Xem lớn" mở `<dialog>` gốc, thanh "Đã chọn x/y" kèm nút Lưu dính đáy màn hình | Phải nhìn rõ mới chọn được; trước đây nút Lưu nằm trên đầu lưới 36 ảnh |
 | Đăng nhập có ảnh bên trái từ 1280; Tài khoản có hai lối vào bằng ảnh | Đồng bộ với trang chủ; màn hẹp giữ form lên đầu |
-| Bảng booking của admin: mã là link, bỏ cột "Hành động", mã và nhãn không xuống dòng | Cột link lặp lại mã làm bảng chật |
+| Trang admin và superadmin có banner ảnh; bộ lọc thành ô số liệu kèm số lượng | Trước đây chỉ có chữ và bảng; admin thấy ngay còn bao nhiêu việc ở mỗi trạng thái |
+| Danh sách booking là thẻ có ảnh gói, tờ lịch, thanh tiền đã thu và câu "đang chờ gì", thay cho bảng | Đọc nhanh hơn, dùng chung một bố cục cho 360, 768 và 1280 |
+| Lịch bận vẽ thành thanh giờ 08:00–20:00, có khung của giờ đang chọn; chữ giờ bận vẫn ghi bên dưới | Nhìn là thấy chỗ trống; không truyền thông tin chỉ bằng màu |
 
 ## 5. Not wired yet
 

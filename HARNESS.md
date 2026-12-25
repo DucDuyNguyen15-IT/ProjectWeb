@@ -34,7 +34,37 @@ Duy viết.
 
 ## 5. Self-review
 
-Cả hai viết.
+### PA#2 — Khoảng cách ngoài thang spacing ở Màn 3 (`ec62973`)
+
+- **Assistant làm ra:** bản đồ minh họa ở Màn 3 dùng `top-24` và `top-10` (`src/components/lich-chup/Schedule.jsx` dòng 65 và 69, có từ `cb9cc51`). `CLAUDE.md` chỉ cho các bậc 1, 2, 3, 4, 6, 8, 12, 16.
+- **Cái gì phát hiện:** lệnh grep thang spacing trên `src/` khi Duy kiểm tra chéo 3 màn ngày 10/11 (`AI-LOG.md` PA#2 mục 10). Đây là lệnh chạy tay, không phải gate trong CI.
+- **Commit sửa:** `ec62973`, đổi thành `bottom-12` và `top-8`. Commit này còn sửa tên gói, font tiếng Việt và ảnh chụp Màn 3.
+- **Luật:** không cần luật mới. Thang spacing có trong `CLAUDE.md` từ commit đầu tiên (`2741335`); assistant không theo luật đã có.
+
+### PA#3 — Chọn ngày trong form đề xuất làm trắng cả trang (`448cc11`)
+
+- **Assistant làm ra:** hook `useApi` (`d446693`) giữ `loading` trong state. Khi `path` đổi từ `null` sang có giá trị, lần render đầu có `loading=false` trong khi `data=null`. Form đề xuất của admin gọi hook đúng kiểu này (`ProposalForm.jsx`), nên đọc dữ liệu chưa có và trang trắng.
+- **Cái gì phát hiện:** chạy thử luồng G1–G6 bằng Edge headless trên bản build (`AI-LOG.md` PA#3 mục 10). `npm run build` không báo lỗi này.
+- **Commit sửa:** `448cc11`, tính `loading` từ việc `data` đang ứng với lần tải nào. Lỗi được sửa trước khi commit form (`d40ec65`), nên lịch sử có hook sai và bản sửa, không có commit nào chứa trang trắng.
+- **Luật:** không cần luật mới. Mọi màn đọc dữ liệu qua một hook, sửa ở hook là đủ. Định nghĩa "xong" (từ `9a06e10`) đã yêu cầu đi hết bước trên bản build.
+
+### PA#4 — Test S5 không gửi đi tên file tấn công (`fa19cd2`)
+
+- **Assistant làm ra:** test `S5 a real JPEG named ../../index.js…` (`9fba72e`) đính kèm file bằng `{ filename }`. Thư viện `form-data` cắt phần đường dẫn của `filename`, nên server chỉ nhận `index.js`. Test không gửi đi tấn công mà nó định kiểm tra.
+- **Cái gì phát hiện:** `npm test`. Sau khi có route upload (`a939f02`), test vẫn đỏ ở `assert.equal(photo.name, '../../index.js')` vì nhận về `'index.js'`. Subagent xem request thô và thấy `filename="index.js"` (`AI-LOG.md` PA#4 mục 4).
+- **Commit sửa:** `fa19cd2`, sửa **file test**, không sửa server: hàm `upload` đổi `filename` thành `filepath` và thêm một dòng chú thích. Không assertion nào đổi, bị xóa hay nới. Chạy lại ngày 25/12 trên PostgreSQL 17: ở `c2a04a1` (commit ngay trước) S5 có 5 pass, 1 fail; ở `fa19cd2` có 6 pass.
+- **Luật:** luật cấm sửa test để nó pass đã có trước đó (`4281bf6`), nên thay đổi này nằm ở commit riêng kèm lý do. Chưa có luật nào về việc test tấn công phải gửi đúng dữ liệu. Thêm ngày 25/12 ở PA#5 (`42c89ab`, `CLAUDE.md`): "Test tấn công phải kiểm tra dữ liệu xấu đã tới server nguyên vẹn."
+
+### PA#4 — Seed gửi nhiều query cùng lúc trên một client (`78dfcb7`)
+
+- **Assistant làm ra:** `server/src/db/seed.js` (`0ee9585`) chèn các dòng bằng `Promise.all` trên cùng một client đang mở transaction.
+- **Cái gì phát hiện:** cảnh báo của `pg` in ra khi chạy test: `Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0`. Đây là cảnh báo, **không làm test đỏ**; subagent đọc output rồi báo lại (`AI-LOG.md` PA#4 mục 4).
+- **Commit sửa:** `78dfcb7`, một dòng, chèn tuần tự. Chạy lại ngày 25/12: ở `0ee9585` có cảnh báo, ở `78dfcb7` không còn.
+- **Luật:** thêm ngày 25/12 ở PA#5 (`8d8e2fe`, `docs/RULES.md` mục Server): "Query trong transaction chạy tuần tự, không `Promise.all` trên một client."
+
+### Phần của Dự
+
+Dự viết: `c9aaca0`, `77a07f0` (PA#3) và lỗi lint `5187939` (PA#5).
 
 ## 6. Human gates
 

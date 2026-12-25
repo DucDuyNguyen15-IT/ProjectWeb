@@ -22,9 +22,7 @@ export function AuthProvider({ children }) {
   // expired: phiên bị server từ chối (401) → trang đăng nhập báo lý do; tắt khi đăng nhập lại hoặc tự đăng xuất.
   const [expired, setExpired] = useState(false)
   const { pathname } = useLocation()
-  useEffect(() => {
-    if (signedOut && pathname === '/') setSignedOut(false)
-  }, [signedOut, pathname])
+  if (signedOut && pathname === '/') setSignedOut(false)
 
   const logout = useCallback(({ expired = false } = {}) => {
     localStorage.removeItem(TOKEN_KEY)
@@ -40,7 +38,6 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!token || user) return
     const ac = new AbortController()
-    setStatus('checking')
     apiFetch('/api/auth/me', { token, signal: ac.signal })
       .then((data) => {
         setUser(data.user)
@@ -69,7 +66,10 @@ export function AuthProvider({ children }) {
     return data.user
   }, [])
 
-  const retry = useCallback(() => setAttempt((n) => n + 1), [])
+  const retry = useCallback(() => {
+    setStatus('checking')
+    setAttempt((n) => n + 1)
+  }, [])
 
   const value = useMemo(
     () => ({ user, token, status, error, signedOut, expired, login, logout, retry }),

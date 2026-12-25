@@ -6,7 +6,10 @@ import { api, seed } from './helpers.js';
 before(seed);
 
 test('API broken JSON gets 400 VALIDATION, not 500, and no stack trace', async () => {
-  const res = await api().post('/api/auth/login').set('Content-Type', 'application/json').send('{"email": "linh@gradstudio.test",');
+  const res = await api()
+    .post('/api/auth/login')
+    .set('Content-Type', 'application/json')
+    .send('{"email": "linh@gradstudio.test",');
   assert.equal(res.status, 400);
   assert.equal(res.body.error.code, 'VALIDATION');
   assert.ok(res.body.error.fields.body);
@@ -22,7 +25,10 @@ test('API an unknown path gets 404 in the error shape', async () => {
 test('API the catalog is served as the contract shows', async () => {
   const s = await api().get('/api/services');
   assert.equal(s.status, 200);
-  assert.deepEqual(s.body.services.map((x) => x.id), ['svc-ky-yeu', 'svc-tot-nghiep', 'svc-chan-dung']);
+  assert.deepEqual(
+    s.body.services.map((x) => x.id),
+    ['svc-ky-yeu', 'svc-tot-nghiep', 'svc-chan-dung'],
+  );
   const premium = s.body.services[1].packages.find((p) => p.id === 'pkg-tn-premium');
   assert.equal(premium.price, 1800000);
   assert.equal(premium.editedPhotos, 30);

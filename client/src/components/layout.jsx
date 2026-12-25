@@ -37,7 +37,9 @@ export function SiteHeader({ dark = false }) {
 
   return (
     <header className={dark ? '' : 'border-b border-line bg-paper'}>
-      <div className={`${CONTAINER} flex flex-col gap-1 py-2 md:flex-row md:items-center md:justify-between md:gap-6 md:py-3`}>
+      <div
+        className={`${CONTAINER} flex flex-col gap-1 py-2 md:flex-row md:items-center md:justify-between md:gap-6 md:py-3`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3 md:contents">
           <Logo to={user ? ROLE_HOME[user.role] : '/'} tone={tone} />
           {user ? (
@@ -49,12 +51,19 @@ export function SiteHeader({ dark = false }) {
                   <span className={`text-sm ${idle}`}>{ROLE_LABEL[user.role]}</span>
                 </span>
               </p>
-              <button type="button" onClick={signOut} className={`inline-flex min-h-11 items-center px-2 font-semibold underline ${tone}`}>
+              <button
+                type="button"
+                onClick={signOut}
+                className={`inline-flex min-h-11 items-center px-2 font-semibold underline ${tone}`}
+              >
                 Đăng xuất
               </button>
             </div>
           ) : (
-            <Link to="/dang-nhap" className={`inline-flex min-h-11 items-center font-semibold underline md:order-last ${tone}`}>
+            <Link
+              to="/dang-nhap"
+              className={`inline-flex min-h-11 items-center font-semibold underline md:order-last ${tone}`}
+            >
               Đăng nhập
             </Link>
           )}
@@ -80,7 +89,9 @@ export function SiteFooter() {
     <footer className="bg-ink py-8 md:py-12">
       <div className={`${CONTAINER} grid gap-6 md:grid-cols-3 md:gap-8`}>
         <div className="flex flex-col gap-2">
-          <p className="font-serif text-2xl text-cream">Grad<em>Studio</em></p>
+          <p className="font-serif text-2xl text-cream">
+            Grad<em>Studio</em>
+          </p>
           <p className="text-sand">Studio ảnh tốt nghiệp và chân dung tại TP. Hồ Chí Minh.</p>
         </div>
         <div className="flex flex-col gap-2 text-sand">

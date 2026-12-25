@@ -61,14 +61,20 @@ test('AUTH every bad token gets 401: none, other secret, alg none, expired, edit
 });
 
 test('AUTH the role comes from the token: a customer token cannot reach an admin endpoint', async () => {
-  const res = await api().get('/api/resources').set(await bearer('linh'));
+  const res = await api()
+    .get('/api/resources')
+    .set(await bearer('linh'));
   assert.equal(res.status, 403);
-  const ok = await api().get('/api/resources').set(await bearer('thao'));
+  const ok = await api()
+    .get('/api/resources')
+    .set(await bearer('thao'));
   assert.equal(ok.status, 200);
 });
 
 test('AUTH a role field sent at sign-in is ignored', async () => {
-  const res = await api().post('/api/auth/login').send({ email: 'linh@gradstudio.test', password: 'linh-demo', role: 'superadmin' });
+  const res = await api()
+    .post('/api/auth/login')
+    .send({ email: 'linh@gradstudio.test', password: 'linh-demo', role: 'superadmin' });
   assert.equal(res.status, 200);
   assert.equal(res.body.user.role, 'customer');
   assert.equal(jwt.decode(res.body.token).role, 'customer');

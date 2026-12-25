@@ -19,7 +19,9 @@ export default function LichChup() {
       ) : data.bookings.length === 0 ? (
         <div className="flex flex-col items-center gap-4">
           <EmptyState>Bạn chưa có lịch chụp nào. Hỏi lịch với studio để bắt đầu.</EmptyState>
-          <ButtonLink to="/tu-van" variant="outline">Chat với studio</ButtonLink>
+          <ButtonLink to="/tu-van" variant="outline">
+            Chat với studio
+          </ButtonLink>
         </div>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">

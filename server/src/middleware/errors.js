@@ -28,7 +28,8 @@ export function errorHandler(err, req, res, next) {
   let e = err;
   if (!(e instanceof ApiError)) {
     if (err.type === 'entity.parse.failed') e = validation({ body: 'Body không phải JSON hợp lệ.' });
-    else if (err.type === 'entity.too.large') e = new ApiError(413, 'VALIDATION', 'Body quá lớn.', { body: 'Body quá lớn.' });
+    else if (err.type === 'entity.too.large')
+      e = new ApiError(413, 'VALIDATION', 'Body quá lớn.', { body: 'Body quá lớn.' });
     else {
       console.error(err);
       e = new ApiError(500, 'SERVER_ERROR', 'Máy chủ đang gặp sự cố. Thử lại sau.');

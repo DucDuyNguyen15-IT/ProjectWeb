@@ -8,10 +8,19 @@ beforeEach(seed);
 
 const mailbox = () => {
   const mails = [];
-  return { mails, send: async (m) => { mails.push(m); } };
+  return {
+    mails,
+    send: async (m) => {
+      mails.push(m);
+    },
+  };
 };
 const reminder = async () =>
-  (await api().get('/api/reminders').set(await bearer('linh'))).body.reminders.find((r) => r.bookingId === 'GS-1024');
+  (
+    await api()
+      .get('/api/reminders')
+      .set(await bearer('linh'))
+  ).body.reminders.find((r) => r.bookingId === 'GS-1024');
 
 async function bookAndPay() {
   await createGS1024();
@@ -20,7 +29,7 @@ async function bookAndPay() {
   assert.equal(res.body.booking.status, 'Đã đặt lịch');
 }
 
-test("R9 the due reminder is e-mailed to Linh naming the booking, the time and the place", async () => {
+test('R9 the due reminder is e-mailed to Linh naming the booking, the time and the place', async () => {
   await bookAndPay();
   assert.equal((await reminder()).emailStatus, 'Chờ gửi');
   const box = mailbox();
@@ -49,7 +58,10 @@ test('R9 running the reminders again sends nothing new', async () => {
 
 test('R9 a cancelled booking gets no e-mail and its reminder shows Đã hủy', async () => {
   await bookAndPay();
-  const cancel = await api().post('/api/bookings/GS-1024/cancel').set(await bearer('thao')).send({ reason: 'Khách đổi kế hoạch' });
+  const cancel = await api()
+    .post('/api/bookings/GS-1024/cancel')
+    .set(await bearer('thao'))
+    .send({ reason: 'Khách đổi kế hoạch' });
   assert.equal(cancel.status, 200);
   const box = mailbox();
   const result = await runReminders({ send: box.send });
@@ -60,7 +72,11 @@ test('R9 a cancelled booking gets no e-mail and its reminder shows Đã hủy', 
 
 test('R9 if sending fails the reminder stays Chờ gửi and the next run sends it', async () => {
   await bookAndPay();
-  const broken = await runReminders({ send: async () => { throw new Error('SMTP down'); } });
+  const broken = await runReminders({
+    send: async () => {
+      throw new Error('SMTP down');
+    },
+  });
   assert.equal(broken.sent, 0);
   assert.equal(broken.failed, 1);
   assert.equal((await reminder()).emailStatus, 'Chờ gửi');

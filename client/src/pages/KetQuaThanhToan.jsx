@@ -12,8 +12,13 @@ import { usePayment } from '../components/booking/usePayment.js'
 function NoPayment() {
   return (
     <div className="flex flex-col gap-4">
-      <p>Không có kết quả thanh toán nào để hiện. Hãy bắt đầu thanh toán từ trang chi tiết booking trong Lịch chụp của tôi.</p>
-      <ButtonLink to="/lich-chup" variant="outline" className="self-start">Lịch chụp của tôi</ButtonLink>
+      <p>
+        Không có kết quả thanh toán nào để hiện. Hãy bắt đầu thanh toán từ trang chi tiết booking trong Lịch chụp của
+        tôi.
+      </p>
+      <ButtonLink to="/lich-chup" variant="outline" className="self-start">
+        Lịch chụp của tôi
+      </ButtonLink>
     </div>
   )
 }
@@ -23,10 +28,16 @@ function Refused({ error }) {
   const reasons = error.fields ? Object.values(error.fields) : []
   return (
     <section aria-labelledby="ket-qua" className={`${CARD} flex w-full max-w-xl flex-col gap-4 p-4 md:p-6`}>
-      <h2 id="ket-qua" className="text-2xl">Kết quả thanh toán không được ghi nhận</h2>
-      <p role="alert" className="font-semibold text-danger">{reasons.length ? reasons.join(' ') : error.message}</p>
+      <h2 id="ket-qua" className="text-2xl">
+        Kết quả thanh toán không được ghi nhận
+      </h2>
+      <p role="alert" className="font-semibold text-danger">
+        {reasons.length ? reasons.join(' ') : error.message}
+      </p>
       <p>Trạng thái booking không thay đổi. Mở booking trong Lịch chụp của tôi để xem và thanh toán lại.</p>
-      <ButtonLink to="/lich-chup" variant="outline" className="self-start">Lịch chụp của tôi</ButtonLink>
+      <ButtonLink to="/lich-chup" variant="outline" className="self-start">
+        Lịch chụp của tôi
+      </ButtonLink>
     </section>
   )
 }
@@ -39,8 +50,12 @@ function Result({ payment, booking }) {
   if (payment.status === 'Chờ thanh toán') {
     return (
       <div className="flex flex-col gap-4">
-        <p>Giao dịch {payment.id} ({formatMoney(payment.amount)}) chưa có kết quả từ VNPay.</p>
-        <ButtonLink to={bookingLink} variant="outline" className="self-start">Xem booking {payment.bookingId}</ButtonLink>
+        <p>
+          Giao dịch {payment.id} ({formatMoney(payment.amount)}) chưa có kết quả từ VNPay.
+        </p>
+        <ButtonLink to={bookingLink} variant="outline" className="self-start">
+          Xem booking {payment.bookingId}
+        </ButtonLink>
       </div>
     )
   }
@@ -51,8 +66,8 @@ function Result({ payment, booking }) {
         {ok ? 'Thanh toán thành công' : 'Thanh toán chưa thành công'} <StatusChip>{payment.status}</StatusChip>
       </h2>
       <p>
-        Giao dịch {payment.id}: {formatMoney(payment.amount)} ({payment.type === 'deposit' ? 'cọc 30%' : 'phần còn lại 70%'}) cho booking{' '}
-        {payment.bookingId}.
+        Giao dịch {payment.id}: {formatMoney(payment.amount)} (
+        {payment.type === 'deposit' ? 'cọc 30%' : 'phần còn lại 70%'}) cho booking {payment.bookingId}.
       </p>
       {!ok && payment.failureReason && <p className="font-semibold text-danger">{payment.failureReason}</p>}
       <p className="flex flex-wrap items-center gap-2">
@@ -75,8 +90,14 @@ function Result({ payment, booking }) {
             {paying ? 'Đang chuyển tới trang thanh toán…' : 'Thanh toán lại'}
           </ActionButton>
         )}
-        <ButtonLink to={bookingLink} variant={ok ? 'primary' : 'outline'}>Xem booking {payment.bookingId}</ButtonLink>
-        {ok && payment.type === 'deposit' && <ButtonLink to="/tai-khoan" variant="outline">Xem nhắc lịch</ButtonLink>}
+        <ButtonLink to={bookingLink} variant={ok ? 'primary' : 'outline'}>
+          Xem booking {payment.bookingId}
+        </ButtonLink>
+        {ok && payment.type === 'deposit' && (
+          <ButtonLink to="/tai-khoan" variant="outline">
+            Xem nhắc lịch
+          </ButtonLink>
+        )}
       </div>
       <FormError>{error}</FormError>
     </section>

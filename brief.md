@@ -273,3 +273,87 @@ Trả lời giữa chừng (sau khi assistant đề xuất nâng tiêu chí 7 l�
 ```
 oke làm 4 bước kia thôi
 ```
+
+# PA#5 — các prompt đã gửi (nguyên văn, theo thứ tự)
+
+Rubric: *PA#5 — Harness and AI dossier*. Phân công: `docs/PHAN-CONG.md`. Plan: `docs/superpowers/plans/2026-12-25-pa5-du-gates-ci.md`. Mỗi prompt có một mục dưới `## PA#5` trong `AI-LOG.md`.
+
+## PA#5 · Prompt 1 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 25/12/2026
+
+Gate và CI: Prettier, ESLint, GitHub Actions; để CI đỏ thật trước khi sửa code. Prompt ghi tạo nhánh từ `origin/main`; PR #9 (chứa plan) chưa merge nên nhánh `pa5-gates` tách từ `pa5-plan`.
+
+```
+Bối cảnh: PA#5 GradStudio, tiêu chí 2 "Gates that run and can fail". Plan:
+docs/superpowers/plans/2026-12-25-pa5-du-gates-ci.md, Task 1. Luật: CLAUDE.md. Nhóm đã đồng ý thêm
+ESLint và Prettier.
+
+Việc: thêm formatter, linter và CI. CHƯA sửa code để đạt gate: cần thấy CI đỏ thật trước.
+
+Tạo nhánh pa5-gates từ origin/main mới nhất, rồi làm 3 commit riêng:
+
+1. Prettier (devDependency ở client/ và server/). Một .prettierrc.json ở gốc: singleQuote,
+   printWidth 120, client/ không dấu chấm phẩy (override semi: false), server/ có. .prettierignore
+   bỏ dist, node_modules, uploads, package-lock.json. Mỗi package.json có "format:check" (--check) và
+   "format" (--write): client kiểm tra src/ và các file config .js; server kiểm tra src/, test/ và
+   eslint.config.js. Thêm "* text=auto eol=lf" vào đầu .gitattributes, giữ các dòng binary.
+2. ESLint 10 flat config, mỗi thư mục một eslint.config.js. Cả hai: @eslint/js recommended,
+   reportUnusedDisableDirectives "error", no-unused-vars với ignoreRestSiblings: true (ghi lý do
+   trong comment). Client thêm globals browser, JSX và eslint-plugin-react-hooks recommended. Server
+   dùng globals node. Script "lint" chạy với --max-warnings 0. KHÔNG dùng eslint-plugin-react (không
+   hợp ESLint 10).
+3. .github/workflows/ci.yml, chạy ở mọi push của mọi nhánh, permissions contents: read, Node 22.
+   Job client: npm ci --ignore-scripts, format:check, lint, build. Job server: service postgres:17
+   có healthcheck, npm ci --ignore-scripts, format:check, lint, test. Mọi bước gate có
+   if: ${{ !cancelled() }} để một gate đỏ không che gate sau. Không continue-on-error, không "|| true".
+   Biến môi trường của test đặt ngay trong workflow bằng giá trị giả, có comment nói đó là giá trị giả.
+   Đủ các biến mà server/src/config.js bắt buộc.
+
+Trước khi push, ở máy: chạy song song format:check và lint của cả hai thư mục, build, và npm test trên
+một container postgres:17 tạm, dùng cổng riêng. Các container đang chạy khác (wikicook-*) không được
+đụng tới. Dự kiến: format và lint đỏ, test 84/84 đạt, build đạt. Khác dự kiến thì dừng và báo.
+
+Sau đó push và theo dõi run. Báo cho tôi: hash 3 commit, link run đỏ, gate nào đỏ và số lỗi của từng
+gate. Không sửa lỗi nào của code. Soạn phần kết quả cho mục AI-LOG rồi chờ tôi duyệt.
+```
+
+Trả lời (sau khi assistant báo run đỏ, đưa bản nháp AI-LOG mục 1 và hỏi có chạy tiếp Prompt 2 không):
+
+```
+Tiếp tục gợi ý prompt bước 2 và tiếp tục làm task 2 nhé
+```
+
+## PA#5 · Prompt 2 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 25/12/2026
+
+Làm CI xanh: format toàn bộ code, sửa 4 lỗi lint, không nới gate.
+
+```
+Bối cảnh: PA#5, plan docs/superpowers/plans/2026-12-25-pa5-du-gates-ci.md, Task 2. CI trên nhánh
+pa5-gates đang đỏ ở format và lint. Việc: làm cho xanh bằng cách sửa code, không nới gate.
+
+Commit 1, chỉ format: chạy "npm run format" ở client/ và server/, không sửa tay gì thêm. Push riêng
+commit này để CI cho thấy format xanh, lint còn đỏ.
+
+Commit 2, sửa lỗi lint:
+- client/src/pages/NhanVienViec.jsx: bỏ import FormError không dùng.
+- server/src/db/seed.js: bỏ import pool không dùng.
+- client/src/auth/AuthContext.jsx, setStatus('checking') trong effect hỏi /me: chuyển vào retry(),
+  vì trạng thái ban đầu đã là 'checking' khi có token.
+- client/src/auth/AuthContext.jsx, setSignedOut(false) trong effect: chuyển thành chỉnh state lúc
+  render, có điều kiện signedOut && pathname === '/'.
+Nếu cách sửa AuthContext không giữ được hành vi cũ thì dừng và báo, đừng tắt rule.
+
+CẤM: eslint-disable, tắt hay hạ rule, sửa eslint.config.js, .prettierrc.json, .prettierignore, ci.yml;
+sửa nội dung test, .skip, .only, todo. server/test chỉ được đổi do Prettier.
+
+Kiểm tra trước khi push commit 2:
+- Chạy song song: format:check và lint (cả hai thư mục), build, npm test (postgres:17 tạm, cổng riêng).
+  Tất cả phải đạt, test vẫn 84.
+- Trên trình duyệt với server thật (DB tạm đã seed) và vite preview: (a) Linh đăng xuất ở /tu-van thì về
+  /; (b) sau đó mở thẳng /#/admin/hoi-thoai/c-linh thì sang /dang-nhap, đăng nhập Thảo thì quay lại
+  đúng trang; (c) reload khi đang đăng nhập vẫn còn phiên; (d) tắt server, reload, thấy lỗi, bật lại
+  server, bấm Thử lại thì thấy đang tải rồi vào được.
+
+Push, theo dõi run tới khi xanh, rồi mở PR vào main, không tự merge. Báo: hash 2 commit, link từng run,
+kết quả (a)–(d), tóm tắt git diff -- server/test. Soạn mục AI-LOG (Changed, Sai và đã sửa, Rejected chỉ
+ghi điều có thật) rồi chờ tôi duyệt.
+```

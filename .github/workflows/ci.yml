@@ -1,0 +1,75 @@
+# Every push runs the same gate commands as on our machines. `!cancelled()` lets every gate report,
+# even after an earlier one failed; the job is still red when any of them fails.
+name: CI
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Format check
+        if: ${{ !cancelled() }}
+        run: npm run format:check
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: npm run build
+
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: server
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    # Made-up values for this throwaway database and the tests; none of them opens a real service.
+    env:
+      DATABASE_URL: postgres://postgres:ci-only@localhost:5432/postgres
+      JWT_SECRET: ci-only-value-not-a-secret-0123456789abcdef
+      APP_NOW: '2026-10-23T14:00'
+      UPLOAD_DIR: ./uploads
+      VNP_URL: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+      VNP_TMN_CODE: CIONLY00
+      VNP_HASH_SECRET: ci-only-hash-value
+      VNP_RETURN_URL: http://localhost:4173/thanh-toan/ket-qua
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Format check
+        if: ${{ !cancelled() }}
+        run: npm run format:check
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: Test
+        if: ${{ !cancelled() }}
+        run: npm test

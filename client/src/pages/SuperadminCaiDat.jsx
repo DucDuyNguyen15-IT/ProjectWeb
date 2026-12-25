@@ -17,9 +17,11 @@ function validate(v) {
   const e = {}
   if (!TIME.test(v.open) || v.open < '05:00') e['openingHours.open'] = 'Giờ mở cửa từ 05:00.'
   if (!TIME.test(v.close) || v.close > '23:00') e['openingHours.close'] = 'Giờ đóng cửa tới 23:00.'
-  else if (!e['openingHours.open'] && minutes(v.close) - minutes(v.open) < 240) e['openingHours.close'] = 'Giờ đóng cửa phải sau giờ mở cửa ít nhất 4 giờ.'
+  else if (!e['openingHours.open'] && minutes(v.close) - minutes(v.open) < 240)
+    e['openingHours.close'] = 'Giờ đóng cửa phải sau giờ mở cửa ít nhất 4 giờ.'
   const h = Number(v.hours)
-  if (v.hours === '' || !Number.isInteger(h) || h < 1 || h > 168) e.reminderHoursBefore = 'Số giờ nhắc trước phải là số nguyên từ 1 đến 168.'
+  if (v.hours === '' || !Number.isInteger(h) || h < 1 || h > 168)
+    e.reminderHoursBefore = 'Số giờ nhắc trước phải là số nguyên từ 1 đến 168.'
   return e
 }
 
@@ -49,8 +51,22 @@ function SettingsForm({ settings, onSaved }) {
     <form noValidate onSubmit={onSubmit} className={`${CARD} flex w-full max-w-xl flex-col gap-4 p-4 md:p-6`}>
       <fieldset className="grid gap-4 md:grid-cols-2">
         <legend className="pb-2 text-xl font-semibold">Giờ mở cửa</legend>
-        <TextField id="openingHours.open" label="Mở cửa" type="time" value={values.open} onChange={set('open')} error={errors['openingHours.open']} />
-        <TextField id="openingHours.close" label="Đóng cửa" type="time" value={values.close} onChange={set('close')} error={errors['openingHours.close']} />
+        <TextField
+          id="openingHours.open"
+          label="Mở cửa"
+          type="time"
+          value={values.open}
+          onChange={set('open')}
+          error={errors['openingHours.open']}
+        />
+        <TextField
+          id="openingHours.close"
+          label="Đóng cửa"
+          type="time"
+          value={values.close}
+          onChange={set('close')}
+          error={errors['openingHours.close']}
+        />
         <p className="text-muted md:col-span-2">
           Ở bản thử nghiệm, giờ mở cửa mới được lưu nhưng kiểm tra lịch vẫn dùng 08:00–20:00.
         </p>
@@ -93,7 +109,9 @@ export default function SuperadminCaiDat() {
         <ErrorState error={error} onRetry={reload} />
       ) : (
         <>
-          <p className="text-muted">Cập nhật lần cuối: {data.settings.updatedAt ? formatDateTime(data.settings.updatedAt) : 'chưa đổi lần nào'}</p>
+          <p className="text-muted">
+            Cập nhật lần cuối: {data.settings.updatedAt ? formatDateTime(data.settings.updatedAt) : 'chưa đổi lần nào'}
+          </p>
           <Done>{done}</Done>
           <SettingsForm settings={data.settings} onSaved={onSaved} />
         </>

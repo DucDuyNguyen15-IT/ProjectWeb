@@ -12,11 +12,18 @@ export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.set('query parser', 'simple'); // ?a[b]=1 stays a string, never an object
-  app.use((req, res, next) => { res.set('X-Content-Type-Options', 'nosniff'); next(); });
+  app.use((req, res, next) => {
+    res.set('X-Content-Type-Options', 'nosniff');
+    next();
+  });
   app.use(express.json({ limit: '100kb' }));
   // A JSON body must be an object (not an array, a number or a string).
   app.use((req, res, next) => {
-    if (req.is('application/json') && req.body !== undefined && (req.body === null || typeof req.body !== 'object' || Array.isArray(req.body))) {
+    if (
+      req.is('application/json') &&
+      req.body !== undefined &&
+      (req.body === null || typeof req.body !== 'object' || Array.isArray(req.body))
+    ) {
       return next(validation({ body: 'Body phải là một object JSON.' }));
     }
     if (req.body === undefined) req.body = {};

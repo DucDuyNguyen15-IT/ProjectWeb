@@ -32,8 +32,18 @@ export function MessageForm({ conversationId, onSent }) {
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3 border-t border-line pt-4">
-      {formError && <p role="alert" className="font-semibold text-danger">{formError}</p>}
-      <TextField id="text" label="Tin nhắn cho studio" value={text} onChange={(e) => setText(e.target.value)} error={errors.text} />
+      {formError && (
+        <p role="alert" className="font-semibold text-danger">
+          {formError}
+        </p>
+      )}
+      <TextField
+        id="text"
+        label="Tin nhắn cho studio"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        error={errors.text}
+      />
       <ActionButton type="submit" variant="primary" disabled={submitting} className="self-start">
         {submitting ? 'Đang gửi…' : 'Gửi'}
       </ActionButton>

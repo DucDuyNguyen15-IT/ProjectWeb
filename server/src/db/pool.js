@@ -24,6 +24,9 @@ export async function tx(fn) {
 
 // Sequential readable ids (m-3, p-1, GS-1024, pay-1…) taken inside the caller's transaction.
 export async function nextId(client, name) {
-  const { rows } = await client.query('UPDATE counters SET value = value + 1 WHERE name = $1 RETURNING value - 1 AS id', [name]);
+  const { rows } = await client.query(
+    'UPDATE counters SET value = value + 1 WHERE name = $1 RETURNING value - 1 AS id',
+    [name],
+  );
   return rows[0].id;
 }

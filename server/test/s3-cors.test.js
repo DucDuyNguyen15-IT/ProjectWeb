@@ -8,7 +8,10 @@ test('S3 a request from http://attacker.example gets no Access-Control-Allow-Ori
   assert.equal(res.status, 200);
   assert.ok(Array.isArray(res.body.services));
   assert.equal(res.headers['access-control-allow-origin'], undefined);
-  const pre = await api().options('/api/auth/login').set('Origin', 'http://attacker.example').set('Access-Control-Request-Method', 'POST');
+  const pre = await api()
+    .options('/api/auth/login')
+    .set('Origin', 'http://attacker.example')
+    .set('Access-Control-Request-Method', 'POST');
   assert.equal(pre.headers['access-control-allow-origin'], undefined);
   assert.notEqual(pre.headers['access-control-allow-origin'], '*');
 });

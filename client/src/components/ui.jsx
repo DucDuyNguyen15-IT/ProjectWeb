@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 // Thành phần giao diện nhỏ dùng chung cho cả 3 màn. Màu, cỡ chữ, spacing lấy từ @theme
 // trong src/index.css; chỉ dùng các bậc spacing 1 2 3 4 6 8 12 16 (xem CLAUDE.md).
 
-const BUTTON = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-6 text-center font-semibold'
+const BUTTON =
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-6 text-center font-semibold'
 
 const VARIANTS = {
   // Nút đặc màu brand: mỗi màn chỉ có một (Gửi / Tạo booking / Thanh toán cọc 30%).
@@ -59,7 +60,9 @@ const CHIP_TONES = {
 /** Nhãn trạng thái: luôn có chữ, không truyền thông tin chỉ bằng màu. */
 export function Chip({ tone = 'brand', dot = false, className = '', children }) {
   return (
-    <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${CHIP_TONES[tone]} ${className}`}>
+    <span
+      className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${CHIP_TONES[tone]} ${className}`}
+    >
       {dot && <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />}
       {children}
     </span>

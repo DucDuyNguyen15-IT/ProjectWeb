@@ -17,7 +17,8 @@ function validate(v) {
   const name = v.name.trim()
   const email = v.email.trim()
   if (name.length < 2 || name.length > 100) e.name = 'Tên từ 2 đến 100 ký tự.'
-  if (email.length < 3 || email.length > 254 || !/^[^\s@]+@[^\s@]+$/.test(email)) e.email = 'E-mail chưa đúng dạng (vd. ten@gradstudio.test).'
+  if (email.length < 3 || email.length > 254 || !/^[^\s@]+@[^\s@]+$/.test(email))
+    e.email = 'E-mail chưa đúng dạng (vd. ten@gradstudio.test).'
   if (v.password.length < 8 || v.password.length > 128) e.password = 'Mật khẩu từ 8 đến 128 ký tự.'
   return e
 }
@@ -45,9 +46,33 @@ function CreateAdminForm({ onCreated }) {
   return (
     <form noValidate onSubmit={onSubmit} className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
       <h2 className="text-2xl">Tạo tài khoản admin</h2>
-      <TextField id="name" label="Họ tên" autoComplete="off" value={values.name} onChange={set('name')} error={errors.name} />
-      <TextField id="email" label="E-mail" type="email" autoComplete="off" value={values.email} onChange={set('email')} error={errors.email ?? emailTaken} />
-      <TextField id="password" label="Mật khẩu" type="password" autoComplete="new-password" hint="8–128 ký tự" value={values.password} onChange={set('password')} error={errors.password} />
+      <TextField
+        id="name"
+        label="Họ tên"
+        autoComplete="off"
+        value={values.name}
+        onChange={set('name')}
+        error={errors.name}
+      />
+      <TextField
+        id="email"
+        label="E-mail"
+        type="email"
+        autoComplete="off"
+        value={values.email}
+        onChange={set('email')}
+        error={errors.email ?? emailTaken}
+      />
+      <TextField
+        id="password"
+        label="Mật khẩu"
+        type="password"
+        autoComplete="new-password"
+        hint="8–128 ký tự"
+        value={values.password}
+        onChange={set('password')}
+        error={errors.password}
+      />
       <FormError>{emailTaken ? null : formError}</FormError>
       <ActionButton type="submit" variant="primary" disabled={submitting} className="self-start">
         {submitting ? 'Đang tạo…' : 'Tạo tài khoản'}
@@ -73,7 +98,9 @@ export default function SuperadminAdmin() {
       <Done>{done}</Done>
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         <section aria-labelledby="ds-admin" className="flex flex-col gap-4 xl:col-span-2">
-          <h2 id="ds-admin" className="text-2xl">Admin hiện có</h2>
+          <h2 id="ds-admin" className="text-2xl">
+            Admin hiện có
+          </h2>
           {loading ? (
             <LoadingState label="Đang tải tài khoản admin…" />
           ) : error ? (

@@ -3,7 +3,11 @@ import { ActionButton } from './ui.jsx'
 // Ba trạng thái của mọi vùng có dữ liệu (CLAUDE.md): đang tải, lỗi + Thử lại, rỗng.
 
 export function LoadingState({ label = 'Đang tải…' }) {
-  return <p role="status" className="py-8 text-center text-muted">{label}</p>
+  return (
+    <p role="status" className="py-8 text-center text-muted">
+      {label}
+    </p>
+  )
 }
 
 export function ErrorState({ error, onRetry }) {

@@ -18,11 +18,20 @@ function Icon({ children, size = 'size-5', className = '' }) {
 }
 
 export function ChevronDown(props) {
-  return <Icon {...props}><path d="m6 9 6 6 6-6" /></Icon>
+  return (
+    <Icon {...props}>
+      <path d="m6 9 6 6 6-6" />
+    </Icon>
+  )
 }
 
 export function ArrowRight(props) {
-  return <Icon {...props}><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></Icon>
+  return (
+    <Icon {...props}>
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </Icon>
+  )
 }
 
 export function Bell(props) {
@@ -35,5 +44,9 @@ export function Bell(props) {
 }
 
 export function Check(props) {
-  return <Icon {...props}><path d="M20 6 9 17l-5-5" /></Icon>
+  return (
+    <Icon {...props}>
+      <path d="M20 6 9 17l-5-5" />
+    </Icon>
+  )
 }

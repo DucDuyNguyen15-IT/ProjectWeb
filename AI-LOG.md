@@ -688,3 +688,27 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
   chạy trên code cuối cho 5 pass, 1 fail; JWT (`alg: none`, payload bị sửa, secret khác, token hết
   hạn → 401); seed trên DB rỗng và seed lại trên DB có sẵn cho cùng kết quả; tổng điểm trong bảng =
   91 = số trong tên file zip.
+
+## PA#5
+
+## 1. Gate và CI: Prettier, ESLint, GitHub Actions — 25/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.6)
+- Request: PA#5 Prompt 1 trong brief.md. Thêm format check, lint và CI thành 3 commit riêng, chưa sửa
+  code, để CI đỏ thật trước.
+- Kết quả: commit 1e62be0 (Prettier), 213bd2e (ESLint), c0ec48b (CI), nhánh pa5-gates. Run CI đầu
+  tiên đỏ: https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions/runs/51738380783
+- Changed: thêm format:check, format, lint ở client/ và server/; .gitattributes ép LF; CI chạy ở mọi
+  push, gate đỏ không che gate sau. Chưa sửa code: format đỏ 33 file client và 39 file server; lint đỏ
+  4 lỗi (AuthContext.jsx 2, NhanVienViec.jsx 1, seed.js 1); test và build xanh.
+- Sai và đã sửa: lúc soạn plan, assistant thử eslint-plugin-react, npm báo xung đột với ESLint 10
+  (ERESOLVE) → bỏ, chỉ dùng eslint-plugin-react-hooks. Plan ghi server có 84 test; chạy theo nhóm chỉ
+  ra 83, vì npm test đếm cả test/helpers.js là một test.
+- Rejected: không có.
+- Đã kiểm tra: chạy mọi gate ở máy trước khi push (83 test đạt trên PostgreSQL 17 tạm), kết quả khớp CI.
+
+## 2. Làm CI xanh: format toàn bộ code, sửa lỗi lint — 25/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.6)
+- Request: PA#5 Prompt 2 trong brief.md. Một commit chỉ format, một commit sửa 4 lỗi lint trong code;
+  không nới gate, không đổi nội dung test.

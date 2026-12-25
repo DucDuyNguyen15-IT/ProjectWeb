@@ -21,15 +21,27 @@ const JOB_SQL = `SELECT j.*, b.status AS booking_status, b.customer_id, u.name A
   FROM jobs j JOIN bookings b ON b.id = j.booking_id JOIN users u ON u.id = b.customer_id JOIN packages p ON p.id = b.package_id`;
 
 const publicJob = (j) => ({
-  id: j.id, bookingId: j.booking_id, bookingStatus: j.booking_status, customer: { id: j.customer_id, name: j.customer_name },
-  packageName: j.package_name, task: j.task, title: j.title, date: j.date, start: j.start_time, end: j.end_time,
-  place: j.place, status: j.status, updatedAt: vnIso(j.updated_at),
+  id: j.id,
+  bookingId: j.booking_id,
+  bookingStatus: j.booking_status,
+  customer: { id: j.customer_id, name: j.customer_name },
+  packageName: j.package_name,
+  task: j.task,
+  title: j.title,
+  date: j.date,
+  start: j.start_time,
+  end: j.end_time,
+  place: j.place,
+  status: j.status,
+  updatedAt: vnIso(j.updated_at),
 });
 
 r.get('/jobs', async (req, res) => {
   const user = need(req, ['staff'], 'Chỉ nhân viên mới xem được việc được giao.');
   // A timed job comes before an edit job (no time) of the same date.
-  const { rows } = await query(`${JOB_SQL} WHERE j.staff_id = $1 ORDER BY j.date, j.start_time NULLS LAST, j.id`, [user.id]);
+  const { rows } = await query(`${JOB_SQL} WHERE j.staff_id = $1 ORDER BY j.date, j.start_time NULLS LAST, j.id`, [
+    user.id,
+  ]);
   res.json({ jobs: rows.map(publicJob) });
 });
 
@@ -38,13 +50,23 @@ r.patch('/jobs/:id', async (req, res) => {
   const id = req.params.id;
   const job = await tx(async (db) => {
     if (!isId(id)) throw notFound('Không tìm thấy việc này.');
-    const { rows: [j] } = await db.query(`${JOB_SQL} WHERE j.id = $1 FOR UPDATE OF j`, [id]);
+    const {
+      rows: [j],
+    } = await db.query(`${JOB_SQL} WHERE j.id = $1 FOR UPDATE OF j`, [id]);
     if (!j) throw notFound(`Không tìm thấy việc ${id}.`);
     if (j.staff_id !== user.id) throw forbidden('Đây không phải việc của bạn.');
-    throwIfInvalid(JOB_STATUSES.includes(req.body.status) ? {} : { status: 'Trạng thái phải là Chưa bắt đầu, Đang làm hoặc Đã xong.' });
+    throwIfInvalid(
+      JOB_STATUSES.includes(req.body.status)
+        ? {}
+        : { status: 'Trạng thái phải là Chưa bắt đầu, Đang làm hoặc Đã xong.' },
+    );
     if (j.booking_status === 'Đã hủy') throw conflict(`Booking ${j.booking_id} đã hủy, không cập nhật việc được.`);
-    const { rows: [u] } = await db.query('UPDATE jobs SET status = $3, updated_at = now() WHERE id = $1 AND staff_id = $2 RETURNING status, updated_at',
-      [id, user.id, req.body.status]);
+    const {
+      rows: [u],
+    } = await db.query(
+      'UPDATE jobs SET status = $3, updated_at = now() WHERE id = $1 AND staff_id = $2 RETURNING status, updated_at',
+      [id, user.id, req.body.status],
+    );
     return publicJob({ ...j, ...u });
   });
   res.json({ job });
@@ -57,9 +79,12 @@ const displayName = (n) => String(n ?? '').slice(0, 255);
 
 // The type comes only from the file's first bytes, never from its name or declared Content-Type.
 function sniff(buf) {
-  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return { mime: 'image/jpeg', ext: 'jpg' };
-  if (buf.length >= 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return { mime: 'image/png', ext: 'png' };
-  if (buf.length >= 12 && buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP') return { mime: 'image/webp', ext: 'webp' };
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff)
+    return { mime: 'image/jpeg', ext: 'jpg' };
+  if (buf.length >= 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])))
+    return { mime: 'image/png', ext: 'png' };
+  if (buf.length >= 12 && buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP')
+    return { mime: 'image/webp', ext: 'webp' };
   return null;
 }
 
@@ -76,21 +101,28 @@ const MULTER_MESSAGES = {
   LIMIT_FILE_COUNT: () => `Mỗi lần tải tối đa ${MAX_FILES} ảnh.`,
 };
 
-const readFiles = (req, res) => new Promise((resolve, reject) => {
-  receive(req, res, (err) => {
-    if (!err) return resolve((req.files ?? []).filter((f) => f.fieldname === 'photos'));
-    const msg = MULTER_MESSAGES[err.code];
-    if (msg) return reject(validation({ photos: msg(err) }));
-    if (err instanceof multer.MulterError || /multipart|boundary/i.test(err.message)) return reject(validation({ photos: 'Gửi ảnh dạng multipart/form-data, field photos.' }));
-    reject(err);
+const readFiles = (req, res) =>
+  new Promise((resolve, reject) => {
+    receive(req, res, (err) => {
+      if (!err) return resolve((req.files ?? []).filter((f) => f.fieldname === 'photos'));
+      const msg = MULTER_MESSAGES[err.code];
+      if (msg) return reject(validation({ photos: msg(err) }));
+      if (err instanceof multer.MulterError || /multipart|boundary/i.test(err.message))
+        return reject(validation({ photos: 'Gửi ảnh dạng multipart/form-data, field photos.' }));
+      reject(err);
+    });
   });
-});
 
 async function uploadBooking(db, user, id, lock = false) {
   if (!isId(id)) throw notFound('Không tìm thấy booking này.');
-  const { rows: [b] } = await db.query(`SELECT id, status FROM bookings WHERE id = $1${lock ? ' FOR UPDATE' : ''}`, [id]);
+  const {
+    rows: [b],
+  } = await db.query(`SELECT id, status FROM bookings WHERE id = $1${lock ? ' FOR UPDATE' : ''}`, [id]);
   if (!b) throw notFound(`Không tìm thấy booking ${id}.`);
-  const { rowCount } = await db.query("SELECT 1 FROM jobs WHERE booking_id = $1 AND staff_id = $2 AND task IN ('photo', 'edit')", [id, user.id]);
+  const { rowCount } = await db.query(
+    "SELECT 1 FROM jobs WHERE booking_id = $1 AND staff_id = $2 AND task IN ('photo', 'edit')",
+    [id, user.id],
+  );
   if (!rowCount) throw forbidden(UPLOAD_FORBIDDEN);
   if (b.status === 'Chờ cọc 30%') throw conflict(`Booking ${b.id} chưa cọc, chưa tải ảnh preview được.`);
   if (b.status === 'Hoàn thành') throw conflict(`Booking ${b.id} đã hoàn thành, không thêm ảnh preview được nữa.`);
@@ -125,12 +157,18 @@ r.post('/bookings/:id/previews', async (req, res) => {
       const photos = [];
       for (const t of typed) {
         const id = `ph-${await nextId(db, 'ph')}`;
-        const { rows: [p] } = await db.query(
+        const {
+          rows: [p],
+        } = await db.query(
           `INSERT INTO photos (id, booking_id, name, storage_name, mime, uploaded_by, uploaded_at) VALUES ($1,$2,$3,$4,$5,$6,now())
-           RETURNING id, name, uploaded_by, uploaded_at`, [id, b.id, displayName(t.f.originalname), t.storage, t.type.mime, user.id]);
+           RETURNING id, name, uploaded_by, uploaded_at`,
+          [id, b.id, displayName(t.f.originalname), t.storage, t.type.mime, user.id],
+        );
         photos.push(publicPhoto({ ...p, uploader_name: user.name }));
       }
-      const { rows: [c] } = await db.query('SELECT count(*)::int AS n FROM photos WHERE booking_id = $1', [b.id]);
+      const {
+        rows: [c],
+      } = await db.query('SELECT count(*)::int AS n FROM photos WHERE booking_id = $1', [b.id]);
       return { photos, previewCount: c.n };
     });
     res.status(201).json(out);

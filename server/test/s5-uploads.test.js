@@ -14,15 +14,20 @@ const HTML = Buffer.from('<!DOCTYPE html><html><body><script>alert(1)</script></
 
 const stored = () => fs.readdirSync(config.uploadDir, { recursive: true }).map(String).sort();
 const previewCount = async () => {
-  const res = await api().get('/api/bookings/GS-1023/gallery').set(await bearer('thao'));
+  const res = await api()
+    .get('/api/bookings/GS-1023/gallery')
+    .set(await bearer('thao'));
   assert.equal(res.status, 200);
   return res.body.gallery.photos.length;
 };
 // files: [[buffer, filename, contentType], ...]
 const upload = async (files) => {
-  const req = api().post('/api/bookings/GS-1023/previews').set(await bearer('tuan'));
+  const req = api()
+    .post('/api/bookings/GS-1023/previews')
+    .set(await bearer('tuan'));
   // filepath, not filename: form-data cuts the path out of filename, so a ../ name would never reach the server.
-  for (const [buf, filename, contentType = 'image/jpeg'] of files) req.attach('photos', buf, { filepath: filename, contentType });
+  for (const [buf, filename, contentType = 'image/jpeg'] of files)
+    req.attach('photos', buf, { filepath: filename, contentType });
   return req;
 };
 const assertNothingStored = async (count, files) => {
@@ -83,9 +88,15 @@ test('S5 a real JPEG named ../../index.js is stored under a server-made name ins
   assert.match(name, /^[0-9a-f]{32}\.(jpg|png|webp)$/);
   assert.ok(fs.existsSync(path.join(config.uploadDir, name)), 'file is in UPLOAD_DIR');
   assert.deepEqual(stored(), [...files, name].sort());
-  assert.deepEqual(targets.map((t) => fs.existsSync(t)), existed, 'no index.js was created');
+  assert.deepEqual(
+    targets.map((t) => fs.existsSync(t)),
+    existed,
+    'no index.js was created',
+  );
 
-  const file = await api().get(`/api/files/previews/${photo.id}`).set(await bearer('tuan'));
+  const file = await api()
+    .get(`/api/files/previews/${photo.id}`)
+    .set(await bearer('tuan'));
   assert.equal(file.status, 200);
   assert.match(file.headers['content-type'], /^image\/jpeg/);
   assert.doesNotMatch(file.headers['content-type'], /html/);
@@ -95,13 +106,19 @@ test('S5 a real JPEG named ../../index.js is stored under a server-made name ins
 test('S5 one good and one bad file in the same request: 400 and neither is stored', async () => {
   const count = await previewCount();
   const files = stored();
-  const res = await upload([[JPEG, 'GS-1023-037.jpg', 'image/jpeg'], [Buffer.from('%PDF-1.4\n%fake pdf\n'), 'hop-dong.pdf', 'application/pdf']]);
+  const res = await upload([
+    [JPEG, 'GS-1023-037.jpg', 'image/jpeg'],
+    [Buffer.from('%PDF-1.4\n%fake pdf\n'), 'hop-dong.pdf', 'application/pdf'],
+  ]);
   assert.equal(res.status, 400);
   assert.equal(res.body.error.code, 'VALIDATION');
   assert.ok(res.body.error.fields.photos);
   await assertNothingStored(count, files);
 
-  const ok = await upload([[JPEG, 'GS-1023-037.jpg'], [PNG, 'GS-1023-038.png', 'image/png']]);
+  const ok = await upload([
+    [JPEG, 'GS-1023-037.jpg'],
+    [PNG, 'GS-1023-038.png', 'image/png'],
+  ]);
   assert.equal(ok.status, 201);
   assert.equal(ok.body.photos.length, 2);
   assert.equal(ok.body.previewCount, count + 2);

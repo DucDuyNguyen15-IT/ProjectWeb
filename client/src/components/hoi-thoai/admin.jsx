@@ -43,7 +43,9 @@ export function slotText({ date, makeup, shoot }) {
 export function OptionField({ id, label, options, error, placeholder = 'Chọn…', className = '', ...select }) {
   return (
     <div className={`flex min-w-0 flex-col gap-2 ${className}`}>
-      <label htmlFor={id} className="font-semibold">{label}</label>
+      <label htmlFor={id} className="font-semibold">
+        {label}
+      </label>
       <select
         id={id}
         name={id}
@@ -54,7 +56,9 @@ export function OptionField({ id, label, options, error, placeholder = 'Chọn�
       >
         <option value="">{placeholder}</option>
         {options.map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
         ))}
       </select>
       <FieldError id={id} error={error} />

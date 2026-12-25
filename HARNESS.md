@@ -26,7 +26,35 @@ Dự viết.
 
 ## 3. How to run them
 
-Dự viết.
+Cần Node 22 (`server/package.json` yêu cầu từ 22 trở lên), Docker và bash. Mọi lệnh chạy từ gốc repo.
+
+**Chuẩn bị** (một lần, trên bản clone mới):
+
+```bash
+(cd client && npm ci --ignore-scripts)
+(cd server && npm ci --ignore-scripts)
+docker run -d --name gs-gate-pg -e POSTGRES_PASSWORD=local-only -p 5433:5432 postgres:17
+sed 's#^DATABASE_URL=.*#DATABASE_URL=postgres://postgres:local-only@localhost:5433/postgres#' server/.env.example > server/.env
+```
+
+Chỉ `DATABASE_URL` phải đổi so với `.env.example`. Các giá trị mẫu còn lại (`JWT_SECRET`, `VNP_*`, `APP_NOW`, `UPLOAD_DIR`, `SMTP_*`) đủ để chạy test: test tự ký kết quả VNPay bằng giá trị mẫu, không cần tài khoản VNPay. Database phải là database riêng cho test, vì **test xóa và tạo lại mọi bảng**. Chờ vài giây cho PostgreSQL khởi động rồi mới chạy test.
+
+**Gate**, mỗi gate một dòng, giống CI (`.github/workflows/ci.yml`) và `CLAUDE.md`:
+
+```bash
+(cd client && npm run format:check)
+(cd client && npm run lint)
+(cd client && npm run build)
+(cd server && npm run format:check)
+(cd server && npm run lint)
+(cd server && npm test)
+```
+
+Lệnh nào trả về mã khác 0 là gate đỏ. `npm test` mất từ một đến hai phút và báo 84 test: 83 test thật, cộng `test/helpers.js` được Node đếm như một test.
+
+Chạy xong thì xóa database: `docker rm -f gs-gate-pg`. Muốn chạy app (seed, VNPay sandbox, Mailpit) thì xem `BACKEND.md` §2.
+
+**Trang Actions:** https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions
 
 ## 4. Rules file timeline
 

@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
 import { PageShell } from '../components/layout.jsx'
 import { CARD, CONTAINER, Chip } from '../components/ui.jsx'
@@ -7,8 +8,11 @@ import { MessageForm } from '../components/tu-van/MessageForm.jsx'
 import { RequestForm } from '../components/tu-van/RequestForm.jsx'
 import { STATUS_TONE } from '../components/tu-van/format.js'
 
-/** /tu-van — khách chat với studio (G3), gửi yêu cầu đặt lịch (G3), trả lời đề xuất (G6). */
+/** /tu-van — khách chat với studio (G3), gửi yêu cầu đặt lịch (G3), trả lời đề xuất (G6).
+ *  /tu-van?goi=<id gói>: mở thẳng form yêu cầu với gói đó đã chọn. */
 export default function TuVan() {
+  const [params, setParams] = useSearchParams()
+  const packageId = params.get('goi')
   // Mỗi khách có đúng một hội thoại: lấy id từ danh sách, rồi mới tải chi tiết.
   const list = useApi('/api/conversations')
   const id = list.data?.conversations[0]?.id ?? null
@@ -16,6 +20,11 @@ export default function TuVan() {
   const c = detail.data?.conversation
 
   const addMessage = (message) => detail.setData({ conversation: { ...c, messages: [...c.messages, message] } })
+  // Gửi xong thì bỏ ?goi= để tải lại trang không điền sẵn gói vừa gửi.
+  const onRequestSent = (message) => {
+    addMessage(message)
+    if (packageId) setParams({}, { replace: true })
+  }
   // answer trả {proposal, conversation: {id, status}}: thay đề xuất và trạng thái hội thoại.
   const applyAnswer = ({ proposal, conversation }) =>
     detail.setData({
@@ -48,7 +57,7 @@ export default function TuVan() {
           <Thread conversation={c} onAnswered={applyAnswer} />
           <MessageForm conversationId={c.id} onSent={addMessage} />
         </section>
-        <RequestForm conversationId={c.id} onSent={addMessage} />
+        <RequestForm conversationId={c.id} onSent={onRequestSent} initialPackageId={packageId} />
       </div>
     )
 

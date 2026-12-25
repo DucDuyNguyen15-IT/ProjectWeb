@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useApi } from '../../api/useApi.js'
 import { useRequest } from '../../auth/AuthContext.jsx'
 import { CheckField, FieldError, TextField } from '../Field.jsx'
 import { ActionButton, CARD, INPUT } from '../ui.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../DataState.jsx'
 import { useFormErrors } from '../useFormErrors.js'
+import { scrollToId } from '../../utils/scroll.js'
 import { money } from './format.js'
 
 const EMPTY = { serviceId: '', packageId: '', preferredDate: '', preferredTime: '', extraIds: [], note: '' }
@@ -43,14 +44,25 @@ function Select({ id, label, error, children, ...select }) {
   )
 }
 
-/** Form yêu cầu đặt lịch (G3). Dịch vụ, gói, dịch vụ thêm lấy từ 02-catalog. */
-export function RequestForm({ conversationId, onSent }) {
+/** Form yêu cầu đặt lịch (G3). Dịch vụ, gói, dịch vụ thêm lấy từ 02-catalog.
+ *  initialPackageId (từ /tu-van?goi=…): chọn sẵn gói đó một lần khi danh sách tải xong; id lạ thì để trống. */
+export function RequestForm({ conversationId, onSent, initialPackageId = null }) {
   const services = useApi('/api/services')
   const extras = useApi('/api/extras')
   const request = useRequest()
   const [values, setValues] = useState(EMPTY)
   const [sent, setSent] = useState(false)
+  const [prefill, setPrefill] = useState(initialPackageId ? 'waiting' : 'none')
   const { errors, formError, submitting, submit } = useFormErrors(values, validate)
+
+  if (prefill === 'waiting' && services.data && extras.data) {
+    const service = services.data.services.find((s) => s.packages.some((p) => p.id === initialPackageId))
+    setPrefill(service ? 'filled' : 'none')
+    if (service) setValues((v) => ({ ...v, serviceId: service.id, packageId: initialPackageId }))
+  }
+  useEffect(() => {
+    if (prefill === 'filled') scrollToId('yeu-cau')
+  }, [prefill])
 
   const set = (field) => (e) => setValues((v) => ({ ...v, [field]: e.target.value }))
   const toggleExtra = (id) => (e) =>
@@ -196,7 +208,7 @@ export function RequestForm({ conversationId, onSent }) {
 
   return (
     <section aria-labelledby="yeu-cau" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
-      <h2 id="yeu-cau" className="text-2xl">
+      <h2 id="yeu-cau" className="scroll-mt-4 text-2xl">
         Gửi yêu cầu đặt lịch
       </h2>
       {body}

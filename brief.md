@@ -491,3 +491,29 @@ Ruleset / branch protection trên main là khóa kỹ thuật từ bên ngoài d
 ```
 duyệt, ghi AI-LOG rồi commit HARNESS.md và brief.md đi
 ```
+
+```
+duyệt, push rồi mở PR vào main đi bên mình là xong hết rồi đúng không còn Dự đúng không soạn tin nhắn để nhắc Dự tất cả công việc
+```
+
+```
+duyệt, sửa 6 lệnh gate rồi push lên PR #13 đi
+```
+
+## PA#5 · Prompt 6 — Nguyễn Đức Duy · Claude Code (Claude Opus 5.6) · 25/12/2026
+
+Bản tự chấm và chạy gate trên bản clone sạch. Prompt được chép vào file này sau khi làm xong.
+
+```
+duyệt, cập nhật nháp SELF_ASSESSMENT_REPORT rồi gửi mình xem
+```
+
+Trả lời trong lúc làm, theo thứ tự:
+
+```
+duyệt 85, PR #14 merge xong thì commit SELF_ASSESSMENT_REPORT đi rồi zip lại nộp được chưa
+```
+
+```
+duyệt, ghi AI-LOG mục 7 rồi push và mở PR đi xong rồi giao cho DỰ làm nốt còn lại rồi Dự zip nhé
+```

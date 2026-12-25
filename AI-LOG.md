@@ -786,3 +786,17 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
   2. Gom nhiều commit chạy một lèo (d208949, b1fe881, 6bca568 cùng một giây) → dừng duyệt từng phần.
   3. Đổi quyết định: Duy từng yêu cầu assistant merge PR; từ nay chỉ người merge và gắn tag.
 - Đã kiểm tra: trên bản clone sạch, format, lint, build xanh; 84/84 test đạt, chia 4 nhóm chạy song song.
+
+## 7. gates-final.txt và SELF_ASSESSMENT_REPORT.md — 25/12/2026
+- Người làm: Nguyễn Đức Duy
+- Tool: Claude Code (Claude Opus 5.6)
+- Request (viết lại từ PA#5 Prompt 6 trong brief.md): soạn bản tự chấm PA#5 theo 6 tiêu chí, có bằng chứng
+  và lý do trừ điểm, cho Duy xem trước; chạy mọi gate trên bản clone sạch theo HARNESS.md mục 3; commit sau
+  khi PR #14 merge.
+- Kết quả: 07f673e (gates-final.txt), ce0a406 (tự chấm 85/100).
+- Changed: SELF_ASSESSMENT_REPORT.md thay bản PA#4; thêm checks/gates-final.txt.
+- Sai và đã sửa: assistant push hai commit (5f3cf03, c14432c) khi PR #13 vừa được merge nên chúng không vào
+  main; phát hiện khi kiểm tra lại, đưa vào bằng PR #14.
+- Rejected: không có. Duy muốn 95+ nhưng chốt 85 sau khi xem lý do trừ điểm.
+- Đã kiểm tra: 6 gate exit 0 trên bản clone sạch của 5af2633, 84/84 test; mọi hash trong bản tự chấm có
+  trên nhánh.

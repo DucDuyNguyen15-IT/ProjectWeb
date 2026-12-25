@@ -1,0 +1,151 @@
+Gate output for PA#5, HARNESS.md section 3
+Commit:  5af26331de49cf8be029b749460afd93c5a8b54e (main, 25/12/2026). Later commits up to the tag "final" change documents only.
+Copy:    fresh git clone from GitHub, setup lines of HARNESS.md section 3
+Machine: Windows 11, Node v26.13.0, PostgreSQL 17.12 in Docker
+The six commands ran at the same time, so the times below are longer than one by one.
+
+==============================================================================
+$ (cd client && npm run format:check)
+> format:check
+> prettier --check src "*.js"
+
+Checking formatting...
+All matched files use Prettier code style!
+[exit code 0]
+
+==============================================================================
+$ (cd client && npm run lint)
+> lint
+> eslint . --max-warnings 0
+[exit code 0]
+
+==============================================================================
+$ (cd client && npm run build)
+> build
+> vite build
+
+vite v8.3.6 building client environment for production...
+transforming...
+✓ 134 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.39 kB │ gzip:   0.26 kB
+dist/assets/index-UVypxMdb.css   16.82 kB │ gzip:   4.21 kB
+dist/assets/index-Bvgg6GMP.js   355.36 kB │ gzip: 105.35 kB
+
+✓ built in 7.59s
+[exit code 0]
+
+==============================================================================
+$ (cd server && npm run format:check)
+> format:check
+> prettier --check src test "*.js"
+
+Checking formatting...
+All matched files use Prettier code style!
+[exit code 0]
+
+==============================================================================
+$ (cd server && npm run lint)
+> lint
+> eslint . --max-warnings 0
+[exit code 0]
+
+==============================================================================
+$ (cd server && npm test)
+> test
+> node --test --test-concurrency=1
+
+✔ AUTH sign-in answers a JWT signed with JWT_SECRET that expires within 24 hours (4014.3341ms)
+✔ AUTH a wrong password and an unknown e-mail get the same answer (978.3494ms)
+✔ AUTH login with missing fields gets 400 with a message per field (24.0846ms)
+✔ AUTH every bad token gets 401: none, other secret, alg none, expired, edited payload (658.1498ms)
+✔ AUTH the role comes from the token: a customer token cannot reach an admin endpoint (214.5832ms)
+✔ AUTH a role field sent at sign-in is ignored (183.6201ms)
+✔ AUTH the users table holds no demo password as text (15.3585ms)
+✔ API broken JSON gets 400 VALIDATION, not 500, and no stack trace (3329.3891ms)
+✔ API an unknown path gets 404 in the error shape (53.3534ms)
+✔ API the catalog is served as the contract shows (203.103ms)
+✔ API seed run twice gives the same state (1652.6506ms)
+✔ test\helpers.js (10002.6966ms)
+✔ R1 make-up with Mai at 09:00 clashes, names Mai and 08:00–12:00 and offers a free time (6253.76ms)
+✔ R1 make-up 13:00–14:00 with Mai and the shoot 14:00–16:00 with Tuấn in Phòng B are free (1637.7542ms)
+✔ R1 a proposal at 09:00 is refused with 409 naming Mai and 08:00–12:00; 13:00 is accepted (1869.4804ms)
+✔ R1 a booking in Chờ cọc 30% does not block; once Đã đặt lịch it blocks its people and room (3118.9781ms)
+✔ R1 the schedule shows the fixed busy times and a deposited booking (2188.0349ms)
+✔ R2 a booking from a proposal the customer has not answered is refused with 409, then created after agreement (3881.5032ms)
+✔ R2 a declined proposal cannot become a booking; a later agreed one can (1254.8626ms)
+✔ R2 the customer, date and staff come from the proposal, not the body (1078.5063ms)
+✔ R2 a second booking from the same agreed proposal is refused with 409 (1079.7828ms)
+✔ R3 deposit amount comes from the package: 1.800.000đ, 540.000đ, 1.260.000đ, body money ignored (3567.5469ms)
+✔ R3 a per-person package is price × quantity: GS-1022 has 12.250.000đ / 3.675.000đ / 8.575.000đ (1092.8257ms)
+✔ R3 POST /api/bookings/:id/payments ignores a body amount: 540000 and vnp_Amount=54000000 (1290.9438ms)
+✔ R3 a signed result with another amount is refused with 400 and changes nothing; the right amount is accepted (1591.9664ms)
+✔ R3 the remainder is booking.remaining: GS-1023 pays 1260000 (vnp_Amount=126000000) (1069.0627ms)
+✔ R3 PATCH ignores price and deposit in the body (1027.0347ms)
+✔ R4 a confirmed deposit books GS-1024, assigns Mai and Tuấn and sets a reminder 24h before makeup (4141.7022ms)
+✔ R4 after the Superadmin sets reminderHoursBefore 48, a new deposit is reminded 48h ahead (1279.7396ms)
+✔ R4 taken in the meantime: GS-1022 deposited first on Tuấn and Phòng B, so GS-1024 stays Chờ cọc 30% and says why (1532.3245ms)
+✔ R4 a failed payment changes nothing: no booking move, no jobs, no reminder (1212.3315ms)
+✔ R5 choosing 31 photos gets 400 at fields.photoIds and saves nothing; 30 is accepted (6202.5109ms)
+✔ R5 a photo of another booking (ph-37 of GS-1021 into GS-1023) gets 400 and saves nothing (1132.1712ms)
+✔ R5 the same photo twice gets 400 at fields.photoIds (993.2677ms)
+✔ R5 only the booking's customer chooses: admin and customer2 get 403, nothing saved (1483.4471ms)
+✔ R5 Linh chooses 30 photos of GS-1023: 200, selectedCount 30, and the next choice replaces it (706.7022ms)
+✔ R6 receive before the deposit is refused with 409; deposit then moves to Đã đặt lịch (3082.1294ms)
+✔ R6 the remaining 70% is refused before the deposit and before the shoot is done (1145.3067ms)
+✔ R6 the remaining 70% is refused before the photo choice, allowed after it (836.7462ms)
+✔ R6 Nhận ảnh only when everything is paid and the final link is there, then Hoàn thành (963.8686ms)
+✔ R6 a fully paid booking without the final link cannot be received; with it, Hoàn thành once (871.1826ms)
+✔ R6 the final link on a Chờ cọc 30% booking is refused with 409 (666.5864ms)
+✔ R6 a status field in PATCH and POST bodies is ignored (848.9484ms)
+✔ R6 cancelling twice and rescheduling a cancelled booking are refused with 409 (907.888ms)
+✔ R7 moving GS-1024 to make-up 09:00 with Mai is refused with 409 naming Mai 08:00–12:00; a free time is saved (3567.0754ms)
+✔ R7 moving into a room held by another booking is refused with the room in the reason (908.1447ms)
+✔ R7 a deposited booking blocks a move onto its slot, but not its own move (1088.388ms)
+✔ R7 cancelling GS-1023 frees Tuấn and Phòng A on 10/10/2026 (639.4717ms)
+✔ R7 cancelling a deposited GS-1024 makes 13:00 on 24/10 available again (649.3174ms)
+✔ R8 redirectUrl goes to VNP_URL with the server amount, the gatewayRef and a valid signature (1833.6505ms)
+✔ R8 a tampered amount re-signed with a wrong secret is refused (502.6516ms)
+✔ R8 a field changed without re-signing is refused (503.4479ms)
+✔ R8 a missing signature and an unsigned status=success are refused (573.711ms)
+✔ R8 a correctly signed result with another amount is refused at vnp_Amount (495.4685ms)
+✔ R8 the same result sent twice is applied once (494.0253ms)
+✔ R8 a cancelled payment (code 24) changes nothing and a new payment can still succeed (412.3372ms)
+✔ R8 customer2 posting Linh's signed result is refused and nothing changes (547.6562ms)
+✔ R8 the remaining 70% of GS-1023 is paid in full after choosing photos (361.3875ms)
+✔ R9 the due reminder is e-mailed to Linh naming the booking, the time and the place (1865.3753ms)
+✔ R9 running the reminders again sends nothing new (454.9011ms)
+✔ R9 a cancelled booking gets no e-mail and its reminder shows Đã hủy (515.9018ms)
+✔ R9 if sending fails the reminder stays Chờ gửi and the next run sends it (456.3077ms)
+✔ S1 injection strings in the sign-in fields do not sign in (1942.5485ms)
+✔ S1 status on GET /api/conversations is matched against the list, never the query (317.3554ms)
+✔ S1 status and other query parameters on GET /api/bookings return no more than they should (44.3957ms)
+✔ S1 serviceId on GET /api/samples and date on GET /api/schedule are refused with 400 (49.4027ms)
+✔ S1 the users table still exists and sign-in still works afterwards (159.0215ms)
+✔ S2 the server refuses to start without JWT_SECRET, and starts the app with it (487.7761ms)
+✔ S2 no secret value or fallback in server/src (26.0108ms)
+✔ S2 .env.example lists every variable the server reads, with placeholders (3.556ms)
+✔ S3 a request from http://attacker.example gets no Access-Control-Allow-Origin, the API still answers (72.4758ms)
+✔ S4 customer2 cannot read GS-1024 or pay its deposit; Linh can, and nothing changes (1974.8633ms)
+✔ S4 customer2 cannot choose the photos of GS-1024 nor read Linh's conversation (697.8412ms)
+✔ S4 staff3 cannot update a job of GS-1024 or add previews to it; Tuấn can (839.2594ms)
+✔ S4 Linh cannot create, change or cancel a booking, nor add a file link (455.9506ms)
+✔ S4 Admin Thảo cannot create an Admin account or change the settings; superadmin can, and role in the body is ignored (877.685ms)
+✔ S4 a preview file of GS-1024 cannot be opened without a token or as customer2 (450.9503ms)
+✔ S4 lists return only what the caller may see (484.1251ms)
+✔ S5 a file one byte over 5 MB is refused with the error shape and nothing is stored (2558.7649ms)
+✔ S5 an HTML file named photo.jpg sent as image/jpeg gets 400 at fields.photos, nothing stored (835.7452ms)
+✔ S5 a real JPEG named ../../index.js is stored under a server-made name inside UPLOAD_DIR (852.7948ms)
+✔ S5 one good and one bad file in the same request: 400 and neither is stored (1038.0988ms)
+✔ S5 21 files in one request get 400 and nothing is stored; 20 are accepted (1069.792ms)
+✔ S5 a preview path with ../ gets 404; a real preview answers as an image with nosniff (995.5948ms)
+ℹ tests 84
+ℹ suites 0
+ℹ pass 84
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 187168.3884
+[exit code 0]

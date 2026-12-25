@@ -78,6 +78,15 @@ Mockup trước khi code: canvas "GradStudio PA#2 — 3 màn × 3 độ rộng" 
 | Ở 360/768 thẻ booking đứng trước lịch tuần | Khách mở trên điện thoại thấy ngay tiền cọc và giờ đến |
 | "Ngày của Linh" → "Ngày của bạn" | Trang khách dùng lời chung |
 
+### Các màn khác (25/12/2026)
+
+| Thay đổi | Lý do |
+|---|---|
+| Lịch chụp và chi tiết booking có ảnh của gói, 4 bước tiến trình và câu "Bước tiếp theo" | Khách biết ngay booking đang ở đâu và phải làm gì; các bước suy từ trạng thái và số tiền server trả về |
+| Chọn ảnh: ảnh to hơn, nút "Xem lớn" mở `<dialog>` gốc, thanh "Đã chọn x/y" kèm nút Lưu dính đáy màn hình | Phải nhìn rõ mới chọn được; trước đây nút Lưu nằm trên đầu lưới 36 ảnh |
+| Đăng nhập có ảnh bên trái từ 1280; Tài khoản có hai lối vào bằng ảnh | Đồng bộ với trang chủ; màn hẹp giữ form lên đầu |
+| Bảng booking của admin: mã là link, bỏ cột "Hành động", mã và nhãn không xuống dòng | Cột link lặp lại mã làm bảng chật |
+
 ## 5. Not wired yet
 
 | Màn | Điều khiển | Hiển thị |

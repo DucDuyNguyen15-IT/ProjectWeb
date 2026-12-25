@@ -33,10 +33,10 @@ Mọi route dạng `/#/…` (HashRouter). Route bảo vệ: chưa đăng nhập 
 
 | Route | Vai trò | Bước | Màn hình | Endpoint |
 |---|---|---|---|---|
-| `/#/` | mọi người | G1 | Trang chủ: gói chụp, dịch vụ thêm, ảnh mẫu, đánh giá; nút chat theo vai trò | `GET /api/services`, `/api/extras`, `/api/samples`, `/api/reviews` |
+| `/#/` | mọi người | G1 | Trang chủ: gói chụp, dịch vụ thêm, ảnh mẫu, đánh giá; nút **Đặt lịch** và **Đặt gói này** cho khách | `GET /api/services`, `/api/extras`, `/api/samples`, `/api/reviews` |
 | `/#/dang-nhap` | khách vãng lai | G2 | Đăng nhập; đã đăng nhập thì chuyển về trang đang mở hoặc trang chủ của vai trò | `POST /api/auth/login` |
 | `/#/tai-khoan` | customer | G2 | Trang chủ của khách | (user từ `GET /api/auth/me`) |
-| `/#/tu-van` | customer | G3, G6 | Chat với studio, gửi yêu cầu đặt lịch, đồng ý / từ chối đề xuất | `GET /api/conversations(/:id)`, `POST …/messages`, `POST …/requests`, `POST …/proposals/:proposalId/answer`, `GET /api/services`, `/api/extras` |
+| `/#/tu-van` | customer | G3, G6 | Chat với studio, gửi yêu cầu đặt lịch (`?goi=<id gói>` chọn sẵn gói đó), đồng ý / từ chối đề xuất | `GET /api/conversations(/:id)`, `POST …/messages`, `POST …/requests`, `POST …/proposals/:proposalId/answer`, `GET /api/services`, `/api/extras` |
 | `/#/admin/hoi-thoai` | admin | G4 | Danh sách hội thoại, lọc theo trạng thái (`?trang-thai=`) | `GET /api/conversations?status=` |
 | `/#/admin/hoi-thoai/c-linh` (mẫu `/#/admin/hoi-thoai/:id`) | admin | G4, G5, G6 | Trả lời khách; kiểm tra trùng + đề xuất lịch; tạo booking sau khi khách đồng ý | `GET /api/conversations/:id`, `POST …/messages`, `GET /api/resources`, `GET /api/schedule?date=`, `POST /api/schedule/check`, `POST …/proposals`, `POST /api/bookings` |
 | `/#/lich-chup` | customer | G7 | Lịch chụp của tôi: các booking, trạng thái, giá và đã trả | `GET /api/bookings` |

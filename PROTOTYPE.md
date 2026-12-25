@@ -52,6 +52,7 @@ Mockup trước khi code: canvas "GradStudio PA#2 — 3 màn × 3 độ rộng" 
 |---|---|
 | Khung chat không nổi, không thu nhỏ; ở 1280 nằm bên phải hero, ở 360/768 nằm ngay dưới chữ hero | Chat là việc quan trọng nhất của màn, luôn hiện; khung nổi che nội dung ở 360px |
 | Hero dùng nền nâu tối thay cho slideshow 4 ảnh; ảnh gói và ảnh mẫu tạm là khối màu có chú thích | Chưa có bộ ảnh được phép đưa vào repo; slideshow tự chuyển gây chuyển động liên tục |
+| 25/12/2026: hero, thẻ dịch vụ và ảnh mẫu dùng ảnh thật có giấy phép (mục 7), mỗi gói có nút **Đặt gói này** | Khách xem giá xong không thấy ảnh và không biết bấm gì tiếp |
 | Bỏ hiệu ứng "đang gõ…" | Hiệu ứng động không mang thông tin |
 | "Bạn" / "Tài khoản của tôi" thay cho tên "Linh" | Trang khách dùng lời chung cho mọi khách; trang Admin giữ tên thật |
 | "Xem gói chụp", "Chat với studio" là nút cuộn trong trang | `href="#goi-chup"` sẽ bị HashRouter hiểu là một route khác |
@@ -81,7 +82,7 @@ Mockup trước khi code: canvas "GradStudio PA#2 — 3 màn × 3 độ rộng" 
 |---|---|---|
 | Màn 1 | Menu "Tài khoản của tôi" | `<button disabled>` |
 | Màn 1 | Gửi tin nhắn thật (nút **Gửi** chỉ chuyển sang Màn 2) | — |
-| Màn 1 | Mở lớn ảnh mẫu; ảnh thật cho hero, gói chụp, ảnh mẫu | khối màu có chú thích |
+| Màn 1 | Mở lớn ảnh mẫu | ảnh không bấm được |
 | Màn 2 | Menu Booking, Lịch studio, Tài nguyên, Nhân sự | chữ |
 | Màn 2 | Chuông thông báo | `<button disabled>` |
 | Màn 2 | Mở các hội thoại khác trong danh sách | chữ |

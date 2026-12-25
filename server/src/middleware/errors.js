@@ -23,8 +23,9 @@ export function notFoundRoute(req, res, next) {
   next(notFound('Không có đường dẫn này.'));
 }
 
-// eslint-disable-next-line no-unused-vars
 export function errorHandler(err, req, res, next) {
+  // The answer has already started: only Express can close the connection now.
+  if (res.headersSent) return next(err);
   let e = err;
   if (!(e instanceof ApiError)) {
     if (err.type === 'entity.parse.failed') e = validation({ body: 'Body không phải JSON hợp lệ.' });

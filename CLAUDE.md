@@ -36,6 +36,7 @@ cd server && npm test                                          # cần PostgreSQ
 
 - Thứ tự: contract → test đỏ → code. Đổi contract thì thêm một dòng vào `## Changes` của file đó.
 - Test tấn công phải kiểm tra dữ liệu xấu đã tới server nguyên vẹn.
+- Query trong transaction chạy tuần tự, không `Promise.all` trên một client.
 - Thiếu endpoint hay field: dừng lại và báo, không tự bịa.
 - Client chỉ gọi `/api/...` qua `client/src/api/`. Mỗi màn có dữ liệu có đủ: đang tải, lỗi kèm **Thử lại**, rỗng.
 - Server tính tiền, trạng thái và quyền; vai trò lấy từ token, không từ body.

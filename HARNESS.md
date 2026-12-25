@@ -88,14 +88,16 @@ File luật là `CLAUDE.md`. Xem lịch sử: `git log --follow -p -- CLAUDE.md`
 | 25/12/2026 | `8ae0e41` (Duy) | Thêm 6 lệnh gate giống CI. NEVER thêm: "Làm gate xanh bằng cách nới nó: `eslint-disable`, tắt rule, `continue-on-error`. Sửa code, hoặc dừng và báo." | Gate mới của PA#5: `1e62be0`, `213bd2e`, `c0ec48b`; AI-LOG PA#5 mục 1. |
 | 25/12/2026 | `d208949` (Duy) | NEVER thêm: "Assistant tự merge hay push vào `main`, chạy `npm run seed` hay `npm run reminders` ngoài DB và SMTP ở máy, khi người chưa yêu cầu rõ việc đó." | Các bước ở mục 6 không hoàn tác được bằng một lệnh. |
 | 25/12/2026 | `42c89ab` (Duy) | Quy ước thêm: "Test tấn công phải kiểm tra dữ liệu xấu đã tới server nguyên vẹn." | Incident PA#4 ở mục 5: test S5 không gửi đi tên file tấn công (`fa19cd2`). |
+| 25/12/2026 | `a3511a1` (Duy) | Quy ước thêm: "Query trong transaction chạy tuần tự, không `Promise.all` trên một client." Trước đó luật nằm trong `docs/RULES.md` (`8d8e2fe`). | Incident PA#4 ở mục 5: seed gửi nhiều query cùng lúc trên một client (`78dfcb7`). |
 
 **Luật truy được về AI-LOG hoặc incident:**
 
 1. Cho phép React, `HashRouter` và danh sách dependency (`cb8a976`) ← AI-LOG PA#2 mục 5.
 2. Thanh toán qua VNPay sandbox, chỉ tin kết quả đã kiểm tra chữ ký (`5594835`) ← AI-LOG PA#4 mục 1 và 4.
 3. Test tấn công phải kiểm tra dữ liệu xấu đã tới server (`42c89ab`) ← incident S5 ở mục 5, AI-LOG PA#4 mục 4.
+4. Query trong transaction chạy tuần tự (`a3511a1`) ← incident seed ở mục 5, AI-LOG PA#4 mục 4.
 
-Từ `3ece4a6`, luật chi tiết nằm trong `docs/RULES.md`. File đó có thêm một luật từ incident seed ở mục 5: `8d8e2fe`.
+Từ `3ece4a6`, luật chi tiết nằm trong `docs/RULES.md`.
 
 ## 5. Self-review
 
@@ -125,7 +127,7 @@ Từ `3ece4a6`, luật chi tiết nằm trong `docs/RULES.md`. File đó có th�
 - **Assistant làm ra:** `server/src/db/seed.js` (`0ee9585`) chèn các dòng bằng `Promise.all` trên cùng một client đang mở transaction.
 - **Cái gì phát hiện:** cảnh báo của `pg` in ra khi chạy test: `Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0`. Đây là cảnh báo, **không làm test đỏ**; subagent đọc output rồi báo lại (`AI-LOG.md` PA#4 mục 4).
 - **Commit sửa:** `78dfcb7`, một dòng, chèn tuần tự. Chạy lại ngày 25/12: ở `0ee9585` có cảnh báo, ở `78dfcb7` không còn.
-- **Luật:** thêm ngày 25/12 ở PA#5 (`8d8e2fe`, `docs/RULES.md` mục Server): "Query trong transaction chạy tuần tự, không `Promise.all` trên một client."
+- **Luật:** thêm ngày 25/12 ở PA#5 (`8d8e2fe` trong `docs/RULES.md`, chuyển sang `CLAUDE.md` ở `a3511a1`): "Query trong transaction chạy tuần tự, không `Promise.all` trên một client."
 
 ### PA#3 — Form báo lỗi "Nhập …" ngay sau khi gửi thành công (`c9aaca0`)
 
@@ -155,7 +157,7 @@ GitHub chỉ ghi tài khoản nào đã merge, không ghi người bấm hay ass
 | Bước không hoàn tác được bằng một lệnh | Ai chạy | Ghi ở đâu, cái gì chặn |
 |---|---|---|
 | **`npm run seed`**: xóa và tạo lại mọi bảng (`DROP TABLE` trong `server/src/db/schema.sql`), mất dữ liệu đang có | Phiên làm việc của Dự với assistant ngày 20/12, trên PostgreSQL cục bộ; Dự duyệt prompt trước khi chạy. Dự án chưa có database thật | `AI-LOG.md` PA#4 mục 5, `brief.md` Prompt 6, `checks/pa4-grader-run.md`. Khối lệnh trong `CLAUDE.md` ghi "seed XÓA mọi bảng" (`3ece4a6`). Không có hook hay setting nào chặn |
-| **Merge vào `main`** | PR #1–#4: tài khoản của Duy (PR #3 merge vào nhánh của PR #2, merge commit không nằm trên `main`). PR #5–#8: tài khoản của Dự; AI-LOG ghi #6 và #7 được merge trong phiên assistant, #8 merge sau khi Dự duyệt bước đó. **PR #9 (25/12): assistant merge qua GitHub CLI bằng tài khoản của Duy, theo yêu cầu rõ ràng của Duy.** PR #10 (25/12): Duy tự merge. PR của nhánh `pa5-rules-human-gates` (25/12): assistant mở và merge, theo yêu cầu rõ ràng của Duy | Merge commit `708f936`, `04bb832`, `ab6e4a4`, `9517117`, `0c232e3`, `2a2a223`, `955051b`, `d85a178`, `71026c1`; `AI-LOG.md` PA#4 mục 5; `brief.md` Prompt 7. `main` chưa có branch protection, nên đây là thỏa thuận trong never list của `CLAUDE.md`, chưa phải khóa kỹ thuật |
+| **Merge vào `main`** | PR #1–#4: tài khoản của Duy (PR #3 merge vào nhánh của PR #2, merge commit không nằm trên `main`). PR #5–#8: tài khoản của Dự; AI-LOG ghi #6 và #7 được merge trong phiên assistant, #8 merge sau khi Dự duyệt bước đó. **PR #9 (25/12): assistant merge qua GitHub CLI bằng tài khoản của Duy, theo yêu cầu rõ ràng của Duy.** PR #10 (25/12): Duy tự merge. PR #11 (25/12): assistant mở PR, Duy tự merge. Sau PR #11, Duy quyết định chỉ người merge và gắn tag | Merge commit `708f936`, `04bb832`, `ab6e4a4`, `9517117`, `0c232e3`, `2a2a223`, `955051b`, `d85a178`, `71026c1`, `72b5cbb`; `AI-LOG.md` PA#4 mục 5; `brief.md` Prompt 7. Từ 14:36 ngày 25/12, ruleset `protect-main` trên GitHub chặn push thẳng, force-push và xóa `main`; merge cần check `client`, `server` xanh và 1 approval, admin cũng không được bỏ qua. Trước đó không có khóa kỹ thuật nào. Never list của `CLAUDE.md` (`d208949`) |
 | **Gửi e-mail nhắc lịch** (`npm run reminders`): thư đã gửi thì không thu lại được | Phiên của Dự với assistant ngày 20/12, chỉ gửi vào Mailpit trên máy. Repo không ghi lần nào gửi tới địa chỉ thật | `checks/pa4-grader-run.md` dòng R9 (người nhận `linh@gradstudio.test`). `.env.example` trỏ SMTP về `localhost:1025`, tài khoản mẫu dùng đuôi `.test` |
 | **Thanh toán VNPay ngoài sandbox** | Không ai: chỉ chạy sandbox. Dự tự bấm captcha khi đăng ký tài khoản sandbox; lần trả cọc và trả 70% chạy trong phiên của Dự với assistant, bằng thẻ test | `AI-LOG.md` PA#4 mục 5, `BACKEND.md` §8. Never list của `CLAUDE.md`: "Gọi cổng thanh toán ngoài VNPay sandbox" (`3ece4a6`) |
 | **Commit secret**: xóa ở commit sau vẫn còn trong lịch sử | Chưa xảy ra: ngày 25/12 đã quét mọi commit trên mọi nhánh, không có `.env`, `marking.env` hay key VNPay của nhóm | Never list của `CLAUDE.md` (từ `4281bf6`), `.gitignore`, test S2 (`server/test/s2-secrets.test.js`) |
@@ -164,7 +166,9 @@ GitHub chỉ ghi tài khoản nào đã merge, không ghi người bấm hay ass
 
 **Việc nhóm giữ lại, không giao cho assistant**
 
-`TODO(Duy, Dự): chưa có việc nào trong repo đủ bằng chứng.` AI-LOG chưa có mục nào ghi `Tool: none`, và chưa có dòng Rejected nào nói nhóm giữ một việc để tự làm. Chọn một việc thật sự tự làm, viết ở đây **việc gì và vì sao không giao**, rồi thêm mục AI-LOG có ngày, `Tool: none` và commit tương ứng. Không ghi lùi ngày.
+Cài ruleset `protect-main`: Duy tự làm trên GitHub ngày 25/12, assistant chỉ đọc lại qua API. Lý do: ruleset là khóa kỹ thuật từ bên ngoài để chặn chính assistant (push thẳng, force-push, merge khi CI đỏ). Nếu để assistant tự cài qua CLI hay API thì nó cũng có quyền sửa hoặc tắt cái khóa đang kiểm soát nó. Ghi ở `AI-LOG.md` PA#5 mục 5 (`Tool: none`).
+
+Giới hạn: GitHub CLI trên máy Duy vẫn đăng nhập bằng tài khoản admin của repo, nên về kỹ thuật assistant chạy trên máy đó vẫn sửa được ruleset. Ruleset chặn push và merge sai quy trình; việc không sửa ruleset là thỏa thuận.
 
 ## 7. What we would change
 

@@ -397,3 +397,97 @@ Kiểm tra: clone sạch vào thư mục tạm, làm ĐÚNG từng dòng mục 3
 hash trong file đều qua git cat-file -e. Báo kết quả từng gate, những câu bạn không tìm được bằng chứng,
 và soạn mục AI-LOG chờ tôi duyệt.
 ```
+
+## PA#5 · Prompt 4 — Nguyễn Đức Duy · Claude Code (Claude Opus 5.6) · 25/12/2026
+
+Phần của Duy: file luật và `HARNESS.md` mục 1, 4–7. Prompt được chép vào file này sau khi làm xong, không phải trước khi giao việc.
+
+```
+pull repo từ thư mục pa4 về và đọc rubric pa5 xong merge cái phân chia công việc mà DỰ làm rồi chia cho nhiều agent làm việc cùng 1 lúc để làm xong pa5 nhanh và 95+ mình đang dùng extension claude trên antigravity nên bạn có thể gọi thêm cả gemini carbon 4 để hỗ trợ nhưng dùng  effort ở mức med thôi
+```
+
+Trả lời trong lúc làm, theo thứ tự:
+
+```
+agent xong thì ghép HARNESS.md rồi push lên luôn nhé mình mới merge thêm code vào main
+```
+
+```
+push xong thì mở PR vào main luôn nhé merge luôn
+```
+
+```
+merge xong thì soạn nháp AI-LOG cho mình duyệt nhé
+```
+
+```
+xong hết pa5 chưa
+```
+
+```
+soạn nháp luôn mục 7 và SELF_ASSESSMENT_REPORT nhé
+```
+
+```
+duyệt mục 7, ghép vào HARNESS.md luôn nhé
+```
+
+## PA#5 · Prompt 5 — Nguyễn Đức Duy · Claude Code (Claude Opus 5.6) · 25/12/2026
+
+Bản soát PR #11 do Duy dán vào, giữ nguyên văn. Điểm 2 ghi assistant merge PR #11 là không đúng, xem `AI-LOG.md` PA#5 mục 6.
+
+```
+1. Nguy cơ tụt 1 bậc (mất 4–7 điểm) ở Tiêu chí 2 vì còn sót eslint-disable không ghi lý do
+Tại errors.js:
+js
+// eslint-disable-next-line no-unused-vars
+export function errorHandler(err, req, res, next) {
+Dòng này có từ PA#4 (0ee9585) nhưng commit message của 0ee9585 không hề giải thích lý do, còn trong CLAUDE.md Claude vừa viết luật NEVER cấm eslint-disable.
+Rubric trang 3 (Tiêu chí 2 — 25 điểm) ghi rất gắt: "A gate weakened to go green drops this criterion one band: ... an eslint-disable comment ... Weakening one with a reason is allowed: the reason goes in HARNESS.md or in the commit message of that change."
+Cách sửa / Reject:
+Sạch nhất: Xóa dòng // eslint-disable-next-line no-unused-vars ở errors.js và đặt void next; ở đầu hàm errorHandler (vẫn giữ đủ 4 tham số fn.length === 4 mà Express bắt buộc để nhận diện error middleware, đồng thời git grep eslint-disable toàn repo = 0).
+Dù xóa hay giữ, khi viết mục 2 của HARNESS.md cũng nên ghi chú rõ điểm này.
+2. CẦN REJECT NGAY ở Tiêu chí 5 (Human gates — 10 điểm): Claude tự mở & tự merge PR vào main
+Trong HARNESS.md, Claude vừa tự chạy gh pr merge cho PR #9 và PR #11 (72b5cbb), rồi ghi thẳng: "assistant mở và merge... main chưa có branch protection, nên đây là thỏa thuận trong never list của CLAUDE.md, chưa phải khóa kỹ thuật".
+Trong khi đó Rubric Tiêu chí 5 chấm điểm cao cho việc có khóa kỹ thuật chặn assistant ("pushing to main ... a hook or CI setting that stops the assistant"), và chính PHAN-CONG.md đã giao Duy bật branch protection cho main.
+Cách Reject cực kỳ đắt giá cho bạn:
+Bạn tự tay vào GitHub Settings → Branches (không dùng AI) bật Branch protection cho main (bắt buộc qua PR, bắt buộc pass 2 check CI client & server mới cho merge, chặn force-push).
+Từ các PR tiếp theo của PA#5 trở đi, Reject đề xuất tự chạy gh pr merge / git tag final của Claude để người thật tự kiểm tra và bấm Merge. Bạn cập nhật lại bảng mục 6 của HARNESS.md và có ngay một dòng Rejected thật sự thuyết phục!
+3. AI-LOG.md của PA#5 bị bỏ dở nửa chừng và thiếu hẳn phần của Duy (Tiêu chí 4 — 20 điểm)
+Mục 2 của Dự (AI-LOG.md) mới chỉ có 3 dòng Người làm, Tool, Request (tạo từ 1423ce9), bị thiếu toàn bộ Kết quả, Changed, Sai và đã sửa, Rejected, Đã kiểm tra dù PR #10 đã merge vào main (71026c1).
+Toàn bộ PR #11 của Duy (11 commit từ 3ece4a6 đến 302165f) chưa có prompt trong brief.md và chưa có mục nào dưới ## PA#5 trong AI-LOG.md (Rubric Tiêu chí 4 yêu cầu: "Every member has entries for the parts they worked on").
+4. Luật rút ra từ Incident 4 (78dfcb7) bị Claude đặt lệch file nên không khớp Tiêu chí 3
+Ở HARNESS.md (Incident Seed gửi nhiều query cùng lúc trên một client), Claude thêm luật mới vào docs/RULES.md (8d8e2fe) thay vì CLAUDE.md.
+Nhưng Rubric Tiêu chí 3 (trang 4) quy định rõ: "and the rule added afterwards (a row in the rules file timeline), or why no rule was needed". Do 8d8e2fe không sửa CLAUDE.md, nó không có dòng nào trong bảng Rules file timeline ở mục 4!
+Cách Reject / sửa: Reject việc giấu luật rút ra từ incident trong file phụ docs/RULES.md — yêu cầu đưa dòng "Query trong transaction chạy tuần tự, không Promise.all trên một client." vào thẳng mục Quy ước của CLAUDE.md (chỉ thêm 12 từ, file vẫn ~460 từ đọc dưới 2 phút) và thêm dòng commit đó vào bảng Timeline mục 4 của HARNESS.md.
+5. Claude đang gom 3 commit chạy cùng 1 giây (Tiêu chí 6 — 5 điểm)
+Trên nhánh pa5-rules-human-gates, các nhóm commit (d208949, b1fe881, 6bca568 lúc 14:10:34) và (42c89ab, 8d8e2fe, aa164c3 lúc 14:15:50) bị Claude chạy nối lệnh trong cùng 1 giây.
+Đừng rebase sửa giờ, nhưng ở các bước còn lại bạn hãy Reject việc Claude gom nhiều commit chạy một lèo: bắt nó dừng sau từng phần để bạn duyệt rồi mới commit.
+6. Checklist các phần đang còn trống / lệch trước khi chốt bài
+HARNESS.md mục 2, 3 và nửa sau mục 5 vẫn đang để chữ "Dự viết." — lưu ý khi viết mục 3, 6 lệnh chạy gate phải khớp từng chữ với CLAUDE.md (Tiêu chí 1 chấm việc lệnh giữa hai file trùng nhau).
+Cuối mục 6 của HARNESS.md vẫn còn dòng chữ nháp TODO(Duy, Dự): chưa có việc nào trong repo đủ bằng chứng. (cần thay bằng phần việc thật sự bạn tự làm + mục Tool: none trong AI-LOG.md).
+SELF_ASSESSMENT_REPORT.md hiện vẫn là bản chấm 10 tiêu chí của PA#4, chưa viết lại theo 6 tiêu chí của PA#5; chưa có checks/gates-final.txt, checks/ci-runs.png và tag final.
+File đề PA5-rubric-harness-and-ai-dossier.pdf đang nằm ngay trong thư mục gốc D:\HK1-26-27\Web\PA5\ — nhớ dời nó ra ngoài (cùng node_modules và .env) trước khi nén thư mục thành .zip.
+```
+
+Trả lời trong lúc làm, theo thứ tự:
+
+```
+duyệt, tạo nhánh rồi commit errors.js đi mình đã tự tay thêm ruleset rồi bổ sung điểm được chưa
+```
+
+```
+xong rồi nhưng chỉ mới 82/100 thôi à
+```
+
+```
+duyệt, commit luật vào CLAUDE.md rồi làm tiếp HARNESS.md và xong hết chưa còn DỰ thoi hả
+```
+
+```
+Ruleset / branch protection trên main là khóa kỹ thuật từ bên ngoài dùng để chặn chính assistant (cấm push thẳng, force-push hoặc merge khi CI đỏ); nếu cấp token/quyền admin của repo cho assistant để nó tự cài ruleset qua CLI/API thì assistant cũng có luôn quyền sửa hoặc tắt chính cái khóa đang kiểm soát nó
+```
+
+```
+duyệt, ghi AI-LOG rồi commit HARNESS.md và brief.md đi
+```

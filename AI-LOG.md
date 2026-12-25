@@ -738,3 +738,51 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Đã kiểm tra: chạy từng dòng của mục 3 trên bản clone mới, 6 gate đạt (npm test báo 84); 0388e54 đỏ
   5/5 test R1, c2a04a1 đỏ 1 test S5, fa19cd2 xanh; mọi hash trong file đều nằm trên nhánh. Build chưa
   có lần đỏ nào trong lịch sử, ghi đúng như vậy.
+
+## 4. File luật ngắn gọn và HARNESS.md mục 1, 4–7 — 25/12/2026
+- Người làm: Nguyễn Đức Duy
+- Tool: Claude Code (Claude Opus 5.6), 3 subagent chạy song song (incident; team và timeline; human
+  gates và secret)
+- Request (viết lại đầy đủ từ PA#5 Prompt 4 trong brief.md):
+  > Bối cảnh: PA#5 GradStudio, rubric "Harness and AI dossier"; Dự đã chia việc ở PR #9.
+  > Mục tiêu: lấy repo về thư mục PA5, đọc rubric, merge PR #9, làm PA#5 nhanh, nhắm 95+ điểm.
+  > Yêu cầu: chia cho nhiều agent chạy cùng lúc, effort medium; ghép HARNESS.md, push, mở PR và merge;
+  > mục 7 chỉ ghép sau khi Duy duyệt.
+  > Ràng buộc: AI-LOG soạn nháp trước, Duy duyệt mới ghi.
+- Kết quả: 11 commit (3ece4a6 … 302165f), PR #11, CI xanh (run 51745942448).
+- Changed: CLAUDE.md từ khoảng 2.470 xuống 543 từ, chi tiết sang docs/RULES.md (3ece4a6); lệnh gate và
+  luật cấm nới gate (8ae0e41); luật về bước không hoàn tác được (d208949); hai luật từ incident (42c89ab,
+  8d8e2fe); HARNESS.md mục 1, 4, 5, 6, 7.
+- Sai và đã sửa:
+  1. Bản tách CLAUDE.md đầu tiên làm rơi mục Git, AI-LOG và lệnh mock; phát hiện khi so từng dòng với
+     bản cũ, sửa trước khi commit.
+  2. HARNESS.md mục 6 dẫn 22c80fd, commit không nằm trên main; phát hiện khi kiểm tra mọi hash, sửa ở
+     302165f.
+  3. Mục 6 ghi assistant merge PR #11 trước khi việc đó xảy ra, thực tế Duy merge; sửa ở b2fc17d.
+- Rejected: xem mục 6. Incident 1230ab1 trong phân công không dùng: commit là của Dự, bản lỗi chưa từng
+  được commit.
+- Đã kiểm tra: timeline đủ mọi commit của CLAUDE.md; quét 165 commit không thấy secret; AI-LOG cũ khớp
+  bản trong zip PA#2–PA#4.
+
+## 5. Ruleset bảo vệ main — 25/12/2026
+- Người làm: Nguyễn Đức Duy
+- Tool: none (Duy tự cấu hình trên GitHub; bản soát ở mục 6 và assistant có gợi ý bật những gì)
+- Kết quả: ruleset protect-main: bắt buộc qua PR, 1 approval, check client và server xanh, chỉ merge
+  commit, chặn force-push và xóa main, admin không được bỏ qua.
+- Vì sao không giao assistant: đây là khóa dùng để chặn chính assistant; để nó tự cài thì nó cũng có
+  quyền sửa hoặc tắt khóa đó.
+- Giới hạn: GitHub CLI trên máy Duy vẫn dùng tài khoản admin (HARNESS.md mục 6).
+- Đã kiểm tra: assistant đọc lại ruleset qua API, không sửa.
+
+## 6. Sửa theo bản soát PR #11 — 25/12/2026
+- Người làm: Nguyễn Đức Duy
+- Tool: Claude Code (Claude Opus 5.6). Bản soát do Duy dán vào, chưa ghi nguồn.
+- Request: PA#5 Prompt 5 trong brief.md. Kiểm từng điểm của bản soát với repo rồi sửa, dừng cho Duy duyệt
+  từng phần trước khi commit.
+- Changed: bỏ eslint-disable không có lý do, còn từ PA#4 (5f37c51); luật query trong transaction vào
+  CLAUDE.md (a3511a1); HARNESS.md mục 4, 5, 6 (2cce5a7, b2fc17d, ce75384).
+- Rejected (của Duy với assistant):
+  1. Đặt luật rút ra từ incident trong docs/RULES.md (8d8e2fe) → đưa vào CLAUDE.md để có dòng timeline.
+  2. Gom nhiều commit chạy một lèo (d208949, b1fe881, 6bca568 cùng một giây) → dừng duyệt từng phần.
+  3. Đổi quyết định: Duy từng yêu cầu assistant merge PR; từ nay chỉ người merge và gắn tag.
+- Đã kiểm tra: trên bản clone sạch, format, lint, build xanh; 84/84 test đạt, chia 4 nhóm chạy song song.

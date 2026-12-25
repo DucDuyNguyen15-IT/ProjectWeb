@@ -712,3 +712,14 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Tool: Claude Code (Claude Opus 5.6)
 - Request: PA#5 Prompt 2 trong brief.md. Một commit chỉ format, một commit sửa 4 lỗi lint trong code;
   không nới gate, không đổi nội dung test.
+- Kết quả: commit f1698e9 (chỉ format, 72 file), 5187939 (sửa lint), PR #10. CI: f1698e9 format xanh,
+  lint đỏ (https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions/runs/51744492100); 5187939 xanh hết
+  (https://github.com/DucDuyNguyen15-IT/ProjectWeb/actions/runs/51744700606).
+- Changed: AuthContext.jsx không còn gọi setState trong effect: 'checking' chuyển vào retry(), cờ
+  signedOut tắt ngay lúc render khi đã về /. Bỏ import thừa FormError (NhanVienViec.jsx), pool (seed.js).
+- Sai và đã sửa: 4 lỗi lint nằm trong code assistant viết ở PA#3 (dd8c840, 77a07f0, f55c5ba) và PA#4
+  (0ee9585); gate lint mới bắt được.
+- Rejected: không có.
+- Đã kiểm tra: 83 test đạt; Chrome headless trên server thật: đăng xuất ở /tu-van về /, mở route bảo vệ
+  sang /dang-nhap rồi Thảo quay lại đúng trang, reload còn phiên, server tắt thì Thử lại vào được.
+  git diff c0ec48b..5187939 trên các file cấu hình gate: không đổi.

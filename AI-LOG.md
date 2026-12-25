@@ -723,3 +723,9 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Đã kiểm tra: 83 test đạt; Chrome headless trên server thật: đăng xuất ở /tu-van về /, mở route bảo vệ
   sang /dang-nhap rồi Thảo quay lại đúng trang, reload còn phiên, server tắt thì Thử lại vào được.
   git diff c0ec48b..5187939 trên các file cấu hình gate: không đổi.
+
+## 3. HARNESS.md mục 2, 3 và incident của Dự ở mục 5 — 25/12/2026
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.6)
+- Request: PA#5 Prompt 3 trong brief.md. Viết bảng gates, cách chạy từ bản clone sạch (chạy thử thật) và
+  các incident của Dự; mọi commit nhắc tới phải có thật; không sửa phần của Duy.

@@ -23,9 +23,9 @@ function buttonClass(variant, full, className) {
 }
 
 /** Chuyển màn trên luồng chính: react-router <Link> render ra <a href>. */
-export function ButtonLink({ to, variant = 'primary', full = false, className = '', children }) {
+export function ButtonLink({ to, variant = 'primary', full = false, className = '', children, ...rest }) {
   return (
-    <Link to={to} className={buttonClass(variant, full, className)}>
+    <Link to={to} className={buttonClass(variant, full, className)} {...rest}>
       {children}
     </Link>
   )

@@ -24,12 +24,12 @@ cd client && npm run build && npx vite preview                 # bản build, c�
 **Gate** (CI chạy đúng các lệnh này ở mỗi push; chạy hết trước khi push):
 
 ```bash
-cd client && npm run format:check
-cd client && npm run lint
-cd client && npm run build
-cd server && npm run format:check
-cd server && npm run lint
-cd server && npm test                                          # cần PostgreSQL, DB rỗng
+(cd client && npm run format:check)
+(cd client && npm run lint)
+(cd client && npm run build)
+(cd server && npm run format:check)
+(cd server && npm run lint)
+(cd server && npm test)   # cần PostgreSQL, DB rỗng
 ```
 
 ## Quy ước

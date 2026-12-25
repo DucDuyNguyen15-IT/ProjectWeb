@@ -89,6 +89,7 @@ File luật là `CLAUDE.md`. Xem lịch sử: `git log --follow -p -- CLAUDE.md`
 | 25/12/2026 | `d208949` (Duy) | NEVER thêm: "Assistant tự merge hay push vào `main`, chạy `npm run seed` hay `npm run reminders` ngoài DB và SMTP ở máy, khi người chưa yêu cầu rõ việc đó." | Các bước ở mục 6 không hoàn tác được bằng một lệnh. |
 | 25/12/2026 | `42c89ab` (Duy) | Quy ước thêm: "Test tấn công phải kiểm tra dữ liệu xấu đã tới server nguyên vẹn." | Incident PA#4 ở mục 5: test S5 không gửi đi tên file tấn công (`fa19cd2`). |
 | 25/12/2026 | `a3511a1` (Duy) | Quy ước thêm: "Query trong transaction chạy tuần tự, không `Promise.all` trên một client." Trước đó luật nằm trong `docs/RULES.md` (`8d8e2fe`). | Incident PA#4 ở mục 5: seed gửi nhiều query cùng lúc trên một client (`78dfcb7`). |
+| 25/12/2026 | `5f3cf03` (Duy) | Sửa 6 lệnh gate: `cd client && npm run lint` thành `(cd client && npm run lint)`, các lệnh khác tương tự. | Khớp từng chữ với mục 3; có ngoặc thì dán liên tiếp từ gốc repo chạy được. Bản soát PR #11, AI-LOG PA#5 mục 6. |
 
 **Luật truy được về AI-LOG hoặc incident:**
 

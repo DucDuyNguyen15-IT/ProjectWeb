@@ -11,7 +11,12 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('S2 the server refuses to start without JWT_SECRET, and starts the app with it', async () => {
   // An empty value counts as missing; dotenv never overrides a variable that is already set.
-  const r = spawnSync(process.execPath, ['src/index.js'], { cwd: root, env: { ...process.env, JWT_SECRET: '', PORT: '0' }, encoding: 'utf8', timeout: 15000 });
+  const r = spawnSync(process.execPath, ['src/index.js'], {
+    cwd: root,
+    env: { ...process.env, JWT_SECRET: '', PORT: '0' },
+    encoding: 'utf8',
+    timeout: 15000,
+  });
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /JWT_SECRET/);
   // With the secret (the test environment's), the same app answers.
@@ -20,7 +25,10 @@ test('S2 the server refuses to start without JWT_SECRET, and starts the app with
 
 test('S2 no secret value or fallback in server/src', () => {
   const files = [];
-  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : files.push(path.join(d, e.name))));
+  const walk = (d) =>
+    fs
+      .readdirSync(d, { withFileTypes: true })
+      .forEach((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : files.push(path.join(d, e.name))));
   walk(path.join(root, 'src'));
   for (const f of files) {
     const src = fs.readFileSync(f, 'utf8');

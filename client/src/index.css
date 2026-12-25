@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /*
   GradStudio — design tokens (bước 3). Nguồn màu: ảnh PA#1 trong docs/pa1/.
@@ -7,31 +7,31 @@
 */
 @theme {
   /* Font: system font, không tải từ ngoài */
-  --font-serif: Georgia, "Noto Serif", "Times New Roman", serif;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --font-serif: Georgia, 'Noto Serif', 'Times New Roman', serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
 
   /* Nền */
-  --color-cream: #faf6f0;      /* nền trang */
-  --color-paper: #fffdf9;      /* nền thẻ */
-  --color-sand: #f1e8dc;       /* khung chat, khách đang chọn, bong bóng khách */
-  --color-sand-soft: #f8f2ea;  /* khung giá, panel form, nền ô nhập */
+  --color-cream: #faf6f0; /* nền trang */
+  --color-paper: #fffdf9; /* nền thẻ */
+  --color-sand: #f1e8dc; /* khung chat, khách đang chọn, bong bóng khách */
+  --color-sand-soft: #f8f2ea; /* khung giá, panel form, nền ô nhập */
 
   /* Chữ */
-  --color-ink: #2b2118;        /* chữ chính, tiêu đề, nền ngày đang chọn, lớp phủ hero (ink/80) */
-  --color-ink-soft: #463c33;   /* chữ trong bong bóng chat */
-  --color-ink-2: #4a4138;      /* nền nhãn "Chưa trả lời" */
-  --color-muted: #6f675d;      /* MỌI chữ phụ: mô tả, meta, nhãn dl, tab chưa chọn, placeholder */
+  --color-ink: #2b2118; /* chữ chính, tiêu đề, nền ngày đang chọn, lớp phủ hero (ink/80) */
+  --color-ink-soft: #463c33; /* chữ trong bong bóng chat */
+  --color-ink-2: #4a4138; /* nền nhãn "Chưa trả lời" */
+  --color-muted: #6f675d; /* MỌI chữ phụ: mô tả, meta, nhãn dl, tab chưa chọn, placeholder */
 
   /* Thương hiệu */
-  --color-brand: #8a5e25;      /* nút chính, link, giá, chữ nhấn trên nền sáng */
-  --color-on-brand: #ffffff;   /* chữ trên nền brand */
+  --color-brand: #8a5e25; /* nút chính, link, giá, chữ nhấn trên nền sáng */
+  --color-on-brand: #ffffff; /* chữ trên nền brand */
   --color-brand-soft: #f3e6d3; /* nền nhãn trạng thái, chip ngữ cảnh */
-  --color-gold: #c9a46a;       /* CHỈ trang trí: chấm dòng thời gian, đường gạch chân nav */
+  --color-gold: #c9a46a; /* CHỈ trang trí: chấm dòng thời gian, đường gạch chân nav */
   --color-gold-light: #e0c48f; /* eyebrow trên hero tối */
 
   /* Viền */
-  --color-line: #e6dccd;       /* viền thẻ, đường kẻ (trang trí) */
-  --color-line-strong: #928472;/* viền ô nhập, nút viền — ≥ 3:1 với nền */
+  --color-line: #e6dccd; /* viền thẻ, đường kẻ (trang trí) */
+  --color-line-strong: #928472; /* viền ô nhập, nút viền — ≥ 3:1 với nền */
 
   /* Trạng thái */
   --color-success: #55704b;
@@ -50,8 +50,8 @@
 
 @layer base {
   @font-face {
-    font-family: "Georgia";
-    src: local("Palatino Linotype"), local("Times New Roman");
+    font-family: 'Georgia';
+    src: local('Palatino Linotype'), local('Times New Roman');
     unicode-range: U+1ED0-1ED9;
   }
   html {
@@ -59,7 +59,9 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
   }
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     font-family: var(--font-serif);
   }
   :focus-visible {

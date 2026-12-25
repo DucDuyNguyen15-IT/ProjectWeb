@@ -8,7 +8,14 @@ import { TextField } from '../components/Field.jsx'
 import { useFormErrors } from '../components/useFormErrors.js'
 import { ActionButton, CARD } from '../components/ui.jsx'
 import { BackLink, Done, FormError, PriceList, SlotList, StatusChip, dayText } from '../components/booking/shared.jsx'
-import { CheckResult, DaySchedule, SlotFields, slotBody, slotValues, validateSlot } from '../components/hoi-thoai/ProposalForm.jsx'
+import {
+  CheckResult,
+  DaySchedule,
+  SlotFields,
+  slotBody,
+  slotValues,
+  validateSlot,
+} from '../components/hoi-thoai/ProposalForm.jsx'
 
 /** Đổi ngày giờ: kiểm tra trùng với excludeBookingId (04) rồi PATCH /api/bookings/:id (05). */
 function RescheduleForm({ booking, onSaved }) {
@@ -25,7 +32,12 @@ function RescheduleForm({ booking, onSaved }) {
 
   function runCheck() {
     submit(async () => {
-      setCheck(await send('/api/schedule/check', { method: 'POST', body: { ...slotBody(values), excludeBookingId: booking.id } }))
+      setCheck(
+        await send('/api/schedule/check', {
+          method: 'POST',
+          body: { ...slotBody(values), excludeBookingId: booking.id },
+        }),
+      )
     })
   }
 
@@ -33,7 +45,10 @@ function RescheduleForm({ booking, onSaved }) {
     e.preventDefault()
     let answer
     const ok = await submit(async () => {
-      answer = await send(`/api/bookings/${encodeURIComponent(booking.id)}`, { method: 'PATCH', body: slotBody(values) })
+      answer = await send(`/api/bookings/${encodeURIComponent(booking.id)}`, {
+        method: 'PATCH',
+        body: slotBody(values),
+      })
     })
     if (ok) {
       setCheck(null)
@@ -43,7 +58,9 @@ function RescheduleForm({ booking, onSaved }) {
 
   return (
     <section aria-labelledby="doi-gio" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
-      <h2 id="doi-gio" className="text-2xl">Đổi ngày giờ</h2>
+      <h2 id="doi-gio" className="text-2xl">
+        Đổi ngày giờ
+      </h2>
       {resources.loading ? (
         <LoadingState label="Đang tải nhân viên và phòng…" />
       ) : resources.error ? (
@@ -52,13 +69,36 @@ function RescheduleForm({ booking, onSaved }) {
         <EmptyState>Chưa có nhân viên hay phòng nào để xếp lịch.</EmptyState>
       ) : (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-          <TextField id="date" label="Ngày chụp" type="date" value={values.date} onChange={(e) => set('date', e.target.value)} error={errors.date} />
-          <SlotFields values={values} set={set} errors={errors} staff={resources.data.staff} rooms={resources.data.rooms} />
-          <CheckResult check={check} onUse={(s) => { setValues((v) => ({ ...v, ...slotValues(s) })); setCheck(null) }} />
+          <TextField
+            id="date"
+            label="Ngày chụp"
+            type="date"
+            value={values.date}
+            onChange={(e) => set('date', e.target.value)}
+            error={errors.date}
+          />
+          <SlotFields
+            values={values}
+            set={set}
+            errors={errors}
+            staff={resources.data.staff}
+            rooms={resources.data.rooms}
+          />
+          <CheckResult
+            check={check}
+            onUse={(s) => {
+              setValues((v) => ({ ...v, ...slotValues(s) }))
+              setCheck(null)
+            }}
+          />
           <FormError>{formError}</FormError>
           <div className="flex flex-wrap gap-3">
-            <ActionButton onClick={runCheck} disabled={submitting}>Kiểm tra lịch</ActionButton>
-            <ActionButton type="submit" variant="primary" disabled={submitting}>{submitting ? 'Đang lưu…' : 'Lưu giờ mới'}</ActionButton>
+            <ActionButton onClick={runCheck} disabled={submitting}>
+              Kiểm tra lịch
+            </ActionButton>
+            <ActionButton type="submit" variant="primary" disabled={submitting}>
+              {submitting ? 'Đang lưu…' : 'Lưu giờ mới'}
+            </ActionButton>
           </div>
         </form>
       )}
@@ -85,7 +125,10 @@ function FinalLinkForm({ booking, onSaved }) {
     e.preventDefault()
     let answer
     const ok = await submit(async () => {
-      answer = await send(`/api/bookings/${encodeURIComponent(booking.id)}/final-link`, { method: 'PUT', body: { url: values.url.trim() } })
+      answer = await send(`/api/bookings/${encodeURIComponent(booking.id)}/final-link`, {
+        method: 'PUT',
+        body: { url: values.url.trim() },
+      })
     })
     if (ok) onSaved(answer.booking, 'Đã lưu link file ảnh. Khách nhận ảnh được sau khi trả đủ.')
   }
@@ -93,9 +136,19 @@ function FinalLinkForm({ booking, onSaved }) {
   return (
     <form noValidate onSubmit={onSubmit} className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
       <h2 className="text-2xl">Link file ảnh</h2>
-      <TextField id="url" label="Link tải file ảnh" type="url" hint="Bắt đầu bằng https://" value={values.url} onChange={(e) => setValues({ url: e.target.value })} error={errors.url} />
+      <TextField
+        id="url"
+        label="Link tải file ảnh"
+        type="url"
+        hint="Bắt đầu bằng https://"
+        value={values.url}
+        onChange={(e) => setValues({ url: e.target.value })}
+        error={errors.url}
+      />
       <FormError>{formError}</FormError>
-      <ActionButton type="submit" disabled={submitting} className="self-start">{submitting ? 'Đang lưu…' : 'Lưu link'}</ActionButton>
+      <ActionButton type="submit" disabled={submitting} className="self-start">
+        {submitting ? 'Đang lưu…' : 'Lưu link'}
+      </ActionButton>
     </form>
   )
 }
@@ -117,16 +170,29 @@ function CancelForm({ booking, onSaved }) {
     e.preventDefault()
     let answer
     const ok = await submit(async () => {
-      answer = await send(`/api/bookings/${encodeURIComponent(booking.id)}/cancel`, { method: 'POST', body: { reason: values.reason.trim() } })
+      answer = await send(`/api/bookings/${encodeURIComponent(booking.id)}/cancel`, {
+        method: 'POST',
+        body: { reason: values.reason.trim() },
+      })
     })
     if (ok) onSaved(answer.booking, `Đã hủy booking ${booking.id}.`)
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4 rounded-2xl border-2 border-danger bg-paper p-4 md:p-6">
+    <form
+      noValidate
+      onSubmit={onSubmit}
+      className="flex flex-col gap-4 rounded-2xl border-2 border-danger bg-paper p-4 md:p-6"
+    >
       <h2 className="text-2xl">Hủy booking</h2>
       <p>Không hoàn tác được. Nhắc lịch chưa gửi sẽ bị hủy, việc của nhân viên bị khóa.</p>
-      <TextField id="reason" label="Lý do hủy" value={values.reason} onChange={(e) => setValues({ reason: e.target.value })} error={errors.reason} />
+      <TextField
+        id="reason"
+        label="Lý do hủy"
+        value={values.reason}
+        onChange={(e) => setValues({ reason: e.target.value })}
+        error={errors.reason}
+      />
       <FormError>{formError}</FormError>
       <button
         type="submit"
@@ -166,7 +232,9 @@ export default function AdminBookingChiTiet() {
               <h2 id="tom-tat" className="flex flex-wrap items-center gap-2 text-2xl">
                 <StatusChip>{b.status}</StatusChip> <StatusChip>{b.paymentStatus}</StatusChip>
               </h2>
-              <p className="break-words"><strong>{b.customer.name}</strong> · {b.package.name} · {b.shootType}</p>
+              <p className="break-words">
+                <strong>{b.customer.name}</strong> · {b.package.name} · {b.shootType}
+              </p>
               <p>{dayText(b.date)}</p>
               <SlotList booking={b} />
               {b.finalLink && <p className="break-all">Link file: {b.finalLink}</p>}
@@ -182,7 +250,9 @@ export default function AdminBookingChiTiet() {
                 {b.status === 'Đã đặt lịch' ? (
                   <FinalLinkForm booking={b} onSaved={onSaved} />
                 ) : (
-                  <p className={`${CARD} p-4 md:p-6`}>Link file ảnh thêm được sau khi khách cọc 30% (booking Đã đặt lịch).</p>
+                  <p className={`${CARD} p-4 md:p-6`}>
+                    Link file ảnh thêm được sau khi khách cọc 30% (booking Đã đặt lịch).
+                  </p>
                 )}
                 <CancelForm booking={b} onSaved={onSaved} />
               </div>

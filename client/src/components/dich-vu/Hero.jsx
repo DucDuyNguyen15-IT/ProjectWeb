@@ -18,11 +18,18 @@ export default function Hero({ onSeePackages }) {
             Lưu lại ngày <em className="text-gold-light">ra trường</em> theo cách của bạn
           </h1>
           <p className="max-w-xl text-sand">
-            Kỷ yếu lớp, tốt nghiệp, chân dung CV. Tư vấn ngay trên web, chốt lịch rõ ràng, chọn ảnh trong tài khoản của bạn.
+            Kỷ yếu lớp, tốt nghiệp, chân dung CV. Tư vấn ngay trên web, chốt lịch rõ ràng, chọn ảnh trong tài khoản của
+            bạn.
           </p>
           <div className="flex flex-wrap gap-3">
-            <ActionButton variant="light" onClick={onSeePackages}>Xem gói chụp</ActionButton>
-            {!user && <ButtonLink to="/dang-nhap" variant="light">Đăng nhập để chat với studio</ButtonLink>}
+            <ActionButton variant="light" onClick={onSeePackages}>
+              Xem gói chụp
+            </ActionButton>
+            {!user && (
+              <ButtonLink to="/dang-nhap" variant="light">
+                Đăng nhập để chat với studio
+              </ButtonLink>
+            )}
             {user?.role === 'customer' && <ButtonLink to="/tu-van">Chat với studio</ButtonLink>}
           </div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sand">

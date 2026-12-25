@@ -47,7 +47,11 @@ export default function DangNhap() {
                 Phiên đăng nhập đã hết hạn hoặc không còn hợp lệ. Vui lòng đăng nhập lại.
               </p>
             )}
-            {formError && <p role="alert" className="font-semibold text-danger">{formError}</p>}
+            {formError && (
+              <p role="alert" className="font-semibold text-danger">
+                {formError}
+              </p>
+            )}
             <TextField
               id="email"
               label="E-mail"

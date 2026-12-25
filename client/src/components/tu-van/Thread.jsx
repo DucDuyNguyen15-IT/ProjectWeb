@@ -33,40 +33,55 @@ function ProposalCard({ conversationId, proposal, onAnswered }) {
     <div className="flex w-full flex-col gap-3 rounded-2xl border border-line-strong bg-paper p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <strong>Đề xuất lịch ngày {dateVN(proposal.date)}</strong>
-        <Chip tone={STATUS_TONE[proposal.status]} dot>{proposal.status}</Chip>
+        <Chip tone={STATUS_TONE[proposal.status]} dot>
+          {proposal.status}
+        </Chip>
       </div>
       <dl className="grid gap-1 md:grid-cols-2">
         {makeup && (
           <div>
             <dt className="text-muted">Makeup</dt>
-            <dd>{makeup.start}–{makeup.end} với {makeup.staffName}</dd>
+            <dd>
+              {makeup.start}–{makeup.end} với {makeup.staffName}
+            </dd>
           </div>
         )}
         <div>
           <dt className="text-muted">Chụp</dt>
-          <dd>{shoot.start}–{shoot.end} với {shoot.staffName}, {shoot.roomName}</dd>
+          <dd>
+            {shoot.start}–{shoot.end} với {shoot.staffName}, {shoot.roomName}
+          </dd>
         </div>
       </dl>
       {pending && (
         <>
           <p className="text-muted">Đề xuất chưa giữ lịch. Lịch chỉ được giữ sau khi bạn đặt cọc 30% thành công.</p>
           <div className="flex flex-wrap gap-3">
-            <ActionButton variant="primary" disabled={busy} onClick={() => answer('accept')}>Đồng ý</ActionButton>
-            <ActionButton disabled={busy} onClick={() => answer('decline')}>Từ chối</ActionButton>
+            <ActionButton variant="primary" disabled={busy} onClick={() => answer('accept')}>
+              Đồng ý
+            </ActionButton>
+            <ActionButton disabled={busy} onClick={() => answer('decline')}>
+              Từ chối
+            </ActionButton>
           </div>
         </>
       )}
       {proposal.status === 'Đã đồng ý' && (
         <p>Studio sẽ tạo booking cho bạn. Lịch được giữ sau khi bạn đặt cọc 30% thành công.</p>
       )}
-      {error && <p role="alert" className="font-semibold text-danger">{error}</p>}
+      {error && (
+        <p role="alert" className="font-semibold text-danger">
+          {error}
+        </p>
+      )}
     </div>
   )
 }
 
 /** Tin nhắn trong hội thoại: text, request (G3), proposal (G6). Tin của khách nằm bên phải. */
 export function Thread({ conversation, onAnswered }) {
-  if (conversation.messages.length === 0) return <EmptyState>Chưa có tin nhắn nào. Hãy gửi câu hỏi cho studio.</EmptyState>
+  if (conversation.messages.length === 0)
+    return <EmptyState>Chưa có tin nhắn nào. Hãy gửi câu hỏi cho studio.</EmptyState>
   const proposals = Object.fromEntries(conversation.proposals.map((p) => [p.id, p]))
 
   return (

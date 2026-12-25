@@ -24,18 +24,24 @@ function Message({ m, proposals }) {
   const proposal = m.proposalId && proposals.find((p) => p.id === m.proposalId)
   return (
     <li className={`flex flex-col gap-1 ${studio ? 'items-end' : 'items-start'}`}>
-      <div className={`flex max-w-full flex-col gap-2 rounded-2xl px-4 py-3 text-ink-soft md:max-w-4/5 ${studio ? 'rounded-br-sm bg-brand-soft' : 'rounded-bl-sm bg-sand'}`}>
+      <div
+        className={`flex max-w-full flex-col gap-2 rounded-2xl px-4 py-3 text-ink-soft md:max-w-4/5 ${studio ? 'rounded-br-sm bg-brand-soft' : 'rounded-bl-sm bg-sand'}`}
+      >
         {m.type === 'request' && <strong>Yêu cầu đặt lịch</strong>}
         {m.type === 'proposal' && <strong>Đề xuất lịch</strong>}
         <p className="break-words">{m.text}</p>
         {m.requestDetails?.note && <p className="break-words">Ghi chú của khách: {m.requestDetails.note}</p>}
         {proposal && (
           <p className="flex flex-wrap items-center gap-2">
-            <Chip tone={STATUS_TONE[proposal.status]} dot>{proposal.status}</Chip>
+            <Chip tone={STATUS_TONE[proposal.status]} dot>
+              {proposal.status}
+            </Chip>
           </p>
         )}
       </div>
-      <p className="text-sm text-muted">{m.sender.name} · {formatDateTime(m.sentAt)}</p>
+      <p className="text-sm text-muted">
+        {m.sender.name} · {formatDateTime(m.sentAt)}
+      </p>
     </li>
   )
 }
@@ -62,8 +68,19 @@ function ReplyForm({ conversationId, customerName, onSent }) {
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3 border-t border-line pt-4">
-      {formError && <p role="alert" className="font-semibold text-danger">{formError}</p>}
-      <TextField id="text" label={`Tin nhắn gửi ${customerName}`} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} error={errors.text} />
+      {formError && (
+        <p role="alert" className="font-semibold text-danger">
+          {formError}
+        </p>
+      )}
+      <TextField
+        id="text"
+        label={`Tin nhắn gửi ${customerName}`}
+        maxLength={1000}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        error={errors.text}
+      />
       <ActionButton type="submit" variant="primary" disabled={submitting} className="self-start">
         {submitting ? 'Đang gửi…' : 'Gửi'}
       </ActionButton>
@@ -118,13 +135,20 @@ export default function AdminHoiThoaiChiTiet() {
               </h1>
               <p className="flex flex-wrap gap-2" aria-live="polite">
                 <Chip tone="brand">Đang hỏi về: {c.topic}</Chip>
-                <Chip tone={STATUS_TONE[c.status]} dot>{c.status}</Chip>
+                <Chip tone={STATUS_TONE[c.status]} dot>
+                  {c.status}
+                </Chip>
               </p>
             </div>
 
             <div className="flex flex-col gap-6 xl:grid xl:grid-cols-12 xl:items-start">
-              <section aria-labelledby="chat" className={`${CARD} flex min-w-0 flex-col gap-4 p-4 md:p-6 xl:col-span-7`}>
-                <h2 id="chat" className="text-2xl">Chat với {c.customer.name}</h2>
+              <section
+                aria-labelledby="chat"
+                className={`${CARD} flex min-w-0 flex-col gap-4 p-4 md:p-6 xl:col-span-7`}
+              >
+                <h2 id="chat" className="text-2xl">
+                  Chat với {c.customer.name}
+                </h2>
                 {c.messages.length === 0 ? (
                   <EmptyState>Chưa có tin nhắn nào.</EmptyState>
                 ) : (
@@ -142,13 +166,22 @@ export default function AdminHoiThoaiChiTiet() {
                   <p className={`${CARD} p-4 md:p-6`}>Hội thoại đang ở trạng thái {c.status}, không gửi đề xuất mới.</p>
                 ) : pending ? (
                   <section aria-labelledby="dang-cho" className={`${CARD} flex flex-col gap-2 p-4 md:p-6`}>
-                    <h2 id="dang-cho" className="text-2xl">Đang chờ khách trả lời</h2>
+                    <h2 id="dang-cho" className="text-2xl">
+                      Đang chờ khách trả lời
+                    </h2>
                     <p>{slotText(pending)}.</p>
                     <p className="text-muted">Đề xuất chưa giữ lịch. Lịch chỉ được giữ khi khách đặt cọc thành công.</p>
-                    <ActionButton onClick={reload} className="self-start">Xem khách đã trả lời chưa</ActionButton>
+                    <ActionButton onClick={reload} className="self-start">
+                      Xem khách đã trả lời chưa
+                    </ActionButton>
                   </section>
                 ) : (
-                  <ProposalForm key={c.proposals.length} conversationId={c.id} latestRequest={latestRequest} onProposed={onProposed} />
+                  <ProposalForm
+                    key={c.proposals.length}
+                    conversationId={c.id}
+                    latestRequest={latestRequest}
+                    onProposed={onProposed}
+                  />
                 )}
                 <CreateBookingForm conversationId={c.id} proposals={c.proposals} latestRequest={latestRequest} />
               </div>

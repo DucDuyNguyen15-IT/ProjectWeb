@@ -47,7 +47,9 @@ export default function AdminHoiThoai() {
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : data.conversations.length === 0 ? (
-        <EmptyState>{status ? `Không có hội thoại nào ở trạng thái "${status}".` : 'Chưa có hội thoại nào.'}</EmptyState>
+        <EmptyState>
+          {status ? `Không có hội thoại nào ở trạng thái "${status}".` : 'Chưa có hội thoại nào.'}
+        </EmptyState>
       ) : (
         <ul className="flex flex-col gap-3">
           {data.conversations.map((c) => (
@@ -64,7 +66,9 @@ export default function AdminHoiThoai() {
                   </span>
                 </span>
                 <span className="flex flex-wrap items-center gap-2">
-                  <Chip tone={STATUS_TONE[c.status]} dot>{c.status}</Chip>
+                  <Chip tone={STATUS_TONE[c.status]} dot>
+                    {c.status}
+                  </Chip>
                   {c.unread > 0 && <Chip tone="plain">{c.unread} tin chưa đọc</Chip>}
                   <span className="text-sm text-muted">{formatDateTime(c.updatedAt)}</span>
                 </span>

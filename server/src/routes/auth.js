@@ -19,7 +19,10 @@ r.post('/auth/login', async (req, res) => {
   else if (password.length > 128) fields.password = 'Mật khẩu tối đa 128 ký tự.';
   throwIfInvalid(fields);
 
-  const { rows } = await query('SELECT id, name, role, password_hash FROM users WHERE email = $1 AND password_hash IS NOT NULL', [email.trim().toLowerCase()]);
+  const { rows } = await query(
+    'SELECT id, name, role, password_hash FROM users WHERE email = $1 AND password_hash IS NOT NULL',
+    [email.trim().toLowerCase()],
+  );
   const u = rows[0];
   const ok = await bcrypt.compare(password, u ? u.password_hash : DUMMY_HASH);
   if (!u || !ok) throw unauthenticated('E-mail hoặc mật khẩu không đúng.');

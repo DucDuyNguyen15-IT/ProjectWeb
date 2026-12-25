@@ -21,8 +21,15 @@ function PhotoPicker({ gallery, picked, toggle }) {
           const on = picked.has(p.id)
           return (
             <li key={p.id}>
-              <label className={`flex cursor-pointer flex-col gap-2 rounded-2xl border-2 p-2 ${on ? 'border-brand bg-brand-soft' : 'border-line bg-paper'}`}>
-                <AuthImage src={p.url} alt={`Ảnh preview ${p.name}`} loading="lazy" className="aspect-4/3 h-auto w-full max-w-full rounded-lg bg-sand object-cover" />
+              <label
+                className={`flex cursor-pointer flex-col gap-2 rounded-2xl border-2 p-2 ${on ? 'border-brand bg-brand-soft' : 'border-line bg-paper'}`}
+              >
+                <AuthImage
+                  src={p.url}
+                  alt={`Ảnh preview ${p.name}`}
+                  loading="lazy"
+                  className="aspect-4/3 h-auto w-full max-w-full rounded-lg bg-sand object-cover"
+                />
                 <span className="flex min-h-11 items-center gap-2">
                   <input type="checkbox" className="size-5 accent-brand" checked={on} onChange={() => toggle(p.id)} />
                   <span className="min-w-0 break-words text-sm">
@@ -64,14 +71,19 @@ function Finish({ booking, selectedCount, onReceived }) {
 
   return (
     <section aria-labelledby="hoan-tat" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
-      <h2 id="hoan-tat" className="text-2xl">Hoàn tất</h2>
+      <h2 id="hoan-tat" className="text-2xl">
+        Hoàn tất
+      </h2>
       <p className="flex flex-wrap items-center gap-2">
         Booking <StatusChip>{booking.status}</StatusChip> <StatusChip>{booking.paymentStatus}</StatusChip>
       </p>
       {booking.status === 'Hoàn thành' ? (
         <p>
           Bạn đã nhận ảnh.{' '}
-          <a href={booking.finalLink} className="inline-flex min-h-11 items-center break-all text-brand underline underline-offset-4">
+          <a
+            href={booking.finalLink}
+            className="inline-flex min-h-11 items-center break-all text-brand underline underline-offset-4"
+          >
             Tải file ảnh
           </a>
         </p>
@@ -96,7 +108,11 @@ function Finish({ booking, selectedCount, onReceived }) {
           >
             {receiving ? 'Đang xác nhận…' : 'Nhận ảnh'}
           </ActionButton>
-          {reasons.length > 0 && <p id="ly-do-nhan-anh" className="text-muted">Chưa nhận ảnh được: {reasons.join(' ')}</p>}
+          {reasons.length > 0 && (
+            <p id="ly-do-nhan-anh" className="text-muted">
+              Chưa nhận ảnh được: {reasons.join(' ')}
+            </p>
+          )}
           <FormError>{error}</FormError>
         </>
       )}
@@ -171,7 +187,9 @@ export default function ChonAnh() {
       <Done>{done}</Done>
       <div className="grid gap-6 xl:grid-cols-4">
         <section aria-labelledby="chon-anh" className="flex min-w-0 flex-col gap-4 xl:col-span-3">
-          <h2 id="chon-anh" className="text-2xl">Ảnh preview</h2>
+          <h2 id="chon-anh" className="text-2xl">
+            Ảnh preview
+          </h2>
           {gallery.loading ? (
             <LoadingState label="Đang tải ảnh…" />
           ) : gallery.error ? (
@@ -186,9 +204,16 @@ export default function ChonAnh() {
                   : `Gói của bạn cho chọn tối đa ${g.maxSelect} ảnh để chỉnh.`}
               </p>
               <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-                <p aria-live="polite" className="font-semibold">Đã chọn {picked.size}/{g.maxSelect} ảnh</p>
+                <p aria-live="polite" className="font-semibold">
+                  Đã chọn {picked.size}/{g.maxSelect} ảnh
+                </p>
                 {!g.selectionLocked && (
-                  <ActionButton type="submit" variant="outline" disabled={saving} aria-describedby={error ? 'photoIds-error' : undefined}>
+                  <ActionButton
+                    type="submit"
+                    variant="outline"
+                    disabled={saving}
+                    aria-describedby={error ? 'photoIds-error' : undefined}
+                  >
                     {saving ? 'Đang lưu…' : 'Lưu ảnh đã chọn'}
                   </ActionButton>
                 )}

@@ -23,9 +23,13 @@ r.get('/files/samples/:file', async (req, res) => {
 r.get('/files/previews/:file', async (req, res) => {
   const user = need(req, ['customer', 'admin', 'staff'], 'Bạn không có quyền xem ảnh này.');
   if (!/^ph-\d{1,9}$/.test(req.params.file)) throw notFound('Không có ảnh này.');
-  const { rows: [p] } = await query(
+  const {
+    rows: [p],
+  } = await query(
     `SELECT ph.storage_name, ph.mime, b.id, b.customer_id, b.makeup, b.shoot
-       FROM photos ph JOIN bookings b ON b.id = ph.booking_id WHERE ph.id = $1`, [req.params.file]);
+       FROM photos ph JOIN bookings b ON b.id = ph.booking_id WHERE ph.id = $1`,
+    [req.params.file],
+  );
   if (!p) throw notFound('Không có ảnh này.');
   if (!(await mayView({ query }, user, p))) throw forbidden('Bạn không có quyền xem ảnh này.');
   const data = await fs.readFile(path.join(config.uploadDir, path.basename(p.storage_name))).catch(() => null);

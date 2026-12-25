@@ -19,7 +19,11 @@ export default function AdminBooking() {
   )
 
   const filters = [{ label: 'Tất cả', to: '/admin/booking', active: !status }].concat(
-    BOOKING_STATUSES.map((s) => ({ label: s, to: `/admin/booking?trang-thai=${encodeURIComponent(s)}`, active: status === s })),
+    BOOKING_STATUSES.map((s) => ({
+      label: s,
+      to: `/admin/booking?trang-thai=${encodeURIComponent(s)}`,
+      active: status === s,
+    })),
   )
 
   return (
@@ -57,31 +61,49 @@ export default function AdminBooking() {
                   <strong>{b.id}</strong> <StatusChip>{b.status}</StatusChip> <StatusChip>{b.paymentStatus}</StatusChip>
                 </p>
                 <p className="break-words">{b.customer.name}</p>
-                <p className="break-words text-muted">{b.package.name} · {when(b)}</p>
-                <Link to={detailLink(b)} className={`${LINK} self-start`}>Mở {b.id}</Link>
+                <p className="break-words text-muted">
+                  {b.package.name} · {when(b)}
+                </p>
+                <Link to={detailLink(b)} className={`${LINK} self-start`}>
+                  Mở {b.id}
+                </Link>
               </li>
             ))}
           </ul>
           <div className="hidden overflow-x-auto xl:block">
             <table className={`${CARD} w-full text-left`}>
-              <caption className="pb-2 text-left text-muted">{data.bookings.length} booking, ngày chụp muộn nhất trước</caption>
+              <caption className="pb-2 text-left text-muted">
+                {data.bookings.length} booking, ngày chụp muộn nhất trước
+              </caption>
               <thead>
                 <tr className="border-b border-line">
                   {['Mã', 'Khách', 'Gói', 'Ngày chụp', 'Trạng thái', 'Thanh toán', 'Hành động'].map((h) => (
-                    <th key={h} scope="col" className="p-4">{h}</th>
+                    <th key={h} scope="col" className="p-4">
+                      {h}
+                    </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {data.bookings.map((b) => (
                   <tr key={b.id} className="border-b border-line align-top">
-                    <th scope="row" className="p-4">{b.id}</th>
+                    <th scope="row" className="p-4">
+                      {b.id}
+                    </th>
                     <td className="break-words p-4">{b.customer.name}</td>
                     <td className="break-words p-4">{b.package.name}</td>
                     <td className="p-4">{when(b)}</td>
-                    <td className="p-4"><StatusChip>{b.status}</StatusChip></td>
-                    <td className="p-4"><StatusChip>{b.paymentStatus}</StatusChip></td>
-                    <td className="p-4"><Link to={detailLink(b)} className={LINK}>Mở {b.id}</Link></td>
+                    <td className="p-4">
+                      <StatusChip>{b.status}</StatusChip>
+                    </td>
+                    <td className="p-4">
+                      <StatusChip>{b.paymentStatus}</StatusChip>
+                    </td>
+                    <td className="p-4">
+                      <Link to={detailLink(b)} className={LINK}>
+                        Mở {b.id}
+                      </Link>
+                    </td>
                   </tr>
                 ))}
               </tbody>

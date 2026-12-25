@@ -6,17 +6,23 @@ import { vnIso, viDate, minusHours, weekday } from './time.js';
 
 // milestone, sendAt and text of a booking's reminder, worked out from the booking as it is now (mock reminderFields).
 async function reminderFields(client, bookingId) {
-  const { rows: [b] } = await client.query('SELECT id, date, makeup, shoot FROM bookings WHERE id = $1', [bookingId]);
+  const {
+    rows: [b],
+  } = await client.query('SELECT id, date, makeup, shoot FROM bookings WHERE id = $1', [bookingId]);
   const ids = [b.makeup?.staffId, b.shoot.staffId, b.shoot.roomId].filter(Boolean);
   const { rows: names } = await client.query(
-    'SELECT id, name FROM users WHERE id = ANY($1) UNION ALL SELECT id, name FROM rooms WHERE id = ANY($1)', [ids]);
+    'SELECT id, name FROM users WHERE id = ANY($1) UNION ALL SELECT id, name FROM rooms WHERE id = ANY($1)',
+    [ids],
+  );
   const name = (id) => names.find((n) => n.id === id)?.name ?? id;
   const shootStaff = name(b.shoot.staffId);
   const room = name(b.shoot.roomId);
   const milestone = b.makeup
     ? { label: `Makeup với ${name(b.makeup.staffId)}`, date: b.date, start: b.makeup.start }
     : { label: `Chụp với ${shootStaff}`, date: b.date, start: b.shoot.start };
-  const { rows: [s] } = await client.query('SELECT reminder_hours_before FROM settings WHERE id = 1');
+  const {
+    rows: [s],
+  } = await client.query('SELECT reminder_hours_before FROM settings WHERE id = 1');
   const sendAt = minusHours(b.date, milestone.start, s.reminder_hours_before);
   const day = `${weekday(b.date)} ${viDate(b.date)}`;
   const text = b.makeup
@@ -30,29 +36,45 @@ export async function planReminders(client, bookingId) {
   const { milestone, sendAt, text } = await reminderFields(client, bookingId);
   const upd = await client.query(
     "UPDATE reminders SET milestone = $2, send_at = $3, text = $4 WHERE booking_id = $1 AND email_status = 'Chờ gửi'",
-    [bookingId, JSON.stringify(milestone), sendAt, text]);
+    [bookingId, JSON.stringify(milestone), sendAt, text],
+  );
   if (upd.rowCount) return;
   // A repeated call for the same milestone (e.g. a replayed payment result) adds nothing.
-  const same = await client.query('SELECT 1 FROM reminders WHERE booking_id = $1 AND milestone = $2::jsonb', [bookingId, JSON.stringify(milestone)]);
+  const same = await client.query('SELECT 1 FROM reminders WHERE booking_id = $1 AND milestone = $2::jsonb', [
+    bookingId,
+    JSON.stringify(milestone),
+  ]);
   if (same.rowCount) return;
   const id = await nextId(client, 'rem');
-  await client.query("INSERT INTO reminders (id, booking_id, milestone, send_at, email_status, text) VALUES ($1,$2,$3,$4,'Chờ gửi',$5)",
-    [`rem-${id}`, bookingId, JSON.stringify(milestone), sendAt, text]);
+  await client.query(
+    "INSERT INTO reminders (id, booking_id, milestone, send_at, email_status, text) VALUES ($1,$2,$3,$4,'Chờ gửi',$5)",
+    [`rem-${id}`, bookingId, JSON.stringify(milestone), sendAt, text],
+  );
 }
 
 export async function cancelReminders(client, bookingId) {
-  await client.query("UPDATE reminders SET email_status = 'Đã hủy' WHERE booking_id = $1 AND email_status = 'Chờ gửi'", [bookingId]);
+  await client.query(
+    "UPDATE reminders SET email_status = 'Đã hủy' WHERE booking_id = $1 AND email_status = 'Chờ gửi'",
+    [bookingId],
+  );
 }
 
 export const publicReminder = (r) => ({
-  id: r.id, bookingId: r.booking_id, milestone: r.milestone, sendAt: vnIso(r.send_at), channels: ['email', 'account'],
-  emailStatus: r.email_status, sentAt: vnIso(r.sent_at), text: r.text,
+  id: r.id,
+  bookingId: r.booking_id,
+  milestone: r.milestone,
+  sendAt: vnIso(r.send_at),
+  channels: ['email', 'account'],
+  emailStatus: r.email_status,
+  sentAt: vnIso(r.sent_at),
+  text: r.text,
 });
 
 let transport;
 const smtpSend = (mail) => {
   transport ??= nodemailer.createTransport({
-    host: config.smtp.host, port: config.smtp.port,
+    host: config.smtp.host,
+    port: config.smtp.port,
     ...(config.smtp.user ? { auth: { user: config.smtp.user, pass: config.smtp.pass } } : {}),
   });
   return transport.sendMail(mail);
@@ -66,13 +88,22 @@ export async function runReminders({ send = smtpSend, log = () => {} } = {}) {
   const skip = []; // failed in this run: not retried until the next run
   for (;;) {
     const done = await tx(async (client) => {
-      const { rows: [r] } = await client.query(
+      const {
+        rows: [r],
+      } = await client.query(
         `SELECT r.id, r.booking_id, r.milestone, r.text, u.email FROM reminders r
            JOIN bookings b ON b.id = r.booking_id JOIN users u ON u.id = b.customer_id
           WHERE r.email_status = 'Chờ gửi' AND r.send_at <= $1 AND b.status = 'Đã đặt lịch' AND NOT (r.id = ANY($2))
-          ORDER BY r.send_at, r.id LIMIT 1 FOR UPDATE OF r SKIP LOCKED`, [config.appNow, skip]);
+          ORDER BY r.send_at, r.id LIMIT 1 FOR UPDATE OF r SKIP LOCKED`,
+        [config.appNow, skip],
+      );
       if (!r) return true;
-      const mail = { from: config.smtp.from, to: r.email, subject: `Nhắc lịch ${r.booking_id}: ${viDate(r.milestone.date)} ${r.milestone.start}`, text: r.text };
+      const mail = {
+        from: config.smtp.from,
+        to: r.email,
+        subject: `Nhắc lịch ${r.booking_id}: ${viDate(r.milestone.date)} ${r.milestone.start}`,
+        text: r.text,
+      };
       try {
         await send(mail);
       } catch (e) {

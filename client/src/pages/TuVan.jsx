@@ -37,8 +37,12 @@ export default function TuVan() {
       <div className="grid gap-6 xl:grid-cols-3 xl:items-start">
         <section aria-labelledby="chat" className={`${CARD} flex min-w-0 flex-col gap-4 p-4 md:p-6 xl:col-span-2`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="chat" className="text-2xl">Chat với studio</h2>
-            <Chip tone={STATUS_TONE[c.status]} dot>{c.status}</Chip>
+            <h2 id="chat" className="text-2xl">
+              Chat với studio
+            </h2>
+            <Chip tone={STATUS_TONE[c.status]} dot>
+              {c.status}
+            </Chip>
           </div>
           <p className="text-muted">Đang tư vấn về: {c.topic}</p>
           <Thread conversation={c} onAnswered={applyAnswer} />

@@ -16,7 +16,8 @@ function validate(v) {
   if (!v.serviceId) errors.serviceId = 'Chọn dịch vụ.'
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v.preferredDate)) errors.preferredDate = 'Chọn ngày chụp.'
   if (!/^\d{2}:\d{2}$/.test(v.preferredTime)) errors.preferredTime = 'Chọn giờ chụp.'
-  else if (v.preferredTime < '08:00' || v.preferredTime > '20:00') errors.preferredTime = 'Giờ phải trong giờ mở cửa 08:00–20:00.'
+  else if (v.preferredTime < '08:00' || v.preferredTime > '20:00')
+    errors.preferredTime = 'Giờ phải trong giờ mở cửa 08:00–20:00.'
   if (v.note.length > 500) errors.note = 'Ghi chú tối đa 500 ký tự.'
   return errors
 }
@@ -24,7 +25,9 @@ function validate(v) {
 function Select({ id, label, error, children, ...select }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <label htmlFor={id} className="font-semibold">{label}</label>
+      <label htmlFor={id} className="font-semibold">
+        {label}
+      </label>
       <select
         id={id}
         name={id}
@@ -93,8 +96,16 @@ export function RequestForm({ conversationId, onSent }) {
     const service = services.data.services.find((s) => s.id === values.serviceId)
     body = (
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-        {formError && <p role="alert" className="font-semibold text-danger">{formError}</p>}
-        {sent && <p role="status" className="font-semibold text-success">Đã gửi yêu cầu. Studio sẽ kiểm tra lịch và gửi đề xuất trong chat.</p>}
+        {formError && (
+          <p role="alert" className="font-semibold text-danger">
+            {formError}
+          </p>
+        )}
+        {sent && (
+          <p role="status" className="font-semibold text-success">
+            Đã gửi yêu cầu. Studio sẽ kiểm tra lịch và gửi đề xuất trong chat.
+          </p>
+        )}
         <Select
           id="serviceId"
           label="Dịch vụ"
@@ -103,17 +114,45 @@ export function RequestForm({ conversationId, onSent }) {
           error={errors.serviceId}
         >
           <option value="">Chọn dịch vụ</option>
-          {services.data.services.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          {services.data.services.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
         </Select>
-        <Select id="packageId" label="Gói (không bắt buộc)" value={values.packageId} onChange={set('packageId')} error={errors.packageId}>
+        <Select
+          id="packageId"
+          label="Gói (không bắt buộc)"
+          value={values.packageId}
+          onChange={set('packageId')}
+          error={errors.packageId}
+        >
           <option value="">Chưa chọn gói</option>
           {service?.packages.map((p) => (
-            <option key={p.id} value={p.id}>{p.name} · {money(p.price)}/{service.priceUnit}</option>
+            <option key={p.id} value={p.id}>
+              {p.name} · {money(p.price)}/{service.priceUnit}
+            </option>
           ))}
         </Select>
         <div className="grid gap-4 md:grid-cols-2">
-          <TextField id="preferredDate" label="Ngày muốn chụp" type="date" value={values.preferredDate} onChange={set('preferredDate')} error={errors.preferredDate} />
-          <TextField id="preferredTime" label="Giờ muốn chụp" type="time" min="08:00" max="20:00" value={values.preferredTime} onChange={set('preferredTime')} error={errors.preferredTime} />
+          <TextField
+            id="preferredDate"
+            label="Ngày muốn chụp"
+            type="date"
+            value={values.preferredDate}
+            onChange={set('preferredDate')}
+            error={errors.preferredDate}
+          />
+          <TextField
+            id="preferredTime"
+            label="Giờ muốn chụp"
+            type="time"
+            min="08:00"
+            max="20:00"
+            value={values.preferredTime}
+            onChange={set('preferredTime')}
+            error={errors.preferredTime}
+          />
         </div>
         <fieldset className="flex flex-col gap-1" aria-describedby={errors.extraIds ? 'extraIds-error' : undefined}>
           <legend className="font-semibold">Dịch vụ thêm</legend>
@@ -133,7 +172,9 @@ export function RequestForm({ conversationId, onSent }) {
           <FieldError id="extraIds" error={errors.extraIds} />
         </fieldset>
         <div className="flex flex-col gap-2">
-          <label htmlFor="note" className="font-semibold">Ghi chú (không bắt buộc)</label>
+          <label htmlFor="note" className="font-semibold">
+            Ghi chú (không bắt buộc)
+          </label>
           <textarea
             id="note"
             name="note"
@@ -155,7 +196,9 @@ export function RequestForm({ conversationId, onSent }) {
 
   return (
     <section aria-labelledby="yeu-cau" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
-      <h2 id="yeu-cau" className="text-2xl">Gửi yêu cầu đặt lịch</h2>
+      <h2 id="yeu-cau" className="text-2xl">
+        Gửi yêu cầu đặt lịch
+      </h2>
       {body}
     </section>
   )

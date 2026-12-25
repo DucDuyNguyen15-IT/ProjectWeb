@@ -4,7 +4,8 @@ import { config } from '../config.js';
 import { query } from '../db/pool.js';
 import { unauthenticated, forbidden } from './errors.js';
 
-export const signToken = (user) => jwt.sign({ sub: user.id, role: user.role }, config.jwtSecret, { algorithm: 'HS256', expiresIn: '8h' });
+export const signToken = (user) =>
+  jwt.sign({ sub: user.id, role: user.role }, config.jwtSecret, { algorithm: 'HS256', expiresIn: '8h' });
 
 // Sets req.user = {id, name, role} for a valid token; a missing or bad token leaves it null (routes answer 401).
 export async function authenticate(req, res, next) {
@@ -18,7 +19,8 @@ export async function authenticate(req, res, next) {
     return next();
   }
   const { rows } = await query('SELECT id, name FROM users WHERE id = $1 AND password_hash IS NOT NULL', [payload.sub]);
-  if (rows[0] && typeof payload.role === 'string') req.user = { id: rows[0].id, name: rows[0].name, role: payload.role };
+  if (rows[0] && typeof payload.role === 'string')
+    req.user = { id: rows[0].id, name: rows[0].name, role: payload.role };
   next();
 }
 

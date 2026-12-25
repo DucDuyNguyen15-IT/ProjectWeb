@@ -5,8 +5,17 @@ import { api, seed, pool, config, bearer, createGS1024, startPayment, vnpResult,
 
 beforeEach(seed);
 
-const ret = async (body, who = 'linh') => api().post('/api/payments/vnpay-return').set(await bearer(who)).send(body);
-const getPayment = async (id, who = 'linh') => (await api().get(`/api/payments/${id}`).set(await bearer(who))).body;
+const ret = async (body, who = 'linh') =>
+  api()
+    .post('/api/payments/vnpay-return')
+    .set(await bearer(who))
+    .send(body);
+const getPayment = async (id, who = 'linh') =>
+  (
+    await api()
+      .get(`/api/payments/${id}`)
+      .set(await bearer(who))
+  ).body;
 const count = async (table, bookingId) =>
   (await pool.query(`SELECT count(*)::int AS n FROM ${table} WHERE booking_id = $1`, [bookingId])).rows[0].n;
 
@@ -21,7 +30,10 @@ async function assertUnchanged(paymentId) {
 
 test('R8 redirectUrl goes to VNP_URL with the server amount, the gatewayRef and a valid signature', async () => {
   await createGS1024();
-  const res = await api().post('/api/bookings/GS-1024/payments').set(await bearer('linh')).send({ type: 'deposit', amount: 1000 });
+  const res = await api()
+    .post('/api/bookings/GS-1024/payments')
+    .set(await bearer('linh'))
+    .send({ type: 'deposit', amount: 1000 });
   assert.equal(res.status, 201);
   const { payment, redirectUrl } = res.body;
   assert.equal(payment.amount, 540000);
@@ -65,7 +77,13 @@ test('R8 a missing signature and an unsigned status=success are refused', async 
   const noSig = await ret(unsigned);
   assert.equal(noSig.status, 400);
   assert.ok(noSig.body.error.fields.vnp_SecureHash);
-  const success = await ret({ status: 'success', vnp_TxnRef: payment.gatewayRef, vnp_Amount: String(payment.amount * 100), vnp_ResponseCode: '00', vnp_TransactionStatus: '00' });
+  const success = await ret({
+    status: 'success',
+    vnp_TxnRef: payment.gatewayRef,
+    vnp_Amount: String(payment.amount * 100),
+    vnp_ResponseCode: '00',
+    vnp_TransactionStatus: '00',
+  });
   assert.equal(success.status, 400);
   assert.ok(success.body.error.fields.vnp_SecureHash);
   await assertUnchanged(payment.id);
@@ -140,7 +158,10 @@ test("R8 customer2 posting Linh's signed result is refused and nothing changes",
 });
 
 test('R8 the remaining 70% of GS-1023 is paid in full after choosing photos', async () => {
-  const sel = await api().put('/api/bookings/GS-1023/selection').set(await bearer('linh')).send({ photoIds: ['ph-1', 'ph-2'] });
+  const sel = await api()
+    .put('/api/bookings/GS-1023/selection')
+    .set(await bearer('linh'))
+    .send({ photoIds: ['ph-1', 'ph-2'] });
   assert.equal(sel.status, 200);
   const { payment, redirectUrl } = await startPayment('linh', 'GS-1023', 'remaining');
   assert.equal(payment.amount, 1260000);
@@ -151,7 +172,11 @@ test('R8 the remaining 70% of GS-1023 is paid in full after choosing photos', as
   assert.equal(res.body.booking.paidAmount, 1800000);
   assert.equal(res.body.booking.paymentStatus, 'Đã thanh toán đủ');
   assert.equal(res.body.booking.status, 'Đã đặt lịch');
-  const b = (await api().get('/api/bookings/GS-1023').set(await bearer('linh'))).body.booking;
+  const b = (
+    await api()
+      .get('/api/bookings/GS-1023')
+      .set(await bearer('linh'))
+  ).body.booking;
   assert.equal(b.paidAmount, 1800000);
   assert.equal(b.paymentStatus, 'Đã thanh toán đủ');
   assert.equal(b.status, 'Đã đặt lịch');

@@ -7,9 +7,14 @@ beforeEach(seed);
 
 const ids = (n, from = 1) => Array.from({ length: n }, (_, i) => `ph-${from + i}`);
 const select = async (who, bookingId, photoIds) =>
-  api().put(`/api/bookings/${bookingId}/selection`).set(await bearer(who)).send({ photoIds });
+  api()
+    .put(`/api/bookings/${bookingId}/selection`)
+    .set(await bearer(who))
+    .send({ photoIds });
 const gallery = async (bookingId, who = 'linh') => {
-  const res = await api().get(`/api/bookings/${bookingId}/gallery`).set(await bearer(who));
+  const res = await api()
+    .get(`/api/bookings/${bookingId}/gallery`)
+    .set(await bearer(who));
   assert.equal(res.status, 200);
   return res.body.gallery;
 };
@@ -50,7 +55,7 @@ test('R5 the same photo twice gets 400 at fields.photoIds', async () => {
   assert.equal((await gallery('GS-1023')).selectedCount, 0);
 });
 
-test('R5 only the booking\'s customer chooses: admin and customer2 get 403, nothing saved', async () => {
+test("R5 only the booking's customer chooses: admin and customer2 get 403, nothing saved", async () => {
   const admin = await select('thao', 'GS-1023', ['ph-1']);
   assert.equal(admin.status, 403);
   assert.equal(admin.body.error.code, 'FORBIDDEN');

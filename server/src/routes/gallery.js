@@ -20,25 +20,40 @@ export async function mayView(db, user, b) {
 
 async function findBooking(db, id, lock = false) {
   if (!isId(id)) throw notFound(`Không tìm thấy booking ${String(id).slice(0, 50)}.`);
-  const { rows: [b] } = await db.query(
+  const {
+    rows: [b],
+  } = await db.query(
     `SELECT b.id, b.status, b.customer_id, b.makeup, b.shoot, b.selected_photo_ids, p.edited_photos
-       FROM bookings b JOIN packages p ON p.id = b.package_id WHERE b.id = $1${lock ? ' FOR UPDATE OF b' : ''}`, [id]);
+       FROM bookings b JOIN packages p ON p.id = b.package_id WHERE b.id = $1${lock ? ' FOR UPDATE OF b' : ''}`,
+    [id],
+  );
   if (!b) throw notFound(`Không tìm thấy booking ${id}.`);
   return b;
 }
 
 export const publicPhoto = (p) => ({
-  id: p.id, url: `/api/files/previews/${p.id}`, name: p.name, uploadedBy: { id: p.uploaded_by, name: p.uploader_name }, uploadedAt: vnIso(p.uploaded_at),
+  id: p.id,
+  url: `/api/files/previews/${p.id}`,
+  name: p.name,
+  uploadedBy: { id: p.uploaded_by, name: p.uploader_name },
+  uploadedAt: vnIso(p.uploaded_at),
 });
 
-const photosOf = async (db, bookingId) => (await db.query(
-  'SELECT ph.*, u.name AS uploader_name FROM photos ph JOIN users u ON u.id = ph.uploaded_by WHERE ph.booking_id = $1 ORDER BY ph.seq', [bookingId])).rows;
+const photosOf = async (db, bookingId) =>
+  (
+    await db.query(
+      'SELECT ph.*, u.name AS uploader_name FROM photos ph JOIN users u ON u.id = ph.uploaded_by WHERE ph.booking_id = $1 ORDER BY ph.seq',
+      [bookingId],
+    )
+  ).rows;
 
 async function galleryOf(db, b, selectedIds = b.selected_photo_ids) {
   const photos = await photosOf(db, b.id);
   const selected = new Set(selectedIds);
   return {
-    bookingId: b.id, bookingStatus: b.status, maxSelect: b.edited_photos,
+    bookingId: b.id,
+    bookingStatus: b.status,
+    maxSelect: b.edited_photos,
     selectedCount: photos.filter((p) => selected.has(p.id)).length,
     selectionLocked: b.status === 'Hoàn thành' || b.status === 'Đã hủy',
     photos: photos.map((p) => ({ ...publicPhoto(p), selected: selected.has(p.id) })),
@@ -58,16 +73,20 @@ r.put('/bookings/:id/selection', async (req, res) => {
     const b = await findBooking(db, req.params.id, true);
     if (b.customer_id !== user.id) throw forbidden('Bạn không có quyền chọn ảnh của booking này.');
     const ids = req.body.photoIds;
-    const inGallery = new Set((await db.query('SELECT id FROM photos WHERE booking_id = $1', [b.id])).rows.map((p) => p.id));
+    const inGallery = new Set(
+      (await db.query('SELECT id FROM photos WHERE booking_id = $1', [b.id])).rows.map((p) => p.id),
+    );
     const max = b.edited_photos;
     let message = null;
-    if (!Array.isArray(ids) || ids.length === 0 || !ids.every((x) => typeof x === 'string')) message = 'Chọn ít nhất một ảnh.';
+    if (!Array.isArray(ids) || ids.length === 0 || !ids.every((x) => typeof x === 'string'))
+      message = 'Chọn ít nhất một ảnh.';
     else {
       const dup = ids.find((x, i) => ids.indexOf(x) !== i);
       const missing = ids.find((x) => !inGallery.has(x));
       if (dup) message = `Ảnh ${dup.slice(0, 50)} được chọn hai lần.`;
       else if (ids.length > max) message = `Gói của bạn cho chọn tối đa ${max} ảnh, bạn đang chọn ${ids.length}.`;
-      else if (missing && inGallery.size > 0) message = `Ảnh ${missing.slice(0, 50)} không có trong gallery của booking này.`;
+      else if (missing && inGallery.size > 0)
+        message = `Ảnh ${missing.slice(0, 50)} không có trong gallery của booking này.`;
     }
     throwIfInvalid(message ? { photoIds: message } : {});
     if (b.status === 'Hoàn thành') throw conflict(`Booking ${b.id} đã hoàn thành, không đổi ảnh đã chọn được nữa.`);

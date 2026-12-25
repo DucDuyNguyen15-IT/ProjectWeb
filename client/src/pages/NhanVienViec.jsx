@@ -51,7 +51,9 @@ function JobCard({ job, onSaved }) {
         <dt className="text-muted">Ở đâu</dt>
         <dd className="col-span-2">{job.place}</dd>
         <dt className="text-muted">Booking</dt>
-        <dd className="col-span-2 break-words">{job.bookingId} · {job.packageName} · khách {job.customer.name}</dd>
+        <dd className="col-span-2 break-words">
+          {job.bookingId} · {job.packageName} · khách {job.customer.name}
+        </dd>
       </dl>
       {cancelled ? (
         <p>Booking {job.bookingId} đã hủy nên không cập nhật việc này được nữa.</p>
@@ -71,7 +73,11 @@ function JobCard({ job, onSaved }) {
           <ActionButton type="submit" disabled={saving} className="self-start">
             {saving ? 'Đang lưu…' : 'Lưu trạng thái'}
           </ActionButton>
-          {saved && <p role="status" className="text-success">Đã lưu: {job.status}.</p>}
+          {saved && (
+            <p role="status" className="text-success">
+              Đã lưu: {job.status}.
+            </p>
+          )}
         </form>
       )}
       {job.bookingStatus === 'Đã đặt lịch' && (

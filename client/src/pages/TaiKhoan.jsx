@@ -13,7 +13,9 @@ function Reminders() {
   const { data, error, loading, reload } = useApi('/api/reminders')
   return (
     <section aria-labelledby="nhac-lich" className="flex flex-col gap-4">
-      <h2 id="nhac-lich" className="text-2xl">Nhắc lịch</h2>
+      <h2 id="nhac-lich" className="text-2xl">
+        Nhắc lịch
+      </h2>
       {loading ? (
         <LoadingState label="Đang tải nhắc lịch…" />
       ) : error ? (
@@ -25,7 +27,9 @@ function Reminders() {
           {data.reminders.map((r) => (
             <li key={r.id} className={`${CARD} flex flex-col gap-2 p-4 md:p-6`}>
               <p className="flex flex-wrap items-center gap-2">
-                <strong>{r.milestone.label} · {r.milestone.start} {dayText(r.milestone.date)}</strong>
+                <strong>
+                  {r.milestone.label} · {r.milestone.start} {dayText(r.milestone.date)}
+                </strong>
               </p>
               <p>{r.text}</p>
               <p className="flex flex-wrap items-center gap-2 text-muted">
@@ -48,10 +52,14 @@ export default function TaiKhoan() {
       <p className="text-lg">Chào {user.name}</p>
       <ul className="flex flex-col gap-3 md:flex-row md:flex-wrap">
         <li>
-          <ButtonLink to="/" variant="outline">Xem gói chụp và chat với studio</ButtonLink>
+          <ButtonLink to="/" variant="outline">
+            Xem gói chụp và chat với studio
+          </ButtonLink>
         </li>
         <li>
-          <ButtonLink to="/lich-chup" variant="outline">Lịch chụp của tôi</ButtonLink>
+          <ButtonLink to="/lich-chup" variant="outline">
+            Lịch chụp của tôi
+          </ButtonLink>
         </li>
       </ul>
       <Reminders />

@@ -31,7 +31,9 @@ export function PackageList() {
                 <p className="text-muted">{s.description}</p>
                 <p>
                   <span className="text-muted">Từ </span>
-                  <strong className="text-brand">{formatPrice(s.fromPrice)}/{s.priceUnit}</strong>
+                  <strong className="text-brand">
+                    {formatPrice(s.fromPrice)}/{s.priceUnit}
+                  </strong>
                 </p>
                 {s.packages.length === 0 ? (
                   <EmptyState>Dịch vụ này chưa có gói.</EmptyState>
@@ -41,11 +43,18 @@ export function PackageList() {
                       <li key={p.id} className="flex flex-col gap-2 border-t border-line pt-4">
                         <h3 className="text-lg break-words xl:text-xl">{p.name}</h3>
                         <p>
-                          <strong className="text-brand">{formatPrice(p.price)}/{s.priceUnit}</strong>
-                          <span className="text-muted"> · {p.durationMinutes} phút · {p.editedPhotos} ảnh chỉnh sửa</span>
+                          <strong className="text-brand">
+                            {formatPrice(p.price)}/{s.priceUnit}
+                          </strong>
+                          <span className="text-muted">
+                            {' '}
+                            · {p.durationMinutes} phút · {p.editedPhotos} ảnh chỉnh sửa
+                          </span>
                         </p>
                         <ul className="flex list-disc flex-col gap-1 pl-6 text-muted">
-                          {p.includes.map((x) => <li key={x}>{x}</li>)}
+                          {p.includes.map((x) => (
+                            <li key={x}>{x}</li>
+                          ))}
                         </ul>
                       </li>
                     ))}
@@ -101,7 +110,10 @@ export function Gallery() {
 // Nội dung giới thiệu của trang (không phải dữ liệu luồng chính). Không hứa giữ lịch trước khi cọc.
 const STEPS = [
   { title: 'Tư vấn trong chat', text: 'Hỏi gói, giá và giờ trống ngay trên web. Studio trả lời trong giờ làm việc.' },
-  { title: 'Chốt lịch và cọc 30%', text: 'Studio kiểm tra thợ và phòng rồi đề xuất giờ. Lịch chỉ được giữ khi bạn cọc 30% thành công.' },
+  {
+    title: 'Chốt lịch và cọc 30%',
+    text: 'Studio kiểm tra thợ và phòng rồi đề xuất giờ. Lịch chỉ được giữ khi bạn cọc 30% thành công.',
+  },
   { title: 'Chụp ảnh', text: 'Có mặt sớm 10 phút để makeup. Thợ chụp hướng dẫn tạo dáng suốt buổi.' },
   { title: 'Chọn và nhận ảnh', text: 'Chọn ảnh cần chỉnh trong tài khoản, thanh toán 70% còn lại và nhận file.' },
 ]
@@ -112,7 +124,10 @@ export function Process() {
       <ol className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         {STEPS.map((s, i) => (
           <li key={s.title} className="flex flex-col gap-3 rounded-2xl border border-line bg-paper p-4 md:p-6">
-            <span aria-hidden="true" className="inline-flex size-10 items-center justify-center rounded-full border border-gold font-serif text-xl text-brand">
+            <span
+              aria-hidden="true"
+              className="inline-flex size-10 items-center justify-center rounded-full border border-gold font-serif text-xl text-brand"
+            >
               {i + 1}
             </span>
             <h3 className="text-lg xl:text-xl">{s.title}</h3>

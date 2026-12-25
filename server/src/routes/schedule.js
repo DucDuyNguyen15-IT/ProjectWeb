@@ -25,7 +25,9 @@ r.get('/schedule', async (req, res) => {
   res.json({
     date,
     rows: all.map((x) => ({
-      resourceId: x.id, resourceName: x.name, kind: x.kind,
+      resourceId: x.id,
+      resourceName: x.name,
+      kind: x.kind,
       busy: (busy.get(x.id) || []).map(({ start, end, label }) => ({ start, end, label })),
     })),
   });

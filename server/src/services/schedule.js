@@ -11,7 +11,8 @@ const CLOSE = toMinutes('20:00');
 export async function resources(db) {
   const { rows } = await db.query(
     `SELECT s.id, u.name, s.skill, 'staff' AS kind, s.sort FROM staff s JOIN users u ON u.id = s.id
-     UNION ALL SELECT id, name, NULL, 'room', sort + 1000 FROM rooms ORDER BY sort`);
+     UNION ALL SELECT id, name, NULL, 'room', sort + 1000 FROM rooms ORDER BY sort`,
+  );
   return rows;
 }
 
@@ -24,11 +25,23 @@ export function validateSlot(body, res, { futureOnly = false } = {}) {
 
   const timeErr = (prefix, part, label) => {
     let ok = true;
-    if (!isTime(part.start)) { fields[`${prefix}.start`] = `Nhập giờ bắt đầu ${label} (HH:mm).`; ok = false; }
-    else if (toMinutes(part.start) < OPEN || toMinutes(part.start) >= CLOSE) { fields[`${prefix}.start`] = 'Giờ phải trong giờ mở cửa 08:00–20:00.'; ok = false; }
-    if (!isTime(part.end)) { fields[`${prefix}.end`] = `Nhập giờ kết thúc ${label}.`; ok = false; }
-    else if (ok && toMinutes(part.end) <= toMinutes(part.start)) { fields[`${prefix}.end`] = 'Giờ kết thúc phải sau giờ bắt đầu.'; ok = false; }
-    else if (toMinutes(part.end) > CLOSE) { fields[`${prefix}.end`] = 'Giờ kết thúc không được sau 20:00.'; ok = false; }
+    if (!isTime(part.start)) {
+      fields[`${prefix}.start`] = `Nhập giờ bắt đầu ${label} (HH:mm).`;
+      ok = false;
+    } else if (toMinutes(part.start) < OPEN || toMinutes(part.start) >= CLOSE) {
+      fields[`${prefix}.start`] = 'Giờ phải trong giờ mở cửa 08:00–20:00.';
+      ok = false;
+    }
+    if (!isTime(part.end)) {
+      fields[`${prefix}.end`] = `Nhập giờ kết thúc ${label}.`;
+      ok = false;
+    } else if (ok && toMinutes(part.end) <= toMinutes(part.start)) {
+      fields[`${prefix}.end`] = 'Giờ kết thúc phải sau giờ bắt đầu.';
+      ok = false;
+    } else if (toMinutes(part.end) > CLOSE) {
+      fields[`${prefix}.end`] = 'Giờ kết thúc không được sau 20:00.';
+      ok = false;
+    }
     return ok;
   };
 
@@ -47,7 +60,8 @@ export function validateSlot(body, res, { futureOnly = false } = {}) {
     if (!isObject(makeup)) fields.makeup = 'Makeup phải là object hoặc null.';
     else {
       const ok = timeErr('makeup', makeup, 'makeup');
-      if (ok && shootOk && toMinutes(makeup.end) > toMinutes(shoot.start)) fields['makeup.end'] = 'Makeup phải xong trước giờ chụp.';
+      if (ok && shootOk && toMinutes(makeup.end) > toMinutes(shoot.start))
+        fields['makeup.end'] = 'Makeup phải xong trước giờ chụp.';
       const st = byId(makeup.staffId);
       if (!st || st.kind !== 'staff') fields['makeup.staffId'] = 'Chọn thợ makeup.';
       else if (st.skill !== 'makeup') fields['makeup.staffId'] = `${st.name} không làm makeup. Chọn thợ makeup.`;
@@ -66,17 +80,45 @@ export const pickSlot = (b) => ({
 // All busy blocks of one date, grouped by resource id: [{start,end,label,activity,bookingId?}]
 export async function busyOfDate(db, date, excludeBookingId = null) {
   const map = new Map();
-  const add = (rid, b) => { if (!map.has(rid)) map.set(rid, []); map.get(rid).push(b); };
-  const fixed = await db.query('SELECT resource_id, start_time, end_time, label, activity FROM busy_blocks WHERE date = $1', [date]);
-  for (const r of fixed.rows) add(r.resource_id, { start: r.start_time, end: r.end_time, label: r.label, activity: r.activity });
+  const add = (rid, b) => {
+    if (!map.has(rid)) map.set(rid, []);
+    map.get(rid).push(b);
+  };
+  const fixed = await db.query(
+    'SELECT resource_id, start_time, end_time, label, activity FROM busy_blocks WHERE date = $1',
+    [date],
+  );
+  for (const r of fixed.rows)
+    add(r.resource_id, { start: r.start_time, end: r.end_time, label: r.label, activity: r.activity });
   const bk = await db.query(
     `SELECT b.id, b.makeup, b.shoot, u.name FROM bookings b JOIN users u ON u.id = b.customer_id
-     WHERE b.status = 'Đã đặt lịch' AND b.date = $1 AND ($2::text IS NULL OR b.id <> $2)`, [date, excludeBookingId]);
+     WHERE b.status = 'Đã đặt lịch' AND b.date = $1 AND ($2::text IS NULL OR b.id <> $2)`,
+    [date, excludeBookingId],
+  );
   for (const b of bk.rows) {
     const label = `${b.id} · ${b.name}`;
-    if (b.makeup) add(b.makeup.staffId, { start: b.makeup.start, end: b.makeup.end, label, activity: `makeup cho booking ${b.id}`, bookingId: b.id });
-    add(b.shoot.staffId, { start: b.shoot.start, end: b.shoot.end, label, activity: `chụp booking ${b.id}`, bookingId: b.id });
-    add(b.shoot.roomId, { start: b.shoot.start, end: b.shoot.end, label, activity: `dùng cho booking ${b.id}`, bookingId: b.id });
+    if (b.makeup)
+      add(b.makeup.staffId, {
+        start: b.makeup.start,
+        end: b.makeup.end,
+        label,
+        activity: `makeup cho booking ${b.id}`,
+        bookingId: b.id,
+      });
+    add(b.shoot.staffId, {
+      start: b.shoot.start,
+      end: b.shoot.end,
+      label,
+      activity: `chụp booking ${b.id}`,
+      bookingId: b.id,
+    });
+    add(b.shoot.roomId, {
+      start: b.shoot.start,
+      end: b.shoot.end,
+      label,
+      activity: `dùng cho booking ${b.id}`,
+      bookingId: b.id,
+    });
   }
   for (const list of map.values()) list.sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
   return map;
@@ -96,41 +138,57 @@ function parts(slot) {
 function findClashes(slot, busy, nameOf) {
   const clashes = [];
   for (const [rid, start, end, label] of parts(slot)) {
-    const s = toMinutes(start), e = toMinutes(end);
+    const s = toMinutes(start),
+      e = toMinutes(end);
     for (const b of busy.get(rid) || []) {
       if (!overlaps(s, e, b)) continue;
       const name = nameOf(rid);
-      const os = toTime(Math.max(s, toMinutes(b.start))), oe = toTime(Math.min(e, toMinutes(b.end)));
-      clashes.push({ resourceId: rid, resourceName: name, busyStart: b.start, busyEnd: b.end,
-        reason: `${name} đang ${b.activity || b.label} từ ${b.start} đến ${b.end}, trùng giờ ${label} ${os}–${oe}.` });
+      const os = toTime(Math.max(s, toMinutes(b.start))),
+        oe = toTime(Math.min(e, toMinutes(b.end)));
+      clashes.push({
+        resourceId: rid,
+        resourceName: name,
+        busyStart: b.start,
+        busyEnd: b.end,
+        reason: `${name} đang ${b.activity || b.label} từ ${b.start} đến ${b.end}, trùng giờ ${label} ${os}–${oe}.`,
+      });
     }
   }
   return clashes;
 }
 
 // Free and at least 60 minutes after the busy block before it (rule for suggestions only, 04).
-const freeWithBuffer = (busy, rid, s, e) => (busy.get(rid) || []).every((b) =>
-  !overlaps(s, e, b) && (toMinutes(b.end) > s || s - toMinutes(b.end) >= 60));
+const freeWithBuffer = (busy, rid, s, e) =>
+  (busy.get(rid) || []).every((b) => !overlaps(s, e, b) && (toMinutes(b.end) > s || s - toMinutes(b.end) >= 60));
 
 function suggest(slot, busy, res) {
   const nameOf = (id) => res.find((r) => r.id === id)?.name ?? id;
   const dm = slot.makeup ? toMinutes(slot.makeup.end) - toMinutes(slot.makeup.start) : 0;
   const ds = toMinutes(slot.shoot.end) - toMinutes(slot.shoot.start);
   const wanted = toMinutes(slot.makeup ? slot.makeup.start : slot.shoot.start);
-  const withSkill = (skill, first) => [first, ...res.filter((r) => r.skill === skill && r.id !== first).map((r) => r.id)];
+  const withSkill = (skill, first) => [
+    first,
+    ...res.filter((r) => r.skill === skill && r.id !== first).map((r) => r.id),
+  ];
   const makeupStaff = slot.makeup ? withSkill('makeup', slot.makeup.staffId) : [null];
   const shootStaff = withSkill('photo', slot.shoot.staffId);
-  const rooms = [slot.shoot.roomId, ...res.filter((r) => r.kind === 'room' && r.id !== slot.shoot.roomId).map((r) => r.id)];
+  const rooms = [
+    slot.shoot.roomId,
+    ...res.filter((r) => r.kind === 'room' && r.id !== slot.shoot.roomId).map((r) => r.id),
+  ];
 
   const found = [];
   for (let start = OPEN; start + dm + ds <= CLOSE; start += 60) {
-    const ms = start, ss = start + dm, se = ss + ds;
+    const ms = start,
+      ss = start + dm,
+      se = ss + ds;
     const m = makeupStaff.find((id) => id === null || freeWithBuffer(busy, id, ms, ss));
     const p = shootStaff.find((id) => freeWithBuffer(busy, id, ss, se));
     const r = rooms.find((id) => freeWithBuffer(busy, id, ss, se));
     if (m === undefined || !p || !r) continue;
     found.push({
-      start, date: slot.date,
+      start,
+      date: slot.date,
       makeup: m === null ? null : { start: toTime(ms), end: toTime(ss), staffId: m, staffName: nameOf(m) },
       shoot: { start: toTime(ss), end: toTime(se), staffId: p, staffName: nameOf(p), roomId: r, roomName: nameOf(r) },
     });
@@ -150,8 +208,17 @@ export async function checkSlot(db, slot, excludeBookingId = null) {
   const clashes = findClashes(slot, busy, nameOf);
   const first = slot.makeup ? slot.makeup.start : slot.shoot.start;
   if (!clashes.length) {
-    const names = [slot.makeup && nameOf(slot.makeup.staffId), nameOf(slot.shoot.staffId), nameOf(slot.shoot.roomId)].filter(Boolean);
-    return { available: true, summary: `${first}–${slot.shoot.end} còn trống: ${listVi(names)} đều rảnh.`, clashes: [], suggestions: [] };
+    const names = [
+      slot.makeup && nameOf(slot.makeup.staffId),
+      nameOf(slot.shoot.staffId),
+      nameOf(slot.shoot.roomId),
+    ].filter(Boolean);
+    return {
+      available: true,
+      summary: `${first}–${slot.shoot.end} còn trống: ${listVi(names)} đều rảnh.`,
+      clashes: [],
+      suggestions: [],
+    };
   }
   const suggestions = suggest(slot, busy, res);
   let summary = `${first} bị trùng: ${clashes.map((c) => `${c.resourceName} đã có lịch ${c.busyStart}–${c.busyEnd}`).join(', ')}.`;

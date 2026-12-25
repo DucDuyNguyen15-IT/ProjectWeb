@@ -14,7 +14,8 @@ const TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_BYTES = 5 * 1024 * 1024
 const MAX_FILES = 20
 
-const sizeText = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`)
+const sizeText = (n) =>
+  n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`
 
 export function checkFiles(files) {
   if (files.length === 0) return 'Chọn ít nhất một ảnh.'
@@ -72,7 +73,9 @@ function UploadForm({ bookingId, onUploaded }) {
     <form noValidate onSubmit={onSubmit} className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
       <h2 className="text-2xl">Thêm ảnh preview</h2>
       <div className="flex flex-col gap-2">
-        <label htmlFor="photos" className="font-semibold">Chọn ảnh</label>
+        <label htmlFor="photos" className="font-semibold">
+          Chọn ảnh
+        </label>
         <input
           ref={input}
           id="photos"
@@ -85,13 +88,17 @@ function UploadForm({ bookingId, onUploaded }) {
           aria-invalid={error ? true : undefined}
           className="min-h-11 w-full min-w-0 rounded-2xl border border-line-strong bg-paper p-2"
         />
-        <p id="photos-hint" className="text-muted">JPEG, PNG hoặc WebP; tối đa 5 MB mỗi ảnh, 20 ảnh mỗi lần.</p>
+        <p id="photos-hint" className="text-muted">
+          JPEG, PNG hoặc WebP; tối đa 5 MB mỗi ảnh, 20 ảnh mỗi lần.
+        </p>
         <FieldError id="photos" error={error} />
       </div>
       {files.length > 0 && (
         <ul className="flex flex-col gap-1 text-muted">
           {files.map((f) => (
-            <li key={`${f.name}-${f.size}`} className="break-words">{f.name} · {sizeText(f.size)}</li>
+            <li key={`${f.name}-${f.size}`} className="break-words">
+              {f.name} · {sizeText(f.size)}
+            </li>
           ))}
         </ul>
       )}
@@ -107,7 +114,12 @@ function UploadForm({ bookingId, onUploaded }) {
 export function PhotoFigure({ photo }) {
   return (
     <figure className="flex flex-col gap-1">
-      <AuthImage src={photo.url} alt={`Ảnh preview ${photo.name}`} loading="lazy" className="aspect-4/3 h-auto w-full max-w-full rounded-lg bg-sand object-cover" />
+      <AuthImage
+        src={photo.url}
+        alt={`Ảnh preview ${photo.name}`}
+        loading="lazy"
+        className="aspect-4/3 h-auto w-full max-w-full rounded-lg bg-sand object-cover"
+      />
       <figcaption className="break-words text-sm text-muted">{photo.name}</figcaption>
     </figure>
   )
@@ -139,7 +151,9 @@ export default function NhanVienBooking() {
           <h2 id="tom-tat" className="flex flex-wrap items-center gap-2 text-2xl">
             {b.package.name} <StatusChip>{b.status}</StatusChip>
           </h2>
-          <p className="break-words">Khách {b.customer.name} · {dayText(b.date)}</p>
+          <p className="break-words">
+            Khách {b.customer.name} · {dayText(b.date)}
+          </p>
           <SlotList booking={b} />
         </section>
       )}
@@ -151,7 +165,9 @@ export default function NhanVienBooking() {
           b && <p>Chỉ tải được ảnh preview khi booking ở trạng thái Đã đặt lịch.</p>
         )}
         <section aria-labelledby="anh-booking" className="flex flex-col gap-4 xl:col-span-2">
-          <h2 id="anh-booking" className="text-2xl">Ảnh trong booking{g ? ` (${g.photos.length})` : ''}</h2>
+          <h2 id="anh-booking" className="text-2xl">
+            Ảnh trong booking{g ? ` (${g.photos.length})` : ''}
+          </h2>
           {gallery.loading ? (
             <LoadingState label="Đang tải ảnh…" />
           ) : gallery.error ? (

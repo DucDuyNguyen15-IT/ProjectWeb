@@ -27,7 +27,11 @@ const TONE = {
 
 /** Nhãn trạng thái (booking, thanh toán, việc, e-mail nhắc lịch). */
 export function StatusChip({ children }) {
-  return <Chip tone={TONE[children] ?? 'plain'} dot>{children}</Chip>
+  return (
+    <Chip tone={TONE[children] ?? 'plain'} dot>
+      {children}
+    </Chip>
+  )
 }
 
 export { formatDate, formatMoney }
@@ -65,11 +69,17 @@ export function SlotList({ booking }) {
     <ol className="flex flex-col gap-2">
       {booking.makeup && (
         <li>
-          <strong>{booking.makeup.start}–{booking.makeup.end}</strong> · Makeup với {booking.makeup.staffName} ở khu makeup
+          <strong>
+            {booking.makeup.start}–{booking.makeup.end}
+          </strong>{' '}
+          · Makeup với {booking.makeup.staffName} ở khu makeup
         </li>
       )}
       <li>
-        <strong>{booking.shoot.start}–{booking.shoot.end}</strong> · Chụp với {booking.shoot.staffName} ở {booking.shoot.roomName}
+        <strong>
+          {booking.shoot.start}–{booking.shoot.end}
+        </strong>{' '}
+        · Chụp với {booking.shoot.staffName} ở {booking.shoot.roomName}
       </li>
     </ol>
   )
@@ -86,10 +96,18 @@ export function BackLink({ to, children }) {
 
 /** Dòng xác nhận sau một hành động thành công. */
 export function Done({ children }) {
-  return children ? <p role="status" className="rounded-2xl bg-success-soft p-4 font-semibold text-success">{children}</p> : null
+  return children ? (
+    <p role="status" className="rounded-2xl bg-success-soft p-4 font-semibold text-success">
+      {children}
+    </p>
+  ) : null
 }
 
 /** Lỗi chung của một form (không gắn field nào), vd. 409. */
 export function FormError({ children }) {
-  return children ? <p role="alert" className="font-semibold text-danger">{children}</p> : null
+  return children ? (
+    <p role="alert" className="font-semibold text-danger">
+      {children}
+    </p>
+  ) : null
 }

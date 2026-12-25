@@ -32,7 +32,11 @@ export function AuthImage({ src, alt, className = '', ...rest }) {
   if (state.src === src && state.url) return <img src={state.url} alt={alt} className={className} {...rest} />
   const failed = state.src === src && state.failed
   return (
-    <span role="img" aria-label={alt} className={`${className} flex items-center justify-center bg-sand p-2 text-center text-sm text-muted`}>
+    <span
+      role="img"
+      aria-label={alt}
+      className={`${className} flex items-center justify-center bg-sand p-2 text-center text-sm text-muted`}
+    >
       {failed ? 'Không tải được ảnh' : 'Đang tải ảnh…'}
     </span>
   )

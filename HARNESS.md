@@ -30,7 +30,28 @@ Dự viết.
 
 ## 4. Rules file timeline
 
-Duy viết.
+File luật là `CLAUDE.md`. Xem lịch sử: `git log --follow -p -- CLAUDE.md`. Cột thứ ba ghi số dòng thêm/xóa và những dòng quan trọng, trích nguyên văn.
+
+| Ngày | Commit | Dòng thêm / sửa / xóa | Vì sao |
+|---|---|---|---|
+| 04/11/2026 | `2741335` (Duy) | +110. Tạo file: stack HTML + Tailwind CLI, spacing, breakpoint, NEVER, định nghĩa "xong". Trong NEVER: "framework JS (React, Vue…); dependency mới ngoài `@tailwindcss/cli`." | Quyết định khởi đầu, trước khi có code: Prompt 1 PA#2 trong `brief.md` (bản ở `83c4b14`), AI-LOG PA#2 mục 1. Không xuất phát từ lỗi nào. |
+| 09/11/2026 | `cb8a976` (Dự) | +55 −45. Bỏ lệnh cấm React, thay bằng "framework JS khác ngoài React (Vue, Svelte, Next…); dependency ngoài danh sách ở mục Stack." Thêm "**`react-router`** với **`HashRouter`**" và danh sách dependency được phép. W3C đổi từ File upload sang Text input: "Không upload `dist/index.html` (chỉ là vỏ rỗng)." | AI-LOG PA#2 mục 5: "assistant dừng lại hỏi trước khi cài vì CLAUDE.md cũ cấm React; mình xác nhận rubric PA#2 cho phép React và yêu cầu sửa CLAUDE.md." Yêu cầu gốc ở Prompt 5 PA#2 (`e874c3f`). Mục 5 cũng ghi lý do chọn `HashRouter`: rubric mở thẳng từng đường dẫn trên static server. |
+| 26/11/2026 | `9a06e10` (Duy) | +109 −89. Viết lại cho PA#3. Thêm mục contract và mock: "**Thiếu endpoint hay thiếu field thì dừng lại và báo.** Không tự bịa endpoint, không tự thêm vào mock." Thêm "**Commit trước mỗi lần giao việc cho assistant**, để mỗi thay đổi của nó là một diff riêng." | Quyết định nhóm: `docs/PHAN-CONG.md` ở `67280f2` (cùng buổi, vài phút trước) có cả hai luật này và giao Duy cập nhật `CLAUDE.md` (bước 0b). AI-LOG PA#3 mục 1. Không xuất phát từ lỗi nào được ghi lại. |
+| 02/12/2026 | `b79bbfa` (Duy) | +1 −1. "Nguyễn Thành Dự (24120184)" → "Nguyễn Thành Dự (24120288)" | Sửa MSSV sai, đã có từ bản đầu của file và từ Prompt 1 PA#2. Message của commit nêu lỗi; AI-LOG không ghi ai phát hiện và bằng cách nào. Đây là sửa thông tin, không phải đổi luật. |
+| 19/12/2026 | `4281bf6` (Duy) | +42 −4. Thêm mục "Server (PA#4)" và "NEVER (server)", trong đó: "**Sửa, xóa, `.skip`/`.only`/`todo` một test để nó pass**, hay sửa contract/seed để test pass. Gặp trường hợp đó: dừng lại và báo." và "Tin field không ký từ cổng thanh toán (`status=success`)." | Quyết định nhóm: `docs/PHAN-CONG.md` ở `4121cd3` (10/12), bước 0, giao thêm never list cho server: "không commit `.env`, không `cors()` không option, không query ghép chuỗi, không sửa test để pass". AI-LOG PA#4 mục 4. Luật có **trước** lỗi test S5 (`fa19cd2`, 16 phút sau), nên không phải do lỗi đó. |
+| 19/12/2026 | `5594835` (Duy) | +3 −3. Xóa "Thanh toán đi qua cổng thử của mock: …". Thay bằng "Thanh toán (PA#4) đi qua VNPay sandbox: …", kết thúc bằng "chỉ hiện kết quả server đã kiểm tra chữ ký." Hai dòng khác đổi "thanh toán thử" thành "kết quả thanh toán" và "VNPay". | Luật cũ sai với code sau khi app chuyển sang VNPay: contract ở `ab7e0cb` (AI-LOG PA#4 mục 1), front-end ở `939b9b2` (AI-LOG PA#4 mục 4). Message của commit ghi: "CLAUDE.md payment rule now VNPay sandbox instead of the mock's test gateway". |
+| 25/12/2026 | `3ece4a6` (Duy) | +29 −162. Rút từ khoảng 2.470 xuống khoảng 440 từ; chi tiết chuyển sang `docs/RULES.md`. Xóa "Người chấm **không chạy npm**." Thêm vào NEVER: "Gọi cổng thanh toán ngoài VNPay sandbox; tin kết quả thanh toán chưa kiểm tra chữ ký." | Quyết định nhóm: `docs/PHAN-CONG.md` (`085beed`) giao Duy rút gọn vì file quá dài. |
+| 25/12/2026 | `8ae0e41` (Duy) | Thêm 6 lệnh gate giống CI. NEVER thêm: "Làm gate xanh bằng cách nới nó: `eslint-disable`, tắt rule, `continue-on-error`. Sửa code, hoặc dừng và báo." | Gate mới của PA#5: `1e62be0`, `213bd2e`, `c0ec48b`; AI-LOG PA#5 mục 1. |
+| 25/12/2026 | `d208949` (Duy) | NEVER thêm: "Assistant tự merge hay push vào `main`, chạy `npm run seed` hay `npm run reminders` ngoài DB và SMTP ở máy, khi người chưa yêu cầu rõ việc đó." | Các bước ở mục 6 không hoàn tác được bằng một lệnh. |
+| 25/12/2026 | `42c89ab` (Duy) | Quy ước thêm: "Test tấn công phải kiểm tra dữ liệu xấu đã tới server nguyên vẹn." | Incident PA#4 ở mục 5: test S5 không gửi đi tên file tấn công (`fa19cd2`). |
+
+**Luật truy được về AI-LOG hoặc incident:**
+
+1. Cho phép React, `HashRouter` và danh sách dependency (`cb8a976`) ← AI-LOG PA#2 mục 5.
+2. Thanh toán qua VNPay sandbox, chỉ tin kết quả đã kiểm tra chữ ký (`5594835`) ← AI-LOG PA#4 mục 1 và 4.
+3. Test tấn công phải kiểm tra dữ liệu xấu đã tới server (`42c89ab`) ← incident S5 ở mục 5, AI-LOG PA#4 mục 4.
+
+Từ `3ece4a6`, luật chi tiết nằm trong `docs/RULES.md`. File đó có thêm một luật từ incident seed ở mục 5: `8d8e2fe`.
 
 ## 5. Self-review
 

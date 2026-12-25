@@ -105,7 +105,6 @@ docker run -d --name gs-mailpit -p 8025:8025 -p 1025:1025 axllent/mailpit       
 - **Test trước:** test tên bắt đầu bằng id rule (`R3 deposit amount comes from the package`), gửi HTTP thật tới app (supertest), có cả request phải thành công. Chạy thấy đỏ đúng lý do, commit, rồi mới viết code. Sau mỗi lần assistant làm: `git diff -- server/test`.
 - Kiểm tra mọi body/path/query trước khi dùng; lỗi `400` có `fields`, đúng dạng lỗi của README. Field lạ bị bỏ qua. Một error handler cho cả app, không trả stack.
 - Vai trò lấy từ token (`jwt.verify` với `algorithms: ['HS256']`), không bao giờ từ body. Mật khẩu chỉ lưu dạng băm.
-- Query trong transaction chạy tuần tự, không `Promise.all` trên một client.
 - Tiền (giá, cọc 30%, còn lại 70%) và trạng thái booking do server tính; chỉ đổi trạng thái ở các bước contract cho phép, bước khác `409`.
 - Ownership trong câu truy vấn: khách chỉ thấy của mình, nhân viên chỉ việc của mình.
 - Upload: kiểm tra byte đầu và dung lượng, tên file do server đặt trong `UPLOAD_DIR`, file bị từ chối không ở lại.

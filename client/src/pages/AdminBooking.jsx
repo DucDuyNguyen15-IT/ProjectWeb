@@ -77,7 +77,7 @@ export default function AdminBooking() {
               </caption>
               <thead>
                 <tr className="border-b border-line">
-                  {['Mã', 'Khách', 'Gói', 'Ngày chụp', 'Trạng thái', 'Thanh toán', 'Hành động'].map((h) => (
+                  {['Mã', 'Khách', 'Gói', 'Ngày chụp', 'Trạng thái', 'Thanh toán'].map((h) => (
                     <th key={h} scope="col" className="p-4">
                       {h}
                     </th>
@@ -87,22 +87,19 @@ export default function AdminBooking() {
               <tbody>
                 {data.bookings.map((b) => (
                   <tr key={b.id} className="border-b border-line align-top">
-                    <th scope="row" className="p-4">
-                      {b.id}
+                    <th scope="row" className="px-4 py-1 whitespace-nowrap">
+                      <Link to={detailLink(b)} className={LINK}>
+                        {b.id}
+                      </Link>
                     </th>
                     <td className="break-words p-4">{b.customer.name}</td>
                     <td className="break-words p-4">{b.package.name}</td>
-                    <td className="p-4">{when(b)}</td>
+                    <td className="p-4 whitespace-nowrap">{when(b)}</td>
                     <td className="p-4">
                       <StatusChip>{b.status}</StatusChip>
                     </td>
                     <td className="p-4">
                       <StatusChip>{b.paymentStatus}</StatusChip>
-                    </td>
-                    <td className="p-4">
-                      <Link to={detailLink(b)} className={LINK}>
-                        Mở {b.id}
-                      </Link>
                     </td>
                   </tr>
                 ))}

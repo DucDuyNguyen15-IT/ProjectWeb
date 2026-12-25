@@ -52,7 +52,8 @@ Mockup trước khi code: canvas "GradStudio PA#2 — 3 màn × 3 độ rộng" 
 |---|---|
 | Khung chat không nổi, không thu nhỏ; ở 1280 nằm bên phải hero, ở 360/768 nằm ngay dưới chữ hero | Chat là việc quan trọng nhất của màn, luôn hiện; khung nổi che nội dung ở 360px |
 | Hero dùng nền nâu tối thay cho slideshow 4 ảnh; ảnh gói và ảnh mẫu tạm là khối màu có chú thích | Chưa có bộ ảnh được phép đưa vào repo; slideshow tự chuyển gây chuyển động liên tục |
-| 25/12/2026: hero, thẻ dịch vụ và ảnh mẫu dùng ảnh thật có giấy phép (mục 7), mỗi gói có nút **Đặt gói này** | Khách xem giá xong không thấy ảnh và không biết bấm gì tiếp |
+| 25/12/2026: hero, từng gói chụp và ảnh mẫu dùng ảnh thật có giấy phép (mục 7), mỗi gói có nút **Đặt gói này** | Khách xem giá xong không thấy ảnh và không biết bấm gì tiếp |
+| 25/12/2026: sáu gói nằm trên một băng chuyền tự chạy 4 giây một gói; có nút Tạm dừng, tự dừng khi rê chuột, Tab hay vuốt, không chạy khi máy bật giảm chuyển động | Mỗi gói có ảnh riêng, trang ngắn hơn trên điện thoại; người không muốn chuyển động vẫn dừng được |
 | Bỏ hiệu ứng "đang gõ…" | Hiệu ứng động không mang thông tin |
 | "Bạn" / "Tài khoản của tôi" thay cho tên "Linh" | Trang khách dùng lời chung cho mọi khách; trang Admin giữ tên thật |
 | "Xem gói chụp", "Chat với studio" là nút cuộn trong trang | `href="#goi-chup"` sẽ bị HashRouter hiểu là một route khác |
@@ -109,8 +110,11 @@ Mọi ảnh lấy từ Pexels ngày 25/12/2026, theo [Pexels License](https://ww
 |---|---|---|
 | `client/src/assets/img/hero.jpg` | RDNE Stock project | https://www.pexels.com/photo/a-graduate-wearing-a-mortarboard-and-a-graduation-gown-7713511/ |
 | `client/src/assets/img/ky-yeu.jpg` | Sun (`sun-286671774`) | https://www.pexels.com/photo/joyful-graduation-celebration-in-vietnam-30562665/ |
+| `client/src/assets/img/ky-yeu-tron-ngay.jpg` | olia danilevich | https://www.pexels.com/photo/silhouette-of-people-wearing-graduation-gown-8093042/ |
 | `client/src/assets/img/tot-nghiep.jpg` | Fenn | https://www.pexels.com/photo/graduation-celebration-with-white-rose-bouquet-35817941/ |
+| `client/src/assets/img/tot-nghiep-gia-dinh.jpg` | Feedyourvision | https://www.pexels.com/photo/person-wearing-academic-dress-1184578/ |
 | `client/src/assets/img/chan-dung.jpg` | Rene Terp | https://www.pexels.com/photo/modeling-room-1932666/ |
+| `client/src/assets/img/chan-dung-nang-cao.jpg` | Sóc Năng Động | https://www.pexels.com/photo/female-photographer-capturing-nature-outdoors-33766737/ |
 | `server/src/assets/samples/smp-1.jpg` | Berna | https://www.pexels.com/photo/women-standing-in-gowns-and-with-academic-hats-in-anitkabir-26821582/ |
 | `server/src/assets/samples/smp-2.jpg` | RDNE Stock project | https://www.pexels.com/photo/woman-in-white-and-pink-dress-holding-black-textile-7713351/ |
 | `server/src/assets/samples/smp-3.jpg` | Tristan W | https://www.pexels.com/photo/back-view-of-graduate-in-cap-and-gown-outdoors-37543450/ |

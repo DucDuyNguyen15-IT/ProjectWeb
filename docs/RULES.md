@@ -25,6 +25,7 @@ Câu chuyện mẫu: Linh, Admin Thảo, makeup Mai (bận 08:00–12:00, nên 0
 - **Dependency được phép (không thêm cái nào khác khi chưa hỏi nhóm):**
   - `dependencies`: `react`, `react-dom`, `react-router`
   - `devDependencies`: `vite`, `@vitejs/plugin-react`, `tailwindcss`, `@tailwindcss/vite`
+  - Gate (PA#5): `prettier`, `eslint`, `@eslint/js`, `globals` ở `client/` và `server/`; `eslint-plugin-react-hooks` ở `client/`
 
 ## Lệnh cho mock và contract
 

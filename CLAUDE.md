@@ -17,9 +17,19 @@ Web đặt lịch chụp ảnh tốt nghiệp, luồng G1–G11, 4 vai trò: kh�
 ```bash
 cd server && npm ci --ignore-scripts && cp .env.example .env   # rồi điền .env, xem BACKEND.md §2
 cd server && npm run seed && npm start                         # API, cổng 3001; seed XÓA mọi bảng
-cd server && npm test                                          # cần PostgreSQL, DB rỗng
 cd client && npm ci --ignore-scripts && npm run dev
 cd client && npm run build && npx vite preview                 # bản build, cổng 4173
+```
+
+**Gate** (CI chạy đúng các lệnh này ở mỗi push; chạy hết trước khi push):
+
+```bash
+cd client && npm run format:check
+cd client && npm run lint
+cd client && npm run build
+cd server && npm run format:check
+cd server && npm run lint
+cd server && npm test                                          # cần PostgreSQL, DB rỗng
 ```
 
 ## Quy ước
@@ -39,6 +49,7 @@ cd client && npm run build && npx vite preview                 # bản build, c�
 - Sửa, xóa, `.skip`, `.only` một test, hay sửa contract hoặc seed, để test pass. Gặp thì dừng và báo.
 - Gọi cổng thanh toán ngoài VNPay sandbox; tin kết quả thanh toán chưa kiểm tra chữ ký.
 - Ghép dữ liệu request vào SQL; mở CORS; tin tên file người dùng gửi lên.
+- Làm gate xanh bằng cách nới nó: `eslint-disable`, tắt rule, `continue-on-error`. Sửa code, hoặc dừng và báo.
 - Thêm dependency, hay package có install script, khi chưa hỏi nhóm.
 - Sửa `docs/api/` hay `mock/` khi không được yêu cầu.
 - Viết cứng dữ liệu luồng chính trong client.

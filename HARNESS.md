@@ -56,4 +56,4 @@ GitHub chỉ ghi tài khoản nào đã merge, không ghi người bấm hay ass
 
 ## 7. What we would change
 
-Cả hai viết.
+Ở dự án sau, gate đầu tiên chúng tôi dựng là CI chạy lint ở mọi push, ngay tuần đầu, trước khi có màn hình nào. Lần này CI và lint chỉ có từ PA#5 (`213bd2e`, `c0ec48b`), và lần chạy đầu tiên đã báo 4 lỗi nằm sẵn trong code: hai chỗ gọi `setState` trong effect ở `AuthContext.jsx` và một import thừa, đều có từ PA#3 (`dd8c840`, `77a07f0`, `f55c5ba`), cùng một import thừa ở server có từ PA#4 (`0ee9585`). Bốn lỗi này đã qua mọi lần đọc diff và chạy tay của hai milestone. Formatter nên có cùng lúc: thêm muộn, commit format (`f1698e9`) đổi 72 file, nên `git blame` của nhiều dòng giờ dừng ở commit đó thay vì commit viết ra dòng code. Chúng tôi chọn lint trước test vì lint chạy được ngay khi chưa có test nào, và nó bắt đúng loại lỗi mà người đọc diff của assistant dễ bỏ qua.

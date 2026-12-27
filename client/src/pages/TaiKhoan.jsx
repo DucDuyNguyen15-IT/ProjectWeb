@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { useApi } from '../api/useApi.js'
 import { SimplePage } from '../components/layout.jsx'
@@ -7,7 +8,8 @@ import { nextStep } from '../components/booking/steps.js'
 import { StatusChip, dayText } from '../components/booking/shared.jsx'
 import { formatDateTime } from '../components/hoi-thoai/admin.jsx'
 
-const CHANNEL = { email: 'E-mail', account: 'Trong tài khoản' }
+const CHANNEL = { email: 'e-mail', account: 'trong tài khoản' }
+const QUIET = 'inline-flex min-h-11 items-center text-brand underline underline-offset-4'
 
 /** Việc tiếp theo của từng booking chưa xong (GET /api/bookings). */
 function NextSteps() {
@@ -28,11 +30,14 @@ function NextSteps() {
         <ul className="grid gap-4 md:grid-cols-2">
           {todo.map(({ b, next }) => (
             <li key={b.id} className={`${CARD} flex flex-col gap-3 p-4 md:p-6`}>
-              <p className="break-words text-muted">
-                {b.id} · {b.shootType} · {dayText(b.date)}
-              </p>
-              <p className="font-semibold">{next.text}</p>
-              <ButtonLink to={next.to} variant="outline" className="mt-auto self-start">
+              <div className="flex flex-col gap-1">
+                <h3 className="break-words text-xl">{b.shootType}</h3>
+                <p className="text-muted">
+                  {b.id} · <span className="whitespace-nowrap">{dayText(b.date)}</span>
+                </p>
+              </div>
+              <p>{next.text}</p>
+              <ButtonLink to={next.to} variant={next.waiting ? 'outline' : 'primary'} className="mt-auto self-start">
                 <span>
                   {next.label}
                   <span className="sr-only"> {b.id}</span>
@@ -64,15 +69,19 @@ function Reminders() {
         <ul className="grid gap-4 xl:grid-cols-2">
           {data.reminders.map((r) => (
             <li key={r.id} className={`${CARD} flex flex-col gap-2 p-4 md:p-6`}>
-              <p className="flex flex-wrap items-center gap-2">
-                <strong>
-                  {r.milestone.label} · {r.milestone.start} {dayText(r.milestone.date)}
-                </strong>
+              <p className="flex flex-wrap gap-x-2 font-semibold">
+                <span>{r.milestone.label} ·</span>
+                <span className="whitespace-nowrap">
+                  {r.milestone.start} {dayText(r.milestone.date)}
+                </span>
               </p>
               <p>{r.text}</p>
-              <p className="flex flex-wrap items-center gap-2 text-muted">
-                Gửi lúc {formatDateTime(r.sendAt)} · {r.channels.map((c) => CHANNEL[c] ?? c).join(' và ')} · E-mail:{' '}
-                <StatusChip>{r.emailStatus}</StatusChip>
+              <p className="text-muted">
+                Gửi lúc <span className="whitespace-nowrap">{formatDateTime(r.sendAt)}</span> qua{' '}
+                {r.channels.map((c) => CHANNEL[c] ?? c).join(' và ')}.
+              </p>
+              <p className="flex items-center gap-2 text-muted">
+                E-mail: <StatusChip>{r.emailStatus}</StatusChip>
               </p>
             </li>
           ))}
@@ -88,24 +97,24 @@ export default function TaiKhoan() {
   return (
     <SimplePage title="Tài khoản của tôi">
       <p className="text-lg">Chào {user.name}</p>
-      <ul className="flex flex-col gap-3 md:flex-row md:flex-wrap">
+      <NextSteps />
+      <ul className="flex flex-wrap gap-x-6">
         <li>
-          <ButtonLink to="/" variant="outline">
-            Xem gói chụp
-          </ButtonLink>
-        </li>
-        <li>
-          <ButtonLink to="/tu-van" variant="outline">
-            Chat với studio
-          </ButtonLink>
-        </li>
-        <li>
-          <ButtonLink to="/lich-chup" variant="outline">
+          <Link to="/lich-chup" className={QUIET}>
             Lịch chụp của tôi
-          </ButtonLink>
+          </Link>
+        </li>
+        <li>
+          <Link to="/tu-van" className={QUIET}>
+            Chat với studio
+          </Link>
+        </li>
+        <li>
+          <Link to="/" className={QUIET}>
+            Xem gói chụp
+          </Link>
         </li>
       </ul>
-      <NextSteps />
       <Reminders />
     </SimplePage>
   )

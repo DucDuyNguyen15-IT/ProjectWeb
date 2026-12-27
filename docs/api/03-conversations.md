@@ -17,6 +17,15 @@ Mỗi khách có **đúng một** hội thoại với studio. Yêu cầu đặt 
   - Khách gửi **yêu cầu đặt lịch** vào hội thoại `"Đã chốt lịch"` hoặc `"Hoàn thành"` → `"Đang tư vấn"`, để studio đề xuất được buổi chụp tiếp theo. Booking và đề xuất cũ giữ nguyên.
 - **Đề xuất không giữ lịch.** Chỉ booking (05) mới chiếm lịch của nhân viên và phòng. Vì vậy đề xuất đã được đồng ý vẫn chưa làm `POST /api/schedule/check` (04) báo trùng.
 
+## Cập nhật trực tiếp: WebSocket `/api/ws` (PA#6)
+
+Báo cho màn chat biết một hội thoại vừa đổi để tự tải lại. WebSocket **chỉ báo id**; gửi tin và đọc nội dung vẫn qua các endpoint HTTP bên dưới, nên quyền xem chỉ kiểm ở một chỗ.
+
+1. Client mở kết nối rồi gửi ngay, trong 5 giây: `{"type": "auth", "token": "…"}`. Token không nằm trong URL để khỏi lọt vào log.
+2. Token đúng, vai trò `customer` hoặc `admin`: server trả `{"type": "ready", "recent": false}`. `recent` là `true` khi có hội thoại đổi trong 10 giây vừa qua: client nên tải lại vì có thể đã lỡ thay đổi trước lúc nối xong.
+3. Mỗi khi hội thoại đổi **và đã lưu xong**, server gửi `{"type": "conversation.changed", "conversationId": "c-linh"}`. Khách chỉ nhận của hội thoại mình; admin nhận của mọi hội thoại. Thay đổi gồm: tin nhắn, yêu cầu, đề xuất, câu trả lời đề xuất, tạo booking, nhận ảnh. Request bị lỗi thì không báo.
+4. Server đóng với mã `4401` khi token sai, quá 5 giây chưa gửi token, hoặc token hết hạn; mã `4403` khi vai trò khác. Mất kết nối vì lý do khác: client tự nối lại và tải lại hội thoại.
+
 ## Dữ liệu khởi đầu của mock
 
 | Id | Khách (`customer`) | `status` | `topic` | Tin nhắn |

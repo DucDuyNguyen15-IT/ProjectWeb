@@ -406,7 +406,7 @@ The product owner's post that we rely on: https://www.facebook.com/share/p/1LcQB
 
 - **"Shoot done" (R6):** the booking's photo job is *Đã xong*. Paying the remaining 70% also needs a photo choice that is not empty. See [06-payments.md](docs/api/06-payments.md) `## Changes`.
 - **What a clash 409 says (R1/R7):** the clashing people or rooms and their times, plus "Giờ trống gần nhất: …" taken from the same suggestions as `POST /api/schedule/check`.
-- **Booking taken meanwhile (R4):** the payment becomes *Thất bại* with the reason, and the booking stays *Chờ cọc 30%*. There is no automatic refund.
+- **Booking taken meanwhile (R4):** the payment becomes *Thất bại* with the reason, and the booking stays *Chờ cọc 30%*. The money received shows as `heldAmount` to the customer and the admin, a second deposit is refused, and moving the booking to a free time uses the held deposit. There is no automatic refund.
 - **Which jobs a deposit creates:** the makeup and photo jobs. The edit job is assigned by the studio after the shoot ([08-jobs.md](docs/api/08-jobs.md)).
 - **Timestamps:** new records get the real time. "Today" for date checks and due reminders is `APP_NOW`.
 

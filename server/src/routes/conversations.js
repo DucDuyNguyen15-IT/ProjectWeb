@@ -40,6 +40,7 @@ const toProposal = (p) => ({
   shoot: p.shoot,
   status: p.status,
   createdAt: vnIso(p.created_at),
+  bookingId: p.booking_id ?? null,
 });
 
 // 404 for an unknown id, then 403 when a customer opens someone else's conversation.
@@ -130,7 +131,8 @@ r.get('/conversations/:id', async (req, res) => {
   const c = await findConversation(pool, req, req.params.id);
   const { rows: msgs } = await query(`${MSG_SQL} WHERE m.conversation_id = $1 ORDER BY m.seq`, [c.id]);
   const { rows: props } = await query(
-    'SELECT * FROM proposals WHERE conversation_id = $1 ORDER BY created_at, length(id), id',
+    `SELECT p.*, b.id AS booking_id FROM proposals p LEFT JOIN bookings b ON b.proposal_id = p.id
+     WHERE p.conversation_id = $1 ORDER BY p.created_at, length(p.id), p.id`,
     [c.id],
   );
   res.json({
@@ -209,6 +211,10 @@ r.post('/conversations/:id/requests', async (req, res) => {
       extraIds,
       note,
     };
+    await db.query(
+      "UPDATE conversations SET status = 'Đang tư vấn' WHERE id = $1 AND status IN ('Đã chốt lịch', 'Hoàn thành')",
+      [c.id],
+    );
     return addMessage(db, c.id, user, { type: 'request', text, requestDetails });
   });
   res.status(201).json({ message });

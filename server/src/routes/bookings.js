@@ -14,6 +14,7 @@ import {
   publicBooking,
   publicBookings,
   onRescheduled,
+  useHeldDeposit,
 } from '../services/bookings.js';
 import { planReminders, cancelReminders } from '../services/reminders.js';
 
@@ -142,6 +143,7 @@ r.patch('/bookings/:id', async (req, res) => {
       slot.makeup && JSON.stringify(slot.makeup),
       JSON.stringify(slot.shoot),
     ]);
+    if (b.status === 'Chờ cọc 30%') await useHeldDeposit(db, b);
     const moved = await loadBooking(db, b.id, req.user);
     await onRescheduled(db, moved);
     if (moved.status === 'Đã đặt lịch') await planReminders(db, b.id);
@@ -199,7 +201,13 @@ r.post('/bookings/:id/receive', async (req, res) => {
       );
     await db.query("UPDATE bookings SET status = 'Hoàn thành' WHERE id = $1", [b.id]);
     if (b.proposal_id && b.conversation_id)
-      await db.query("UPDATE conversations SET status = 'Hoàn thành' WHERE id = $1", [b.conversation_id]);
+      // Not when the customer has started the next session: conversation reopened, or a newer proposal.
+      await db.query(
+        `UPDATE conversations c SET status = 'Hoàn thành' WHERE c.id = $1 AND c.status = 'Đã chốt lịch' AND NOT EXISTS (
+           SELECT 1 FROM proposals n JOIN proposals mine ON mine.id = $2
+            WHERE n.conversation_id = c.id AND n.created_at > mine.created_at)`,
+        [b.conversation_id, b.proposal_id],
+      );
     return publicBooking(db, await loadBooking(db, b.id, req.user));
   });
   res.json({ booking });

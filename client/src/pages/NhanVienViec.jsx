@@ -10,8 +10,11 @@ import { StatusChip, dayText } from '../components/booking/shared.jsx'
 
 const JOB_STATUSES = ['Chưa bắt đầu', 'Đang làm', 'Đã xong']
 
-/** Một việc: khi nào, ở đâu, làm gì + form đổi trạng thái (PATCH /api/jobs/:id). */
-function JobCard({ job, onSaved }) {
+const whenText = (job) =>
+  job.start ? `${job.start}–${job.end}, ${dayText(job.date)}` : `Hạn xong ${dayText(job.date)}`
+
+/** Khi nào, ở đâu, của booking nào + form đổi trạng thái (PATCH /api/jobs/:id). wide: hai cột từ 768. */
+function JobDetails({ job, onSaved, wide = false }) {
   const request = useRequest()
   const [status, setStatus] = useState(job.status)
   const [saving, setSaving] = useState(false)
@@ -37,24 +40,27 @@ function JobCard({ job, onSaved }) {
   }
 
   return (
-    <article className={`${CARD} flex h-full flex-col gap-3 p-4 md:p-6`}>
-      <p className="flex flex-wrap items-center gap-2">
-        <StatusChip>{job.status}</StatusChip>
-        {cancelled && <StatusChip>Đã hủy</StatusChip>}
-      </p>
-      <h2 className="break-words text-xl">{job.title}</h2>
-      <dl className="grid grid-cols-3 gap-x-3 gap-y-2">
-        <dt className="text-muted">Khi nào</dt>
-        <dd className="col-span-2">
-          {job.start ? `${job.start}–${job.end}, ${dayText(job.date)}` : `Hạn xong ${dayText(job.date)}`}
-        </dd>
-        <dt className="text-muted">Ở đâu</dt>
-        <dd className="col-span-2">{job.place}</dd>
-        <dt className="text-muted">Booking</dt>
-        <dd className="col-span-2 break-words">
-          {job.bookingId} · {job.packageName} · khách {job.customer.name}
-        </dd>
-      </dl>
+    <div className={`flex flex-col gap-4 ${wide ? 'md:grid md:grid-cols-2 md:gap-6' : ''}`}>
+      <div className="flex flex-col gap-2">
+        <dl className="grid grid-cols-3 gap-x-3 gap-y-2">
+          <dt className="text-muted">Khi nào</dt>
+          <dd className="col-span-2">{whenText(job)}</dd>
+          <dt className="text-muted">Ở đâu</dt>
+          <dd className="col-span-2">{job.place}</dd>
+          <dt className="text-muted">Booking</dt>
+          <dd className="col-span-2 break-words">
+            {job.bookingId} · {job.packageName} · khách {job.customer.name}
+          </dd>
+        </dl>
+        {job.bookingStatus === 'Đã đặt lịch' && (
+          <Link
+            to={`/nhan-vien/booking/${encodeURIComponent(job.bookingId)}`}
+            className="inline-flex min-h-11 items-center self-start font-semibold text-brand underline underline-offset-4"
+          >
+            Ảnh preview của {job.bookingId}
+          </Link>
+        )}
+      </div>
       {cancelled ? (
         <p>Booking {job.bookingId} đã hủy nên không cập nhật việc này được nữa.</p>
       ) : (
@@ -80,15 +86,45 @@ function JobCard({ job, onSaved }) {
           )}
         </form>
       )}
-      {job.bookingStatus === 'Đã đặt lịch' && (
-        <Link
-          to={`/nhan-vien/booking/${encodeURIComponent(job.bookingId)}`}
-          className="mt-auto inline-flex min-h-11 items-center self-start font-semibold text-brand underline underline-offset-4"
-        >
-          Ảnh preview của {job.bookingId}
-        </Link>
-      )}
+    </div>
+  )
+}
+
+function JobChips({ job }) {
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <StatusChip>{job.status}</StatusChip>
+      {job.bookingStatus === 'Đã hủy' && <StatusChip>Đã hủy</StatusChip>}
+    </span>
+  )
+}
+
+/** Việc cần làm: đủ thông tin và form ngay trên thẻ. */
+function JobCard({ job, onSaved }) {
+  return (
+    <article className={`${CARD} flex flex-col gap-3 p-4 md:p-6`}>
+      <JobChips job={job} />
+      <h3 className="break-words text-xl">{job.title}</h3>
+      <JobDetails job={job} onSaved={onSaved} wide />
     </article>
+  )
+}
+
+/** Việc đã xong hoặc đã hủy: chỉ hiện tóm tắt, mở ra để xem lại hoặc đổi trạng thái. */
+function ClosedJob({ job, onSaved }) {
+  return (
+    <details className="rounded-2xl border border-line bg-paper">
+      <summary className="cursor-pointer rounded-2xl p-4 hover:bg-sand-soft">
+        <span className="inline-flex max-w-11/12 flex-col gap-1 pl-1 align-top">
+          <JobChips job={job} />
+          <span className="break-words font-semibold">{job.title}</span>
+          <span className="text-sm text-muted">{whenText(job)}</span>
+        </span>
+      </summary>
+      <article aria-label={job.title} className="flex flex-col gap-3 border-t border-line p-4">
+        <JobDetails job={job} onSaved={onSaved} />
+      </article>
+    </details>
   )
 }
 
@@ -96,18 +132,20 @@ function JobCard({ job, onSaved }) {
 export default function NhanVienViec() {
   const { data, error, loading, reload, setData } = useApi('/api/jobs')
 
-  // Việc vừa bấm "Đã xong" giữ nguyên chỗ, lần mở sau mới xuống cuối.
-  const [justSaved, setJustSaved] = useState([])
-  const last = (j) => j.status === 'Đã xong' && !justSaved.includes(j.id)
+  // Việc vừa đổi trạng thái giữ nguyên chỗ (để thấy dòng "Đã lưu"), lần mở sau mới sang mục kia.
+  const [kept, setKept] = useState({}) // id → đang nằm ở mục Đã kết thúc hay không
+  const isClosed = (j) => kept[j.id] ?? (j.status === 'Đã xong' || j.bookingStatus === 'Đã hủy')
+  const openJobs = data?.jobs.filter((j) => !isClosed(j)) ?? []
+  const closedJobs = data?.jobs.filter(isClosed) ?? []
 
   function onSaved(job) {
-    setJustSaved((ids) => ids.concat(job.id))
+    setKept((k) => ({ ...k, [job.id]: closedJobs.some((j) => j.id === job.id) }))
     setData({ jobs: data.jobs.map((j) => (j.id === job.id ? job : j)) })
   }
 
   return (
     <SimplePage title="Việc của tôi">
-      <p>Lịch làm việc được giao, việc chưa xong đứng trước: khi nào, ở đâu, làm gì.</p>
+      <p>Lịch làm việc được giao: khi nào, ở đâu, làm gì.</p>
       {loading ? (
         <LoadingState label="Đang tải việc…" />
       ) : error ? (
@@ -115,15 +153,38 @@ export default function NhanVienViec() {
       ) : data.jobs.length === 0 ? (
         <EmptyState>Bạn chưa có việc nào. Việc xuất hiện khi khách cọc 30%.</EmptyState>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {data.jobs
-            .toSorted((x, y) => last(x) - last(y))
-            .map((j) => (
-              <li key={j.id}>
-                <JobCard job={j} onSaved={onSaved} />
-              </li>
-            ))}
-        </ul>
+        <div className="grid gap-8 xl:grid-cols-3 xl:gap-6">
+          <section aria-labelledby="can-lam" className="flex flex-col gap-4 xl:col-span-2">
+            <h2 id="can-lam" className="text-2xl">
+              Cần làm
+            </h2>
+            {openJobs.length === 0 ? (
+              <EmptyState>Bạn đã xong hết việc được giao.</EmptyState>
+            ) : (
+              <ul className="flex flex-col gap-4">
+                {openJobs.map((j) => (
+                  <li key={j.id}>
+                    <JobCard job={j} onSaved={onSaved} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          {closedJobs.length > 0 && (
+            <section aria-labelledby="da-ket-thuc" className="flex flex-col gap-4">
+              <h2 id="da-ket-thuc" className="text-2xl">
+                Đã kết thúc
+              </h2>
+              <ul className="flex flex-col gap-3">
+                {closedJobs.map((j) => (
+                  <li key={j.id}>
+                    <ClosedJob job={j} onSaved={onSaved} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
       )}
     </SimplePage>
   )

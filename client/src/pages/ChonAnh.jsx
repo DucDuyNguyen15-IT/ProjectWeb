@@ -203,23 +203,26 @@ export default function ChonAnh() {
                   ? 'Lựa chọn đã khóa vì booking đã kết thúc.'
                   : `Gói của bạn cho chọn tối đa ${g.maxSelect} ảnh để chỉnh.`}
               </p>
-              <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-                <p aria-live="polite" className="font-semibold">
-                  Đã chọn {picked.size}/{g.maxSelect} ảnh
-                </p>
-                {!g.selectionLocked && (
-                  <ActionButton
-                    type="submit"
-                    variant="outline"
-                    disabled={saving}
-                    aria-describedby={error ? 'photoIds-error' : undefined}
-                  >
-                    {saving ? 'Đang lưu…' : 'Lưu ảnh đã chọn'}
-                  </ActionButton>
-                )}
-              </div>
-              <FieldError id="photoIds" error={error} />
               <PhotoPicker gallery={g} picked={picked} toggle={toggle} />
+              <div className="sticky bottom-0 flex flex-col gap-2 border-t border-line bg-cream py-3">
+                <FieldError id="photoIds" error={error} />
+                <div className="flex items-center justify-between gap-2">
+                  <p aria-live="polite" className="font-semibold">
+                    Đã chọn {picked.size}/{g.maxSelect} ảnh
+                  </p>
+                  {!g.selectionLocked && (
+                    <ActionButton
+                      type="submit"
+                      variant="outline"
+                      className="flex-none"
+                      disabled={saving}
+                      aria-describedby={error ? 'photoIds-error' : undefined}
+                    >
+                      {saving ? 'Đang lưu…' : 'Lưu ảnh đã chọn'}
+                    </ActionButton>
+                  )}
+                </div>
+              </div>
             </form>
           )}
         </section>

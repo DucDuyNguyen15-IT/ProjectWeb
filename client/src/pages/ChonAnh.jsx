@@ -53,7 +53,7 @@ function Finish({ booking, selectedCount, onReceived }) {
   const [error, setError] = useState(null)
   const owed = booking.price - booking.paidAmount
   const reasons = []
-  if (!booking.finalLink) reasons.push('Studio chưa gửi link file ảnh.')
+  if (!booking.finalLinkReady) reasons.push('Studio chưa gửi link file ảnh.')
   if (owed > 0) reasons.push(`Còn ${formatMoney(owed)} chưa thanh toán.`)
 
   async function receive() {
@@ -99,7 +99,7 @@ function Finish({ booking, selectedCount, onReceived }) {
           {owed > 0 && selectedCount === 0 && <p className="text-muted">Chọn ảnh trước khi thanh toán phần còn lại.</p>}
           {/* 409 của server (buổi chụp chưa xong, chưa chọn ảnh — R6) hiện nguyên văn cạnh nút. */}
           <FormError>{payError}</FormError>
-          {booking.finalLink && <p className="break-all">Link file: {booking.finalLink}</p>}
+          {booking.finalLinkReady && <p>File ảnh đã sẵn sàng. Bạn nhận link sau khi trả đủ và bấm Nhận ảnh.</p>}
           <ActionButton
             variant={owed > 0 ? 'outline' : 'primary'}
             onClick={receive}
@@ -229,7 +229,7 @@ export default function ChonAnh() {
           ) : booking.error ? (
             <ErrorState error={booking.error} onRetry={booking.reload} />
           ) : (
-            <Finish booking={b} selectedCount={g?.selectedCount} onReceived={onReceived} />
+            <Finish key={g?.selectedCount} booking={b} selectedCount={g?.selectedCount} onReceived={onReceived} />
           )}
         </div>
       </div>

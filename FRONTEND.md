@@ -73,6 +73,9 @@ Bài trả lời của product owner trên nhóm Facebook mà nhóm dựa vào: 
 
 - `react-router`: định tuyến bằng `HashRouter`, để mở thẳng được mọi đường dẫn trên static server.
 - Tailwind CSS v4 (`@tailwindcss/vite`): framework CSS duy nhất, đóng gói vào bản build.
+- `three` (PA#6): vẽ cảnh 3D đầu trang chủ (`components/dich-vu/heroScene.js`). Tải riêng bằng `import()` sau khi trang đã hiện, nên các trang khác không phải tải. Máy bật "giảm chuyển động" hoặc không có WebGL thì thấy ảnh tĩnh.
+- Mọi hình 3D (mô hình, ảnh mẫu, ảnh preview của dữ liệu mẫu) do nhóm dựng bằng Blender 5.3: `tools/blender/gradstudio.py`, đầu file có lệnh dựng lại. Không có người thật.
+- Font Playfair Display và Be Vietnam Pro (SIL OFL 1.1, lấy từ Google Fonts) nằm trong bản build.
 - Không dùng thư viện form. Form viết bằng React state.
 
 ## 7. Not done

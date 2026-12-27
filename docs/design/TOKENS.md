@@ -31,7 +31,7 @@ Kết quả bước 3 (Prompt 3 trong `brief.md`), ngày 04/11/2026.
 
 ## Tương phản (chữ / nền)
 
-Hero: lớp phủ `ink` 80% (`bg-ink/80`). Tỉ lệ tính ở trường hợp xấu nhất là điểm ảnh trắng dưới lớp phủ (ra `#554d46`).
+Hero (PA#6): lớp `.hero` trong `index.css`, nền `ink` có quầng nâu bên phải, không còn ảnh phủ lớp tối. Các dòng "hero" trong bảng dưới là của bản cũ.
 
 | Cặp chữ / nền | PA#1 | Tỉ lệ cũ | Token mới | Tỉ lệ mới | Kết quả | Lý do |
 |---|---|---|---|---|---|---|
@@ -86,7 +86,7 @@ Ngoài chữ: viền ô nhập `line-strong` đạt 3.00–3.59:1 trên các n�
 | Chữ thân | `text-base` 16px / 24px | như 360 | sans |
 | Meta, giờ, eyebrow | `text-sm` 14px (chỉ cho các vai trò này) | như 360 | sans |
 
-Font: `font-serif` = "Noto Serif", "Palatino Linotype", "Times New Roman", serif (Georgia thiếu chữ ố ồ ổ ỗ ộ nên không dùng) · `font-sans` = system-ui … Arial, sans-serif. Không tải font ngoài.
+Font (đổi ở PA#6): `font-serif` = "Playfair Display", `font-sans` = "Be Vietnam Pro", cả hai có đủ dấu tiếng Việt và nằm trong `client/src/assets/fonts/`; thiếu thì lùi về Noto Serif và system-ui. Số luôn dùng kiểu cao đều (`lining-nums`).
 
 ## Spacing, bo góc, đổ bóng
 

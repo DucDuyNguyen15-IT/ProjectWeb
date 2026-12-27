@@ -21,9 +21,9 @@ Câu chuyện mẫu: Linh, Admin Thảo, makeup Mai (bận 08:00–12:00, nên 0
 - `client/vite.config.js`: `base: './'`; `server.proxy` và `preview.proxy` chuyển `/api` → `http://localhost:3001`.
 - Form: React thuần (`useState`), không dùng thư viện form.
 - Mock: `mock/server.mjs`, **chỉ dùng module có sẵn của Node** (`node:http`, `node:fs`, `node:url`…), không có `package.json` và không cần `npm install`.
-- Font: system font stack. Ảnh lưu trong `client/src/assets/` hoặc do mock trả về bằng đường dẫn `/api/...`. Không tải gì từ CDN.
+- Font (PA#6): Playfair Display và Be Vietnam Pro, giấy phép SIL OFL 1.1, file nằm trong `client/src/assets/fonts/`. Ảnh lưu trong `client/src/assets/` hoặc do mock trả về bằng đường dẫn `/api/...`. Không tải gì từ CDN.
 - **Dependency được phép (không thêm cái nào khác khi chưa hỏi nhóm):**
-  - `dependencies`: `react`, `react-dom`, `react-router`
+  - `dependencies`: `react`, `react-dom`, `react-router`; `three` (PA#6, cả nhóm đồng ý 27/12/2026): chỉ dùng cho cảnh 3D trang chủ, tải riêng
   - `devDependencies`: `vite`, `@vitejs/plugin-react`, `tailwindcss`, `@tailwindcss/vite`
   - Gate (PA#5): `prettier`, `eslint`, `@eslint/js`, `globals` ở `client/` và `server/`; `eslint-plugin-react-hooks` ở `client/`
 

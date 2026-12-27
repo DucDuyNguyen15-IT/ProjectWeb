@@ -148,7 +148,7 @@
   .hero {
     background:
       radial-gradient(60% 70% at 78% 55%, rgb(138 94 37 / 0.55), transparent 70%),
-      linear-gradient(var(--color-ink), #35291f);
+      linear-gradient(var(--color-ink), #35291f) var(--color-ink);
   }
   /* Khung 3D: vuông ở điện thoại, cao gần bằng màn hình ở máy tính. */
   .hero-stage {
@@ -183,6 +183,63 @@
   }
   dialog::backdrop {
     background-color: rgb(43 33 24 / 0.7);
+  }
+  /* Ảnh 3D trang trí trong band tối, trạng thái rỗng, kết quả thanh toán và trang đăng nhập. */
+  .band-art {
+    width: 8.5rem;
+    height: 8.5rem;
+    margin-block: -1.5rem;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 24px rgb(43 33 24 / 0.35));
+  }
+  .empty-art {
+    width: 5.5rem;
+    height: 5.5rem;
+    object-fit: contain;
+  }
+  .result-art {
+    width: 7rem;
+    height: 7rem;
+    object-fit: contain;
+  }
+  .login-art {
+    width: 100%;
+    max-width: 22rem;
+    aspect-ratio: 1;
+    object-fit: contain;
+    filter: drop-shadow(0 16px 32px rgb(43 33 24 / 0.45));
+  }
+  /* Thanh tiến độ thanh toán dùng <progress> gốc để không cần inline style. */
+  .price-bar {
+    appearance: none;
+    width: 100%;
+    height: 0.375rem;
+    border: 0;
+    border-radius: 9999px;
+    overflow: hidden;
+    background-color: var(--color-sand);
+  }
+  .price-bar::-webkit-progress-bar {
+    background-color: var(--color-sand);
+    border-radius: 9999px;
+  }
+  .price-bar::-webkit-progress-value {
+    background-color: var(--color-brand);
+    border-radius: 9999px;
+  }
+  .price-bar::-moz-progress-bar {
+    background-color: var(--color-brand);
+    border-radius: 9999px;
+  }
+  .price-bar-done::-webkit-progress-value {
+    background-color: var(--color-success);
+  }
+  .price-bar-done::-moz-progress-bar {
+    background-color: var(--color-success);
+  }
+  .hero :focus-visible,
+  .site-header-dark :focus-visible {
+    outline-color: var(--color-gold-light);
   }
 }
 

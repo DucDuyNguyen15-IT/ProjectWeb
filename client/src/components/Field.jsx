@@ -95,7 +95,10 @@ export function SelectField({ id, label, options, hint, hintClass = 'text-muted'
 export function CheckField({ id, label, error, ...input }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="flex min-h-11 items-center gap-2">
+      <label
+        htmlFor={id}
+        className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-2 hover:bg-sand-soft"
+      >
         <input
           id={id}
           name={id}

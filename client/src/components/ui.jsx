@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 
 // press (index.css): nhấc nhẹ khi rê chuột, lún xuống khi bấm.
 const BUTTON =
-  'press inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-6 py-2 text-center font-semibold'
+  'press inline-flex min-h-11 items-center justify-center gap-2 rounded-full border py-2 text-center font-semibold'
 
 const DISABLED =
   'disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-strong disabled:bg-transparent disabled:text-muted'
@@ -24,7 +24,7 @@ const VARIANTS = {
 }
 
 function buttonClass(variant, full, className) {
-  return [BUTTON, VARIANTS[variant], full ? 'w-full' : '', className].filter(Boolean).join(' ')
+  return [BUTTON, VARIANTS[variant], full ? 'w-full px-4' : 'px-6', className].filter(Boolean).join(' ')
 }
 
 /** Chuyển màn trên luồng chính: react-router <Link> render ra <a href>. */
@@ -98,7 +98,11 @@ export function Chip({ tone = 'brand', dot = false, className = '', children }) 
 }
 
 const AVATAR_SIZES = { sm: 'size-8 text-sm', md: 'size-10 text-sm', lg: 'size-12 text-lg' }
-const AVATAR_TONES = { sand: 'bg-sand text-ink', ink: 'bg-ink text-cream' }
+const AVATAR_TONES = {
+  sand: 'bg-sand text-ink',
+  ink: 'bg-ink text-cream',
+  gold: 'border border-gold/40 bg-ink-2 text-gold-light',
+}
 
 /** Ảnh đại diện dạng chữ cái đầu (trang trí, ẩn với trình đọc màn hình). */
 export function Avatar({ size = 'md', tone = 'sand', children }) {
@@ -127,7 +131,32 @@ export function PhotoPlaceholder({ caption, ratio = 'aspect-4/3', tone = 'bg-san
   )
 }
 
-export const CARD = 'rounded-2xl bg-paper shadow-card'
+/** Thanh lọc dạng viên thuốc dùng chung cho các danh sách quản lý. */
+export function FilterBar({ label, filters }) {
+  return (
+    <nav aria-label={label} className={`${CARD} p-3 md:p-4`}>
+      <ul className="flex flex-wrap gap-2">
+        {filters.map((f) => (
+          <li key={f.label}>
+            <Link
+              to={f.to}
+              aria-current={f.active ? 'page' : undefined}
+              className={`press inline-flex min-h-11 items-center rounded-full border px-4 ${
+                f.active
+                  ? 'border-ink bg-ink font-semibold text-cream'
+                  : 'border-line bg-sand-soft text-ink hover:border-line-strong hover:bg-sand'
+              }`}
+            >
+              {f.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+export const CARD = 'rounded-2xl border border-line bg-paper shadow-card'
 export const CONTAINER = 'mx-auto w-full max-w-page px-4 md:px-8'
 /** Ô có lỗi: viền đỏ dày, đi cùng dòng chữ lỗi bên dưới. */
 export const INVALID = 'aria-invalid:border-2 aria-invalid:border-danger'

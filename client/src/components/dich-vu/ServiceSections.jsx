@@ -1,5 +1,6 @@
 import Section from '../Section.jsx'
-import { Avatar, Eyebrow, CARD } from '../ui.jsx'
+import { useAuth } from '../../auth/AuthContext.jsx'
+import { Avatar, ButtonLink, Eyebrow, CARD } from '../ui.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../DataState.jsx'
 import { useApi } from '../../api/useApi.js'
 
@@ -20,6 +21,8 @@ function DataBlock({ state, list, empty, children }) {
 export function PackageList() {
   const services = useApi('/api/services')
   const extras = useApi('/api/extras')
+  const { user } = useAuth()
+  const canAsk = !user || user.role === 'customer' // khách vãng lai đăng nhập xong vẫn về đúng gói
   return (
     <Section id="goi-chup" title="Gói chụp" intro="Giá tham khảo. Studio báo giá chính xác trong chat.">
       <DataBlock state={services} list="services" empty="Studio chưa có dịch vụ nào.">
@@ -56,6 +59,17 @@ export function PackageList() {
                             <li key={x}>{x}</li>
                           ))}
                         </ul>
+                        {canAsk && (
+                          <ButtonLink
+                            to={`/tu-van?goi=${encodeURIComponent(p.id)}`}
+                            variant="outline"
+                            className="md:self-start"
+                          >
+                            <span>
+                              Tư vấn gói này<span className="sr-only">: {p.name}</span>
+                            </span>
+                          </ButtonLink>
+                        )}
                       </li>
                     ))}
                   </ul>

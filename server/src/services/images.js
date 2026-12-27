@@ -68,6 +68,6 @@ export function sampleSvg(title, i) {
     `<rect width="600" height="400" fill="rgb(${r},${g},${b})"/><circle cx="470" cy="110" r="60" fill="#f4e9d8" opacity=".35"/>` +
     '<path d="M180 190 L300 140 L420 190 L300 240 Z" fill="#1f1a17"/><rect x="250" y="215" width="100" height="45" fill="#1f1a17"/>' +
     '<path d="M420 190 L420 260" stroke="#e7c27d" stroke-width="6"/>' +
-    `<text x="300" y="340" font-family="Georgia, serif" font-size="28" fill="#fffaf2" text-anchor="middle">${t}</text></svg>`
+    `<text x="300" y="340" font-family="'Palatino Linotype', 'Noto Serif', 'Times New Roman', serif" font-size="28" fill="#fffaf2" text-anchor="middle">${t}</text></svg>`
   );
 }

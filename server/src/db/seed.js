@@ -7,7 +7,6 @@ import bcrypt from 'bcryptjs';
 import { tx } from './pool.js';
 import { config } from '../config.js';
 import { pricing } from '../services/money.js';
-import { previewPng } from '../services/images.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const data = JSON.parse(fs.readFileSync(path.join(dir, 'seed-data.json'), 'utf8'));
@@ -149,11 +148,11 @@ export async function seed() {
     );
 
     for (const [i, p] of data.photos.entries()) {
-      const storage = `${String(i + 1).padStart(32, '0')}.png`; // fixed names: the same state on every seed
-      fs.writeFileSync(path.join(config.uploadDir, storage), previewPng(i));
+      const storage = `${String(i + 1).padStart(32, '0')}.jpg`; // fixed names: the same state on every seed
+      fs.copyFileSync(path.join(dir, '../../assets/previews', `${p.id}.jpg`), path.join(config.uploadDir, storage));
       await db.query(
         'INSERT INTO photos (id, booking_id, name, storage_name, mime, uploaded_by, uploaded_at) VALUES ($1,$2,$3,$4,$5,$6,$7)',
-        [p.id, p.bookingId, p.name, storage, 'image/png', p.uploadedBy, p.uploadedAt],
+        [p.id, p.bookingId, p.name, storage, 'image/jpeg', p.uploadedBy, p.uploadedAt],
       );
     }
   });

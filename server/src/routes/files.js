@@ -1,6 +1,7 @@
 // 11-files.md — sample illustrations (public). Every image answer has an image Content-Type and nosniff.
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Router } from 'express';
 import { query } from '../db/pool.js';
 import { config } from '../config.js';
@@ -10,13 +11,18 @@ import { mayView } from './gallery.js';
 import { sampleSvg } from '../services/images.js';
 
 const r = Router();
+const SAMPLES = fileURLToPath(new URL('../../assets/samples/', import.meta.url)); // built by tools/blender
 
 r.get('/files/samples/:file', async (req, res) => {
-  const m = /^(smp-\d{1,9})\.svg$/.exec(req.params.file);
+  const m = /^(smp-\d{1,9})\.(svg|webp)$/.exec(req.params.file);
   if (!m) throw notFound('Không có ảnh này.');
   const { rows } = await query('SELECT title, sort FROM samples WHERE id = $1', [m[1]]);
   if (!rows[0]) throw notFound('Không có ảnh này.');
-  res.type('image/svg+xml').send(sampleSvg(rows[0].title, rows[0].sort));
+  res.set('Cache-Control', 'public, max-age=3600');
+  if (m[2] === 'svg') return res.type('image/svg+xml').send(sampleSvg(rows[0].title, rows[0].sort));
+  const data = await fs.readFile(path.join(SAMPLES, `${m[1]}.webp`)).catch(() => null);
+  if (!data) throw notFound('Không có ảnh này.');
+  res.type('image/webp').send(data);
 });
 
 // Preview photos need a token (S4). The file on disk is found from the database row, never from :file (S5).

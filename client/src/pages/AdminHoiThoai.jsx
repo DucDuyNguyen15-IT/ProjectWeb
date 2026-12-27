@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
+import { useLive } from '../api/useLive.js'
 import { SimplePage } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
 import { Avatar, Chip, CARD } from '../components/ui.jsx'
@@ -10,9 +11,11 @@ import { CONVERSATION_STATUSES, STATUS_TONE, formatDateTime } from '../component
 export default function AdminHoiThoai() {
   const [params] = useSearchParams()
   const status = params.get('trang-thai')
-  const { data, error, loading, reload } = useApi(
+  const { data, error, loading, reload, refresh } = useApi(
     status ? `/api/conversations?status=${encodeURIComponent(status)}` : '/api/conversations',
   )
+
+  useLive(refresh) // tin mới của khách tự lên đầu danh sách
 
   const filters = [{ label: 'Tất cả', to: '/admin/hoi-thoai', active: !status }].concat(
     CONVERSATION_STATUSES.map((s) => ({

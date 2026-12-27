@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
+import { useLive } from '../api/useLive.js'
 import { useRequest } from '../auth/AuthContext.jsx'
 import { PageShell } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
@@ -8,6 +9,8 @@ import { TextField } from '../components/Field.jsx'
 import { useFormErrors } from '../components/useFormErrors.js'
 import { ActionButton, Avatar, Chip, CARD, CONTAINER } from '../components/ui.jsx'
 import { STATUS_TONE, formatDateTime, slotText } from '../components/hoi-thoai/admin.jsx'
+import { LiveStatus } from '../components/tu-van/LiveStatus.jsx'
+import { withMessage } from '../components/tu-van/format.js'
 import ProposalForm from '../components/hoi-thoai/ProposalForm.jsx'
 import CreateBookingForm from '../components/hoi-thoai/CreateBookingForm.jsx'
 
@@ -23,7 +26,7 @@ function Message({ m, proposals }) {
   const studio = m.sender.role === 'admin'
   const proposal = m.proposalId && proposals.find((p) => p.id === m.proposalId)
   return (
-    <li className={`flex flex-col gap-1 ${studio ? 'items-end' : 'items-start'}`}>
+    <li className={`appear flex flex-col gap-1 ${studio ? 'items-end' : 'items-start'}`}>
       <div
         className={`flex max-w-full flex-col gap-2 rounded-2xl px-4 py-3 text-ink-soft md:max-w-4/5 ${studio ? 'rounded-br-sm bg-brand-soft' : 'rounded-bl-sm bg-sand'}`}
       >
@@ -91,23 +94,31 @@ function ReplyForm({ conversationId, customerName, onSent }) {
 // G4 (trả lời), G5 (kiểm tra trùng + đề xuất), G6 (tạo booking khi khách đã đồng ý).
 export default function AdminHoiThoaiChiTiet() {
   const { id } = useParams()
-  const { data, error, loading, reload, setData } = useApi(`/api/conversations/${encodeURIComponent(id)}`)
+  const { data, error, loading, reload, refresh, setData } = useApi(`/api/conversations/${encodeURIComponent(id)}`)
   const c = data?.conversation
-  const update = (patch) => setData({ conversation: { ...c, ...patch } })
+  const online = useLive((changed) => (changed === null || changed === id) && refresh())
+  // Dựa trên dữ liệu mới nhất, không phải lúc bấm gửi: tin của khách có thể vừa tới.
+  const update = (change) => setData((d) => ({ conversation: { ...d.conversation, ...change(d.conversation) } }))
 
   function onSent(message) {
     // 03: admin gửi vào hội thoại "Chưa trả lời" thì server chuyển sang "Đang tư vấn".
-    update({ messages: [...c.messages, message], status: c.status === 'Chưa trả lời' ? 'Đang tư vấn' : c.status })
+    update((c) => ({
+      messages: withMessage(c, message),
+      status: c.status === 'Chưa trả lời' ? 'Đang tư vấn' : c.status,
+    }))
   }
 
   function onProposed({ proposal, message }) {
-    update({ messages: [...c.messages, message], proposals: [...c.proposals, proposal] })
+    update((c) => ({
+      messages: withMessage(c, message),
+      proposals: c.proposals.some((p) => p.id === proposal.id) ? c.proposals : [...c.proposals, proposal],
+    }))
   }
 
   function onBooked(booking) {
-    update({
+    update((c) => ({
       proposals: c.proposals.map((p) => (p.id === booking.proposalId ? { ...p, bookingId: booking.id } : p)),
-    })
+    }))
   }
 
   const latestRequest = c?.messages.findLast((m) => m.type === 'request')
@@ -155,6 +166,7 @@ export default function AdminHoiThoaiChiTiet() {
                 <h2 id="chat" className="text-2xl">
                   Chat với {c.customer.name}
                 </h2>
+                <LiveStatus online={online} />
                 {c.messages.length === 0 ? (
                   <EmptyState>Chưa có tin nhắn nào.</EmptyState>
                 ) : (
@@ -180,9 +192,7 @@ export default function AdminHoiThoaiChiTiet() {
                     </h2>
                     <p>{slotText(pending)}.</p>
                     <p className="text-muted">Đề xuất chưa giữ lịch. Lịch chỉ được giữ khi khách đặt cọc thành công.</p>
-                    <ActionButton onClick={reload} className="self-start">
-                      Xem khách đã trả lời chưa
-                    </ActionButton>
+                    <p>Khách trả lời thì mục này tự cập nhật.</p>
                   </section>
                 ) : (
                   <ProposalForm

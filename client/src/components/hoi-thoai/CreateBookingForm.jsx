@@ -155,8 +155,9 @@ const requestOf = (proposal, messages) =>
  * G6: tạo booking từ đề xuất khách đã đồng ý. Trước đó nút bị khóa, lý do hiện ngay cạnh nút.
  */
 export default function CreateBookingForm({ conversationId, proposals, messages, onBooked }) {
-  const [booking, setBooking] = useState(null)
+  const [created, setBooking] = useState(null)
   const agreed = proposals.findLast((p) => p.status === 'Đã đồng ý' && !p.bookingId)
+  const booking = agreed ? null : created // khách đồng ý buổi tiếp theo thì hiện form mới
   const booked = proposals.filter((p) => p.bookingId)
   const waiting = proposals.some((p) => p.status === 'Chờ khách trả lời')
 

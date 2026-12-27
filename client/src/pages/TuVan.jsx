@@ -1,11 +1,13 @@
 import { useApi } from '../api/useApi.js'
+import { useLive } from '../api/useLive.js'
 import { PageShell } from '../components/layout.jsx'
 import { CARD, CONTAINER, Chip } from '../components/ui.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
 import { Thread } from '../components/tu-van/Thread.jsx'
 import { MessageForm } from '../components/tu-van/MessageForm.jsx'
 import { RequestForm } from '../components/tu-van/RequestForm.jsx'
-import { STATUS_TONE } from '../components/tu-van/format.js'
+import { LiveStatus } from '../components/tu-van/LiveStatus.jsx'
+import { STATUS_TONE, withMessage } from '../components/tu-van/format.js'
 
 /** /tu-van — khách chat với studio (G3), gửi yêu cầu đặt lịch (G3), trả lời đề xuất (G6). */
 export default function TuVan() {
@@ -15,21 +17,23 @@ export default function TuVan() {
   const detail = useApi(id && `/api/conversations/${id}`)
   const c = detail.data?.conversation
 
-  const addMessage = (message) => detail.setData({ conversation: { ...c, messages: [...c.messages, message] } })
+  const online = useLive(detail.refresh)
+
+  // Dựa trên dữ liệu mới nhất, không phải lúc bấm gửi: tin của studio có thể vừa tới.
+  const update = (change) => detail.setData((d) => ({ conversation: { ...d.conversation, ...change(d.conversation) } }))
+  const addMessage = (message) => update((c) => ({ messages: withMessage(c, message) }))
   // 03: yêu cầu mới mở lại hội thoại đã chốt hoặc đã xong.
-  const addRequest = (message) => {
-    const status = c.status === 'Đã chốt lịch' || c.status === 'Hoàn thành' ? 'Đang tư vấn' : c.status
-    detail.setData({ conversation: { ...c, status, messages: [...c.messages, message] } })
-  }
+  const addRequest = (message) =>
+    update((c) => ({
+      status: c.status === 'Đã chốt lịch' || c.status === 'Hoàn thành' ? 'Đang tư vấn' : c.status,
+      messages: withMessage(c, message),
+    }))
   // answer trả {proposal, conversation: {id, status}}: thay đề xuất và trạng thái hội thoại.
   const applyAnswer = ({ proposal, conversation }) =>
-    detail.setData({
-      conversation: {
-        ...c,
-        status: conversation.status,
-        proposals: c.proposals.map((p) => (p.id === proposal.id ? proposal : p)),
-      },
-    })
+    update((c) => ({
+      status: conversation.status,
+      proposals: c.proposals.map((p) => (p.id === proposal.id ? proposal : p)),
+    }))
 
   let body
   if (list.loading || detail.loading) body = <LoadingState label="Đang tải hội thoại…" />
@@ -50,6 +54,7 @@ export default function TuVan() {
             </Chip>
           </div>
           <p className="text-muted">Đang tư vấn về: {c.topic}</p>
+          <LiveStatus online={online} />
           <Thread conversation={c} onAnswered={applyAnswer} />
           <MessageForm conversationId={c.id} onSent={addMessage} />
         </section>

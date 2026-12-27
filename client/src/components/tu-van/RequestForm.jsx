@@ -109,12 +109,15 @@ export function RequestForm({ conversationId, onSent }) {
     body = (
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
         {formError && (
-          <p role="alert" className="font-semibold text-danger">
+          <p role="alert" className="rounded-xl border border-danger/30 bg-danger-soft p-3 font-semibold text-danger">
             {formError}
           </p>
         )}
         {sent && (
-          <p role="status" className="font-semibold text-success">
+          <p
+            role="status"
+            className="rounded-xl border border-success/30 bg-success-soft p-3 font-semibold text-success"
+          >
             Đã gửi yêu cầu. Studio sẽ kiểm tra lịch và gửi đề xuất trong chat.
           </p>
         )}
@@ -166,8 +169,11 @@ export function RequestForm({ conversationId, onSent }) {
             error={errors.preferredTime}
           />
         </div>
-        <fieldset className="flex flex-col gap-1" aria-describedby={errors.extraIds ? 'extraIds-error' : undefined}>
-          <legend className="font-semibold">Dịch vụ thêm (tính riêng, chưa gồm trong giá gói)</legend>
+        <fieldset
+          className="flex flex-col gap-1 rounded-2xl border border-line bg-sand-soft p-4"
+          aria-describedby={errors.extraIds ? 'extraIds-error' : undefined}
+        >
+          <legend className="float-left font-semibold">Dịch vụ thêm (tính riêng, chưa gồm trong giá gói)</legend>
           {extras.data.extras.length === 0 ? (
             <p className="text-muted">Hiện không có dịch vụ thêm.</p>
           ) : (
@@ -208,7 +214,7 @@ export function RequestForm({ conversationId, onSent }) {
 
   return (
     <section aria-labelledby="yeu-cau" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
-      <h2 id="yeu-cau" className="scroll-mt-4 text-2xl">
+      <h2 id="yeu-cau" className="scroll-mt-4 border-b border-line pb-3 text-2xl">
         Gửi yêu cầu đặt lịch
       </h2>
       {body}

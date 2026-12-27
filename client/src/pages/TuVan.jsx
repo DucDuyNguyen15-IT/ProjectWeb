@@ -1,7 +1,7 @@
 import { useApi } from '../api/useApi.js'
 import { useLive } from '../api/useLive.js'
-import { PageShell } from '../components/layout.jsx'
-import { CARD, CONTAINER, Chip } from '../components/ui.jsx'
+import { SimplePage } from '../components/layout.jsx'
+import { CARD, Chip } from '../components/ui.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
 import { Thread } from '../components/tu-van/Thread.jsx'
 import { MessageForm } from '../components/tu-van/MessageForm.jsx'
@@ -38,22 +38,24 @@ export default function TuVan() {
   let body
   if (list.loading || detail.loading) body = <LoadingState label="Đang tải hội thoại…" />
   else if (list.error) body = <ErrorState error={list.error} onRetry={list.reload} />
-  else if (!id) body = <EmptyState>Bạn chưa có hội thoại nào với studio.</EmptyState>
+  else if (!id) body = <EmptyState art="bouquet">Bạn chưa có hội thoại nào với studio.</EmptyState>
   else if (detail.error) body = <ErrorState error={detail.error} onRetry={detail.reload} />
   else if (!c) body = <LoadingState label="Đang tải hội thoại…" />
   else
     body = (
       <div className="grid gap-6 xl:grid-cols-3 xl:items-start">
         <section aria-labelledby="chat" className={`${CARD} flex min-w-0 flex-col gap-4 p-4 md:p-6 xl:col-span-2`}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="chat" className="text-2xl">
-              Chat với studio
-            </h2>
-            <Chip tone={STATUS_TONE[c.status]} dot>
-              {c.status}
-            </Chip>
+          <div className="flex flex-col gap-2 border-b border-line pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="chat" className="text-2xl">
+                Chat với studio
+              </h2>
+              <Chip tone={STATUS_TONE[c.status]} dot>
+                {c.status}
+              </Chip>
+            </div>
+            <p className="text-muted">Đang tư vấn về: {c.topic}</p>
           </div>
-          <p className="text-muted">Đang tư vấn về: {c.topic}</p>
           <LiveStatus online={online} />
           <Thread conversation={c} onAnswered={applyAnswer} />
           <MessageForm conversationId={c.id} label="Tin nhắn cho studio" onSent={addMessage} />
@@ -63,11 +65,8 @@ export default function TuVan() {
     )
 
   return (
-    <PageShell title="Tư vấn với studio">
-      <div className={`${CONTAINER} flex flex-col gap-6 py-8 md:py-12`}>
-        <h1 className="text-3xl xl:text-5xl">Tư vấn với studio</h1>
-        {body}
-      </div>
-    </PageShell>
+    <SimplePage title="Tư vấn với studio" art="bouquet">
+      {body}
+    </SimplePage>
   )
 }

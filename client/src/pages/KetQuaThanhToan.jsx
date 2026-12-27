@@ -4,6 +4,7 @@ import { useApi } from '../api/useApi.js'
 import { useRequest } from '../auth/AuthContext.jsx'
 import { SimplePage } from '../components/layout.jsx'
 import { ErrorState, LoadingState } from '../components/DataState.jsx'
+import { ART } from '../components/art.js'
 import { ActionButton, ButtonLink, CARD } from '../components/ui.jsx'
 import { FormError, StatusChip, formatMoney } from '../components/booking/shared.jsx'
 import { usePayment } from '../components/booking/usePayment.js'
@@ -11,12 +12,12 @@ import { usePayment } from '../components/booking/usePayment.js'
 /** Mở trang mà không có kết quả nào (chưa qua bước thanh toán của G7): hướng dẫn, không để trang trắng. */
 function NoPayment() {
   return (
-    <div className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
+    <div className={`${CARD} flex flex-col items-center gap-4 p-6 text-center md:p-8`}>
       <p>
         Không có kết quả thanh toán nào để hiện. Hãy bắt đầu thanh toán từ trang chi tiết booking trong Lịch chụp của
         tôi.
       </p>
-      <ButtonLink to="/lich-chup" variant="outline" className="self-start">
+      <ButtonLink to="/lich-chup" variant="outline">
         Lịch chụp của tôi
       </ButtonLink>
     </div>
@@ -27,14 +28,16 @@ function NoPayment() {
 function Refused({ error }) {
   const reasons = error.fields ? Object.values(error.fields) : []
   return (
-    <section aria-labelledby="ket-qua" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
+    <section aria-labelledby="ket-qua" className={`${CARD} flex flex-col gap-4 border-danger/30 p-6 md:p-8`}>
       <h2 id="ket-qua" className="text-2xl">
         Kết quả thanh toán không được ghi nhận
       </h2>
-      <p role="alert" className="font-semibold text-danger">
+      <p role="alert" className="rounded-xl border border-danger/30 bg-danger-soft p-3 font-semibold text-danger">
         {reasons.length ? reasons.join(' ') : error.message}
       </p>
-      <p>Trạng thái booking không thay đổi. Mở booking trong Lịch chụp của tôi để xem và thanh toán lại.</p>
+      <p className="text-muted">
+        Trạng thái booking không thay đổi. Mở booking trong Lịch chụp của tôi để xem và thanh toán lại.
+      </p>
       <ButtonLink to="/lich-chup" variant="outline" className="self-start">
         Lịch chụp của tôi
       </ButtonLink>
@@ -55,9 +58,11 @@ function Result({ payment, booking }) {
 
   if (payment.status === 'Chờ thanh toán') {
     return (
-      <div className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
+      <div className={`${CARD} flex flex-col gap-4 p-6 md:p-8`}>
         <p>
-          Giao dịch {payment.id} ({formatMoney(payment.amount)}) chưa có kết quả từ VNPay.
+          Giao dịch <span className="whitespace-nowrap font-semibold">{payment.id}</span> (
+          <span className="whitespace-nowrap font-semibold">{formatMoney(payment.amount)}</span>) chưa có kết quả từ
+          VNPay.
         </p>
         <ButtonLink to={bookingLink} variant="outline" className="self-start">
           Xem booking {payment.bookingId}
@@ -67,33 +72,58 @@ function Result({ payment, booking }) {
   }
 
   return (
-    <section aria-labelledby="ket-qua" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
-      <h2 id="ket-qua" className="flex flex-wrap items-center gap-3 text-2xl">
-        {ok ? 'Thanh toán thành công' : held ? 'Đã nhận tiền, chưa giữ được lịch' : 'Thanh toán chưa thành công'}{' '}
-        {!held && <StatusChip>{payment.status}</StatusChip>}
-      </h2>
-      <p>
-        Giao dịch {payment.id}: {formatMoney(payment.amount)} (
-        {payment.type === 'deposit' ? 'cọc 30%' : 'phần còn lại 70%'}) cho booking {payment.bookingId}.
-      </p>
-      {!ok && payment.failureReason && <p className="font-semibold text-danger">{payment.failureReason}</p>}
-      <p className="flex flex-wrap items-center gap-2">
-        Booking {booking.id}: <StatusChip>{booking.status}</StatusChip> <StatusChip>{booking.paymentStatus}</StatusChip>
-      </p>
-      {ok ? (
+    <section aria-labelledby="ket-qua" className={`${CARD} flex flex-col gap-6 p-6 md:p-8`}>
+      <div className={`flex flex-col gap-3 ${ok ? 'items-center text-center' : ''}`}>
+        {/* Chỉ hiện tranh chúc mừng khi thanh toán thành công; thất bại giữ bố cục bình tĩnh. */}
+        {ok && (
+          <img
+            src={payment.type === 'deposit' ? ART.diploma : ART.cap}
+            alt=""
+            aria-hidden="true"
+            className="result-art appear"
+          />
+        )}
+        <h2
+          id="ket-qua"
+          className={`flex flex-wrap items-center gap-3 text-2xl md:text-3xl ${ok ? 'justify-center' : ''}`}
+        >
+          {ok ? 'Thanh toán thành công' : held ? 'Đã nhận tiền, chưa giữ được lịch' : 'Thanh toán chưa thành công'}{' '}
+          {!held && <StatusChip>{payment.status}</StatusChip>}
+        </h2>
+      </div>
+      <div className="flex flex-col gap-3 rounded-xl border border-line bg-sand-soft p-4">
         <p>
+          Giao dịch <span className="whitespace-nowrap font-semibold">{payment.id}</span>:{' '}
+          <span className="whitespace-nowrap font-semibold text-brand">{formatMoney(payment.amount)}</span> (
+          {payment.type === 'deposit' ? 'cọc 30%' : 'phần còn lại 70%'}) cho booking{' '}
+          <span className="whitespace-nowrap font-semibold">{payment.bookingId}</span>.
+        </p>
+        <p className="flex flex-wrap items-center gap-2 border-t border-dashed border-line-strong pt-3">
+          Booking <span className="whitespace-nowrap font-semibold">{booking.id}</span>:{' '}
+          <StatusChip>{booking.status}</StatusChip> <StatusChip>{booking.paymentStatus}</StatusChip>
+        </p>
+      </div>
+      {!ok && payment.failureReason && (
+        <p className="rounded-xl border border-danger/30 bg-danger-soft p-3 font-semibold text-danger">
+          {payment.failureReason}
+        </p>
+      )}
+      {ok ? (
+        <p className="text-center text-muted">
           {payment.type === 'deposit'
             ? 'Studio đã giữ lịch cho bạn và sẽ gửi nhắc lịch trước buổi chụp.'
             : 'Bạn đã thanh toán đủ. Bấm Nhận ảnh khi đã có link file ảnh.'}
         </p>
       ) : held ? null : booking.status === 'Chờ cọc 30%' ? (
-        <p>Booking vẫn ở trạng thái Chờ cọc 30%, studio chưa giữ lịch cho bạn. Bạn có thể thanh toán lại.</p>
+        <p className="text-muted">
+          Booking vẫn ở trạng thái Chờ cọc 30%, studio chưa giữ lịch cho bạn. Bạn có thể thanh toán lại.
+        </p>
       ) : (
-        <p>
+        <p className="text-muted">
           {unpaid ? 'Booking không thay đổi.' : 'Giao dịch này không còn hiệu lực, bạn không cần trả lại khoản này.'}
         </p>
       )}
-      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
+      <div className={`flex flex-col gap-3 md:flex-row md:flex-wrap ${ok ? 'md:justify-center' : ''}`}>
         {!ok && !held && unpaid && (
           <ActionButton variant="primary" onClick={() => pay(payment.type)} busy={paying}>
             {paying ? 'Đang chuyển tới trang thanh toán…' : 'Thanh toán lại'}

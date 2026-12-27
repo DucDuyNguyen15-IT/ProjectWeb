@@ -59,7 +59,7 @@ export default function AdminHoiThoai() {
             <li key={c.id}>
               <Link
                 to={`/admin/hoi-thoai/${encodeURIComponent(c.id)}`}
-                className={`${CARD} press flex min-h-11 flex-col gap-2 p-4 hover:bg-sand-soft md:flex-row md:items-center md:gap-4`}
+                className={`${CARD} press flex min-h-11 flex-col gap-2 p-4 hover:bg-sand-soft xl:flex-row xl:items-center xl:gap-4`}
               >
                 <span className="flex min-w-0 flex-1 items-center gap-3">
                   <Avatar>{c.customer.name.charAt(0)}</Avatar>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
 import { useLive } from '../api/useLive.js'
 import { useRequest } from '../auth/AuthContext.jsx'
@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, LoadingState } from '../components/DataState.js
 import { TextField } from '../components/Field.jsx'
 import { useFormErrors } from '../components/useFormErrors.js'
 import { ActionButton, Avatar, Chip, CARD, CONTAINER } from '../components/ui.jsx'
+import { BackLink } from '../components/booking/shared.jsx'
 import { STATUS_TONE, formatDateTime, slotText } from '../components/hoi-thoai/admin.jsx'
 import { LiveStatus } from '../components/tu-van/LiveStatus.jsx'
 import { withMessage } from '../components/tu-van/format.js'
@@ -128,35 +129,26 @@ export default function AdminHoiThoaiChiTiet() {
   return (
     <PageShell title={c ? `Hội thoại với ${c.customer.name}` : 'Hội thoại'}>
       <div className={`${CONTAINER} flex flex-col gap-6 py-8 md:py-12`}>
-        <p>
-          <Link to="/admin/hoi-thoai" className="inline-flex min-h-11 items-center font-semibold text-brand underline">
-            ← Tất cả hội thoại
-          </Link>
-        </p>
+        <div className="flex flex-col gap-1">
+          <BackLink to="/admin/hoi-thoai">Tất cả hội thoại</BackLink>
+          {/* Một h1 cho mọi trạng thái: tải xong không mất focus vừa đặt vào tiêu đề. */}
+          <h1 className="flex items-center gap-3 text-3xl xl:text-5xl">
+            {c && <Avatar size="lg">{c.customer.name.charAt(0)}</Avatar>}
+            <span className="min-w-0 break-words">{c ? c.customer.name : 'Hội thoại'}</span>
+          </h1>
+        </div>
         {loading ? (
-          <>
-            <h1 className="text-3xl xl:text-5xl">Hội thoại</h1>
-            <LoadingState label="Đang tải hội thoại…" />
-          </>
+          <LoadingState label="Đang tải hội thoại…" />
         ) : error ? (
-          <>
-            <h1 className="text-3xl xl:text-5xl">Hội thoại</h1>
-            <ErrorState error={error} onRetry={reload} />
-          </>
+          <ErrorState error={error} onRetry={reload} />
         ) : (
           <>
-            <div className="flex flex-col gap-3">
-              <h1 className="flex items-center gap-3 text-3xl xl:text-5xl">
-                <Avatar size="lg">{c.customer.name.charAt(0)}</Avatar>
-                <span className="min-w-0 break-words">{c.customer.name}</span>
-              </h1>
-              <p className="flex flex-wrap gap-2" aria-live="polite">
-                <Chip tone="brand">Đang hỏi về: {c.topic}</Chip>
-                <Chip tone={STATUS_TONE[c.status]} dot>
-                  {c.status}
-                </Chip>
-              </p>
-            </div>
+            <p className="flex flex-wrap gap-2" aria-live="polite">
+              <Chip tone="brand">Đang hỏi về: {c.topic}</Chip>
+              <Chip tone={STATUS_TONE[c.status]} dot>
+                {c.status}
+              </Chip>
+            </p>
 
             <div className="flex flex-col gap-6 xl:grid xl:grid-cols-12 xl:items-start">
               <section

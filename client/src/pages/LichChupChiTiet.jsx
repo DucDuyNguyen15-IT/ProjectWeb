@@ -93,8 +93,7 @@ export default function LichChupChiTiet() {
   const g = gallery.data?.gallery
 
   return (
-    <SimplePage title={`Booking ${id}`}>
-      <BackLink to="/lich-chup">Lịch chụp của tôi</BackLink>
+    <SimplePage title={`Booking ${id}`} back={<BackLink to="/lich-chup">Lịch chụp của tôi</BackLink>}>
       {loading ? (
         <LoadingState label="Đang tải booking…" />
       ) : error ? (

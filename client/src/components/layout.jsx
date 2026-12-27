@@ -138,12 +138,15 @@ export function PageShell({ title, header = <SiteHeader />, children }) {
   )
 }
 
-/** Màn đơn giản: khung chung + đúng một <h1> + nội dung. Dùng cho đăng nhập, 404, không có quyền… */
-export function SimplePage({ title, children }) {
+/** Màn đơn giản: khung chung + đúng một <h1> + nội dung. back: link quay lại, luôn nằm trên tiêu đề. */
+export function SimplePage({ title, back, children }) {
   return (
     <PageShell title={title}>
       <div className={`${CONTAINER} flex flex-col gap-6 py-8 md:py-12`}>
-        <h1 className="text-3xl xl:text-5xl">{title}</h1>
+        <div className="flex flex-col gap-1">
+          {back}
+          <h1 className="text-3xl xl:text-5xl">{title}</h1>
+        </div>
         {children}
       </div>
     </PageShell>

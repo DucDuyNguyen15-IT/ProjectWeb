@@ -221,8 +221,10 @@ export default function ChonAnh() {
   }
 
   return (
-    <SimplePage title={`Chọn ảnh · ${id}`}>
-      <BackLink to={`/lich-chup/${encodeURIComponent(id)}`}>Booking {id}</BackLink>
+    <SimplePage
+      title={`Chọn ảnh · ${id}`}
+      back={<BackLink to={`/lich-chup/${encodeURIComponent(id)}`}>Booking {id}</BackLink>}
+    >
       <Done>{done}</Done>
       {b && g && b.status !== 'Đã hủy' && <BookingSteps booking={b} gallery={g} />}
       <div className="grid gap-6 xl:grid-cols-4">

@@ -140,8 +140,7 @@ export default function NhanVienBooking() {
   }
 
   return (
-    <SimplePage title={`Ảnh preview · ${id}`}>
-      <BackLink to="/nhan-vien/viec">Việc của tôi</BackLink>
+    <SimplePage title={`Ảnh preview · ${id}`} back={<BackLink to="/nhan-vien/viec">Việc của tôi</BackLink>}>
       {booking.loading ? (
         <LoadingState label="Đang tải booking…" />
       ) : booking.error ? (

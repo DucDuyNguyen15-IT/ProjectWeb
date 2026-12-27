@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useRequest } from '../../auth/AuthContext.jsx'
-import { FieldError } from '../Field.jsx'
+import { TextField } from '../Field.jsx'
 import { ActionButton } from '../ui.jsx'
 import { useFormErrors } from '../useFormErrors.js'
 
@@ -33,36 +33,22 @@ export function MessageForm({ conversationId, label, onSent }) {
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3 border-t border-line pt-4">
       {formError && (
-        <p role="alert" className="rounded-xl border border-danger/30 bg-danger-soft p-3 font-semibold text-danger">
+        <p role="alert" className="font-semibold text-danger">
           {formError}
         </p>
       )}
-      <div className="flex min-w-0 flex-col gap-2">
-        <label htmlFor="text" className="font-semibold">
-          {label}
-        </label>
-        {/* Thanh soạn tin bo tròn liền một khối với nút Gửi. */}
-        <div
-          className={`flex items-center gap-2 rounded-full border bg-sand-soft p-1 pl-4 focus-within:border-brand focus-within:bg-paper focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand ${
-            errors.text ? 'border-2 border-danger' : 'border-line-strong'
-          }`}
-        >
-          <input
-            id="text"
-            name="text"
-            type="text"
-            className="min-h-11 min-w-0 flex-1 bg-transparent text-ink focus:outline-none"
-            aria-describedby={errors.text ? 'text-error' : undefined}
-            aria-invalid={errors.text ? true : undefined}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
+      <TextField
+        id="text"
+        label={label}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        error={errors.text}
+        action={
           <ActionButton type="submit" variant="primary" busy={submitting} className="flex-none">
             {submitting ? 'Đang gửi…' : 'Gửi'}
           </ActionButton>
-        </div>
-        <FieldError id="text" error={errors.text} />
-      </div>
+        }
+      />
     </form>
   )
 }

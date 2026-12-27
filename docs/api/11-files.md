@@ -8,35 +8,35 @@ Câu trả lời thành công **không phải JSON**: body là file ảnh. Lỗi
 
 Mỗi file contract chạy trên một seed mới (`npm run seed`).
 
-- Ảnh mẫu `smp-1` … của `GET /api/samples` ([02-catalog.md](02-catalog.md)): hình minh họa 3D (WebP) của studio, nằm trong `server/assets/samples/` (không phải file người dùng tải lên).
-- Ảnh preview: GS-1023 (Linh) có `ph-1` … `ph-36`, GS-1021 (Linh) có `ph-37` … `ph-40`. Đều là JPEG minh họa dựng 3D (không có người thật), do Tuấn tải lên, seed chép vào `UPLOAD_DIR`.
+- Ảnh mẫu `smp-1` … của `GET /api/samples` ([02-catalog.md](02-catalog.md)): hình minh họa SVG của studio, nằm trong mã nguồn server (không phải file người dùng tải lên).
+- Ảnh preview: GS-1023 (Linh) có `ph-1` … `ph-36`, GS-1021 (Linh) có `ph-37` … `ph-40`. Đều là PNG minh họa (không có người thật), do Tuấn tải lên, seed chép vào `UPLOAD_DIR`.
 - Tuấn chụp cả GS-1021 và GS-1023. Mai và Hà (`staff3`) không được giao hai booking này. Hồ Gia Bảo (`customer2`) là khách khác.
 
 ## Quy tắc chung
 
-- **Mọi câu trả lời ảnh** có `X-Content-Type-Options: nosniff`, và `Content-Type` là kiểu ảnh: `image/webp` (hoặc `image/svg+xml` với đuôi cũ `.svg`) cho ảnh mẫu; với ảnh preview là kiểu server đã nhận diện từ byte đầu của file khi tải lên (`image/jpeg`, `image/png`, `image/webp`). Không bao giờ trả `text/html` (S5).
-- **`:file` chỉ nhận đúng dạng id server cấp** (ảnh mẫu `smp-<số>.webp` hoặc `smp-<số>.svg`, ảnh preview `ph-<số>`), tối đa 30 ký tự. Giá trị khác (có `/`, `..`, `%2F`, đuôi lạ…) → `404`, server không dùng nó để tìm file trên đĩa. File trên đĩa được tìm qua bản ghi trong database, không ghép từ `:file`.
+- **Mọi câu trả lời ảnh** có `X-Content-Type-Options: nosniff`, và `Content-Type` là kiểu ảnh: `image/svg+xml` cho ảnh mẫu; với ảnh preview là kiểu server đã nhận diện từ byte đầu của file khi tải lên (`image/jpeg`, `image/png`, `image/webp`). Không bao giờ trả `text/html` (S5).
+- **`:file` chỉ nhận đúng dạng id server cấp** (ảnh mẫu `smp-<số>.svg`, ảnh preview `ph-<số>`), tối đa 30 ký tự. Giá trị khác (có `/`, `..`, `%2F`, đuôi lạ…) → `404`, server không dùng nó để tìm file trên đĩa. File trên đĩa được tìm qua bản ghi trong database, không ghép từ `:file`.
 
 ---
 
 ## `GET /api/files/samples/:file`
 
-Ảnh mẫu của trang chủ (G1). `:file` là `<id ảnh mẫu>.webp`, ví dụ `smp-1.webp`. Đuôi `.svg` của PA#3 vẫn mở được, trả hình SVG đơn giản cùng tiêu đề.
+Ảnh mẫu của trang chủ (G1). `:file` là `<id ảnh mẫu>.svg`, ví dụ `smp-1.svg`.
 
 - **Vai trò:** public (không cần token): ảnh mẫu là ảnh công khai của trang chủ, front-end đặt URL vào `<img src>`.
-- **Path:** `file` (string, bắt buộc) — `id` của một ảnh mẫu trong `GET /api/samples`, thêm `.webp` (hoặc `.svg`).
-- **Thành công:** `200`, `Content-Type: image/webp` (hoặc `image/svg+xml`), `X-Content-Type-Options: nosniff`, `Cache-Control: public, max-age=3600`, body là ảnh.
+- **Path:** `file` (string, bắt buộc) — `id` của một ảnh mẫu trong `GET /api/samples`, thêm `.svg`.
+- **Thành công:** `200`, `Content-Type: image/svg+xml`, `X-Content-Type-Options: nosniff`, body là SVG.
 - **Lỗi:** `404 NOT_FOUND` khi `:file` sai dạng hoặc không có ảnh mẫu với id đó.
 
 ### Ví dụ: ảnh mẫu smp-1
 
 ```http
-GET /api/files/samples/smp-1.webp
+GET /api/files/samples/smp-1.svg
 ```
 
 ```http
 HTTP/1.1 200 OK
-Content-Type: image/webp
+Content-Type: image/svg+xml
 X-Content-Type-Options: nosniff
 ```
 
@@ -80,7 +80,7 @@ Authorization: Bearer {{token:linh}}
 
 ```http
 HTTP/1.1 200 OK
-Content-Type: image/jpeg
+Content-Type: image/png
 X-Content-Type-Options: nosniff
 ```
 
@@ -93,7 +93,7 @@ Authorization: Bearer {{token:tuan}}
 
 ```http
 HTTP/1.1 200 OK
-Content-Type: image/jpeg
+Content-Type: image/png
 X-Content-Type-Options: nosniff
 ```
 
@@ -187,4 +187,3 @@ Content-Type: application/json
   - `GET /api/files/previews/:file` không còn public: cần token; khách của booking, admin, nhân viên được giao mới mở được. Front-end tải bằng `fetch` + blob thay cho `<img src>` trực tiếp (URL có chữ ký bị loại vì request không token mang URL đó vẫn mở được).
   - `:file` đổi từ `ph-1.svg` thành `ph-1`; ảnh preview là JPEG/PNG/WebP, `Content-Type` theo loại đã nhận diện khi tải lên; thêm `X-Content-Type-Options: nosniff` và `Cache-Control: private, no-store`. `:file` chỉ nhận đúng dạng id, chặn `../`.
   - Thêm mục *Trạng thái seed mà các ví dụ dùng*, bỏ dòng `MOCK_MODE`. Ảnh mẫu giữ public SVG.
-- 27/12/2026 — PA#6 (Duy): ảnh mẫu có thêm dạng `.webp` và `GET /api/samples` trả đuôi này; `.svg` giữ nguyên. Ảnh preview của seed đổi từ PNG sang JPEG. Cả hai là hình dựng bằng `tools/blender/gradstudio.py`, thay cho các khối màu.

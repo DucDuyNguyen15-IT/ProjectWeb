@@ -30,34 +30,26 @@ function ProposalCard({ conversationId, proposal, onAnswered }) {
   }
 
   return (
-    <div className="flex w-full flex-col gap-4 rounded-2xl border-2 border-brand/40 bg-paper p-4 shadow-card md:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-        <strong className="font-serif text-lg text-ink">
-          Đề xuất lịch ngày <span className="whitespace-nowrap">{dateVN(proposal.date)}</span>
-        </strong>
+    <div className="flex w-full flex-col gap-3 rounded-2xl border border-line-strong bg-paper p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <strong>Đề xuất lịch ngày {dateVN(proposal.date)}</strong>
         <Chip tone={STATUS_TONE[proposal.status]} dot>
           {proposal.status}
         </Chip>
       </div>
-      <dl className="grid gap-3 md:grid-cols-2">
+      <dl className="grid gap-1 md:grid-cols-2">
         {makeup && (
-          <div className="rounded-xl bg-sand-soft p-3">
-            <dt className="text-sm text-muted">Makeup</dt>
-            <dd className="font-semibold text-ink">
-              <span className="whitespace-nowrap">
-                {makeup.start}–{makeup.end}
-              </span>{' '}
-              với {makeup.staffName}
+          <div>
+            <dt className="text-muted">Makeup</dt>
+            <dd>
+              {makeup.start}–{makeup.end} với {makeup.staffName}
             </dd>
           </div>
         )}
-        <div className="rounded-xl bg-sand-soft p-3">
-          <dt className="text-sm text-muted">Chụp</dt>
-          <dd className="font-semibold text-ink">
-            <span className="whitespace-nowrap">
-              {shoot.start}–{shoot.end}
-            </span>{' '}
-            với {shoot.staffName}, {shoot.roomName}
+        <div>
+          <dt className="text-muted">Chụp</dt>
+          <dd>
+            {shoot.start}–{shoot.end} với {shoot.staffName}, {shoot.roomName}
           </dd>
         </div>
       </dl>
@@ -80,12 +72,10 @@ function ProposalCard({ conversationId, proposal, onAnswered }) {
         </ButtonLink>
       )}
       {proposal.status === 'Đã đồng ý' && !proposal.bookingId && (
-        <p className="text-ink-soft">
-          Studio sẽ tạo booking cho bạn. Lịch được giữ sau khi bạn đặt cọc 30% thành công.
-        </p>
+        <p>Studio sẽ tạo booking cho bạn. Lịch được giữ sau khi bạn đặt cọc 30% thành công.</p>
       )}
       {error && (
-        <p role="alert" className="rounded-xl border border-danger/30 bg-danger-soft p-3 font-semibold text-danger">
+        <p role="alert" className="font-semibold text-danger">
           {error}
         </p>
       )}
@@ -96,30 +86,28 @@ function ProposalCard({ conversationId, proposal, onAnswered }) {
 /** Tin nhắn trong hội thoại: text, request (G3), proposal (G6). Tin của khách nằm bên phải. */
 export function Thread({ conversation, onAnswered }) {
   if (conversation.messages.length === 0)
-    return <EmptyState art="bouquet">Chưa có tin nhắn nào. Hãy gửi câu hỏi cho studio.</EmptyState>
+    return <EmptyState>Chưa có tin nhắn nào. Hãy gửi câu hỏi cho studio.</EmptyState>
   const proposals = Object.fromEntries(conversation.proposals.map((p) => [p.id, p]))
 
   return (
-    <ol className="flex flex-col gap-4 rounded-2xl border border-line bg-sand-soft p-4 md:p-6" aria-live="polite">
+    <ol className="flex flex-col gap-4" aria-live="polite">
       {conversation.messages.map((m) => {
         const mine = m.sender.role === 'customer'
         const proposal = m.type === 'proposal' ? proposals[m.proposalId] : null
         return (
           <li key={m.id} className={`appear flex flex-col gap-1 ${mine ? 'items-end' : 'items-start'}`}>
-            <span className="px-1 text-sm text-muted">
-              {m.sender.name} · <span className="whitespace-nowrap">{timeOf(m.sentAt)}</span>
+            <span className="text-sm text-muted">
+              {m.sender.name} · {timeOf(m.sentAt)}
             </span>
             {proposal ? (
               <ProposalCard conversationId={conversation.id} proposal={proposal} onAnswered={onAnswered} />
             ) : (
               <div
-                className={`flex max-w-full flex-col gap-1 rounded-2xl px-4 py-3 shadow-card md:max-w-4/5 ${
-                  mine ? 'rounded-br-sm bg-ink text-paper' : 'rounded-bl-sm border border-line bg-paper text-ink-soft'
+                className={`flex max-w-full flex-col gap-1 rounded-2xl px-4 py-3 text-ink-soft md:max-w-4/5 ${
+                  mine ? 'rounded-br-sm bg-sand' : 'rounded-bl-sm bg-brand-soft'
                 }`}
               >
-                {m.type === 'request' && (
-                  <strong className={mine ? 'text-gold-light' : 'text-ink'}>Yêu cầu đặt lịch</strong>
-                )}
+                {m.type === 'request' && <strong className="text-ink">Yêu cầu đặt lịch</strong>}
                 <p className="break-words">{m.text}</p>
                 {m.requestDetails?.note && <p className="break-words">Ghi chú: {m.requestDetails.note}</p>}
               </div>

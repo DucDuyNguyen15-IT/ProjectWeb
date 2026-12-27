@@ -2,8 +2,8 @@ import { Link, useSearchParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
 import { SimplePage } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
-import { CARD, Chip, FilterBar } from '../components/ui.jsx'
-import { BOOKING_STATUSES, DateBlock, StatusChip, formatDate, formatMoney } from '../components/booking/shared.jsx'
+import { CARD, Chip } from '../components/ui.jsx'
+import { BOOKING_STATUSES, StatusChip, formatDate, formatMoney } from '../components/booking/shared.jsx'
 
 const detailLink = (b) => `/admin/booking/${encodeURIComponent(b.id)}`
 const LINK = 'inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4'
@@ -27,89 +27,85 @@ export default function AdminBooking() {
   )
 
   return (
-    <SimplePage title="Booking" art="camera">
-      <FilterBar label="Lọc theo trạng thái" filters={filters} />
+    <SimplePage title="Booking">
+      <nav aria-label="Lọc theo trạng thái">
+        <ul className="flex flex-wrap gap-2">
+          {filters.map((f) => (
+            <li key={f.label}>
+              <Link
+                to={f.to}
+                aria-current={f.active ? 'page' : undefined}
+                className={`press inline-flex min-h-11 items-center rounded-full border px-4 ${
+                  f.active ? 'border-ink bg-ink text-cream' : 'border-line-strong text-ink hover:bg-sand'
+                }`}
+              >
+                {f.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       {loading ? (
         <LoadingState label="Đang tải booking…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : data.bookings.length === 0 ? (
-        <EmptyState art="camera">
-          {status ? `Không có booking nào ở trạng thái "${status}".` : 'Chưa có booking nào.'}
-        </EmptyState>
+        <EmptyState>{status ? `Không có booking nào ở trạng thái "${status}".` : 'Chưa có booking nào.'}</EmptyState>
       ) : (
         <>
           <ul className="grid gap-4 md:grid-cols-2 xl:hidden">
             {data.bookings.map((b) => (
-              <li key={b.id} className={`${CARD} flex flex-col gap-3 p-4 md:p-6`}>
-                <div className="flex items-start gap-3">
-                  <DateBlock ymd={b.date} />
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    <p className="flex flex-wrap items-center gap-2">
-                      <strong className="whitespace-nowrap">{b.id}</strong>
-                      <StatusChip>{b.status}</StatusChip>
-                      <StatusChip>{b.paymentStatus}</StatusChip>
-                      {b.heldAmount > 0 && (
-                        <Chip tone="danger">
-                          Đang giữ <span className="whitespace-nowrap">{formatMoney(b.heldAmount)}</span>
-                        </Chip>
-                      )}
-                    </p>
-                    <p className="break-words font-semibold">{b.customer.name}</p>
-                    <p className="break-words text-sm text-muted">
-                      {b.package.name} · <span className="whitespace-nowrap">{formatDate(b.date)}</span> ·{' '}
-                      <span className="whitespace-nowrap">{hours(b)}</span>
-                    </p>
-                  </div>
-                </div>
+              <li key={b.id} className={`${CARD} flex flex-col gap-2 p-4 md:p-6`}>
+                <p className="flex flex-wrap items-center gap-2">
+                  <strong>{b.id}</strong> <StatusChip>{b.status}</StatusChip> <StatusChip>{b.paymentStatus}</StatusChip>
+                  {b.heldAmount > 0 && <Chip tone="danger">Đang giữ {formatMoney(b.heldAmount)}</Chip>}
+                </p>
+                <p className="break-words">{b.customer.name}</p>
+                <p className="break-words text-muted">
+                  {b.package.name} · {formatDate(b.date)} · <span className="whitespace-nowrap">{hours(b)}</span>
+                </p>
                 <Link to={detailLink(b)} className={`${LINK} self-start`}>
                   Mở {b.id}
                 </Link>
               </li>
             ))}
           </ul>
-          <div className={`${CARD} hidden overflow-x-auto xl:block`}>
-            <table className="w-full text-left">
-              <caption className="border-b border-line px-6 py-4 text-left text-sm text-muted">
+          <div className="hidden overflow-x-auto xl:block">
+            <table className={`${CARD} w-full text-left`}>
+              <caption className="pb-2 text-left text-muted">
                 {data.bookings.length} booking, ngày chụp muộn nhất trước
               </caption>
-              <thead className="bg-sand-soft text-sm text-muted">
+              <thead>
                 <tr className="border-b border-line">
                   {['Mã', 'Khách', 'Gói', 'Ngày chụp', 'Trạng thái', 'Thanh toán', 'Hành động'].map((h) => (
-                    <th
-                      key={h}
-                      scope="col"
-                      className={`p-4 font-semibold whitespace-nowrap ${h === 'Hành động' ? 'text-right' : ''}`}
-                    >
+                    <th key={h} scope="col" className="p-4">
                       {h}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody>
                 {data.bookings.map((b) => (
-                  <tr key={b.id} className="align-middle hover:bg-sand-soft/70">
-                    <th scope="row" className="whitespace-nowrap p-4 font-semibold text-ink">
+                  <tr key={b.id} className="border-b border-line align-top">
+                    <th scope="row" className="whitespace-nowrap p-4">
                       {b.id}
                     </th>
-                    <td className="break-words p-4 font-semibold text-ink">{b.customer.name}</td>
-                    <td className="break-words p-4 text-ink-soft">{b.package.name}</td>
+                    <td className="break-words p-4">{b.customer.name}</td>
+                    <td className="break-words p-4">{b.package.name}</td>
                     <td className="whitespace-nowrap p-4">
-                      <span className="font-semibold text-ink">{formatDate(b.date)}</span>
+                      {formatDate(b.date)}
                       <br />
-                      <span className="text-sm text-muted">{hours(b)}</span>
+                      {hours(b)}
                     </td>
                     <td className="whitespace-nowrap p-4">
                       <StatusChip>{b.status}</StatusChip>
                     </td>
                     <td className="whitespace-nowrap p-4">
-                      <span className="flex flex-wrap items-center gap-2">
-                        <StatusChip>{b.paymentStatus}</StatusChip>
-                        {b.heldAmount > 0 && <Chip tone="danger">Đang giữ {formatMoney(b.heldAmount)}</Chip>}
-                      </span>
+                      <StatusChip>{b.paymentStatus}</StatusChip>
+                      {b.heldAmount > 0 && <Chip tone="danger">Đang giữ {formatMoney(b.heldAmount)}</Chip>}
                     </td>
-                    <td className="whitespace-nowrap p-4 text-right">
+                    <td className="whitespace-nowrap p-4">
                       <Link to={detailLink(b)} className={LINK}>
                         Mở {b.id}
                       </Link>

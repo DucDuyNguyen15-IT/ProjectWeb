@@ -71,7 +71,7 @@ function UploadForm({ bookingId, onUploaded }) {
 
   return (
     <form noValidate onSubmit={onSubmit} className={`${CARD} flex flex-col gap-4 self-start p-4 md:p-6`}>
-      <h2 className="border-b border-line pb-3 text-2xl">Thêm ảnh preview</h2>
+      <h2 className="text-2xl">Thêm ảnh preview</h2>
       <div className="flex flex-col gap-2">
         <label htmlFor="photos" className="font-semibold">
           Chọn ảnh
@@ -86,7 +86,7 @@ function UploadForm({ bookingId, onUploaded }) {
           onChange={onPick}
           aria-describedby={`photos-hint${error ? ' photos-error' : ''}`}
           aria-invalid={error ? true : undefined}
-          className={`min-h-11 w-full min-w-0 rounded-2xl border-2 border-dashed border-line-strong bg-sand-soft p-3 file:mr-3 file:rounded-full file:border file:border-solid file:border-brand file:bg-paper file:px-4 file:py-1 file:font-semibold file:text-brand ${INVALID}`}
+          className={`min-h-11 w-full min-w-0 rounded-2xl border border-line-strong bg-paper p-2 file:mr-3 file:rounded-full file:border file:border-solid file:border-brand file:bg-paper file:px-4 file:py-1 file:font-semibold file:text-brand ${INVALID}`}
         />
         <p id="photos-hint" className="text-muted">
           JPEG, PNG hoặc WebP; tối đa 5 MB mỗi ảnh, 20 ảnh mỗi lần.
@@ -94,10 +94,10 @@ function UploadForm({ bookingId, onUploaded }) {
         <FieldError id="photos" error={error} />
       </div>
       {files.length > 0 && (
-        <ul className="flex flex-col gap-1 rounded-xl border border-line bg-paper p-3 text-sm text-muted">
+        <ul className="flex flex-col gap-1 text-muted">
           {files.map((f) => (
             <li key={`${f.name}-${f.size}`} className="break-words">
-              {f.name} · <span className="whitespace-nowrap">{sizeText(f.size)}</span>
+              {f.name} · {sizeText(f.size)}
             </li>
           ))}
         </ul>
@@ -113,15 +113,13 @@ function UploadForm({ bookingId, onUploaded }) {
 /** Lưới ảnh preview; khung 4:3 giữ chỗ trước khi ảnh tải. */
 export function PhotoFigure({ photo }) {
   return (
-    <figure className="flex flex-col gap-2 rounded-xl border border-line bg-sand-soft p-2">
-      <div className="zoom overflow-hidden rounded-lg bg-sand">
-        <AuthImage
-          src={photo.url}
-          alt={`Ảnh preview ${photo.name}`}
-          loading="lazy"
-          className="aspect-4/3 h-auto w-full max-w-full object-cover"
-        />
-      </div>
+    <figure className="flex flex-col gap-1">
+      <AuthImage
+        src={photo.url}
+        alt={`Ảnh preview ${photo.name}`}
+        loading="lazy"
+        className="aspect-4/3 h-auto w-full max-w-full rounded-lg bg-sand object-cover"
+      />
       <figcaption className="break-words text-sm text-muted">{photo.name}</figcaption>
     </figure>
   )
@@ -142,40 +140,31 @@ export default function NhanVienBooking() {
   }
 
   return (
-    <SimplePage
-      title={`Ảnh preview · ${id}`}
-      back={<BackLink to="/nhan-vien/viec">Việc của tôi</BackLink>}
-      art="camera"
-    >
+    <SimplePage title={`Ảnh preview · ${id}`} back={<BackLink to="/nhan-vien/viec">Việc của tôi</BackLink>}>
       {booking.loading ? (
         <LoadingState label="Đang tải booking…" />
       ) : booking.error ? (
         <ErrorState error={booking.error} onRetry={booking.reload} />
       ) : (
-        <section aria-labelledby="tom-tat" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
+        <section aria-labelledby="tom-tat" className="flex flex-col gap-2">
           <h2 id="tom-tat" className="flex flex-wrap items-center gap-2 text-2xl">
             {b.package.name} <StatusChip>{b.status}</StatusChip>
           </h2>
-          <p className="break-words text-muted">
-            Khách <strong className="text-ink">{b.customer.name}</strong> ·{' '}
-            <span className="whitespace-nowrap font-semibold text-brand">{dayText(b.date)}</span>
+          <p className="break-words">
+            Khách {b.customer.name} · {dayText(b.date)}
           </p>
           <SlotList booking={b} />
         </section>
       )}
       <Done>{done}</Done>
-      <div className="grid gap-6 xl:grid-cols-3 xl:items-start">
+      <div className="grid gap-6 xl:grid-cols-3">
         {b?.status === 'Đã đặt lịch' ? (
           <UploadForm bookingId={id} onUploaded={onUploaded} />
         ) : (
-          b && (
-            <p className={`${CARD} p-4 text-muted md:p-6`}>
-              Chỉ tải được ảnh preview khi booking ở trạng thái Đã đặt lịch.
-            </p>
-          )
+          b && <p>Chỉ tải được ảnh preview khi booking ở trạng thái Đã đặt lịch.</p>
         )}
-        <section aria-labelledby="anh-booking" className={`${CARD} flex flex-col gap-4 p-4 md:p-6 xl:col-span-2`}>
-          <h2 id="anh-booking" className="border-b border-line pb-3 text-2xl">
+        <section aria-labelledby="anh-booking" className="flex flex-col gap-4 xl:col-span-2">
+          <h2 id="anh-booking" className="text-2xl">
             Ảnh trong booking{g ? ` (${g.photos.length})` : ''}
           </h2>
           {gallery.loading ? (
@@ -183,7 +172,7 @@ export default function NhanVienBooking() {
           ) : gallery.error ? (
             <ErrorState error={gallery.error} onRetry={gallery.reload} />
           ) : g.photos.length === 0 ? (
-            <EmptyState art="camera">Booking chưa có ảnh preview nào.</EmptyState>
+            <EmptyState>Booking chưa có ảnh preview nào.</EmptyState>
           ) : (
             <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
               {g.photos.map((p) => (

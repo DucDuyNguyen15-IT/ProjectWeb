@@ -14,7 +14,7 @@ Mỗi file contract chạy trên một seed mới (`npm run seed`). Seed là đ�
 | `job-4` | Tuấn | `GS-1021` | `edit` | hạn 17/10/2026 | Phòng hậu kỳ | `"Đã xong"` |
 
 - Mai và Hà (tài khoản `staff3`) chưa có việc nào. Lịch makeup lớp 12A1 sáng 24/10 của Mai là lịch có sẵn của [04-schedule.md](04-schedule.md), không phải booking. GS-1022 đang `"Chờ cọc 30%"` nên chưa giao việc.
-- Ảnh preview có sẵn: GS-1023 có `ph-1` … `ph-36`, GS-1021 có `ph-37` … `ph-40` (ảnh JPEG minh họa, không có người thật). GS-1022 chưa có ảnh.
+- Ảnh preview có sẵn: GS-1023 có `ph-1` … `ph-36`, GS-1021 có `ph-37` … `ph-40` (ảnh PNG minh họa, không có người thật). GS-1022 chưa có ảnh.
 - Id mới tiếp theo: việc `job-5`, ảnh `ph-41`.
 
 ## Quy tắc chung

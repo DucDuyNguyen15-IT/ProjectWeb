@@ -2,6 +2,3 @@
 docs/api/files/* binary
 *.png binary
 *.jpg binary
-*.webp binary
-*.glb binary
-*.woff2 binary

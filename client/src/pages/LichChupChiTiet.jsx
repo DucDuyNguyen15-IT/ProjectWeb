@@ -25,17 +25,13 @@ function PaymentCard({ booking, selectedCount }) {
   const first = waitingDeposit || canPayRest ? 'order-first md:order-none' : ''
 
   return (
-    <section
-      aria-labelledby="thanh-toan"
-      className={`${CARD} ${first} flex flex-col gap-4 p-4 md:self-start md:p-6 xl:p-8`}
-    >
-      <h2 id="thanh-toan" className="border-b border-line pb-3 text-2xl">
+    <section aria-labelledby="thanh-toan" className={`${CARD} ${first} flex flex-col gap-4 md:self-start p-4 md:p-6`}>
+      <h2 id="thanh-toan" className="text-2xl">
         Thanh toán
       </h2>
       <PriceList booking={booking} />
-      <p className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
-        <span>Trạng thái thanh toán:</span>
-        <StatusChip>{booking.paymentStatus}</StatusChip>
+      <p>
+        Trạng thái thanh toán: <StatusChip>{booking.paymentStatus}</StatusChip>
       </p>
       <HeldNotice booking={booking} />
       {waitingDeposit && !booking.heldAmount && (
@@ -47,13 +43,7 @@ function PaymentCard({ booking, selectedCount }) {
         </>
       )}
       {owesRest && !canPayRest && (
-        <p className="text-muted">
-          Còn lại{' '}
-          <span className="whitespace-nowrap font-semibold text-ink">
-            {formatMoney(booking.price - booking.paidAmount)}
-          </span>
-          , trả sau khi chụp và chọn ảnh.
-        </p>
+        <p>Còn lại {formatMoney(booking.price - booking.paidAmount)}, trả sau khi chụp và chọn ảnh.</p>
       )}
       {canPayRest && (
         <>
@@ -65,7 +55,7 @@ function PaymentCard({ booking, selectedCount }) {
           <p className="text-muted">Bạn sẽ sang trang VNPay để thanh toán. Trả đủ thì nhận được file ảnh.</p>
         </>
       )}
-      {booking.status === 'Đã hủy' && <p className="text-muted">Booking đã hủy: {booking.cancelReason}</p>}
+      {booking.status === 'Đã hủy' && <p>Booking đã hủy: {booking.cancelReason}</p>}
       <FormError>{error}</FormError>
     </section>
   )
@@ -103,7 +93,7 @@ export default function LichChupChiTiet() {
   const g = gallery.data?.gallery
 
   return (
-    <SimplePage title={`Booking ${id}`} back={<BackLink to="/lich-chup">Lịch chụp của tôi</BackLink>} art="cap">
+    <SimplePage title={`Booking ${id}`} back={<BackLink to="/lich-chup">Lịch chụp của tôi</BackLink>}>
       {loading ? (
         <LoadingState label="Đang tải booking…" />
       ) : error ? (
@@ -120,37 +110,35 @@ export default function LichChupChiTiet() {
             <LoadingState label="Đang tải tiến trình…" />
           )}
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            <div className={`${CARD} flex flex-col gap-6 self-start p-4 md:p-6 xl:col-span-2 xl:p-8`}>
-              <p className="flex flex-wrap items-center gap-2 border-b border-line pb-4">
+            <div className={`${CARD} flex flex-col gap-6 self-start p-4 md:p-6 xl:col-span-2`}>
+              <p className="flex flex-wrap items-center gap-2">
                 <StatusChip>{b.status}</StatusChip>
                 {b.status === 'Chờ cọc 30%' && (
-                  <span className="text-muted">
-                    {b.heldAmount ? 'Chờ studio đổi giờ.' : 'Đã thống nhất lịch, chờ cọc 30% để giữ lịch.'}
-                  </span>
+                  <span>{b.heldAmount ? 'Chờ studio đổi giờ.' : 'Đã thống nhất lịch, chờ cọc 30% để giữ lịch.'}</span>
                 )}
               </p>
               <section aria-labelledby="ngay-chup" className="flex flex-col gap-3">
                 <h2 id="ngay-chup" className="text-2xl">
-                  Ngày chụp: <span className="whitespace-nowrap text-brand">{dayText(b.date)}</span>
+                  Ngày chụp: <span className="whitespace-nowrap">{dayText(b.date)}</span>
                 </h2>
                 <SlotList booking={b} />
               </section>
-              <section aria-labelledby="goi" className="flex flex-col gap-3 border-t border-line pt-6">
+              <section aria-labelledby="goi" className="flex flex-col gap-3">
                 <h2 id="goi" className="text-2xl">
                   Gói chụp
                 </h2>
-                <dl className="grid gap-x-4 gap-y-3 md:grid-cols-2 xl:grid-cols-4">
-                  <dt className="text-sm text-muted">Gói</dt>
-                  <dd className="break-words font-semibold xl:col-span-3">
+                <dl className="grid gap-x-4 gap-y-2 md:grid-cols-2 xl:grid-cols-4">
+                  <dt className="text-muted">Gói</dt>
+                  <dd className="break-words xl:col-span-3">
                     {b.package.name} ({b.package.durationMinutes / 60} giờ, {b.package.editedPhotos} ảnh chỉnh)
                   </dd>
-                  <dt className="text-sm text-muted">Loại buổi chụp</dt>
-                  <dd className="break-words font-semibold xl:col-span-3">
+                  <dt className="text-muted">Loại buổi chụp</dt>
+                  <dd className="break-words xl:col-span-3">
                     {b.shootType}
                     {b.quantity > 1 ? ` · ${b.quantity} người` : ''}
                   </dd>
-                  <dt className="text-sm text-muted">Dịch vụ thêm</dt>
-                  <dd className="font-semibold xl:col-span-3">
+                  <dt className="text-muted">Dịch vụ thêm</dt>
+                  <dd className="xl:col-span-3">
                     {b.extras.length ? b.extras.map((x) => x.name).join(', ') : 'Không có'}
                   </dd>
                 </dl>

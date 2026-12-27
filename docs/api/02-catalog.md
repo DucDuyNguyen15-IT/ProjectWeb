@@ -47,7 +47,7 @@ Mọi endpoint ở file này là **public**: không cần token, gửi token cũ
 | `id` | string | `smp-1`… |
 | `serviceId` | string | Id của service |
 | `title` | string | Tiêu đề ảnh |
-| `imageUrl` | string | `/api/files/samples/<id>.webp`. Hình minh họa dựng 3D, không phải ảnh người thật |
+| `imageUrl` | string | `/api/files/samples/<id>.svg`. Hình minh họa, không phải ảnh người thật |
 | `alt` | string | Mô tả ảnh cho trình đọc màn hình |
 
 ## Đối tượng `review`
@@ -165,7 +165,7 @@ GET /api/samples
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"samples": [{"id": "smp-1", "serviceId": "svc-ky-yeu", "title": "Kỷ yếu lớp dưới tán phượng", "imageUrl": "/api/files/samples/smp-1.webp", "alt": "Hình minh họa một lớp học đứng xếp hàng dưới cây phượng đỏ"}, …]}
+{"samples": [{"id": "smp-1", "serviceId": "svc-ky-yeu", "title": "Kỷ yếu lớp dưới tán phượng", "imageUrl": "/api/files/samples/smp-1.svg", "alt": "Hình minh họa một lớp học đứng xếp hàng dưới cây phượng đỏ"}, …]}
 ```
 
 ### Ví dụ: lọc theo dịch vụ Tốt nghiệp
@@ -178,7 +178,7 @@ GET /api/samples?serviceId=svc-tot-nghiep
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"samples": [{"id": "smp-3", "serviceId": "svc-tot-nghiep", "title": "Tung mũ cử nhân", "imageUrl": "/api/files/samples/smp-3.webp", "alt": "Hình minh họa tân cử nhân tung mũ trước giảng đường"}, {"id": "smp-4", "serviceId": "svc-tot-nghiep", "title": "Tốt nghiệp cùng gia đình", "imageUrl": "/api/files/samples/smp-4.svg", "alt": "Hình minh họa tân cử nhân chụp cùng bố mẹ, cầm bó hoa"}]}
+{"samples": [{"id": "smp-3", "serviceId": "svc-tot-nghiep", "title": "Tung mũ cử nhân", "imageUrl": "/api/files/samples/smp-3.svg", "alt": "Hình minh họa tân cử nhân tung mũ trước giảng đường"}, {"id": "smp-4", "serviceId": "svc-tot-nghiep", "title": "Tốt nghiệp cùng gia đình", "imageUrl": "/api/files/samples/smp-4.svg", "alt": "Hình minh họa tân cử nhân chụp cùng bố mẹ, cầm bó hoa"}]}
 ```
 
 ### Ví dụ: `serviceId` không tồn tại
@@ -224,4 +224,3 @@ Content-Type: application/json
 ## Changes
 
 - 26/11/2026 — Tạo file. Chưa có front-end nào gọi tới.
-- 27/12/2026 — PA#6 (Duy): `imageUrl` của ảnh mẫu đổi đuôi `.svg` thành `.webp` ([11-files.md](11-files.md)), vì ảnh mẫu giờ là hình dựng 3D. Front-end dùng nguyên `imageUrl` nên không phải sửa. `mock/` của PA#3 giữ `.svg`.

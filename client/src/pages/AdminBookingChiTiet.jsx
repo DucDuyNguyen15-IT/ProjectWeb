@@ -72,7 +72,7 @@ function RescheduleForm({ booking, onSaved }) {
 
   return (
     <section aria-labelledby="doi-gio" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
-      <h2 id="doi-gio" className="border-b border-line pb-3 text-2xl">
+      <h2 id="doi-gio" className="text-2xl">
         Đổi ngày giờ
       </h2>
       {resources.loading ? (
@@ -149,7 +149,7 @@ function FinalLinkForm({ booking, onSaved }) {
 
   return (
     <form noValidate onSubmit={onSubmit} className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
-      <h2 className="border-b border-line pb-3 text-2xl">Link file ảnh</h2>
+      <h2 className="text-2xl">Link file ảnh</h2>
       <TextField
         id="url"
         label="Link tải file ảnh"
@@ -196,10 +196,10 @@ function CancelForm({ booking, onSaved }) {
     <form
       noValidate
       onSubmit={onSubmit}
-      className="flex flex-col gap-4 rounded-2xl border-2 border-danger bg-paper p-4 shadow-card md:p-6"
+      className="flex flex-col gap-4 rounded-2xl border-2 border-danger bg-paper p-4 md:p-6"
     >
-      <h2 className="border-b border-line pb-3 text-2xl">Hủy booking</h2>
-      <p className="text-muted">Không hoàn tác được. Nhắc lịch chưa gửi sẽ bị hủy, việc của nhân viên bị khóa.</p>
+      <h2 className="text-2xl">Hủy booking</h2>
+      <p>Không hoàn tác được. Nhắc lịch chưa gửi sẽ bị hủy, việc của nhân viên bị khóa.</p>
       <TextField
         id="reason"
         label="Lý do hủy"
@@ -231,14 +231,14 @@ export default function AdminBookingChiTiet() {
   }
 
   return (
-    <SimplePage title={`Booking ${id}`} back={<BackLink to="/admin/booking">Danh sách booking</BackLink>} compact>
+    <SimplePage title={`Booking ${id}`} back={<BackLink to="/admin/booking">Danh sách booking</BackLink>}>
       {loading ? (
         <LoadingState label="Đang tải booking…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : (
         <>
-          <section aria-labelledby="tom-tat" className={`${CARD} grid gap-6 p-4 md:grid-cols-2 md:p-6 xl:p-8`}>
+          <section aria-labelledby="tom-tat" className={`${CARD} grid gap-4 p-4 md:grid-cols-2 md:p-6`}>
             <div className="flex flex-col gap-3">
               <h2 id="tom-tat" className="flex flex-wrap items-center gap-2 text-2xl">
                 Tóm tắt <StatusChip>{b.status}</StatusChip> <StatusChip>{b.paymentStatus}</StatusChip>
@@ -246,18 +246,10 @@ export default function AdminBookingChiTiet() {
               <p className="break-words">
                 <strong>{b.customer.name}</strong> · {b.package.name} · {b.shootType}
               </p>
-              <p className="font-semibold text-brand">
-                <span className="whitespace-nowrap">{dayText(b.date)}</span>
-              </p>
+              <p>{dayText(b.date)}</p>
               <SlotList booking={b} />
-              {b.finalLink && (
-                <p className="rounded-xl bg-sand-soft px-4 py-3 break-all text-sm">Link file: {b.finalLink}</p>
-              )}
-              {b.cancelReason && (
-                <p className="rounded-xl border border-danger/30 bg-danger-soft px-4 py-3 text-danger">
-                  Lý do hủy: {b.cancelReason}
-                </p>
-              )}
+              {b.finalLink && <p className="break-all">Link file: {b.finalLink}</p>}
+              {b.cancelReason && <p>Lý do hủy: {b.cancelReason}</p>}
             </div>
             <div className="flex flex-col gap-4">
               <PriceList booking={b} />
@@ -266,13 +258,13 @@ export default function AdminBookingChiTiet() {
           </section>
           <Done key={saves}>{done}</Done>
           {open ? (
-            <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
+            <div className="grid gap-6 xl:grid-cols-2">
               <RescheduleForm key={`${b.date}-${b.shoot.start}`} booking={b} onSaved={onSaved} />
               <div className="flex flex-col gap-6">
                 {b.status === 'Đã đặt lịch' ? (
                   <FinalLinkForm booking={b} onSaved={onSaved} />
                 ) : (
-                  <p className={`${CARD} p-4 text-muted md:p-6`}>
+                  <p className={`${CARD} p-4 md:p-6`}>
                     Link file ảnh thêm được sau khi khách cọc 30% (booking Đã đặt lịch).
                   </p>
                 )}
@@ -280,9 +272,7 @@ export default function AdminBookingChiTiet() {
               </div>
             </div>
           ) : (
-            <p className={`${CARD} p-4 text-muted md:p-6`}>
-              Booking đã {b.status === 'Đã hủy' ? 'hủy' : 'hoàn thành'}, không đổi được nữa.
-            </p>
+            <p>Booking đã {b.status === 'Đã hủy' ? 'hủy' : 'hoàn thành'}, không đổi được nữa.</p>
           )}
         </>
       )}

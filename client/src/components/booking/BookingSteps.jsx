@@ -31,7 +31,9 @@ export function BookingSteps({ booking, gallery }) {
             </span>
             <span className="flex flex-col">
               <span className={i === current ? 'font-semibold' : ''}>{s.label}</span>
-              <span className="text-sm text-muted">{s.done ? 'Đã xong' : i === current ? 'Đang làm' : 'Chưa tới'}</span>
+              <span className="text-sm text-muted">
+                {s.done ? 'Đã xong' : i === current ? 'Đang làm' : i < current ? 'Chưa làm' : 'Chưa tới'}
+              </span>
             </span>
           </li>
         ))}

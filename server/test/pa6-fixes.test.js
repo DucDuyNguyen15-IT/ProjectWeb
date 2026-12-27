@@ -126,3 +126,30 @@ test('G6 a proposal names the booking made from it', async () => {
   const p = await call('post', '/api/conversations/c-linh/proposals', 'thao', FREE);
   assert.equal(p.body.proposal.bookingId, null);
 });
+
+test('F1 every sample picture of the home page is a real WebP file, the old .svg address still opens', async () => {
+  const { samples } = (await api().get('/api/samples')).body;
+  assert.equal(samples.length, 5);
+  for (const s of samples) {
+    assert.equal(s.imageUrl, `/api/files/samples/${s.id}.webp`);
+    const img = await api().get(s.imageUrl).responseType('blob');
+    assert.equal(img.status, 200, s.imageUrl);
+    assert.equal(img.headers['content-type'], 'image/webp');
+    assert.equal(img.headers['x-content-type-options'], 'nosniff');
+    assert.equal(img.body.subarray(8, 12).toString(), 'WEBP');
+  }
+  assert.equal((await api().get('/api/files/samples/smp-1.svg')).status, 200);
+  for (const bad of ['smp-999.webp', 'smp-1.jpg', '..%2F..%2Fpackage.json', 'smp-1.webp%2F..%2Fsmp-2.webp'])
+    assert.equal((await api().get(`/api/files/samples/${bad}`)).status, 404, bad);
+});
+
+test('F9 seeded previews are JPEG pictures, each one different', async () => {
+  const token = await bearer('linh');
+  const get = (id) => api().get(`/api/files/previews/${id}`).set(token).responseType('blob');
+  const [a, b] = [await get('ph-1'), await get('ph-40')];
+  for (const img of [a, b]) {
+    assert.equal(img.headers['content-type'], 'image/jpeg');
+    assert.equal(img.body.subarray(0, 2).toString('hex'), 'ffd8');
+  }
+  assert.ok(!a.body.equals(b.body));
+});

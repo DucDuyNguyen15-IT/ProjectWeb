@@ -37,6 +37,9 @@ Mỗi file contract chạy trên một seed mới (`npm run seed`). Các ví d�
       - Booking đã bị hủy trong lúc khách đang ở trang VNPay: payment `"Thất bại"`, `failureReason` nói booking đã hủy, booking giữ `"Đã hủy"`.
     - `type: "remaining"` → payment `"Thành công"`, `paidAmount` bằng `price`, `paymentStatus` `"Đã thanh toán đủ"`. Trạng thái booking giữ `"Đã đặt lịch"` tới khi khách bấm *Nhận ảnh* ([05-bookings.md](05-bookings.md)) (R6).
   - Mã khác (vd. `24` khách hủy, `51` không đủ số dư) → payment `"Thất bại"`, `failureReason` nêu mã và lý do. Booking, việc của nhân viên và nhắc lịch **không đổi**.
+- **Tiền đã nhận nhưng chưa giữ được lịch.** Khi VNPay báo thành công (`"00"`) mà server không áp dụng được (lịch vừa bị chiếm, booking đã hủy, khoản đó đã được trả), payment là `"Thất bại"` nhưng tiền **đã về studio**. Số tiền này hiện ở `booking.heldAmount`, không cộng vào `paidAmount`.
+  - Booking còn `"Chờ cọc 30%"`: tạo payment `deposit` mới → `409`, để khách không trả hai lần. Admin đổi sang giờ còn trống (`PATCH /api/bookings/:id`) thì payment đó thành `"Thành công"`, tiền được tính là cọc và booking chuyển `"Đã đặt lịch"` như khi cọc thành công (giao việc, nhắc lịch).
+  - Trường hợp khác: studio hoàn tiền ngoài hệ thống. Server không tự hoàn.
 - **Gửi lại cùng một kết quả** (reload trang kết quả, hoặc gửi lại request) → `200` với payment và booking như hiện tại. Không áp dụng lần hai: không cộng tiền, không tạo thêm việc hay nhắc lịch. Một kết quả có chữ ký đúng nhưng **khác** kết quả đã lưu → `409`, không đổi gì. Không bao giờ trả `500`.
 - **Trạng thái payment:** `"Chờ thanh toán"` · `"Thành công"` · `"Thất bại"`.
 
@@ -65,6 +68,7 @@ Phần booking đi kèm câu trả lời, để trang kết quả hiện trạng
 | `status` | string | Trạng thái booking |
 | `paidAmount` | integer | Đã trả |
 | `paymentStatus` | string | `"Chưa thanh toán"` · `"Đã cọc 30%"` · `"Đã thanh toán đủ"` |
+| `heldAmount` | integer | Tiền đã nhận nhưng chưa dùng được, bình thường là `0` |
 
 ---
 
@@ -90,7 +94,7 @@ Field khác bị bỏ qua (xem *Số tiền do server quyết định*).
 - `403 FORBIDDEN`: vai trò không phải customer, hoặc booking của khách khác.
 - `404 NOT_FOUND`: không có booking với id đó.
 - `409 CONFLICT`:
-  - `deposit` khi booking không ở `"Chờ cọc 30%"` (đã cọc, đã hoàn thành, đã hủy).
+  - `deposit` khi booking không ở `"Chờ cọc 30%"` (đã cọc, đã hoàn thành, đã hủy), hoặc khi studio đang giữ tiền cọc của booking (`heldAmount` > 0).
   - `remaining` khi booking chưa cọc (`"Chờ cọc 30%"`), đã hoàn thành hoặc đã hủy, đã trả đủ; khi **buổi chụp chưa xong** (việc `photo` của booking chưa `"Đã xong"`, [08-jobs.md](08-jobs.md)); hoặc khi **khách chưa chọn ảnh** nào ([09-gallery.md](09-gallery.md)) (R6). Kiểm tra theo đúng thứ tự này, `message` nói lý do.
 
 ### Ví dụ: chuẩn bị — Thảo gửi đề xuất 13:00 cho Linh (p-1)
@@ -109,7 +113,7 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"proposal": {"id": "p-1", "date": "2026-10-24", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Chờ khách trả lời", "createdAt": "…"}, "message": {"id": "…", "type": "proposal", "sender": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Đề xuất lịch 24/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn ở Phòng B.", "sentAt": "…", "requestDetails": null, "proposalId": "p-1"}}
+{"proposal": {"id": "p-1", "date": "2026-10-24", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Chờ khách trả lời", "createdAt": "…", "bookingId": null}, "message": {"id": "…", "type": "proposal", "sender": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Đề xuất lịch 24/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn ở Phòng B.", "sentAt": "…", "requestDetails": null, "proposalId": "p-1"}}
 ```
 
 ### Ví dụ: chuẩn bị — Linh đồng ý p-1
@@ -128,7 +132,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"proposal": {"id": "p-1", "date": "2026-10-24", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Đã đồng ý", "createdAt": "…"}, "conversation": {"id": "c-linh", "status": "Đã chốt lịch"}}
+{"proposal": {"id": "p-1", "date": "2026-10-24", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Đã đồng ý", "createdAt": "…", "bookingId": null}, "conversation": {"id": "c-linh", "status": "Đã chốt lịch"}}
 ```
 
 ### Ví dụ: chuẩn bị — Thảo tạo GS-1024
@@ -147,7 +151,7 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"booking": {"id": "GS-1024", "status": "Chờ cọc 30%", "customer": {"id": "u-linh", "name": "Linh"}, "conversationId": "c-linh", "proposalId": "p-1", "service": {"id": "svc-tot-nghiep", "name": "Tốt nghiệp"}, "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30}, "shootType": "Tốt nghiệp cá nhân", "quantity": 1, "date": "2026-10-24", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "extras": [{"id": "ex-makeup", "name": "Makeup"}], "price": 1800000, "deposit": 540000, "remaining": 1260000, "paidAmount": 0, "paymentStatus": "Chưa thanh toán", "finalLink": null, "note": null, "cancelReason": null, "createdAt": "…"}}
+{"booking": {"id": "GS-1024", "status": "Chờ cọc 30%", "customer": {"id": "u-linh", "name": "Linh"}, "conversationId": "c-linh", "proposalId": "p-1", "service": {"id": "svc-tot-nghiep", "name": "Tốt nghiệp"}, "package": {"id": "pkg-tn-premium", "name": "Gói Tốt nghiệp Premium", "durationMinutes": 120, "editedPhotos": 30}, "shootType": "Tốt nghiệp cá nhân", "quantity": 1, "date": "2026-10-24", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "extras": [{"id": "ex-makeup", "name": "Makeup"}], "price": 1800000, "deposit": 540000, "remaining": 1260000, "paidAmount": 0, "paymentStatus": "Chưa thanh toán", "heldAmount": 0, "finalLink": null, "finalLinkReady": false, "note": null, "cancelReason": null, "createdAt": "…"}}
 ```
 
 ### Ví dụ: admin thanh toán thay khách
@@ -392,7 +396,7 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"payment": {"id": "pay-1", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "Chờ thanh toán", "failureReason": null, "gatewayRef": "pay-1-…", "gatewayTransactionNo": null, "createdAt": "…", "processedAt": null},
- "booking": {"id": "GS-1024", "status": "Chờ cọc 30%", "paidAmount": 0, "paymentStatus": "Chưa thanh toán"}}
+ "booking": {"id": "GS-1024", "status": "Chờ cọc 30%", "paidAmount": 0, "paymentStatus": "Chưa thanh toán", "heldAmount": 0}}
 ```
 
 ### Ví dụ: customer2 xem payment của Linh (S4)
@@ -577,7 +581,7 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"payment": {"id": "pay-1", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "Chờ thanh toán", "failureReason": null, "gatewayRef": "pay-1-…", "gatewayTransactionNo": null, "createdAt": "…", "processedAt": null},
- "booking": {"id": "GS-1024", "status": "Chờ cọc 30%", "paidAmount": 0, "paymentStatus": "Chưa thanh toán"}}
+ "booking": {"id": "GS-1024", "status": "Chờ cọc 30%", "paidAmount": 0, "paymentStatus": "Chưa thanh toán", "heldAmount": 0}}
 ```
 
 ## Changes
@@ -589,3 +593,4 @@ Content-Type: application/json
   - Ví dụ viết lại để chạy trên một seed mới (người chấm seed lại trước mỗi file). Thêm ví dụ `customer2` cho S4. Kết quả có chữ ký đúng không viết được trong contract, nên chỉ có các lần bị từ chối; trường hợp thành công nằm trong test và `BACKEND.md`.
 - 10/12/2026 — Seed là đầu câu chuyện, chưa có GS-1024 (nhóm chốt để người chấm đi được G4–G6 trên seed mới; các request S4 vào GS-1024 trên seed mới trả `404`, rubric chấp nhận). Thêm 3 ví dụ *chuẩn bị* đầu file tạo GS-1024 qua API (đề xuất `p-1` → Linh đồng ý → Thảo tạo booking), bỏ câu "cần seed có sẵn GS-1024". `customer2` là Hồ Gia Bảo, chủ GS-1022.
 - 19/12/2026 — PA#4 (Duy): R6 của rubric PA#4 nói *phần còn lại 70% chỉ trả được sau buổi chụp và sau khi chọn ảnh*; file cũ chỉ chặn khi chưa cọc. `remaining` thêm hai lý do `409`: buổi chụp chưa xong (việc `photo` của booking chưa `"Đã xong"`) và khách chưa chọn ảnh. Vì seed không có lựa chọn ảnh cho GS-1023, file thêm ví dụ `409` khi chưa chọn rồi ví dụ *chuẩn bị* Linh chọn 2 ảnh (`PUT /api/bookings/GS-1023/selection`) trước ví dụ trả 70% (`pay-2`). [09-gallery.md](09-gallery.md) sửa câu "không bắt buộc trước khi trả 70%".
+- 27/12/2026 — PA#6 (Duy): khách trả cọc thành công nhưng lịch vừa bị chiếm thì trước đây app chỉ ghi "Thất bại", "Đã trả 0đ" và mời trả lại. Thêm `heldAmount`, chặn trả cọc lần hai, và dùng khoản đang giữ làm cọc khi admin đổi sang giờ còn trống. Vẫn không hoàn tiền tự động.

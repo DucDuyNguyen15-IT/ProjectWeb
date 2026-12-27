@@ -4,7 +4,8 @@ import { Link } from 'react-router'
 // trong src/index.css; chỉ dùng các bậc spacing 1 2 3 4 6 8 12 16 (xem CLAUDE.md).
 
 const BUTTON =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-6 text-center font-semibold'
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-6 text-center font-semibold ' +
+  'disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-strong disabled:bg-transparent disabled:text-muted'
 
 const VARIANTS = {
   // Nút đặc màu brand: mỗi màn chỉ có một (Gửi / Tạo booking / Thanh toán cọc 30%).

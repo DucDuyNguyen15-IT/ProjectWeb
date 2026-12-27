@@ -84,7 +84,7 @@ export function SlotList({ booking }) {
         </li>
       )}
       <li>
-        <strong>
+        <strong className="whitespace-nowrap">
           {booking.shoot.start}–{booking.shoot.end}
         </strong>{' '}
         · Chụp với {booking.shoot.staffName} ở {booking.shoot.roomName}

@@ -86,7 +86,7 @@ Ngoài chữ: viền ô nhập `line-strong` đạt 3.00–3.59:1 trên các n�
 | Chữ thân | `text-base` 16px / 24px | như 360 | sans |
 | Meta, giờ, eyebrow | `text-sm` 14px (chỉ cho các vai trò này) | như 360 | sans |
 
-Font: `font-serif` = Georgia, "Noto Serif", "Times New Roman", serif · `font-sans` = system-ui … Arial, sans-serif. Không tải font ngoài.
+Font: `font-serif` = "Noto Serif", "Palatino Linotype", "Times New Roman", serif (Georgia thiếu chữ ố ồ ổ ỗ ộ nên không dùng) · `font-sans` = system-ui … Arial, sans-serif. Không tải font ngoài.
 
 ## Spacing, bo góc, đổ bóng
 

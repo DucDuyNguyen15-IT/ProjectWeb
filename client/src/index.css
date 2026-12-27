@@ -7,7 +7,7 @@
 */
 @theme {
   /* Font: system font, không tải từ ngoài */
-  --font-serif: Georgia, 'Noto Serif', 'Times New Roman', serif;
+  --font-serif: 'Noto Serif', 'Palatino Linotype', 'Times New Roman', serif;
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
 
   /* Nền */
@@ -49,11 +49,6 @@
 }
 
 @layer base {
-  @font-face {
-    font-family: 'Georgia';
-    src: local('Palatino Linotype'), local('Times New Roman');
-    unicode-range: U+1ED0-1ED9;
-  }
   html {
     background-color: var(--color-cream);
     color: var(--color-ink);
@@ -63,6 +58,10 @@
   h2,
   h3 {
     font-family: var(--font-serif);
+  }
+  /* h1 nhận focus khi sang màn mới (App.jsx), không phải ô bấm được. */
+  h1:focus {
+    outline: none;
   }
   :focus-visible {
     outline: 2px solid var(--color-brand);

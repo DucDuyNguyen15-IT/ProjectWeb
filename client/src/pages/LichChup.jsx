@@ -3,6 +3,7 @@ import { useApi } from '../api/useApi.js'
 import { SimplePage } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
 import { ButtonLink, CARD } from '../components/ui.jsx'
+import { nextStep } from '../components/booking/steps.js'
 import { StatusChip, dayText, formatMoney } from '../components/booking/shared.jsx'
 
 // G7: khách xem các booking của mình (GET /api/bookings), mỗi thẻ dẫn sang chi tiết để thanh toán.
@@ -32,7 +33,8 @@ export default function LichChup() {
                   <StatusChip>{b.status}</StatusChip>
                   <span className="text-sm text-muted">{b.id}</span>
                 </div>
-                <h2 className="break-words text-xl">{b.package.name}</h2>
+                <h2 className="break-words text-xl">{b.shootType}</h2>
+                <p className="break-words">{b.package.name}</p>
                 <p>
                   {dayText(b.date)} · {b.makeup ? `makeup ${b.makeup.start}, ` : ''}chụp {b.shoot.start}–{b.shoot.end}
                 </p>
@@ -40,6 +42,7 @@ export default function LichChup() {
                   Giá {formatMoney(b.price)} · đã trả {formatMoney(b.paidAmount)} ({b.paymentStatus.toLowerCase()})
                   {b.heldAmount > 0 && ` · studio đang giữ ${formatMoney(b.heldAmount)}`}
                 </p>
+                {nextStep(b) && <p className="font-semibold">{nextStep(b).text}</p>}
                 <Link
                   to={`/lich-chup/${encodeURIComponent(b.id)}`}
                   className="mt-auto inline-flex min-h-11 items-center self-start font-semibold text-brand underline underline-offset-4"

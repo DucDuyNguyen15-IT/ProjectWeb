@@ -95,11 +95,12 @@ function Result({ payment, booking }) {
       )}
       <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
         {!ok && !held && unpaid && (
-          <ActionButton variant="primary" onClick={() => pay(payment.type)} disabled={paying}>
+          <ActionButton variant="primary" onClick={() => pay(payment.type)} busy={paying}>
             {paying ? 'Đang chuyển tới trang thanh toán…' : 'Thanh toán lại'}
           </ActionButton>
         )}
-        <ButtonLink to={bookingLink} variant={ok ? 'primary' : 'outline'}>
+        {ok && payment.type === 'remaining' && <ButtonLink to={`${bookingLink}/anh`}>Đến trang nhận ảnh</ButtonLink>}
+        <ButtonLink to={bookingLink} variant={ok && payment.type === 'deposit' ? 'primary' : 'outline'}>
           Xem booking {payment.bookingId}
         </ButtonLink>
         {ok && payment.type === 'deposit' && (

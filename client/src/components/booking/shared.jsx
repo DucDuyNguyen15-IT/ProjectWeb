@@ -44,7 +44,7 @@ export function dayText(ymd) {
   return `${WEEKDAYS[new Date(`${ymd}T00:00:00Z`).getUTCDay()]} ${formatDate(ymd)}`
 }
 
-/** Bảng giá của booking: giá, cọc 30%, còn lại 70%, đã trả. */
+/** Bảng giá của booking: giá, cọc 30%, còn lại 70%, đã trả. R3: giá không gồm dịch vụ thêm, nên nói rõ. */
 export function PriceList({ booking }) {
   const rows = [
     ['Giá', formatMoney(booking.price)],
@@ -53,14 +53,21 @@ export function PriceList({ booking }) {
     ['Đã trả', formatMoney(booking.paidAmount)],
   ]
   return (
-    <dl className="grid grid-cols-2 content-start gap-x-4 gap-y-2">
-      {rows.map(([k, v]) => (
-        <div key={k} className="contents">
-          <dt className="text-muted">{k}</dt>
-          <dd className="text-right font-semibold">{v}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className="flex flex-col gap-2">
+      <dl className="grid grid-cols-2 content-start gap-x-4 gap-y-2">
+        {rows.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="text-muted">{k}</dt>
+            <dd className="text-right font-semibold">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      {booking.extras.length > 0 && (
+        <p className="text-muted">
+          Giá này chỉ gồm gói chụp, chưa gồm dịch vụ thêm: {booking.extras.map((x) => x.name).join(', ')}.
+        </p>
+      )}
+    </div>
   )
 }
 
@@ -102,7 +109,7 @@ export function Done({ children }) {
     if (children) ref.current.scrollIntoView({ block: 'nearest' })
   }, [children])
   return children ? (
-    <p ref={ref} role="status" className="scroll-m-4 rounded-2xl bg-success-soft p-4 font-semibold text-success">
+    <p ref={ref} role="status" className="appear scroll-m-4 rounded-2xl bg-success-soft p-4 font-semibold text-success">
       {children}
     </p>
   ) : null

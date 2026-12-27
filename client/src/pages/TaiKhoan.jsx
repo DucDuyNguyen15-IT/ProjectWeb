@@ -3,10 +3,48 @@ import { useApi } from '../api/useApi.js'
 import { SimplePage } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
 import { ButtonLink, CARD } from '../components/ui.jsx'
+import { nextStep } from '../components/booking/steps.js'
 import { StatusChip, dayText } from '../components/booking/shared.jsx'
 import { formatDateTime } from '../components/hoi-thoai/admin.jsx'
 
 const CHANNEL = { email: 'E-mail', account: 'Trong tài khoản' }
+
+/** Việc tiếp theo của từng booking chưa xong (GET /api/bookings). */
+function NextSteps() {
+  const { data, error, loading, reload } = useApi('/api/bookings')
+  const todo = data?.bookings.map((b) => ({ b, next: nextStep(b) })).filter((x) => x.next) ?? []
+  return (
+    <section aria-labelledby="viec-tiep" className="flex flex-col gap-4">
+      <h2 id="viec-tiep" className="text-2xl">
+        Việc cần làm tiếp
+      </h2>
+      {loading ? (
+        <LoadingState label="Đang tải lịch chụp…" />
+      ) : error ? (
+        <ErrorState error={error} onRetry={reload} />
+      ) : todo.length === 0 ? (
+        <EmptyState>Bạn chưa có việc nào cần làm. Chat với studio để đặt buổi chụp mới.</EmptyState>
+      ) : (
+        <ul className="grid gap-4 md:grid-cols-2">
+          {todo.map(({ b, next }) => (
+            <li key={b.id} className={`${CARD} flex flex-col gap-3 p-4 md:p-6`}>
+              <p className="break-words text-muted">
+                {b.id} · {b.shootType} · {dayText(b.date)}
+              </p>
+              <p className="font-semibold">{next.text}</p>
+              <ButtonLink to={next.to} variant="outline" className="mt-auto self-start">
+                <span>
+                  {next.label}
+                  <span className="sr-only"> {b.id}</span>
+                </span>
+              </ButtonLink>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
 
 /** G7: nhắc lịch của khách (GET /api/reminders), tạo khi cọc 30% thành công. */
 function Reminders() {
@@ -53,7 +91,12 @@ export default function TaiKhoan() {
       <ul className="flex flex-col gap-3 md:flex-row md:flex-wrap">
         <li>
           <ButtonLink to="/" variant="outline">
-            Xem gói chụp và chat với studio
+            Xem gói chụp
+          </ButtonLink>
+        </li>
+        <li>
+          <ButtonLink to="/tu-van" variant="outline">
+            Chat với studio
           </ButtonLink>
         </li>
         <li>
@@ -62,6 +105,7 @@ export default function TaiKhoan() {
           </ButtonLink>
         </li>
       </ul>
+      <NextSteps />
       <Reminders />
     </SimplePage>
   )

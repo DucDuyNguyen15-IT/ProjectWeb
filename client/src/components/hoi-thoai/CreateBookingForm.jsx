@@ -135,7 +135,7 @@ function BookingFields({ conversationId, proposal, request, onCreated }) {
           </p>
         )}
       </div>
-      <ActionButton type="submit" variant="primary" disabled={submitting}>
+      <ActionButton type="submit" variant="primary" busy={submitting}>
         {submitting ? 'Đang tạo…' : 'Tạo booking'}
       </ActionButton>
     </form>

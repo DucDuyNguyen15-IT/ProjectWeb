@@ -103,7 +103,7 @@ function UploadForm({ bookingId, onUploaded }) {
         </ul>
       )}
       <FormError>{formError}</FormError>
-      <ActionButton type="submit" variant="primary" disabled={sending} className="self-start">
+      <ActionButton type="submit" variant="primary" busy={sending} className="self-start">
         {sending ? 'Đang tải ảnh lên…' : 'Tải ảnh lên'}
       </ActionButton>
     </form>

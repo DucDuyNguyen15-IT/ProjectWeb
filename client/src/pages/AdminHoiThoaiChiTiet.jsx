@@ -81,7 +81,7 @@ function ReplyForm({ conversationId, customerName, onSent }) {
         onChange={(e) => setText(e.target.value)}
         error={errors.text}
       />
-      <ActionButton type="submit" variant="primary" disabled={submitting} className="self-start">
+      <ActionButton type="submit" variant="primary" busy={submitting} className="self-start">
         {submitting ? 'Đang gửi…' : 'Gửi'}
       </ActionButton>
     </form>

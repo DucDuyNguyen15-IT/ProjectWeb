@@ -35,7 +35,7 @@ export default function AdminBooking() {
               <Link
                 to={f.to}
                 aria-current={f.active ? 'page' : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full border px-4 ${
+                className={`press inline-flex min-h-11 items-center rounded-full border px-4 ${
                   f.active ? 'border-ink bg-ink text-cream' : 'border-line-strong text-ink hover:bg-sand'
                 }`}
               >

@@ -85,7 +85,7 @@ function SettingsForm({ settings, onSubmitting, onSaved }) {
         error={errors.reminderHoursBefore}
       />
       <FormError>{formError}</FormError>
-      <ActionButton type="submit" variant="primary" disabled={submitting} className="self-start">
+      <ActionButton type="submit" variant="primary" busy={submitting} className="self-start">
         {submitting ? 'Đang lưu…' : 'Lưu cài đặt'}
       </ActionButton>
     </form>

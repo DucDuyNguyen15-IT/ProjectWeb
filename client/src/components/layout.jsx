@@ -17,7 +17,7 @@ function Logo({ to, tone }) {
 
 function navLinkClass(active, tone, idle) {
   return `inline-flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-1 ${
-    active ? `border-gold font-semibold ${tone}` : `border-transparent ${idle}`
+    active ? `border-gold font-semibold ${tone}` : `border-transparent hover:border-line-strong ${idle}`
   }`
 }
 
@@ -132,7 +132,7 @@ export function PageShell({ title, header = <SiteHeader />, children }) {
   return (
     <div className="flex min-h-screen flex-col bg-cream text-ink">
       {header}
-      <main className="flex flex-1 flex-col">{children}</main>
+      <main className="appear flex flex-1 flex-col">{children}</main>
       <SiteFooter />
     </div>
   )

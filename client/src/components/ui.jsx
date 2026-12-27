@@ -3,14 +3,18 @@ import { Link } from 'react-router'
 // Thành phần giao diện nhỏ dùng chung cho cả 3 màn. Màu, cỡ chữ, spacing lấy từ @theme
 // trong src/index.css; chỉ dùng các bậc spacing 1 2 3 4 6 8 12 16 (xem CLAUDE.md).
 
+// press (index.css): nhấc nhẹ khi rê chuột, lún xuống khi bấm.
 const BUTTON =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-6 py-2 text-center font-semibold ' +
+  'press inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-6 py-2 text-center font-semibold'
+
+const DISABLED =
   'disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-strong disabled:bg-transparent disabled:text-muted'
 
 const VARIANTS = {
   // Nút đặc màu brand: mỗi màn chỉ có một (Gửi / Tạo booking / Thanh toán cọc 30%).
   primary: 'border-brand bg-brand text-on-brand hover:bg-ink hover:border-ink',
   outline: 'border-brand text-brand hover:bg-brand-soft',
+  danger: 'border-danger text-danger hover:bg-danger-soft',
   // Nút viền trên nền tối của hero.
   light: 'border-paper text-paper hover:bg-paper/10',
   // Nút chưa nối (Not wired yet).
@@ -30,10 +34,31 @@ export function ButtonLink({ to, variant = 'primary', full = false, className = 
   )
 }
 
-/** Hành động trong trang (không chuyển màn). */
-export function ActionButton({ variant = 'outline', full = false, className = '', children, ...rest }) {
+/** Vòng xoay nhỏ khi đang chờ; chữ bên cạnh đã nói đang làm gì. */
+export function Spinner() {
+  return <span aria-hidden="true" className="spinner size-4 flex-none rounded-full border-2 border-current" />
+}
+
+/** Hành động trong trang (không chuyển màn). busy: đang gửi, khóa nút và hiện vòng xoay. */
+export function ActionButton({
+  variant = 'outline',
+  full = false,
+  busy = false,
+  disabled = false,
+  className = '',
+  children,
+  ...rest
+}) {
+  const state = busy ? 'cursor-progress' : DISABLED
   return (
-    <button type="button" className={buttonClass(variant, full, className)} {...rest}>
+    <button
+      type="button"
+      className={buttonClass(variant, full, `${state} ${className}`)}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
+      {...rest}
+    >
+      {busy && <Spinner />}
       {children}
     </button>
   )

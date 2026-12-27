@@ -48,7 +48,82 @@
   --container-page: 96rem;
 }
 
+/* Hiệu ứng. Người bật "giảm chuyển động" chỉ còn đổi màu. */
+@layer components {
+  .press {
+    transition:
+      background-color 150ms,
+      border-color 150ms,
+      color 150ms,
+      box-shadow 150ms,
+      translate 150ms,
+      scale 100ms;
+  }
+  .spinner {
+    border-right-color: transparent;
+  }
+  dialog::backdrop {
+    background-color: rgb(43 33 24 / 0.7);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .press:hover:not(:disabled) {
+    translate: 0 -1px;
+    box-shadow: var(--shadow-card);
+  }
+  .press:active:not(:disabled) {
+    translate: 0 1px;
+    scale: 0.97;
+    box-shadow: none;
+  }
+  .spinner {
+    animation: spin 700ms linear infinite;
+  }
+  /* Trang mới, thông báo, tin nhắn, hộp xem ảnh: hiện dần. Dấu tích: nảy nhẹ. */
+  .appear,
+  dialog[open] {
+    animation: appear 200ms ease-out;
+  }
+  .pop {
+    animation: pop 250ms ease-out;
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes pop {
+  from {
+    scale: 0.6;
+  }
+  60% {
+    scale: 1.15;
+  }
+}
+
 @layer base {
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    transition:
+      color 150ms,
+      background-color 150ms,
+      border-color 150ms;
+  }
+  a.underline:hover,
+  button.underline:hover {
+    text-decoration-thickness: 2px;
+  }
   html {
     background-color: var(--color-cream);
     color: var(--color-ink);

@@ -105,6 +105,7 @@ Font: `font-serif` = "Noto Serif", "Palatino Linotype", "Times New Roman", serif
 | Ô nhập | `w-full min-h-11 px-4 rounded-full border border-line-strong bg-sand-soft text-ink` + `<label>` phía trên |
 | Nhãn trạng thái | `inline-flex items-center px-3 py-1 rounded-full text-sm` + cặp màu ở bảng tương phản |
 | Thẻ | `rounded-2xl bg-paper shadow-card p-4 md:p-6` |
+| Hiệu ứng nút | `press` (index.css): rê chuột nhấc 1px, bấm lún và thu 0.97; đang gửi có vòng xoay (`busy`). Trang mới, thông báo, tin nhắn hiện dần 200ms (`appear`). Bật "giảm chuyển động" thì chỉ đổi màu |
 
 ## Bề rộng trang (thêm 09/11/2026)
 

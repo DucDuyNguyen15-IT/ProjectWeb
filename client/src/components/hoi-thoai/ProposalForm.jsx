@@ -329,7 +329,7 @@ export default function ProposalForm({ conversationId, latestRequest, onProposed
             <ActionButton onClick={runCheck} disabled={submitting}>
               Kiểm tra trùng
             </ActionButton>
-            <ActionButton type="submit" variant="primary" disabled={submitting}>
+            <ActionButton type="submit" variant="primary" busy={submitting}>
               {submitting ? 'Đang gửi…' : 'Gửi đề xuất cho khách'}
             </ActionButton>
           </div>

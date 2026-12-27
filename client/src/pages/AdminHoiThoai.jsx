@@ -31,7 +31,7 @@ export default function AdminHoiThoai() {
               <Link
                 to={f.to}
                 aria-current={f.active ? 'page' : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full border px-4 ${
+                className={`press inline-flex min-h-11 items-center rounded-full border px-4 ${
                   f.active ? 'border-ink bg-ink text-cream' : 'border-line-strong text-ink hover:bg-sand'
                 }`}
               >
@@ -56,7 +56,7 @@ export default function AdminHoiThoai() {
             <li key={c.id}>
               <Link
                 to={`/admin/hoi-thoai/${encodeURIComponent(c.id)}`}
-                className={`${CARD} flex min-h-11 flex-col gap-2 p-4 hover:bg-sand-soft md:flex-row md:items-center md:gap-4`}
+                className={`${CARD} press flex min-h-11 flex-col gap-2 p-4 hover:bg-sand-soft md:flex-row md:items-center md:gap-4`}
               >
                 <span className="flex min-w-0 flex-1 items-center gap-3">
                   <Avatar>{c.customer.name.charAt(0)}</Avatar>

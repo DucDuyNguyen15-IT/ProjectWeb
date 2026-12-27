@@ -110,7 +110,7 @@ function RescheduleForm({ booking, onSaved }) {
             <ActionButton onClick={runCheck} disabled={submitting}>
               Kiểm tra lịch
             </ActionButton>
-            <ActionButton type="submit" variant="primary" disabled={submitting}>
+            <ActionButton type="submit" variant="primary" busy={submitting}>
               {submitting ? 'Đang lưu…' : 'Lưu giờ mới'}
             </ActionButton>
           </div>
@@ -160,7 +160,7 @@ function FinalLinkForm({ booking, onSaved }) {
         error={errors.url}
       />
       <FormError>{formError}</FormError>
-      <ActionButton type="submit" disabled={submitting} className="self-start">
+      <ActionButton type="submit" busy={submitting} className="self-start">
         {submitting ? 'Đang lưu…' : 'Lưu link'}
       </ActionButton>
     </form>
@@ -208,13 +208,9 @@ function CancelForm({ booking, onSaved }) {
         error={errors.reason}
       />
       <FormError>{formError}</FormError>
-      <button
-        type="submit"
-        disabled={submitting}
-        className="inline-flex min-h-11 items-center justify-center self-start rounded-full border border-danger px-6 font-semibold text-danger hover:bg-danger-soft"
-      >
+      <ActionButton type="submit" variant="danger" busy={submitting} className="self-start">
         {submitting ? 'Đang hủy…' : 'Hủy booking'}
-      </button>
+      </ActionButton>
     </form>
   )
 }

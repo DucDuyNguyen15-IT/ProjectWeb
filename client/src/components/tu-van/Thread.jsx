@@ -7,13 +7,13 @@ import { STATUS_TONE, dateVN, timeOf } from './format.js'
 /** Thẻ đề xuất lịch (G6): khách Đồng ý / Từ chối khi đề xuất còn "Chờ khách trả lời". */
 function ProposalCard({ conversationId, proposal, onAnswered }) {
   const request = useRequest()
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState(null) // 'accept' | 'decline' khi đang gửi
   const [error, setError] = useState(null)
   const { makeup, shoot } = proposal
   const pending = proposal.status === 'Chờ khách trả lời'
 
   async function answer(value) {
-    setBusy(true)
+    setBusy(value)
     setError(null)
     try {
       onAnswered(
@@ -25,7 +25,7 @@ function ProposalCard({ conversationId, proposal, onAnswered }) {
     } catch (e) {
       setError(e.message)
     } finally {
-      setBusy(false)
+      setBusy(null)
     }
   }
 
@@ -57,10 +57,10 @@ function ProposalCard({ conversationId, proposal, onAnswered }) {
         <>
           <p className="text-muted">Đề xuất chưa giữ lịch. Lịch chỉ được giữ sau khi bạn đặt cọc 30% thành công.</p>
           <div className="flex flex-wrap gap-3">
-            <ActionButton variant="primary" disabled={busy} onClick={() => answer('accept')}>
+            <ActionButton variant="primary" busy={busy === 'accept'} disabled={!!busy} onClick={() => answer('accept')}>
               Đồng ý
             </ActionButton>
-            <ActionButton disabled={busy} onClick={() => answer('decline')}>
+            <ActionButton busy={busy === 'decline'} disabled={!!busy} onClick={() => answer('decline')}>
               Từ chối
             </ActionButton>
           </div>
@@ -95,7 +95,7 @@ export function Thread({ conversation, onAnswered }) {
         const mine = m.sender.role === 'customer'
         const proposal = m.type === 'proposal' ? proposals[m.proposalId] : null
         return (
-          <li key={m.id} className={`flex flex-col gap-1 ${mine ? 'items-end' : 'items-start'}`}>
+          <li key={m.id} className={`appear flex flex-col gap-1 ${mine ? 'items-end' : 'items-start'}`}>
             <span className="text-sm text-muted">
               {m.sender.name} · {timeOf(m.sentAt)}
             </span>

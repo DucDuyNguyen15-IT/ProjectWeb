@@ -1,10 +1,11 @@
-import { ActionButton } from './ui.jsx'
+import { ActionButton, Spinner } from './ui.jsx'
 
 // Ba trạng thái của mọi vùng có dữ liệu (CLAUDE.md): đang tải, lỗi + Thử lại, rỗng.
 
 export function LoadingState({ label = 'Đang tải…' }) {
   return (
-    <p role="status" className="py-8 text-center text-muted">
+    <p role="status" className="flex items-center justify-center gap-2 py-8 text-center text-muted">
+      <Spinner />
       {label}
     </p>
   )

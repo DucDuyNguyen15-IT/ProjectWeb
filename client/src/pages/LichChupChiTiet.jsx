@@ -6,6 +6,7 @@ import { ActionButton, ButtonLink, CARD } from '../components/ui.jsx'
 import {
   BackLink,
   FormError,
+  HeldNotice,
   PriceList,
   SlotList,
   StatusChip,
@@ -29,7 +30,8 @@ function PaymentCard({ booking }) {
       <p>
         Trạng thái thanh toán: <StatusChip>{booking.paymentStatus}</StatusChip>
       </p>
-      {waitingDeposit && (
+      <HeldNotice booking={booking} />
+      {waitingDeposit && !booking.heldAmount && (
         <>
           <ActionButton variant="primary" full onClick={() => pay('deposit')} disabled={paying}>
             {paying ? 'Đang chuyển tới trang thanh toán…' : `Thanh toán cọc 30% · ${formatMoney(booking.deposit)}`}
@@ -71,7 +73,9 @@ export default function LichChupChiTiet() {
           <div className="flex flex-col gap-6 xl:col-span-2">
             <p className="flex flex-wrap items-center gap-2">
               <StatusChip>{b.status}</StatusChip>
-              {b.status === 'Chờ cọc 30%' && <span>Đã thống nhất lịch, chờ cọc 30% để giữ lịch.</span>}
+              {b.status === 'Chờ cọc 30%' && (
+                <span>{b.heldAmount ? 'Chờ studio đổi giờ.' : 'Đã thống nhất lịch, chờ cọc 30% để giữ lịch.'}</span>
+              )}
             </p>
             <section aria-labelledby="ngay-chup" className="flex flex-col gap-3">
               <h2 id="ngay-chup" className="text-2xl">

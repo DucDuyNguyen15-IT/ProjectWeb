@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { Chip } from '../ui.jsx'
 import { formatDate, formatMoney } from '../hoi-thoai/admin.jsx'
@@ -94,13 +95,39 @@ export function BackLink({ to, children }) {
   )
 }
 
-/** Dòng xác nhận sau một hành động thành công. */
+/** Dòng xác nhận sau một hành động thành công; tự cuộn vào khung nhìn nếu đang nằm ngoài. */
 export function Done({ children }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    if (children) ref.current.scrollIntoView({ block: 'nearest' })
+  }, [children])
   return children ? (
-    <p role="status" className="rounded-2xl bg-success-soft p-4 font-semibold text-success">
+    <p ref={ref} role="status" className="scroll-m-4 rounded-2xl bg-success-soft p-4 font-semibold text-success">
       {children}
     </p>
   ) : null
+}
+
+/** Tiền VNPay đã nhận nhưng chưa dùng được cho booking (06: heldAmount). admin: lời cho người của studio. */
+export function HeldNotice({ booking, admin = false }) {
+  if (!booking.heldAmount) return null
+  const amount = formatMoney(booking.heldAmount)
+  const waiting = booking.status === 'Chờ cọc 30%'
+  let text
+  if (admin)
+    text = waiting
+      ? 'Khách đã trả nhưng giờ chụp vừa bị booking khác giữ. Đổi sang giờ còn trống thì khoản này được tính là cọc và booking được đặt luôn.'
+      : 'Khoản này không dùng cho booking. Liên hệ khách để hoàn tiền.'
+  else
+    text = waiting
+      ? 'Giờ chụp vừa bị khách khác giữ trước. Studio sẽ liên hệ để đổi giờ và tính khoản này là tiền cọc, bạn không cần trả lần nữa.'
+      : 'Khoản này không dùng cho booking. Studio sẽ liên hệ để hoàn lại cho bạn.'
+  return (
+    <div className="flex flex-col gap-1 rounded-2xl bg-danger-soft p-4">
+      <p className="font-semibold text-danger">Studio đang giữ {amount}</p>
+      <p>{text}</p>
+    </div>
+  )
 }
 
 /** Lỗi chung của một form (không gắn field nào), vd. 409. */

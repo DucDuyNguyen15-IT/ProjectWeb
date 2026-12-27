@@ -2,8 +2,8 @@ import { Link, useSearchParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
 import { SimplePage } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
-import { CARD } from '../components/ui.jsx'
-import { BOOKING_STATUSES, StatusChip, formatDate } from '../components/booking/shared.jsx'
+import { CARD, Chip } from '../components/ui.jsx'
+import { BOOKING_STATUSES, StatusChip, formatDate, formatMoney } from '../components/booking/shared.jsx'
 
 const detailLink = (b) => `/admin/booking/${encodeURIComponent(b.id)}`
 const LINK = 'inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4'
@@ -59,6 +59,7 @@ export default function AdminBooking() {
               <li key={b.id} className={`${CARD} flex flex-col gap-2 p-4 md:p-6`}>
                 <p className="flex flex-wrap items-center gap-2">
                   <strong>{b.id}</strong> <StatusChip>{b.status}</StatusChip> <StatusChip>{b.paymentStatus}</StatusChip>
+                  {b.heldAmount > 0 && <Chip tone="danger">Đang giữ {formatMoney(b.heldAmount)}</Chip>}
                 </p>
                 <p className="break-words">{b.customer.name}</p>
                 <p className="break-words text-muted">
@@ -98,6 +99,7 @@ export default function AdminBooking() {
                     </td>
                     <td className="p-4">
                       <StatusChip>{b.paymentStatus}</StatusChip>
+                      {b.heldAmount > 0 && <Chip tone="danger">Đang giữ {formatMoney(b.heldAmount)}</Chip>}
                     </td>
                     <td className="p-4">
                       <Link to={detailLink(b)} className={LINK}>

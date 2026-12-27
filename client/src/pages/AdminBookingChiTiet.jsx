@@ -7,7 +7,16 @@ import { EmptyState, ErrorState, LoadingState } from '../components/DataState.js
 import { TextField } from '../components/Field.jsx'
 import { useFormErrors } from '../components/useFormErrors.js'
 import { ActionButton, CARD } from '../components/ui.jsx'
-import { BackLink, Done, FormError, PriceList, SlotList, StatusChip, dayText } from '../components/booking/shared.jsx'
+import {
+  BackLink,
+  Done,
+  FormError,
+  HeldNotice,
+  PriceList,
+  SlotList,
+  StatusChip,
+  dayText,
+} from '../components/booking/shared.jsx'
 import {
   CheckResult,
   DaySchedule,
@@ -52,7 +61,12 @@ function RescheduleForm({ booking, onSaved }) {
     })
     if (ok) {
       setCheck(null)
-      onSaved(answer.booking, `Đã đổi lịch ${booking.id} sang ${dayText(answer.booking.date)}.`)
+      const { date, shoot, status } = answer.booking
+      const used = status !== booking.status ? ' Tiền đang giữ đã được tính là cọc, booking đã được đặt.' : ''
+      onSaved(
+        answer.booking,
+        `Đã đổi lịch ${booking.id} sang ${dayText(date)}, chụp ${shoot.start}–${shoot.end}.${used}`,
+      )
     }
   }
 
@@ -210,12 +224,14 @@ export default function AdminBookingChiTiet() {
   const { id } = useParams()
   const { data, error, loading, reload, setData } = useApi(`/api/bookings/${encodeURIComponent(id)}`)
   const [done, setDone] = useState(null)
+  const [saves, setSaves] = useState(0) // đổi key của Done: lưu hai lần cùng một câu vẫn cuộn tới
   const b = data?.booking
   const open = b && (b.status === 'Chờ cọc 30%' || b.status === 'Đã đặt lịch')
 
   function onSaved(next, message) {
     setData({ booking: next })
     setDone(message)
+    setSaves((n) => n + 1)
   }
 
   return (
@@ -240,9 +256,12 @@ export default function AdminBookingChiTiet() {
               {b.finalLink && <p className="break-all">Link file: {b.finalLink}</p>}
               {b.cancelReason && <p>Lý do hủy: {b.cancelReason}</p>}
             </div>
-            <PriceList booking={b} />
+            <div className="flex flex-col gap-4">
+              <PriceList booking={b} />
+              <HeldNotice booking={b} admin />
+            </div>
           </section>
-          <Done>{done}</Done>
+          <Done key={saves}>{done}</Done>
           {open ? (
             <div className="grid gap-6 xl:grid-cols-2">
               <RescheduleForm key={`${b.date}-${b.shoot.start}`} booking={b} onSaved={onSaved} />

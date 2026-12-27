@@ -45,6 +45,7 @@ function Refused({ error }) {
 function Result({ payment, booking }) {
   const { pay, paying, error } = usePayment(payment.bookingId)
   const ok = payment.status === 'Thành công'
+  const held = !ok && booking.heldAmount > 0
   const bookingLink = `/lich-chup/${encodeURIComponent(payment.bookingId)}`
 
   if (payment.status === 'Chờ thanh toán') {
@@ -63,7 +64,8 @@ function Result({ payment, booking }) {
   return (
     <section aria-labelledby="ket-qua" className={`${CARD} flex w-full max-w-xl flex-col gap-4 p-4 md:p-6`}>
       <h2 id="ket-qua" className="flex flex-wrap items-center gap-3 text-2xl">
-        {ok ? 'Thanh toán thành công' : 'Thanh toán chưa thành công'} <StatusChip>{payment.status}</StatusChip>
+        {ok ? 'Thanh toán thành công' : held ? 'Đã nhận tiền, chưa giữ được lịch' : 'Thanh toán chưa thành công'}{' '}
+        {!held && <StatusChip>{payment.status}</StatusChip>}
       </h2>
       <p>
         Giao dịch {payment.id}: {formatMoney(payment.amount)} (
@@ -79,13 +81,13 @@ function Result({ payment, booking }) {
             ? 'Studio đã giữ lịch cho bạn và sẽ gửi nhắc lịch trước buổi chụp.'
             : 'Bạn đã thanh toán đủ. Bấm Nhận ảnh khi đã có link file ảnh.'}
         </p>
-      ) : booking.status === 'Chờ cọc 30%' ? (
+      ) : held ? null : booking.status === 'Chờ cọc 30%' ? (
         <p>Booking vẫn ở trạng thái Chờ cọc 30%, studio chưa giữ lịch cho bạn. Bạn có thể thanh toán lại.</p>
       ) : (
         <p>Booking không thay đổi.</p>
       )}
       <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
-        {!ok && booking.status !== 'Đã hủy' && (
+        {!ok && !held && booking.status !== 'Đã hủy' && (
           <ActionButton variant="primary" onClick={() => pay(payment.type)} disabled={paying}>
             {paying ? 'Đang chuyển tới trang thanh toán…' : 'Thanh toán lại'}
           </ActionButton>

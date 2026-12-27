@@ -38,6 +38,7 @@ export default function LichChup() {
                 </p>
                 <p className="text-muted">
                   Giá {formatMoney(b.price)} · đã trả {formatMoney(b.paidAmount)} ({b.paymentStatus.toLowerCase()})
+                  {b.heldAmount > 0 && ` · studio đang giữ ${formatMoney(b.heldAmount)}`}
                 </p>
                 <Link
                   to={`/lich-chup/${encodeURIComponent(b.id)}`}

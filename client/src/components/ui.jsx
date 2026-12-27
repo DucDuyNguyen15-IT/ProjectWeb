@@ -15,7 +15,9 @@ const VARIANTS = {
   primary: 'border-brand bg-brand text-on-brand hover:bg-ink hover:border-ink',
   outline: 'border-brand text-brand hover:bg-brand-soft',
   danger: 'border-danger text-danger hover:bg-danger-soft',
-  // Nút viền trên nền tối của hero.
+  // Nút chính và nút viền trên nền tối của hero.
+  cream: 'border-cream bg-cream text-ink hover:border-gold-light hover:bg-gold-light',
+  dark: 'border-cream bg-ink text-cream hover:bg-ink-2',
   light: 'border-paper text-paper hover:bg-paper/10',
   // Nút chưa nối (Not wired yet).
   off: 'cursor-not-allowed border-dashed border-line-strong text-muted',

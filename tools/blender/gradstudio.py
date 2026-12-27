@@ -1,6 +1,7 @@
 """Dựng mọi hình 3D của GradStudio bằng Blender 5.3, không cần mở giao diện:
 
   blender -b --factory-startup -P tools/blender/gradstudio.py -- hero poster          # mô hình .glb và ảnh tĩnh trang chủ
+  blender -b --factory-startup -P tools/blender/gradstudio.py -- art-cap art-camera art-diploma art-bouquet art-girl
   blender -b --factory-startup -P tools/blender/gradstudio.py -- smp-1 smp-2 ...       # ảnh mẫu trang chủ
   blender -b --factory-startup -P tools/blender/gradstudio.py -- ph-1 ... ph-40         # ảnh preview của dữ liệu mẫu
   blender -b --factory-startup -P tools/blender/gradstudio.py -- --out THƯ_MỤC --draft smp-1
@@ -574,17 +575,41 @@ def poster(path, draft):
     shot((0, -5.7, 1.55), (0, 0, 1.12), 62, path, (1000, 1000), draft, transparent=True)
 
 
+ART = {
+    'art-cap': lambda: cap((0, 0, -0.12), (0.45, 0.12, -0.3), 1.25),
+    'art-camera': lambda: camera_prop((0, 0, 0), (0.12, 0.1, 0.55), 1.25),
+    'art-diploma': lambda: diploma((0, 0, 0), (0.1, -0.45, 0.25), 1.4),
+    'art-bouquet': lambda: bouquet((0, 0, 0), 1.9),
+    'art-girl': lambda: person((0, 0.2), 0.15, 1, outfit='gown', hair='long', arms=('down', 'wave'), hat=True),
+}
+
+
+def art(name, path, draft):
+    """Hình trang trí nền trong suốt cho phần đầu các trang bên trong."""
+    stage('#8a5e25', '#fff3df')
+    bpy.data.objects.remove(bpy.data.objects['floor'])
+    lamp((-3, -4, 4), (0, 0, 0), 2, 380, '#ffe2b8')
+    lamp((3, 3, 3), (0, 0, 0), 1.5, 240, '#e0c48f')
+    ART[name]()
+    if name == 'art-girl':
+        shot((0, -5, 1.5), (0, 0, 1.28), 88, path, (720, 720), draft, transparent=True)
+    else:
+        shot((0, -4, 0.6), (0, 0, 0), 95, path, (560, 560), draft, transparent=True)
+
+
 SHOTS = {'poster': poster, 'smp-1': smp_1, 'smp-2': smp_2, 'smp-3': smp_3, 'smp-4': smp_4, 'smp-5': smp_5}
 
 
 def main(args):
     draft = '--draft' in args
     out = Path(args[args.index('--out') + 1]) if '--out' in args else None
-    for name in [a for a in args if a == 'hero' or a in SHOTS or a.startswith('ph-')]:
+    for name in [a for a in args if a == 'hero' or a in SHOTS or a in ART or a.startswith('ph-')]:
         reset()
         rnd.seed(name)
         if name == 'hero':
             hero(out or ROOT / 'client' / 'src' / 'assets' / '3d')
+        elif name in ART:
+            art(name, (out or ROOT / 'client/src/assets/3d') / f'{name}.webp', draft)
         elif name.startswith('ph-'):
             preview(int(name[3:]) - 1, (out or ROOT / 'server' / 'assets' / 'previews') / f'{name}.jpg', draft)
         else:

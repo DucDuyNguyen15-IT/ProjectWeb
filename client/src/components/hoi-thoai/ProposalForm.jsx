@@ -69,34 +69,36 @@ export function DaySchedule({ date }) {
   if (error) return <ErrorState error={error} onRetry={reload} />
   if (data.rows.length === 0) return <EmptyState>Chưa có nhân viên hay phòng nào trong lịch.</EmptyState>
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-2xl border border-line bg-sand-soft p-4">
       <table className="w-full text-left">
-        <caption className="pb-2 text-left font-semibold">Lịch bận ngày {formatDate(data.date)}</caption>
+        <caption className="pb-2 text-left font-serif text-lg font-semibold">
+          Lịch bận ngày <span className="whitespace-nowrap">{formatDate(data.date)}</span>
+        </caption>
         <thead>
-          <tr className="border-b border-line">
-            <th scope="col" className="py-2 pr-4">
+          <tr className="border-b border-line text-sm text-muted">
+            <th scope="col" className="py-2 pr-4 font-semibold">
               Nhân viên / phòng
             </th>
-            <th scope="col" className="py-2">
+            <th scope="col" className="py-2 font-semibold">
               Lịch đã có
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-line">
           {data.rows.map((r) => (
-            <tr key={r.resourceId} className="border-b border-line align-top">
-              <th scope="row" className="py-2 pr-4 font-normal">
+            <tr key={r.resourceId} className="align-top hover:bg-paper/70">
+              <th scope="row" className="py-2 pr-4 font-semibold text-ink">
                 {r.resourceName}
               </th>
               <td className="py-2">
                 {r.busy.length === 0 ? (
-                  'Rảnh cả ngày'
+                  <span className="text-muted">Rảnh cả ngày</span>
                 ) : (
                   <ul className="flex flex-col gap-1">
                     {r.busy.map((b) => (
                       <li key={b.start}>
                         Bận{' '}
-                        <span className="whitespace-nowrap">
+                        <span className="whitespace-nowrap font-semibold">
                           {b.start}–{b.end}
                         </span>
                         : {b.label}
@@ -126,69 +128,73 @@ export function SlotFields({ values, set, errors, staff, rooms }) {
         onChange={(e) => set('withMakeup', e.target.checked)}
       />
       {values.withMakeup && (
-        <fieldset className="grid gap-4 md:grid-cols-3">
-          <legend className="pb-2 font-semibold">Makeup</legend>
-          <TextField
-            id="makeup.start"
-            label="Bắt đầu"
-            type="time"
-            value={values.makeupStart}
-            onChange={(e) => set('makeupStart', e.target.value)}
-            error={errors['makeup.start']}
-          />
-          <TextField
-            id="makeup.end"
-            label="Kết thúc"
-            type="time"
-            value={values.makeupEnd}
-            onChange={(e) => set('makeupEnd', e.target.value)}
-            error={errors['makeup.end']}
-          />
-          <OptionField
-            id="makeup.staffId"
-            label="Thợ makeup"
-            options={toOptions(staff.filter((s) => s.skill === 'makeup'))}
-            value={values.makeupStaff}
-            onChange={(e) => set('makeupStaff', e.target.value)}
-            error={errors['makeup.staffId']}
-          />
+        <fieldset className="rounded-2xl border border-line bg-sand-soft p-4">
+          <legend className="float-left pb-3 font-serif text-lg font-semibold text-ink">Makeup</legend>
+          <div className="clear-both grid gap-4 md:grid-cols-3">
+            <TextField
+              id="makeup.start"
+              label="Bắt đầu"
+              type="time"
+              value={values.makeupStart}
+              onChange={(e) => set('makeupStart', e.target.value)}
+              error={errors['makeup.start']}
+            />
+            <TextField
+              id="makeup.end"
+              label="Kết thúc"
+              type="time"
+              value={values.makeupEnd}
+              onChange={(e) => set('makeupEnd', e.target.value)}
+              error={errors['makeup.end']}
+            />
+            <OptionField
+              id="makeup.staffId"
+              label="Thợ makeup"
+              options={toOptions(staff.filter((s) => s.skill === 'makeup'))}
+              value={values.makeupStaff}
+              onChange={(e) => set('makeupStaff', e.target.value)}
+              error={errors['makeup.staffId']}
+            />
+          </div>
         </fieldset>
       )}
 
-      <fieldset className="grid gap-4 md:grid-cols-2">
-        <legend className="pb-2 font-semibold">Buổi chụp</legend>
-        <TextField
-          id="shoot.start"
-          label="Bắt đầu"
-          type="time"
-          value={values.shootStart}
-          onChange={(e) => set('shootStart', e.target.value)}
-          error={errors['shoot.start']}
-        />
-        <TextField
-          id="shoot.end"
-          label="Kết thúc"
-          type="time"
-          value={values.shootEnd}
-          onChange={(e) => set('shootEnd', e.target.value)}
-          error={errors['shoot.end']}
-        />
-        <OptionField
-          id="shoot.staffId"
-          label="Nhân viên chụp"
-          options={toOptions(staff.filter((s) => s.skill === 'photo'))}
-          value={values.shootStaff}
-          onChange={(e) => set('shootStaff', e.target.value)}
-          error={errors['shoot.staffId']}
-        />
-        <OptionField
-          id="shoot.roomId"
-          label="Phòng"
-          options={toOptions(rooms)}
-          value={values.shootRoom}
-          onChange={(e) => set('shootRoom', e.target.value)}
-          error={errors['shoot.roomId']}
-        />
+      <fieldset className="rounded-2xl border border-line bg-sand-soft p-4">
+        <legend className="float-left pb-3 font-serif text-lg font-semibold text-ink">Buổi chụp</legend>
+        <div className="clear-both grid gap-4 md:grid-cols-2">
+          <TextField
+            id="shoot.start"
+            label="Bắt đầu"
+            type="time"
+            value={values.shootStart}
+            onChange={(e) => set('shootStart', e.target.value)}
+            error={errors['shoot.start']}
+          />
+          <TextField
+            id="shoot.end"
+            label="Kết thúc"
+            type="time"
+            value={values.shootEnd}
+            onChange={(e) => set('shootEnd', e.target.value)}
+            error={errors['shoot.end']}
+          />
+          <OptionField
+            id="shoot.staffId"
+            label="Nhân viên chụp"
+            options={toOptions(staff.filter((s) => s.skill === 'photo'))}
+            value={values.shootStaff}
+            onChange={(e) => set('shootStaff', e.target.value)}
+            error={errors['shoot.staffId']}
+          />
+          <OptionField
+            id="shoot.roomId"
+            label="Phòng"
+            options={toOptions(rooms)}
+            value={values.shootRoom}
+            onChange={(e) => set('shootRoom', e.target.value)}
+            error={errors['shoot.roomId']}
+          />
+        </div>
       </fieldset>
     </>
   )
@@ -200,7 +206,9 @@ export function CheckResult({ check, onUse }) {
   return (
     <div
       role="status"
-      className={`flex flex-col gap-3 rounded-2xl p-4 ${check.available ? 'bg-success-soft' : 'bg-danger-soft'}`}
+      className={`flex flex-col gap-3 rounded-2xl border p-4 ${
+        check.available ? 'border-success/30 bg-success-soft' : 'border-danger/30 bg-danger-soft'
+      }`}
     >
       <p className="font-semibold">
         {check.available ? 'Còn trống' : 'Bị trùng lịch'}: {check.summary}
@@ -219,7 +227,7 @@ export function CheckResult({ check, onUse }) {
             {check.suggestions.map((s) => (
               <li
                 key={`${s.shoot.start}-${s.shoot.staffId}-${s.shoot.roomId}`}
-                className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between"
+                className="flex flex-col gap-2 rounded-xl border border-line bg-paper p-3 md:flex-row md:items-center md:justify-between"
               >
                 <span>
                   <strong>{s.label}:</strong> {slotText(s)}
@@ -297,7 +305,7 @@ export default function ProposalForm({ conversationId, latestRequest, onProposed
   const staff = resources.data?.staff ?? []
   return (
     <section aria-labelledby="de-xuat" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
-      <h2 id="de-xuat" className="text-2xl">
+      <h2 id="de-xuat" className="border-b border-line pb-3 text-2xl">
         Đề xuất lịch
       </h2>
       {resources.loading ? (
@@ -309,7 +317,7 @@ export default function ProposalForm({ conversationId, latestRequest, onProposed
       ) : (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
           {formError && (
-            <p role="alert" className="font-semibold text-danger">
+            <p role="alert" className="rounded-xl border border-danger/30 bg-danger-soft p-3 font-semibold text-danger">
               {formError}
             </p>
           )}

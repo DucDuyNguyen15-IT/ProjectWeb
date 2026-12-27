@@ -47,8 +47,8 @@ function CreateAdminForm({ onCreated }) {
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
-      <h2 className="text-2xl">Tạo tài khoản admin</h2>
+    <form noValidate onSubmit={onSubmit} className={`${CARD} flex flex-col gap-4 p-4 md:p-6 xl:p-8`}>
+      <h2 className="border-b border-line pb-3 text-2xl">Tạo tài khoản admin</h2>
       <TextField
         id="name"
         label="Họ tên"
@@ -96,11 +96,11 @@ export default function SuperadminAdmin() {
   }
 
   return (
-    <SimplePage title="Tài khoản admin">
+    <SimplePage title="Tài khoản admin" art="cap">
       <Done>{done}</Done>
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        <section aria-labelledby="ds-admin" className="flex flex-col gap-4 xl:col-span-2">
-          <h2 id="ds-admin" className="text-2xl">
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3 xl:items-start">
+        <section aria-labelledby="ds-admin" className={`${CARD} flex flex-col gap-4 p-4 md:p-6 xl:col-span-2 xl:p-8`}>
+          <h2 id="ds-admin" className="border-b border-line pb-3 text-2xl">
             Admin hiện có
           </h2>
           {loading ? (
@@ -108,16 +108,18 @@ export default function SuperadminAdmin() {
           ) : error ? (
             <ErrorState error={error} onRetry={reload} />
           ) : data.admins.length === 0 ? (
-            <EmptyState>Chưa có tài khoản admin nào. Tạo tài khoản đầu tiên ở form bên cạnh.</EmptyState>
+            <EmptyState art="cap">Chưa có tài khoản admin nào. Tạo tài khoản đầu tiên ở form bên cạnh.</EmptyState>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="divide-y divide-line">
               {data.admins.map((a) => (
-                <li key={a.id} className={`${CARD} flex items-center gap-3 p-4`}>
+                <li key={a.id} className="flex items-center gap-3 py-4 first:pt-0 last:pb-0">
                   <Avatar>{a.name.charAt(0)}</Avatar>
-                  <span className="flex min-w-0 flex-col">
-                    <strong className="break-words">{a.name}</strong>
+                  <span className="flex min-w-0 flex-col gap-1">
+                    <strong className="break-words text-ink">{a.name}</strong>
                     <span className="break-all text-muted">{a.email}</span>
-                    <span className="text-sm text-muted">Tạo lúc {formatDateTime(a.createdAt)}</span>
+                    <span className="text-sm text-muted">
+                      Tạo lúc <span className="whitespace-nowrap">{formatDateTime(a.createdAt)}</span>
+                    </span>
                   </span>
                 </li>
               ))}

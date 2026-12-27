@@ -69,7 +69,7 @@ function BookingFields({ conversationId, proposal, request, onCreated }) {
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
       {formError && (
-        <p role="alert" className="font-semibold text-danger">
+        <p role="alert" className="rounded-xl border border-danger/30 bg-danger-soft p-3 font-semibold text-danger">
           {formError}
         </p>
       )}
@@ -101,8 +101,8 @@ function BookingFields({ conversationId, proposal, request, onCreated }) {
         error={errors.quantity}
       />
       {extras.data.extras.length > 0 && (
-        <fieldset className="flex flex-col gap-1">
-          <legend className="font-semibold">Dịch vụ thêm</legend>
+        <fieldset className="flex flex-col gap-1 rounded-2xl border border-line bg-sand-soft p-4">
+          <legend className="float-left font-semibold">Dịch vụ thêm</legend>
           {extras.data.extras.map((x) => (
             <CheckField
               key={x.id}
@@ -163,12 +163,12 @@ export default function CreateBookingForm({ conversationId, proposals, messages,
 
   return (
     <section aria-labelledby="tao-booking" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
-      <h2 id="tao-booking" className="text-2xl">
+      <h2 id="tao-booking" className="border-b border-line pb-3 text-2xl">
         Tạo booking
       </h2>
       {!booking &&
         booked.map((p) => (
-          <p key={p.id} className="flex flex-wrap items-center gap-2">
+          <p key={p.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-sand-soft px-4 py-3">
             Đã có booking cho lịch {slotText(p)}.
             <ButtonLink to={`/admin/booking/${encodeURIComponent(p.bookingId)}`} variant="outline">
               Quản lý booking {p.bookingId}
@@ -176,7 +176,7 @@ export default function CreateBookingForm({ conversationId, proposals, messages,
           </p>
         ))}
       {booking ? (
-        <div role="status" className="flex flex-col gap-2">
+        <div role="status" className="flex flex-col gap-2 rounded-2xl border border-success/30 bg-success-soft p-4">
           <p className="flex flex-wrap items-center gap-2">
             <strong>Đã tạo booking {booking.id}</strong>
             <Chip tone={STATUS_TONE[booking.status]} dot>
@@ -187,8 +187,10 @@ export default function CreateBookingForm({ conversationId, proposals, messages,
             {booking.package.name} · {slotText(booking)}
           </p>
           <p>
-            Tổng {formatMoney(booking.price)} · cọc 30% {formatMoney(booking.deposit)} · còn lại{' '}
-            {formatMoney(booking.remaining)}. Khách thanh toán cọc ở mục Lịch chụp của mình.
+            Tổng <span className="whitespace-nowrap font-semibold">{formatMoney(booking.price)}</span> · cọc 30%{' '}
+            <span className="whitespace-nowrap font-semibold">{formatMoney(booking.deposit)}</span> · còn lại{' '}
+            <span className="whitespace-nowrap font-semibold">{formatMoney(booking.remaining)}</span>. Khách thanh toán
+            cọc ở mục Lịch chụp của mình.
           </p>
           <ButtonLink to={`/admin/booking/${encodeURIComponent(booking.id)}`} variant="outline" className="self-start">
             Quản lý booking {booking.id}
@@ -196,7 +198,9 @@ export default function CreateBookingForm({ conversationId, proposals, messages,
         </div>
       ) : agreed ? (
         <>
-          <p>Khách đã đồng ý: {slotText(agreed)}.</p>
+          <p className="rounded-xl bg-brand-soft px-4 py-3 font-semibold text-ink">
+            Khách đã đồng ý: {slotText(agreed)}.
+          </p>
           <BookingFields
             key={agreed.id}
             conversationId={conversationId}

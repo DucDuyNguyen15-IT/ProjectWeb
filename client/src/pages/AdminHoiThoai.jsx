@@ -3,7 +3,7 @@ import { useApi } from '../api/useApi.js'
 import { useLive } from '../api/useLive.js'
 import { SimplePage } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
-import { Avatar, Chip, CARD } from '../components/ui.jsx'
+import { Avatar, Chip, CARD, FilterBar } from '../components/ui.jsx'
 import { CONVERSATION_STATUSES, STATUS_TONE, formatDateTime } from '../components/hoi-thoai/admin.jsx'
 
 // G4: admin xem mọi hội thoại, lọc theo trạng thái (GET /api/conversations?status=…).
@@ -26,54 +26,40 @@ export default function AdminHoiThoai() {
   )
 
   return (
-    <SimplePage title="Hội thoại với khách">
-      <nav aria-label="Lọc theo trạng thái">
-        <ul className="flex flex-wrap gap-2">
-          {filters.map((f) => (
-            <li key={f.label}>
-              <Link
-                to={f.to}
-                aria-current={f.active ? 'page' : undefined}
-                className={`press inline-flex min-h-11 items-center rounded-full border px-4 ${
-                  f.active ? 'border-ink bg-ink text-cream' : 'border-line-strong text-ink hover:bg-sand'
-                }`}
-              >
-                {f.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+    <SimplePage title="Hội thoại với khách" art="bouquet">
+      <FilterBar label="Lọc theo trạng thái" filters={filters} />
 
       {loading ? (
         <LoadingState label="Đang tải hội thoại…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : data.conversations.length === 0 ? (
-        <EmptyState>
+        <EmptyState art="bouquet">
           {status ? `Không có hội thoại nào ở trạng thái "${status}".` : 'Chưa có hội thoại nào.'}
         </EmptyState>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className={`${CARD} divide-y divide-line overflow-hidden`}>
           {data.conversations.map((c) => (
             <li key={c.id}>
               <Link
                 to={`/admin/hoi-thoai/${encodeURIComponent(c.id)}`}
-                className={`${CARD} press flex min-h-11 flex-col gap-2 p-4 hover:bg-sand-soft xl:flex-row xl:items-center xl:gap-4`}
+                className={`flex min-h-11 flex-col gap-3 p-4 hover:bg-sand-soft md:px-6 xl:flex-row xl:items-center xl:gap-4 ${
+                  c.unread > 0 ? 'bg-sand-soft/60' : ''
+                }`}
               >
                 <span className="flex min-w-0 flex-1 items-center gap-3">
                   <Avatar>{c.customer.name.charAt(0)}</Avatar>
-                  <span className="flex min-w-0 flex-col">
-                    <strong className="break-words">{c.customer.name}</strong>
+                  <span className="flex min-w-0 flex-col gap-1">
+                    <strong className="break-words text-ink">{c.customer.name}</strong>
                     <span className="break-words text-muted">{c.lastMessage.text}</span>
                   </span>
                 </span>
-                <span className="flex flex-wrap items-center gap-2">
+                <span className="flex flex-wrap items-center gap-2 xl:flex-none xl:justify-end">
                   <Chip tone={STATUS_TONE[c.status]} dot>
                     {c.status}
                   </Chip>
                   {c.unread > 0 && <Chip tone="plain">{c.unread} tin chưa đọc</Chip>}
-                  <span className="text-sm text-muted">{formatDateTime(c.updatedAt)}</span>
+                  <span className="whitespace-nowrap text-sm text-muted">{formatDateTime(c.updatedAt)}</span>
                 </span>
               </Link>
             </li>

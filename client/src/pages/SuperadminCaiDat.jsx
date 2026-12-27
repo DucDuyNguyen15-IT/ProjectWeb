@@ -49,28 +49,30 @@ function SettingsForm({ settings, onSubmitting, onSaved }) {
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className={`${CARD} flex w-full max-w-xl flex-col gap-4 p-4 md:p-6`}>
-      <fieldset className="grid gap-4 md:grid-cols-2">
-        <legend className="pb-2 text-xl font-semibold">Giờ mở cửa</legend>
-        <TextField
-          id="openingHours.open"
-          label="Mở cửa"
-          type="time"
-          value={values.open}
-          onChange={set('open')}
-          error={errors['openingHours.open']}
-        />
-        <TextField
-          id="openingHours.close"
-          label="Đóng cửa"
-          type="time"
-          value={values.close}
-          onChange={set('close')}
-          error={errors['openingHours.close']}
-        />
-        <p className="text-muted md:col-span-2">
-          Ở bản thử nghiệm, giờ mở cửa mới được lưu nhưng kiểm tra lịch vẫn dùng 08:00–20:00.
-        </p>
+    <form noValidate onSubmit={onSubmit} className={`${CARD} flex w-full max-w-2xl flex-col gap-6 p-4 md:p-6 xl:p-8`}>
+      <fieldset className="rounded-2xl border border-line bg-sand-soft p-4">
+        <legend className="float-left pb-3 font-serif text-xl font-semibold text-ink">Giờ mở cửa</legend>
+        <div className="clear-both grid gap-4 md:grid-cols-2">
+          <TextField
+            id="openingHours.open"
+            label="Mở cửa"
+            type="time"
+            value={values.open}
+            onChange={set('open')}
+            error={errors['openingHours.open']}
+          />
+          <TextField
+            id="openingHours.close"
+            label="Đóng cửa"
+            type="time"
+            value={values.close}
+            onChange={set('close')}
+            error={errors['openingHours.close']}
+          />
+          <p className="text-muted md:col-span-2">
+            Ở bản thử nghiệm, giờ mở cửa mới được lưu nhưng kiểm tra lịch vẫn dùng 08:00–20:00.
+          </p>
+        </div>
       </fieldset>
       <TextField
         id="reminderHoursBefore"
@@ -103,16 +105,21 @@ export default function SuperadminCaiDat() {
   }
 
   return (
-    <SimplePage title="Cài đặt hệ thống">
+    <SimplePage
+      title="Cài đặt hệ thống"
+      intro={
+        data
+          ? `Cập nhật lần cuối: ${data.settings.updatedAt ? formatDateTime(data.settings.updatedAt) : 'chưa đổi lần nào'}`
+          : undefined
+      }
+      art="diploma"
+    >
       {loading ? (
         <LoadingState label="Đang tải cài đặt…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : (
         <>
-          <p className="text-muted">
-            Cập nhật lần cuối: {data.settings.updatedAt ? formatDateTime(data.settings.updatedAt) : 'chưa đổi lần nào'}
-          </p>
           <Done>{done}</Done>
           <SettingsForm settings={data.settings} onSubmitting={() => setDone(null)} onSaved={onSaved} />
         </>

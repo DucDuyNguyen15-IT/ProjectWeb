@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { INPUT } from './ui.jsx'
 
 // Ô nhập luôn có <label> hiển thị phía trên, gắn bằng htmlFor/id.
@@ -31,6 +32,39 @@ export function TextField({ id, label, hint, hintClass = 'text-muted', error, cl
         {label}
       </label>
       <input id={id} name={id} type="text" className={INPUT} {...describe(id, hint, error)} {...input} />
+      <Hint id={id} hint={hint} hintClass={hintClass} />
+      <FieldError id={id} error={error} />
+    </div>
+  )
+}
+
+/** Ô mật khẩu: mặc định che, có nút Hiện / Ẩn. */
+export function PasswordField({ id, label, hint, hintClass = 'text-muted', error, ...input }) {
+  const [shown, setShown] = useState(false)
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <label htmlFor={id} className="font-semibold">
+        {label}
+      </label>
+      <div className="flex items-center gap-2">
+        <input
+          id={id}
+          name={id}
+          type={shown ? 'text' : 'password'}
+          className={INPUT}
+          {...describe(id, hint, error)}
+          {...input}
+        />
+        <button
+          type="button"
+          aria-controls={id}
+          aria-label={shown ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+          onClick={() => setShown(!shown)}
+          className="min-h-11 min-w-11 flex-none px-2 font-semibold text-brand underline underline-offset-4"
+        >
+          {shown ? 'Ẩn' : 'Hiện'}
+        </button>
+      </div>
       <Hint id={id} hint={hint} hintClass={hintClass} />
       <FieldError id={id} error={error} />
     </div>

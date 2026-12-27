@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { PageShell } from '../components/layout.jsx'
-import { TextField } from '../components/Field.jsx'
+import { PasswordField, TextField } from '../components/Field.jsx'
 import { useFormErrors } from '../components/useFormErrors.js'
 import { ActionButton, CARD } from '../components/ui.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
@@ -61,16 +61,15 @@ export default function DangNhap() {
               onChange={(e) => setEmail(e.target.value)}
               error={errors.email}
             />
-            <TextField
+            <PasswordField
               id="password"
               label="Mật khẩu"
-              type="password"
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               error={errors.password}
             />
-            <ActionButton type="submit" variant="primary" disabled={submitting} full>
+            <ActionButton type="submit" variant="primary" busy={submitting} full>
               {submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
             </ActionButton>
           </form>

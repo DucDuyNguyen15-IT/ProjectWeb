@@ -3,7 +3,7 @@ import { useApi } from '../api/useApi.js'
 import { useRequest } from '../auth/AuthContext.jsx'
 import { SimplePage } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
-import { TextField } from '../components/Field.jsx'
+import { PasswordField, TextField } from '../components/Field.jsx'
 import { useFormErrors } from '../components/useFormErrors.js'
 import { ActionButton, Avatar, CARD } from '../components/ui.jsx'
 import { Done, FormError } from '../components/booking/shared.jsx'
@@ -66,10 +66,9 @@ function CreateAdminForm({ onCreated }) {
         onChange={set('email')}
         error={errors.email ?? emailTaken}
       />
-      <TextField
+      <PasswordField
         id="password"
         label="Mật khẩu"
-        type="password"
         autoComplete="new-password"
         hint="8–128 ký tự"
         value={values.password}
@@ -77,7 +76,7 @@ function CreateAdminForm({ onCreated }) {
         error={errors.password}
       />
       <FormError>{aboutEmail ? null : formError}</FormError>
-      <ActionButton type="submit" variant="primary" disabled={submitting} className="self-start">
+      <ActionButton type="submit" variant="primary" busy={submitting} className="self-start">
         {submitting ? 'Đang tạo…' : 'Tạo tài khoản'}
       </ActionButton>
     </form>

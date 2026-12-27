@@ -150,33 +150,70 @@
       radial-gradient(60% 70% at 78% 55%, rgb(138 94 37 / 0.55), transparent 70%),
       linear-gradient(var(--color-ink), #35291f) var(--color-ink);
   }
-  /* Khung 3D: vuông ở điện thoại, cao gần bằng màn hình ở máy tính. */
-  .hero-stage {
-    aspect-ratio: 1;
-    max-height: 34rem;
-    width: 100%;
+  /* Trang chủ: cảnh 3D ghim kín màn hình (sticky), chữ cuộn đè lên trên. Xem Story.jsx. */
+  .story-stage {
+    height: 100svh;
   }
-  .hero-canvas {
-    inset: 0 -1rem;
+  .story-text {
+    margin-top: -100svh;
   }
-  .hero-toss {
-    bottom: 1rem;
+  .story-hero {
+    height: 92svh;
+    min-height: 40rem;
+  }
+  .story-step {
+    min-height: 100svh;
+  }
+  .story-poster {
+    bottom: 12%;
     left: 50%;
+    width: 19rem;
+    height: auto;
     translate: -50% 0;
   }
+  .story-card {
+    border: 1px solid rgb(224 196 143 / 0.25);
+    border-radius: 1rem;
+    background-color: rgb(43 33 24 / 0.88);
+    padding: 1.5rem;
+  }
   @media (width >= 80rem) {
-    .hero-stage {
-      aspect-ratio: auto;
-      height: calc(100vh - 5rem);
-      min-height: 36rem;
-      max-height: 52rem;
+    .story-hero {
+      height: 90svh;
     }
-    .hero-canvas {
-      inset: 0 -8rem;
+    .story-poster {
+      inset: 8% 4% auto auto;
+      width: auto;
+      height: 84%;
+      translate: none;
     }
-    .hero-toss {
-      bottom: 2rem;
+    .story-card {
+      border: 0;
+      background: none;
+      padding: 0;
     }
+    /* Nền tối dần về phía chữ, để chữ luôn đủ tương phản dù vật 3D bay ngang. */
+    .story-shade {
+      background: linear-gradient(90deg, rgb(43 33 24 / 0.85) 25%, transparent 55%);
+    }
+  }
+  .story :focus-visible {
+    outline-color: var(--color-gold-light);
+  }
+  /* Dãy ảnh mẫu ở máy tính. Không có hiệu ứng cuộn thì xuống dòng như lưới. */
+  @media (width >= 80rem) {
+    .film-strip {
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .film-photo {
+      height: 24rem;
+    }
+  }
+  .cta-art {
+    top: 50%;
+    width: 10rem;
+    margin-top: -5rem;
   }
   .zoom img {
     transition: scale 500ms ease-out;
@@ -264,11 +301,33 @@
   .pop {
     animation: pop 250ms ease-out;
   }
-  .hero-toss.press:hover:not(:disabled) {
-    translate: -50% -1px;
+  /* Chữ đầu trang chủ trồi lên lần lượt từng dòng. */
+  .rise > * {
+    animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
-  .hero-toss.press:active:not(:disabled) {
-    translate: -50% 1px;
+  .rise > :nth-child(2) {
+    animation-delay: 100ms;
+  }
+  .rise > :nth-child(3) {
+    animation-delay: 220ms;
+  }
+  .rise > :nth-child(4) {
+    animation-delay: 320ms;
+  }
+  .rise > :nth-child(5) {
+    animation-delay: 420ms;
+  }
+  .lift {
+    transition:
+      translate 300ms ease-out,
+      box-shadow 300ms ease-out;
+  }
+  .lift:hover {
+    translate: 0 -0.5rem;
+    box-shadow: 0 24px 48px rgb(43 33 24 / 0.16);
+  }
+  .drift {
+    animation: drift 5s ease-in-out infinite alternate;
   }
   .zoom:hover img {
     scale: 1.05;
@@ -280,12 +339,61 @@
       animation-timeline: view();
       animation-range: entry 0% entry 40%;
     }
+    .slide-x {
+      animation: slide-x linear both;
+      animation-timeline: view();
+    }
+    /* Ảnh mẫu ở máy tính: khối cao gấp ba màn hình, khung nhìn ghim lại, dãy ảnh trượt ngang theo cuộn. */
+    @media (width >= 80rem) {
+      .film {
+        height: 300vh;
+        view-timeline: --film block;
+      }
+      .film-view {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow: hidden;
+      }
+      .film-strip {
+        flex-wrap: nowrap;
+        width: max-content;
+        animation: film linear both;
+        animation-timeline: --film;
+        animation-range: contain;
+      }
+      .film-photo {
+        height: 62vh;
+      }
+    }
   }
 }
 @keyframes reveal {
   from {
     opacity: 0;
     translate: 0 3rem;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+}
+@keyframes drift {
+  to {
+    translate: 0 -1rem;
+    rotate: 6deg;
+  }
+}
+@keyframes slide-x {
+  to {
+    translate: -40% 0;
+  }
+}
+@keyframes film {
+  to {
+    translate: calc(100vw - 100%) 0;
   }
 }
 @keyframes spin {

@@ -79,7 +79,7 @@ Ngoài chữ: viền ô nhập `line-strong` đạt 3.00–3.59:1 trên các n�
 
 | Vai trò | 360px | 1280px | Font |
 |---|---|---|---|
-| h1 hero (Màn 1) | `text-4xl` 36px | `md:text-5xl` 48px, `xl:text-7xl` 72px | serif |
+| h1 hero (Màn 1) | `text-4xl` 36px | `md:text-6xl` 60px, `xl:text-7xl` 72px | serif |
 | h1 trang con (`PageBand`) | `text-3xl` 30px | `md:text-4xl` 36px, `xl:text-6xl` 60px; `compact`: `xl:text-4xl` | serif, chữ `paper` trên dải tối `.hero` |
 | h2 | `text-2xl` 24px | `xl:text-3xl` 30px | serif |
 | h3 | `text-lg` 18px | `xl:text-xl` 20px | serif |

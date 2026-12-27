@@ -2,6 +2,7 @@ import Section from '../Section.jsx'
 import { useAuth } from '../../auth/AuthContext.jsx'
 import { Avatar, ButtonLink, CARD, CONTAINER } from '../ui.jsx'
 import { Check } from '../Icons.jsx'
+import { ART } from '../art.js'
 import { EmptyState, ErrorState, LoadingState } from '../DataState.jsx'
 import { useApi } from '../../api/useApi.js'
 
@@ -34,7 +35,7 @@ export function PackageList({ samples }) {
               return (
                 <li
                   key={s.id}
-                  className={`${CARD} reveal zoom flex flex-col overflow-hidden md:last:odd:col-span-2 xl:last:odd:col-span-1`}
+                  className={`${CARD} reveal zoom lift flex flex-col overflow-hidden md:last:odd:col-span-2 xl:last:odd:col-span-1`}
                 >
                   <div className="overflow-hidden">
                     {/* Ảnh này có mô tả đầy đủ ở mục Ảnh mẫu, ở đây chỉ trang trí. */}
@@ -112,27 +113,35 @@ export function PackageList({ samples }) {
   )
 }
 
-/** Lưới ảnh mẫu: ảnh đầu lớn gấp đôi, các ảnh sau xếp quanh nó. */
+/** Ảnh mẫu: xếp lưới ở màn nhỏ; ở máy tính là một dãy ảnh lớn trượt ngang khi cuộn (class film trong index.css). */
 export function Gallery({ samples }) {
   return (
-    <Section id="anh-mau" title="Ảnh mẫu" intro="Hình minh họa các kiểu buổi chụp của studio." tone="bg-paper">
-      <DataBlock state={samples} list="samples" empty="Chưa có ảnh mẫu.">
-        {(items) => (
-          <ul className="grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-4">
-            {items.map((g) => (
-              <li key={g.id} className="reveal md:first:col-span-2 xl:first:row-span-2">
-                <figure className="zoom relative h-full overflow-hidden rounded-2xl">
-                  <img src={g.imageUrl} alt={g.alt} className="aspect-3/2 size-full object-cover" />
-                  <figcaption className="absolute inset-x-3 bottom-3 rounded-xl bg-ink/80 px-3 py-2 font-semibold text-paper">
-                    {g.title}
-                  </figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
-        )}
-      </DataBlock>
-    </Section>
+    <section id="anh-mau" aria-labelledby="anh-mau-title" className="film scroll-mt-4 bg-ink text-paper">
+      <div className="film-view flex flex-col justify-center gap-6 py-12 md:gap-8">
+        <div className={`${CONTAINER} flex flex-col gap-2`}>
+          <h2 id="anh-mau-title" className="text-3xl xl:text-5xl">
+            Ảnh mẫu
+          </h2>
+          <p className="text-sand">Hình minh họa các kiểu buổi chụp của studio.</p>
+        </div>
+        <DataBlock state={samples} list="samples" empty="Chưa có ảnh mẫu.">
+          {(items) => (
+            <ul className="film-strip grid gap-3 px-4 md:grid-cols-2 md:gap-4 md:px-8 xl:flex xl:gap-6">
+              {items.map((g) => (
+                <li key={g.id} className="film-photo md:last:odd:col-span-2">
+                  <figure className="zoom relative h-full overflow-hidden rounded-2xl">
+                    <img src={g.imageUrl} alt={g.alt} className="aspect-3/2 size-full object-cover" />
+                    <figcaption className="absolute inset-x-3 bottom-3 rounded-xl bg-ink/80 px-3 py-2 font-semibold text-paper xl:right-auto">
+                      {g.title}
+                    </figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          )}
+        </DataBlock>
+      </div>
+    </section>
   )
 }
 
@@ -147,29 +156,47 @@ const STEPS = [
   { title: 'Chọn và nhận ảnh', text: 'Chọn ảnh cần chỉnh trong tài khoản, thanh toán 70% còn lại và nhận file.' },
 ]
 
+/** Bốn bước, mỗi bước là một chặng của cảnh 3D trong Story.jsx. */
 export function Process() {
   return (
-    <section id="quy-trinh" aria-labelledby="quy-trinh-title" className="scroll-mt-4 bg-ink py-12 text-paper xl:py-16">
-      <div className={`${CONTAINER} flex flex-col gap-8`}>
-        <div className="flex flex-col gap-2">
-          <h2 id="quy-trinh-title" className="text-3xl xl:text-5xl">
+    <section id="quy-trinh" aria-labelledby="quy-trinh-title">
+      <div className={CONTAINER}>
+        <div className="story-card flex flex-col gap-2">
+          <h2 id="quy-trinh-title" className="text-3xl text-gold-light xl:text-5xl">
             Quy trình
           </h2>
           <p className="text-sand">Bốn bước từ lúc hỏi đến lúc nhận ảnh.</p>
         </div>
-        <ol className="grid gap-8 md:grid-cols-2 xl:grid-cols-4">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="reveal flex flex-col gap-3 border-t border-gold pt-4">
-              <span aria-hidden="true" className="font-serif text-5xl text-gold-light italic">
+      </div>
+      <ol>
+        {STEPS.map((s, i) => (
+          <li
+            key={s.title}
+            data-chapter
+            className={`${CONTAINER} story-step flex items-end pb-6 xl:items-center xl:pb-0`}
+          >
+            <div className="story-card flex w-full flex-col gap-3 xl:max-w-lg xl:gap-4">
+              <span aria-hidden="true" className="font-serif text-5xl text-gold-light italic xl:text-8xl">
                 {i + 1}
               </span>
-              <h3 className="text-xl">{s.title}</h3>
-              <p className="text-sand">{s.text}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
+              <h3 className="text-2xl text-balance md:text-4xl xl:text-5xl xl:leading-tight">{s.title}</h3>
+              <p className="text-sand md:text-lg">{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
+  )
+}
+
+/** Dải chữ lớn trượt ngang theo nhịp cuộn (trang trí). */
+export function KindsBand() {
+  return (
+    <p aria-hidden="true" className="overflow-hidden border-b border-line bg-paper py-6 xl:py-8">
+      <span className="slide-x block w-max font-serif text-4xl whitespace-nowrap text-brand italic xl:text-6xl">
+        Kỷ yếu lớp ✦ Tốt nghiệp ✦ Chân dung CV ✦ Gia đình ✦ Kỷ yếu lớp ✦ Tốt nghiệp ✦ Chân dung CV ✦ Gia đình
+      </span>
+    </p>
   )
 }
 
@@ -210,7 +237,9 @@ export function CallToAction() {
   if (user && user.role !== 'customer') return null
   return (
     <section aria-labelledby="moi-title" className={`${CONTAINER} py-12 xl:py-16`}>
-      <div className="reveal hero flex flex-col items-center gap-6 rounded-2xl px-4 py-12 text-center text-paper md:px-12 xl:py-16">
+      <div className="reveal hero relative flex flex-col items-center gap-6 overflow-hidden rounded-2xl px-4 py-12 text-center text-paper md:px-12 xl:py-16">
+        <img src={ART.cap} alt="" className="cta-art drift absolute left-12 hidden xl:block" />
+        <img src={ART.bouquet} alt="" className="cta-art drift absolute right-12 hidden xl:block" />
         <h2 id="moi-title" className="max-w-2xl text-3xl text-balance xl:text-5xl">
           Kể cho studio nghe về ngày ra trường của bạn
         </h2>

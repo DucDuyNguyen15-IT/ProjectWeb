@@ -1,7 +1,15 @@
 import { useMemo } from 'react'
-import { SiteHeader, PageShell } from '../components/layout.jsx'
+import { PageShell } from '../components/layout.jsx'
 import Hero from '../components/dich-vu/Hero.jsx'
-import { CallToAction, Gallery, PackageList, Process, Reviews } from '../components/dich-vu/ServiceSections.jsx'
+import Story from '../components/dich-vu/Story.jsx'
+import {
+  CallToAction,
+  Gallery,
+  KindsBand,
+  PackageList,
+  Process,
+  Reviews,
+} from '../components/dich-vu/ServiceSections.jsx'
 import { useApi } from '../api/useApi.js'
 import { scrollToId } from '../utils/scroll.js'
 
@@ -12,18 +20,14 @@ export default function DichVu() {
   const { data, loading } = samples
   const photos = useMemo(() => (loading ? null : (data?.samples ?? []).map((s) => s.imageUrl)), [data, loading])
   return (
-    <PageShell
-      title="Dịch vụ"
-      header={
-        <div className="bg-ink">
-          <SiteHeader dark />
-        </div>
-      }
-    >
-      <Hero photos={photos} onSeePackages={() => scrollToId('goi-chup')} />
+    <PageShell title="Dịch vụ">
+      <Story photos={photos}>
+        <Hero onSeePackages={() => scrollToId('goi-chup')} />
+        <Process />
+      </Story>
+      <KindsBand />
       <PackageList samples={data?.samples ?? []} />
       <Gallery samples={samples} />
-      <Process />
       <Reviews />
       <CallToAction />
     </PageShell>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useApi } from '../../api/useApi.js'
 import { useRequest } from '../../auth/AuthContext.jsx'
 import { CheckField, FieldError, TextField } from '../Field.jsx'
-import { ActionButton, CARD, INPUT } from '../ui.jsx'
+import { ActionButton, CARD, INPUT, INVALID } from '../ui.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../DataState.jsx'
 import { useFormErrors } from '../useFormErrors.js'
 import { money } from './format.js'
@@ -179,7 +179,7 @@ export function RequestForm({ conversationId, onSent }) {
             id="note"
             name="note"
             rows={3}
-            className="w-full rounded-2xl border border-line-strong bg-paper px-4 py-3 text-ink"
+            className={`w-full rounded-2xl border border-line-strong bg-paper px-4 py-3 text-ink ${INVALID}`}
             aria-describedby={errors.note ? 'note-error' : undefined}
             aria-invalid={errors.note ? true : undefined}
             value={values.note}

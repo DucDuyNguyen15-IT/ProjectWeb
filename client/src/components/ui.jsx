@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 // trong src/index.css; chỉ dùng các bậc spacing 1 2 3 4 6 8 12 16 (xem CLAUDE.md).
 
 const BUTTON =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-6 text-center font-semibold ' +
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-6 py-2 text-center font-semibold ' +
   'disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-strong disabled:bg-transparent disabled:text-muted'
 
 const VARIANTS = {
@@ -62,7 +62,7 @@ const CHIP_TONES = {
 export function Chip({ tone = 'brand', dot = false, className = '', children }) {
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${CHIP_TONES[tone]} ${className}`}
+      className={`inline-flex items-center gap-2 rounded-full px-3 py-1 font-sans text-sm font-semibold ${CHIP_TONES[tone]} ${className}`}
     >
       {dot && <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />}
       {children}
@@ -102,4 +102,6 @@ export function PhotoPlaceholder({ caption, ratio = 'aspect-4/3', tone = 'bg-san
 
 export const CARD = 'rounded-2xl bg-paper shadow-card'
 export const CONTAINER = 'mx-auto w-full max-w-page px-4 md:px-8'
-export const INPUT = 'min-h-11 w-full rounded-full border border-line-strong bg-paper px-4 text-ink'
+/** Ô có lỗi: viền đỏ dày, đi cùng dòng chữ lỗi bên dưới. */
+export const INVALID = 'aria-invalid:border-2 aria-invalid:border-danger'
+export const INPUT = `min-h-11 w-full rounded-full border border-line-strong bg-paper px-4 text-ink ${INVALID}`

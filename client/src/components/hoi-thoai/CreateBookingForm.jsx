@@ -3,7 +3,7 @@ import { useApi } from '../../api/useApi.js'
 import { useRequest } from '../../auth/AuthContext.jsx'
 import { CheckField, TextField } from '../Field.jsx'
 import { useFormErrors } from '../useFormErrors.js'
-import { ActionButton, ButtonLink, CARD, Chip } from '../ui.jsx'
+import { ActionButton, ButtonLink, CARD, Chip, INVALID } from '../ui.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../DataState.jsx'
 import { OptionField, STATUS_TONE, formatMoney, slotText } from './admin.jsx'
 
@@ -62,7 +62,7 @@ function BookingFields({ conversationId, proposal, request, onCreated }) {
   if (services.error) return <ErrorState error={services.error} onRetry={services.reload} />
   if (extras.error) return <ErrorState error={extras.error} onRetry={extras.reload} />
   const packages = services.data.services.flatMap((s) =>
-    s.packages.map((p) => ({ value: p.id, label: `${s.name} · ${p.name} · ${formatMoney(p.price)}/${s.priceUnit}` })),
+    s.packages.map((p) => ({ value: p.id, label: `${p.name} · ${formatMoney(p.price)}/${s.priceUnit}` })),
   )
   if (packages.length === 0) return <EmptyState>Chưa có gói chụp nào để tạo booking.</EmptyState>
 
@@ -123,7 +123,7 @@ function BookingFields({ conversationId, proposal, request, onCreated }) {
           name="note"
           rows={3}
           maxLength={500}
-          className="w-full rounded-2xl border border-line-strong bg-paper px-4 py-2 text-ink"
+          className={`w-full rounded-2xl border border-line-strong bg-paper px-4 py-2 text-ink ${INVALID}`}
           aria-invalid={errors.note ? true : undefined}
           aria-describedby={errors.note ? 'note-error' : undefined}
           value={values.note}

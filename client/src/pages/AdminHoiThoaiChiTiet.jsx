@@ -124,18 +124,18 @@ export default function AdminHoiThoaiChiTiet() {
         </p>
         {loading ? (
           <>
-            <h1 className="font-serif text-3xl">Hội thoại</h1>
+            <h1 className="text-3xl xl:text-5xl">Hội thoại</h1>
             <LoadingState label="Đang tải hội thoại…" />
           </>
         ) : error ? (
           <>
-            <h1 className="font-serif text-3xl">Hội thoại</h1>
+            <h1 className="text-3xl xl:text-5xl">Hội thoại</h1>
             <ErrorState error={error} onRetry={reload} />
           </>
         ) : (
           <>
             <div className="flex flex-col gap-3">
-              <h1 className="flex items-center gap-3 font-serif text-3xl">
+              <h1 className="flex items-center gap-3 text-3xl xl:text-5xl">
                 <Avatar size="lg">{c.customer.name.charAt(0)}</Avatar>
                 <span className="min-w-0 break-words">{c.customer.name}</span>
               </h1>

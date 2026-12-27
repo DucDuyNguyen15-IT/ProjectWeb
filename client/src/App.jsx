@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Routes, Route, useLocation } from 'react-router'
 import { useAuth } from './auth/AuthContext.jsx'
 import { ProtectedRoute } from './auth/ProtectedRoute.jsx'
@@ -22,11 +22,17 @@ import AdminBookingChiTiet from './pages/AdminBookingChiTiet.jsx'
 import SuperadminAdmin from './pages/SuperadminAdmin.jsx'
 import SuperadminCaiDat from './pages/SuperadminCaiDat.jsx'
 
-// Sang màn mới thì về đầu trang (HashRouter không tự làm việc này).
+// Sang màn mới thì về đầu trang và focus vào <h1> cho bàn phím, trình đọc màn hình (HashRouter không tự làm).
 function ScrollToTop() {
   const { pathname } = useLocation()
+  const last = useRef(pathname)
   useEffect(() => {
     window.scrollTo(0, 0)
+    if (last.current === pathname) return // lần mở app đầu tiên
+    last.current = pathname
+    const h1 = document.querySelector('h1')
+    h1?.setAttribute('tabindex', '-1')
+    h1?.focus({ preventScroll: true })
   }, [pathname])
   return null
 }

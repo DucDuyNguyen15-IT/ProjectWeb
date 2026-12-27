@@ -12,8 +12,8 @@ function validate({ text }) {
   return {}
 }
 
-/** Gửi tin nhắn chữ: POST /api/conversations/:id/messages → onSent(message). */
-export function MessageForm({ conversationId, onSent }) {
+/** Gửi tin nhắn chữ, dùng cho cả khách và admin: POST /api/conversations/:id/messages → onSent(message). */
+export function MessageForm({ conversationId, label, onSent }) {
   const request = useRequest()
   const [text, setText] = useState('')
   const { errors, formError, submitting, submit } = useFormErrors({ text }, validate)
@@ -21,7 +21,7 @@ export function MessageForm({ conversationId, onSent }) {
   async function onSubmit(e) {
     e.preventDefault()
     const ok = await submit(async () => {
-      const data = await request(`/api/conversations/${conversationId}/messages`, {
+      const data = await request(`/api/conversations/${encodeURIComponent(conversationId)}/messages`, {
         method: 'POST',
         body: { text: text.trim() },
       })
@@ -39,14 +39,16 @@ export function MessageForm({ conversationId, onSent }) {
       )}
       <TextField
         id="text"
-        label="Tin nhắn cho studio"
+        label={label}
         value={text}
         onChange={(e) => setText(e.target.value)}
         error={errors.text}
+        action={
+          <ActionButton type="submit" variant="primary" busy={submitting} className="flex-none">
+            {submitting ? 'Đang gửi…' : 'Gửi'}
+          </ActionButton>
+        }
       />
-      <ActionButton type="submit" variant="primary" busy={submitting} className="self-start">
-        {submitting ? 'Đang gửi…' : 'Gửi'}
-      </ActionButton>
     </form>
   )
 }

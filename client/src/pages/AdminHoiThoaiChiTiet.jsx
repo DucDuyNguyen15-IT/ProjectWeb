@@ -1,26 +1,16 @@
-import { useState } from 'react'
 import { useParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
 import { useLive } from '../api/useLive.js'
-import { useRequest } from '../auth/AuthContext.jsx'
 import { PageShell } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
-import { TextField } from '../components/Field.jsx'
-import { useFormErrors } from '../components/useFormErrors.js'
-import { ActionButton, Avatar, Chip, CARD, CONTAINER } from '../components/ui.jsx'
+import { Avatar, Chip, CARD, CONTAINER } from '../components/ui.jsx'
 import { BackLink } from '../components/booking/shared.jsx'
 import { STATUS_TONE, formatDateTime, slotText } from '../components/hoi-thoai/admin.jsx'
+import { MessageForm } from '../components/tu-van/MessageForm.jsx'
 import { LiveStatus } from '../components/tu-van/LiveStatus.jsx'
 import { withMessage } from '../components/tu-van/format.js'
 import ProposalForm from '../components/hoi-thoai/ProposalForm.jsx'
 import CreateBookingForm from '../components/hoi-thoai/CreateBookingForm.jsx'
-
-const validateReply = ({ text }) => {
-  const t = text.trim()
-  if (!t) return { text: 'Nhập nội dung tin nhắn.' }
-  if (t.length > 1000) return { text: 'Tin nhắn tối đa 1000 ký tự.' }
-  return {}
-}
 
 /** Tin nhắn trong chat; tin request / proposal có thêm thẻ chi tiết. */
 function Message({ m, proposals }) {
@@ -47,48 +37,6 @@ function Message({ m, proposals }) {
         {m.sender.name} · {formatDateTime(m.sentAt)}
       </p>
     </li>
-  )
-}
-
-function ReplyForm({ conversationId, customerName, onSent }) {
-  const send = useRequest()
-  const [text, setText] = useState('')
-  const { errors, formError, submitting, submit } = useFormErrors({ text }, validateReply)
-
-  async function onSubmit(e) {
-    e.preventDefault()
-    let answer
-    const ok = await submit(async () => {
-      answer = await send(`/api/conversations/${encodeURIComponent(conversationId)}/messages`, {
-        method: 'POST',
-        body: { text: text.trim() },
-      })
-    })
-    if (ok) {
-      setText('')
-      onSent(answer.message)
-    }
-  }
-
-  return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3 border-t border-line pt-4">
-      {formError && (
-        <p role="alert" className="font-semibold text-danger">
-          {formError}
-        </p>
-      )}
-      <TextField
-        id="text"
-        label={`Tin nhắn gửi ${customerName}`}
-        maxLength={1000}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        error={errors.text}
-      />
-      <ActionButton type="submit" variant="primary" busy={submitting} className="self-start">
-        {submitting ? 'Đang gửi…' : 'Gửi'}
-      </ActionButton>
-    </form>
   )
 }
 
@@ -156,7 +104,7 @@ export default function AdminHoiThoaiChiTiet() {
                 className={`${CARD} flex min-w-0 flex-col gap-4 p-4 md:p-6 xl:col-span-7`}
               >
                 <h2 id="chat" className="text-2xl">
-                  Chat với {c.customer.name}
+                  Tin nhắn
                 </h2>
                 <LiveStatus online={online} />
                 {c.messages.length === 0 ? (
@@ -168,7 +116,7 @@ export default function AdminHoiThoaiChiTiet() {
                     ))}
                   </ol>
                 )}
-                <ReplyForm conversationId={c.id} customerName={c.customer.name} onSent={onSent} />
+                <MessageForm conversationId={c.id} label={`Tin nhắn gửi ${c.customer.name}`} onSent={onSent} />
               </section>
 
               <div className="flex min-w-0 flex-col gap-6 xl:col-span-5">

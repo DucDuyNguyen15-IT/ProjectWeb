@@ -7,20 +7,23 @@ import { unauthenticated, forbidden } from './errors.js';
 export const signToken = (user) =>
   jwt.sign({ sub: user.id, role: user.role }, config.jwtSecret, { algorithm: 'HS256', expiresIn: '8h' });
 
-// Sets req.user = {id, name, role} for a valid token; a missing or bad token leaves it null (routes answer 401).
-export async function authenticate(req, res, next) {
-  req.user = null;
-  const m = /^Bearer (\S+)$/.exec(req.get('authorization') || '');
-  if (!m) return next();
+// {user: {id, name, role}, expiresAt} for a valid token of an existing account, else null.
+export async function userFromToken(token) {
   let payload;
   try {
-    payload = jwt.verify(m[1], config.jwtSecret, { algorithms: ['HS256'] }); // rejects alg none, other secrets, edits, expiry
+    payload = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] }); // rejects alg none, other secrets, edits, expiry
   } catch {
-    return next();
+    return null;
   }
   const { rows } = await query('SELECT id, name FROM users WHERE id = $1 AND password_hash IS NOT NULL', [payload.sub]);
-  if (rows[0] && typeof payload.role === 'string')
-    req.user = { id: rows[0].id, name: rows[0].name, role: payload.role };
+  if (!rows[0] || typeof payload.role !== 'string') return null;
+  return { user: { id: rows[0].id, name: rows[0].name, role: payload.role }, expiresAt: payload.exp * 1000 };
+}
+
+// Sets req.user for a valid token; a missing or bad token leaves it null (routes answer 401).
+export async function authenticate(req, res, next) {
+  const m = /^Bearer (\S+)$/.exec(req.get('authorization') || '');
+  req.user = (m && (await userFromToken(m[1])))?.user ?? null;
   next();
 }
 

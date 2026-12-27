@@ -4,6 +4,7 @@ import { pool, tx, nextId } from '../db/pool.js';
 import { need } from '../middleware/auth.js';
 import { forbidden, notFound, conflict, throwIfInvalid } from '../middleware/errors.js';
 import { isString, nonEmpty } from '../middleware/check.js';
+import { conversationChanged } from '../realtime.js';
 import { pricing, vnd } from '../services/money.js';
 import { resources, validateSlot, pickSlot, checkSlot, suggestionText, lockSchedule } from '../services/schedule.js';
 import { viDate } from '../services/time.js';
@@ -99,6 +100,7 @@ r.post('/bookings', async (req, res) => {
     );
     return publicBooking(db, await loadBooking(db, id, req.user));
   });
+  conversationChanged(booking.conversationId); // the chat card now links to the booking
   res.status(201).json({ booking });
 });
 
@@ -210,6 +212,7 @@ r.post('/bookings/:id/receive', async (req, res) => {
       );
     return publicBooking(db, await loadBooking(db, b.id, req.user));
   });
+  if (booking.conversationId) conversationChanged(booking.conversationId);
   res.json({ booking });
 });
 

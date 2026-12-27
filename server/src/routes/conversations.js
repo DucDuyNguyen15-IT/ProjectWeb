@@ -4,6 +4,7 @@ import { query, pool, tx, nextId } from '../db/pool.js';
 import { need } from '../middleware/auth.js';
 import { forbidden, notFound, conflict, throwIfInvalid } from '../middleware/errors.js';
 import { isString, isId, isRealDate, isTime, toMinutes } from '../middleware/check.js';
+import { conversationChanged } from '../realtime.js';
 import { vnIso, viDate, today } from '../services/time.js';
 import {
   resources,
@@ -164,6 +165,7 @@ r.post('/conversations/:id/messages', async (req, res) => {
       await db.query("UPDATE conversations SET status = 'Đang tư vấn' WHERE id = $1", [c.id]);
     return addMessage(db, c.id, user, { text });
   });
+  conversationChanged(req.params.id);
   res.status(201).json({ message });
 });
 
@@ -217,6 +219,7 @@ r.post('/conversations/:id/requests', async (req, res) => {
     );
     return addMessage(db, c.id, user, { type: 'request', text, requestDetails });
   });
+  conversationChanged(req.params.id);
   res.status(201).json({ message });
 });
 
@@ -265,6 +268,7 @@ r.post('/conversations/:id/proposals', async (req, res) => {
       message,
     };
   });
+  conversationChanged(req.params.id);
   res.status(201).json(out);
 });
 
@@ -300,6 +304,7 @@ r.post('/conversations/:id/proposals/:proposalId/answer', async (req, res) => {
     }
     return { proposal: toProposal(p), conversation: { id: c.id, status: c.status } };
   });
+  conversationChanged(req.params.id);
   res.json(out);
 });
 

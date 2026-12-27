@@ -21,11 +21,11 @@ function validate(v) {
 }
 
 /** Form đủ trường, chỉ hiện khi khách đã đồng ý một đề xuất. */
-function BookingFields({ conversationId, proposal, latestRequest, onCreated }) {
+function BookingFields({ conversationId, proposal, request, onCreated }) {
   const send = useRequest()
   const services = useApi('/api/services')
   const extras = useApi('/api/extras')
-  const d = latestRequest?.requestDetails
+  const d = request?.requestDetails
   const [values, setValues] = useState({
     packageId: d?.packageId ?? '',
     shootType: '',
@@ -142,12 +142,22 @@ function BookingFields({ conversationId, proposal, latestRequest, onCreated }) {
   )
 }
 
+/** Yêu cầu của khách mà đề xuất này trả lời: yêu cầu gần nhất đứng trước tin đề xuất. */
+const requestOf = (proposal, messages) =>
+  messages
+    .slice(
+      0,
+      messages.findIndex((m) => m.proposalId === proposal.id),
+    )
+    .findLast((m) => m.type === 'request')
+
 /**
  * G6: tạo booking từ đề xuất khách đã đồng ý. Trước đó nút bị khóa, lý do hiện ngay cạnh nút.
  */
-export default function CreateBookingForm({ conversationId, proposals, latestRequest }) {
+export default function CreateBookingForm({ conversationId, proposals, messages, onBooked }) {
   const [booking, setBooking] = useState(null)
-  const agreed = proposals.find((p) => p.status === 'Đã đồng ý')
+  const agreed = proposals.findLast((p) => p.status === 'Đã đồng ý' && !p.bookingId)
+  const booked = proposals.filter((p) => p.bookingId)
   const waiting = proposals.some((p) => p.status === 'Chờ khách trả lời')
 
   return (
@@ -155,6 +165,15 @@ export default function CreateBookingForm({ conversationId, proposals, latestReq
       <h2 id="tao-booking" className="text-2xl">
         Tạo booking
       </h2>
+      {!booking &&
+        booked.map((p) => (
+          <p key={p.id} className="flex flex-wrap items-center gap-2">
+            Đã có booking cho lịch {slotText(p)}.
+            <ButtonLink to={`/admin/booking/${encodeURIComponent(p.bookingId)}`} variant="outline">
+              Quản lý booking {p.bookingId}
+            </ButtonLink>
+          </p>
+        ))}
       {booking ? (
         <div role="status" className="flex flex-col gap-2">
           <p className="flex flex-wrap items-center gap-2">
@@ -178,13 +197,17 @@ export default function CreateBookingForm({ conversationId, proposals, latestReq
         <>
           <p>Khách đã đồng ý: {slotText(agreed)}.</p>
           <BookingFields
+            key={agreed.id}
             conversationId={conversationId}
             proposal={agreed}
-            latestRequest={latestRequest}
-            onCreated={setBooking}
+            request={requestOf(agreed, messages)}
+            onCreated={(b) => {
+              setBooking(b)
+              onBooked(b)
+            }}
           />
         </>
-      ) : (
+      ) : booked.length > 0 && !waiting ? null : (
         <div className="flex flex-col gap-2">
           <p id="ly-do-khoa">
             {waiting

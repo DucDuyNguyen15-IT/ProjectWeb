@@ -16,6 +16,11 @@ export default function TuVan() {
   const c = detail.data?.conversation
 
   const addMessage = (message) => detail.setData({ conversation: { ...c, messages: [...c.messages, message] } })
+  // 03: yêu cầu mới mở lại hội thoại đã chốt hoặc đã xong.
+  const addRequest = (message) => {
+    const status = c.status === 'Đã chốt lịch' || c.status === 'Hoàn thành' ? 'Đang tư vấn' : c.status
+    detail.setData({ conversation: { ...c, status, messages: [...c.messages, message] } })
+  }
   // answer trả {proposal, conversation: {id, status}}: thay đề xuất và trạng thái hội thoại.
   const applyAnswer = ({ proposal, conversation }) =>
     detail.setData({
@@ -48,7 +53,7 @@ export default function TuVan() {
           <Thread conversation={c} onAnswered={applyAnswer} />
           <MessageForm conversationId={c.id} onSent={addMessage} />
         </section>
-        <RequestForm conversationId={c.id} onSent={addMessage} />
+        <RequestForm conversationId={c.id} onSent={addRequest} />
       </div>
     )
 

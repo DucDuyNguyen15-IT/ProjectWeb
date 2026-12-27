@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useRequest } from '../../auth/AuthContext.jsx'
-import { ActionButton, Chip } from '../ui.jsx'
+import { ActionButton, ButtonLink, Chip } from '../ui.jsx'
 import { EmptyState } from '../DataState.jsx'
 import { STATUS_TONE, dateVN, timeOf } from './format.js'
 
@@ -66,7 +66,12 @@ function ProposalCard({ conversationId, proposal, onAnswered }) {
           </div>
         </>
       )}
-      {proposal.status === 'Đã đồng ý' && (
+      {proposal.bookingId && (
+        <ButtonLink to={`/lich-chup/${encodeURIComponent(proposal.bookingId)}`} className="self-start">
+          Xem booking {proposal.bookingId}
+        </ButtonLink>
+      )}
+      {proposal.status === 'Đã đồng ý' && !proposal.bookingId && (
         <p>Studio sẽ tạo booking cho bạn. Lịch được giữ sau khi bạn đặt cọc 30% thành công.</p>
       )}
       {error && (

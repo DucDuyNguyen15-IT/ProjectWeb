@@ -29,7 +29,10 @@ function CreateAdminForm({ onCreated }) {
   const { errors, formError, submitting, submit } = useFormErrors(values, validate)
   const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.value }))
   // 409 e-mail trùng → hiện dưới ô E-mail (409 không có fields).
-  const emailTaken = formError && formError.includes('E-mail') ? formError : null
+  // Sửa e-mail rồi thì câu lỗi về e-mail cũ không còn đúng nữa.
+  const aboutEmail = formError?.includes('E-mail')
+  const stillTaken = formError?.toLowerCase().includes(` ${values.email.trim().toLowerCase()} `)
+  const emailTaken = aboutEmail && stillTaken ? formError : null
 
   async function onSubmit(e) {
     e.preventDefault()
@@ -73,7 +76,7 @@ function CreateAdminForm({ onCreated }) {
         onChange={set('password')}
         error={errors.password}
       />
-      <FormError>{emailTaken ? null : formError}</FormError>
+      <FormError>{aboutEmail ? null : formError}</FormError>
       <ActionButton type="submit" variant="primary" disabled={submitting} className="self-start">
         {submitting ? 'Đang tạo…' : 'Tạo tài khoản'}
       </ActionButton>

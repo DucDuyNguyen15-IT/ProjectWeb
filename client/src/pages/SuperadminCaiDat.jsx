@@ -25,7 +25,7 @@ function validate(v) {
   return e
 }
 
-function SettingsForm({ settings, onSaved }) {
+function SettingsForm({ settings, onSubmitting, onSaved }) {
   const send = useRequest()
   const [values, setValues] = useState({
     open: settings.openingHours.open,
@@ -37,6 +37,7 @@ function SettingsForm({ settings, onSaved }) {
 
   async function onSubmit(e) {
     e.preventDefault()
+    onSubmitting()
     let answer
     const ok = await submit(async () => {
       answer = await send('/api/settings', {
@@ -113,7 +114,7 @@ export default function SuperadminCaiDat() {
             Cập nhật lần cuối: {data.settings.updatedAt ? formatDateTime(data.settings.updatedAt) : 'chưa đổi lần nào'}
           </p>
           <Done>{done}</Done>
-          <SettingsForm settings={data.settings} onSaved={onSaved} />
+          <SettingsForm settings={data.settings} onSubmitting={() => setDone(null)} onSaved={onSaved} />
         </>
       )}
     </SimplePage>

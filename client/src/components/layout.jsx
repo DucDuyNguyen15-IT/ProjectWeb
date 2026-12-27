@@ -97,22 +97,23 @@ export function SiteHeader({ dark = false }) {
 
 export function SiteFooter() {
   return (
-    <footer className="bg-ink py-8 md:py-12">
-      <div className={`${CONTAINER} grid gap-6 md:grid-cols-3 md:gap-8`}>
+    <footer className="bg-ink py-6 md:py-12">
+      <div className={`${CONTAINER} grid gap-3 md:grid-cols-3 md:gap-8`}>
         <div className="flex flex-col gap-2">
           <p className="font-serif text-2xl text-cream">
             Grad<em>Studio</em>
           </p>
           <p className="text-sand">Studio ảnh tốt nghiệp và chân dung tại TP. Hồ Chí Minh.</p>
         </div>
-        <div className="flex flex-col gap-2 text-sand">
-          <p className="font-semibold text-cream">Liên hệ</p>
+        {/* 360: các dòng xếp liền nhau, bỏ tiêu đề nhóm để chân trang không chiếm cả màn hình. */}
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sand md:flex-col md:gap-2">
+          <p className="hidden font-semibold text-cream md:block">Liên hệ</p>
           <p>Hotline 0909 123 456</p>
           <p>hello@gradstudio.vn</p>
           <p>Mở cửa 08:00–20:00 mỗi ngày</p>
         </div>
-        <div className="flex flex-col gap-2 text-sand">
-          <p className="font-semibold text-cream">Về trang này</p>
+        <div className="flex flex-col gap-1 text-sm text-sand md:gap-2 md:text-base">
+          <p className="hidden font-semibold text-cream md:block">Về trang này</p>
           <p>Ảnh là hình minh họa, không dùng ảnh người thật.</p>
           <p>Đồ án CSC13008 · Nhóm 24120288 – 24120294.</p>
         </div>
@@ -138,11 +139,14 @@ export function PageShell({ title, header = <SiteHeader />, children }) {
   )
 }
 
-/** Màn đơn giản: khung chung + đúng một <h1> + nội dung. back: link quay lại, luôn nằm trên tiêu đề. */
-export function SimplePage({ title, back, children }) {
+/** Màn đơn giản: khung chung + đúng một <h1> + nội dung. back: link quay lại, luôn nằm trên tiêu đề.
+ * narrow: trang chỉ có một việc (404, kết quả thanh toán…), cột hẹp đứng giữa như trang đăng nhập. */
+export function SimplePage({ title, back, narrow = false, children }) {
   return (
     <PageShell title={title}>
-      <div className={`${CONTAINER} flex flex-col gap-6 py-8 md:py-12`}>
+      <div
+        className={`${narrow ? 'mx-auto w-full max-w-2xl flex-1 px-4 md:justify-center md:px-8' : CONTAINER} flex flex-col gap-6 py-8 md:py-12`}
+      >
         <div className="flex flex-col gap-1">
           {back}
           <h1 className="text-3xl xl:text-5xl">{title}</h1>

@@ -11,7 +11,7 @@ import { usePayment } from '../components/booking/usePayment.js'
 /** Mở trang mà không có kết quả nào (chưa qua bước thanh toán của G7): hướng dẫn, không để trang trắng. */
 function NoPayment() {
   return (
-    <div className="flex flex-col gap-4">
+    <div className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
       <p>
         Không có kết quả thanh toán nào để hiện. Hãy bắt đầu thanh toán từ trang chi tiết booking trong Lịch chụp của
         tôi.
@@ -27,7 +27,7 @@ function NoPayment() {
 function Refused({ error }) {
   const reasons = error.fields ? Object.values(error.fields) : []
   return (
-    <section aria-labelledby="ket-qua" className={`${CARD} flex w-full max-w-xl flex-col gap-4 p-4 md:p-6`}>
+    <section aria-labelledby="ket-qua" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
       <h2 id="ket-qua" className="text-2xl">
         Kết quả thanh toán không được ghi nhận
       </h2>
@@ -55,7 +55,7 @@ function Result({ payment, booking }) {
 
   if (payment.status === 'Chờ thanh toán') {
     return (
-      <div className="flex flex-col gap-4">
+      <div className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
         <p>
           Giao dịch {payment.id} ({formatMoney(payment.amount)}) chưa có kết quả từ VNPay.
         </p>
@@ -67,7 +67,7 @@ function Result({ payment, booking }) {
   }
 
   return (
-    <section aria-labelledby="ket-qua" className={`${CARD} flex w-full max-w-xl flex-col gap-4 p-4 md:p-6`}>
+    <section aria-labelledby="ket-qua" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
       <h2 id="ket-qua" className="flex flex-wrap items-center gap-3 text-2xl">
         {ok ? 'Thanh toán thành công' : held ? 'Đã nhận tiền, chưa giữ được lịch' : 'Thanh toán chưa thành công'}{' '}
         {!held && <StatusChip>{payment.status}</StatusChip>}
@@ -158,7 +158,7 @@ export default function KetQuaThanhToan() {
   const paymentId = search.get('paymentId')
 
   return (
-    <SimplePage title="Kết quả thanh toán">
+    <SimplePage title="Kết quả thanh toán" narrow>
       {vnp ? <VnpayReturn params={vnp} /> : paymentId ? <PaymentById paymentId={paymentId} /> : <NoPayment />}
     </SimplePage>
   )

@@ -46,6 +46,11 @@ function Result({ payment, booking }) {
   const { pay, paying, error } = usePayment(payment.bookingId)
   const ok = payment.status === 'Thành công'
   const held = !ok && booking.heldAmount > 0
+  // Mở lại kết quả cũ: chỉ mời trả lại khi booking còn chờ đúng khoản này.
+  const unpaid =
+    payment.type === 'deposit'
+      ? booking.status === 'Chờ cọc 30%'
+      : booking.status === 'Đã đặt lịch' && booking.paymentStatus !== 'Đã thanh toán đủ'
   const bookingLink = `/lich-chup/${encodeURIComponent(payment.bookingId)}`
 
   if (payment.status === 'Chờ thanh toán') {
@@ -84,10 +89,12 @@ function Result({ payment, booking }) {
       ) : held ? null : booking.status === 'Chờ cọc 30%' ? (
         <p>Booking vẫn ở trạng thái Chờ cọc 30%, studio chưa giữ lịch cho bạn. Bạn có thể thanh toán lại.</p>
       ) : (
-        <p>Booking không thay đổi.</p>
+        <p>
+          {unpaid ? 'Booking không thay đổi.' : 'Giao dịch này không còn hiệu lực, bạn không cần trả lại khoản này.'}
+        </p>
       )}
       <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
-        {!ok && !held && booking.status !== 'Đã hủy' && (
+        {!ok && !held && unpaid && (
           <ActionButton variant="primary" onClick={() => pay(payment.type)} disabled={paying}>
             {paying ? 'Đang chuyển tới trang thanh toán…' : 'Thanh toán lại'}
           </ActionButton>

@@ -22,7 +22,7 @@ function PaymentCard({ booking }) {
   const owesRest = booking.status === 'Đã đặt lịch' && booking.paidAmount < booking.price
 
   return (
-    <section aria-labelledby="thanh-toan" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
+    <section aria-labelledby="thanh-toan" className={`${CARD} flex flex-col gap-4 self-start p-4 md:p-6`}>
       <h2 id="thanh-toan" className="text-2xl">
         Thanh toán
       </h2>

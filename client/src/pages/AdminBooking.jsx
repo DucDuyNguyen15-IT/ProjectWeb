@@ -7,7 +7,7 @@ import { BOOKING_STATUSES, StatusChip, formatDate, formatMoney } from '../compon
 
 const detailLink = (b) => `/admin/booking/${encodeURIComponent(b.id)}`
 const LINK = 'inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4'
-const when = (b) => `${formatDate(b.date)} · ${b.makeup ? `${b.makeup.start}` : b.shoot.start}–${b.shoot.end}`
+const hours = (b) => `${b.makeup ? b.makeup.start : b.shoot.start}–${b.shoot.end}`
 
 // G10: admin xem mọi booking kèm trạng thái thanh toán (GET /api/bookings?status=…).
 // Bộ lọc nằm trên URL (?trang-thai=…). 360/768: thẻ; 1280: bảng. Cả hai dùng chung dữ liệu của một request.
@@ -63,7 +63,7 @@ export default function AdminBooking() {
                 </p>
                 <p className="break-words">{b.customer.name}</p>
                 <p className="break-words text-muted">
-                  {b.package.name} · {when(b)}
+                  {b.package.name} · {formatDate(b.date)} · <span className="whitespace-nowrap">{hours(b)}</span>
                 </p>
                 <Link to={detailLink(b)} className={`${LINK} self-start`}>
                   Mở {b.id}
@@ -88,20 +88,24 @@ export default function AdminBooking() {
               <tbody>
                 {data.bookings.map((b) => (
                   <tr key={b.id} className="border-b border-line align-top">
-                    <th scope="row" className="p-4">
+                    <th scope="row" className="whitespace-nowrap p-4">
                       {b.id}
                     </th>
                     <td className="break-words p-4">{b.customer.name}</td>
                     <td className="break-words p-4">{b.package.name}</td>
-                    <td className="p-4">{when(b)}</td>
-                    <td className="p-4">
+                    <td className="whitespace-nowrap p-4">
+                      {formatDate(b.date)}
+                      <br />
+                      {hours(b)}
+                    </td>
+                    <td className="whitespace-nowrap p-4">
                       <StatusChip>{b.status}</StatusChip>
                     </td>
-                    <td className="p-4">
+                    <td className="whitespace-nowrap p-4">
                       <StatusChip>{b.paymentStatus}</StatusChip>
                       {b.heldAmount > 0 && <Chip tone="danger">Đang giữ {formatMoney(b.heldAmount)}</Chip>}
                     </td>
-                    <td className="p-4">
+                    <td className="whitespace-nowrap p-4">
                       <Link to={detailLink(b)} className={LINK}>
                         Mở {b.id}
                       </Link>

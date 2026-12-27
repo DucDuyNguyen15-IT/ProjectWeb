@@ -95,7 +95,11 @@ export function DaySchedule({ date }) {
                   <ul className="flex flex-col gap-1">
                     {r.busy.map((b) => (
                       <li key={b.start}>
-                        Bận {b.start}–{b.end}: {b.label}
+                        Bận{' '}
+                        <span className="whitespace-nowrap">
+                          {b.start}–{b.end}
+                        </span>
+                        : {b.label}
                       </li>
                     ))}
                   </ul>
@@ -220,7 +224,9 @@ export function CheckResult({ check, onUse }) {
                 <span>
                   <strong>{s.label}:</strong> {slotText(s)}
                 </span>
-                <ActionButton onClick={() => onUse(s)}>Dùng giờ này</ActionButton>
+                <ActionButton onClick={() => onUse(s)} className="flex-none">
+                  Dùng giờ này
+                </ActionButton>
               </li>
             ))}
           </ul>

@@ -246,7 +246,7 @@ export default function AdminBookingChiTiet() {
           <section aria-labelledby="tom-tat" className={`${CARD} grid gap-4 p-4 md:grid-cols-2 md:p-6`}>
             <div className="flex flex-col gap-3">
               <h2 id="tom-tat" className="flex flex-wrap items-center gap-2 text-2xl">
-                <StatusChip>{b.status}</StatusChip> <StatusChip>{b.paymentStatus}</StatusChip>
+                Tóm tắt <StatusChip>{b.status}</StatusChip> <StatusChip>{b.paymentStatus}</StatusChip>
               </h2>
               <p className="break-words">
                 <strong>{b.customer.name}</strong> · {b.package.name} · {b.shootType}

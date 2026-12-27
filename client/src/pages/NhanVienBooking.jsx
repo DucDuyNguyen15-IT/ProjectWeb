@@ -5,7 +5,7 @@ import { useRequest } from '../auth/AuthContext.jsx'
 import { SimplePage } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
 import { FieldError } from '../components/Field.jsx'
-import { ActionButton, CARD } from '../components/ui.jsx'
+import { ActionButton, CARD, INVALID } from '../components/ui.jsx'
 import { BackLink, Done, FormError, SlotList, StatusChip, dayText } from '../components/booking/shared.jsx'
 import { AuthImage } from '../components/AuthImage.jsx'
 
@@ -70,7 +70,7 @@ function UploadForm({ bookingId, onUploaded }) {
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
+    <form noValidate onSubmit={onSubmit} className={`${CARD} flex flex-col gap-4 self-start p-4 md:p-6`}>
       <h2 className="text-2xl">Thêm ảnh preview</h2>
       <div className="flex flex-col gap-2">
         <label htmlFor="photos" className="font-semibold">
@@ -86,7 +86,7 @@ function UploadForm({ bookingId, onUploaded }) {
           onChange={onPick}
           aria-describedby={`photos-hint${error ? ' photos-error' : ''}`}
           aria-invalid={error ? true : undefined}
-          className="min-h-11 w-full min-w-0 rounded-2xl border border-line-strong bg-paper p-2"
+          className={`min-h-11 w-full min-w-0 rounded-2xl border border-line-strong bg-paper p-2 file:mr-3 file:rounded-full file:border file:border-solid file:border-brand file:bg-paper file:px-4 file:py-1 file:font-semibold file:text-brand ${INVALID}`}
         />
         <p id="photos-hint" className="text-muted">
           JPEG, PNG hoặc WebP; tối đa 5 MB mỗi ảnh, 20 ảnh mỗi lần.

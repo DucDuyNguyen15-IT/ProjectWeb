@@ -53,7 +53,7 @@ export function PriceList({ booking }) {
     ['Đã trả', formatMoney(booking.paidAmount)],
   ]
   return (
-    <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
+    <dl className="grid grid-cols-2 content-start gap-x-4 gap-y-2">
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
           <dt className="text-muted">{k}</dt>
@@ -70,7 +70,7 @@ export function SlotList({ booking }) {
     <ol className="flex flex-col gap-2">
       {booking.makeup && (
         <li>
-          <strong>
+          <strong className="whitespace-nowrap">
             {booking.makeup.start}–{booking.makeup.end}
           </strong>{' '}
           · Makeup với {booking.makeup.staffName} ở khu makeup

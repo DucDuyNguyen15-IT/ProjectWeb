@@ -118,6 +118,7 @@ export default function DangNhap() {
                     id="name"
                     label="Họ tên"
                     autoComplete="name"
+                    placeholder="VD: Nguyễn Văn An"
                     value={values.name}
                     onChange={set('name')}
                     error={signUp ? errors.name : undefined}
@@ -129,6 +130,7 @@ export default function DangNhap() {
                   label="E-mail"
                   type="email"
                   autoComplete="username"
+                  placeholder="VD: ten@gmail.com"
                   value={values.email}
                   onChange={set('email')}
                   error={errors.email ?? taken}
@@ -139,6 +141,7 @@ export default function DangNhap() {
                   id="password"
                   label="Mật khẩu"
                   autoComplete={signUp ? 'new-password' : 'current-password'}
+                  placeholder={signUp ? 'Đặt mật khẩu của bạn' : 'Nhập mật khẩu của bạn'}
                   value={values.password}
                   onChange={set('password')}
                   error={errors.password}

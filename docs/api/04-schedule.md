@@ -163,6 +163,62 @@ Content-Type: application/json
 
 ---
 
+## `GET /api/schedule/week`
+
+Lịch bận của mọi nhân viên và phòng trong 7 ngày liên tiếp, cho màn lịch tuần của quản lý (PA#6).
+
+- **Vai trò:** admin.
+- **Mock (PA#3):** không có endpoint này.
+
+**Query**
+
+| Field | Kiểu | Bắt buộc | Giới hạn |
+|---|---|---|---|
+| `start` | string | không | YYYY-MM-DD, ngày có thật. Không gửi thì là thứ Hai của tuần có hôm nay |
+
+**200 OK**: `{"start": string, "today": string, "days": [day]}`, đúng 7 `day` từ `start`
+
+Mỗi `day` là `{"date": string, "rows": [row]}`, `row` như `GET /api/schedule`, mỗi khoảng bận có thêm:
+
+| Field | Kiểu | Ghi chú |
+|---|---|---|
+| `bookingId` | string \| null | Booking chiếm khoảng giờ này; `null` nếu là lịch bận có sẵn |
+
+**Lỗi**
+- `400 VALIDATION`: `start` sai dạng, thông báo ở `fields.start`.
+- `401 UNAUTHENTICATED`: thiếu token, hoặc token không hợp lệ.
+- `403 FORBIDDEN`: token không phải admin.
+
+### Ví dụ: ngày sai dạng
+
+```http
+GET /api/schedule/week?start=2026-02-30
+Authorization: Bearer {{token:thao}}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"start": "Chọn ngày (YYYY-MM-DD)."}}}
+```
+
+### Ví dụ: khách hàng không xem được
+
+```http
+GET /api/schedule/week
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": {"code": "FORBIDDEN", "message": "Bạn không có quyền xem mục này."}}
+```
+
+---
+
 ## `GET /api/availability`
 
 Giờ bắt đầu còn trống trong 7 ngày, để khách chọn trước khi gửi yêu cầu (G3). Chỉ có giờ: không trả nhân viên, phòng hay lịch của khách khác (PA#6).
@@ -360,3 +416,4 @@ Content-Type: application/json
 - 26/11/2026 — Tạo file. Chưa có front-end nào gọi tới.
 - 19/12/2026 — PA#4 (Duy): ghi rõ server dùng chung một hàm kiểm tra trùng cho 03, 04, 05, 06. Không đổi endpoint, field hay ví dụ.
 - 28/12/2026 — PA#6 (Dự): thêm `GET /api/availability` cho khách, vì trước đó khách phải đoán ngày giờ rồi chờ studio trả lời. Không đổi endpoint cũ.
+- 28/12/2026 — PA#6 (Dự): thêm `GET /api/schedule/week` cho lịch tuần của quản lý; trước đó chỉ xem được từng ngày. Không đổi endpoint cũ.

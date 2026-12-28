@@ -53,6 +53,7 @@ Mọi lỗi của mọi endpoint có cùng một dạng:
 | `403 Forbidden` | `FORBIDDEN` | Vai trò không được gọi endpoint này, hoặc tài nguyên không phải của người gọi |
 | `404 Not Found` | `NOT_FOUND` | Không có tài nguyên với id đó, hoặc đường dẫn không tồn tại |
 | `409 Conflict` | `CONFLICT` | Đúng dữ liệu nhưng sai trạng thái của luồng: trùng lịch, tạo booking khi khách chưa đồng ý, nhận ảnh khi chưa có link… |
+| `429 Too Many Requests` | `TOO_MANY_REQUESTS` | Sai mật khẩu quá nhiều lần; `message` nói bao lâu nữa thử lại được |
 | `500 Internal Server Error` | `SERVER_ERROR` | Lỗi server không lường trước. Không bao giờ kèm stack trace. Mock trả mã này cho mọi request trừ đăng nhập khi `MOCK_MODE=error` |
 
 Field không có trong bảng body của một endpoint bị bỏ qua, không bao giờ được lưu.
@@ -88,8 +89,14 @@ Các file 05–10 do người phụ trách (xem `docs/PHAN-CONG.md`) viết chi 
 | `POST` | `/api/auth/register/code` | public | G2 | [01-auth.md](01-auth.md) |
 | `POST` | `/api/auth/register` | public | G2 | [01-auth.md](01-auth.md) |
 | `GET` | `/api/auth/me` | customer, admin, staff, superadmin | G2 | [01-auth.md](01-auth.md) |
+| `GET` | `/api/auth/profile` | customer, admin, staff, superadmin | G2 | [01-auth.md](01-auth.md) |
+| `PATCH` | `/api/auth/profile` | customer | G2 | [01-auth.md](01-auth.md) |
+| `POST` | `/api/auth/password` | customer, admin, staff, superadmin | G2 | [01-auth.md](01-auth.md) |
+| `POST` | `/api/auth/password/code` | public | G2 | [01-auth.md](01-auth.md) |
+| `POST` | `/api/auth/password/reset` | public | G2 | [01-auth.md](01-auth.md) |
 | `GET` | `/api/services` | public | G1 | [02-catalog.md](02-catalog.md) |
 | `GET` | `/api/extras` | public | G1, G3 | [02-catalog.md](02-catalog.md) |
+| `PATCH` | `/api/packages/:id` | admin | G10 | [02-catalog.md](02-catalog.md) |
 | `GET` | `/api/samples` | public | G1 | [02-catalog.md](02-catalog.md) |
 | `GET` | `/api/reviews` | public | G1 | [02-catalog.md](02-catalog.md) |
 | `GET` | `/api/conversations` | customer, admin | G3, G4 | [03-conversations.md](03-conversations.md) |
@@ -100,6 +107,7 @@ Các file 05–10 do người phụ trách (xem `docs/PHAN-CONG.md`) viết chi 
 | `POST` | `/api/conversations/:id/proposals/:proposalId/answer` | customer | G6 | [03-conversations.md](03-conversations.md) |
 | `GET` | `/api/resources` | admin | G5, G10 | [04-schedule.md](04-schedule.md) |
 | `GET` | `/api/schedule` | admin | G5 | [04-schedule.md](04-schedule.md) |
+| `GET` | `/api/schedule/week` | admin | G10 | [04-schedule.md](04-schedule.md) |
 | `GET` | `/api/availability` | customer | G3 | [04-schedule.md](04-schedule.md) |
 | `POST` | `/api/schedule/check` | admin | G5, G10 | [04-schedule.md](04-schedule.md) |
 | `POST` | `/api/bookings` | admin | G6 | [05-bookings.md](05-bookings.md) |
@@ -149,3 +157,4 @@ Khi vừa khởi động (mock) hoặc vừa `npm run seed` (server), dữ liệ
 - 28/12/2026 — PA#6 (Duy): thêm `POST /api/auth/register` vào bảng endpoint (xem `## Changes` của [01-auth.md](01-auth.md)).
 - 28/12/2026 — PA#6 (Dự): thêm `POST /api/auth/register/code` vào bảng endpoint (xem `## Changes` của [01-auth.md](01-auth.md)).
 - 28/12/2026 — PA#6 (Dự): thêm `GET /api/availability` vào bảng endpoint (xem `## Changes` của [04-schedule.md](04-schedule.md)).
+- 28/12/2026 — PA#6 (Dự): thêm mã `429 TOO_MANY_REQUESTS` và 7 dòng vào bảng endpoint: hồ sơ, đổi và quên mật khẩu, sửa gói, lịch tuần (xem `## Changes` của 01, 02, 04, 05).

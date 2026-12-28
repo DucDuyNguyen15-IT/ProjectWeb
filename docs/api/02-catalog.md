@@ -2,7 +2,7 @@
 
 Bước G1 (trang chủ, trang dịch vụ) và G3 (khách chọn dịch vụ thêm khi gửi yêu cầu). Dạng lỗi chung và mã trạng thái: xem [README.md](README.md).
 
-Mọi endpoint ở file này là **public**: không cần token, gửi token cũng không sao. Dữ liệu chỉ đọc, không đổi theo các ví dụ ở file khác.
+Mọi endpoint `GET` ở file này là **public**: không cần token, gửi token cũng không sao. Chỉ `PATCH /api/packages/:id` (admin) đổi được dữ liệu.
 
 **Mock:**
 - Khi `MOCK_MODE=empty`, mọi list là `[]`: `services`, `extras`, `samples`, `reviews`. Nếu vẫn có service nào được trả về thì `packages` của nó cũng là `[]`. Front-end phải có trạng thái rỗng cho từng list.
@@ -221,7 +221,86 @@ Content-Type: application/json
 {"reviews": [{"id": "rv-1", "authorName": "Minh Anh", "serviceId": "svc-tot-nghiep", "rating": 5, "text": "Ekip dễ thương, makeup nhẹ nhàng, ảnh trả đúng hẹn.", "createdAt": "2026-09-20T18:30:00+07:00"}, …]}
 ```
 
+---
+
+## `PATCH /api/packages/:id`
+
+Quản lý sửa một gói có sẵn: tên, giá, thời lượng, số ảnh, những gì có trong gói (PA#6). Không thêm hay xóa gói.
+
+- **Vai trò:** admin.
+- **Booking đã tạo không đổi:** booking giữ giá, tên gói, thời lượng và số ảnh lúc được tạo ([05-bookings.md](05-bookings.md)).
+- **Mock (PA#3):** không có endpoint này.
+
+**Body** (`application/json`): ít nhất một field; field không gửi thì giữ nguyên
+
+| Field | Kiểu | Bắt buộc | Giới hạn |
+|---|---|---|---|
+| `name` | string | không | 2–100 ký tự, sau khi bỏ khoảng trắng hai đầu |
+| `price` | integer | không | 20.000–10.000.000 đồng (cọc 30% phải đủ mức tối thiểu 5.000đ của VNPay) |
+| `durationMinutes` | integer | không | 30–600 |
+| `editedPhotos` | integer | không | 1–200 |
+| `includes` | string[] | không | 1–10 dòng, mỗi dòng 1–100 ký tự |
+
+**200 OK**: `{"package": package}`
+
+**Lỗi** (thứ tự kiểm tra: 401 → 403 → 404 → 400)
+- `400 VALIDATION`: mỗi field sai một thông báo; không gửi field nào thì `fields.body`.
+- `401 UNAUTHENTICATED`, `403 FORBIDDEN`: thiếu token, hoặc không phải admin.
+- `404 NOT_FOUND`: không có gói này.
+
+### Ví dụ: Linh sửa giá
+
+```http
+PATCH /api/packages/pkg-tn-premium
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"price": 20000}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": {"code": "FORBIDDEN", "message": "Chỉ admin mới sửa được gói chụp."}}
+```
+
+### Ví dụ: giá quá thấp
+
+```http
+PATCH /api/packages/pkg-tn-premium
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"price": 0}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"price": "Giá từ 20.000đ đến 10.000.000đ, là số nguyên."}}}
+```
+
+### Ví dụ: Thảo đổi giá gói chân dung cơ bản
+
+```http
+PATCH /api/packages/pkg-cv-co-ban
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"price": 720000}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"package": {"id": "pkg-cv-co-ban", "name": "Gói Chân dung CV cơ bản", "price": 720000, "durationMinutes": 45, "editedPhotos": 5, "includes": ["Phông nền studio", "Hướng dẫn tạo dáng", "5 ảnh chỉnh sửa"]}}
+```
+
 ## Changes
 
 - 26/11/2026 — Tạo file. Chưa có front-end nào gọi tới.
 - 25/12/2026 — `imageUrl` của ảnh mẫu đổi từ `.svg` sang `.jpg`; `title` và `alt` tả đúng ảnh mới. Lý do: trang chủ dùng ảnh thật có giấy phép thay hình minh họa. Đường dẫn `.svg` cũ vẫn chạy.
+- 28/12/2026 — PA#6 (Dự): thêm `PATCH /api/packages/:id` để quản lý sửa gói và giá trên web; trước đó phải sửa dữ liệu seed.

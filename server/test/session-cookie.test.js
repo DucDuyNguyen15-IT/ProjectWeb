@@ -25,7 +25,7 @@ const login = (name, headers = {}) => {
   const [email, password] = ACCOUNTS[name];
   return api().post('/api/auth/login').set(headers).send({ email, password });
 };
-const setCookie = (res) => (res.headers['set-cookie'] ?? []).find((c) => c.startsWith('gradstudio_session=')) ?? '';
+const setCookie = (res) => (res.headers['set-cookie'] ?? []).find((c) => c.startsWith('gradstudio_access=')) ?? '';
 const cookieOf = (res) => setCookie(res).split(';')[0];
 const me = (headers) => api().get('/api/auth/me').set(headers);
 const say = (headers) =>
@@ -34,11 +34,11 @@ const say = (headers) =>
     .set({ Host: HOST, ...headers })
     .send({ text: 'Chào studio' });
 
-test('COOKIE sign-in sets a cookie a script cannot read, for /api only, for 8 hours', async () => {
+test('COOKIE sign-in sets a cookie a script cannot read, for /api only, for 15 minutes', async () => {
   const res = await login('linh');
   const cookie = setCookie(res);
-  assert.equal(cookieOf(res), `gradstudio_session=${res.body.token}`);
-  for (const part of [/; HttpOnly/, /; SameSite=Strict/, /; Path=\/api(;|$)/, /; Max-Age=28800/])
+  assert.match(cookieOf(res), /^gradstudio_access=[\w-]+\.[\w-]+\.[\w-]+$/);
+  for (const part of [/; HttpOnly/, /; SameSite=Strict/, /; Path=\/api(;|$)/, /; Max-Age=900/])
     assert.match(cookie, part);
   assert.doesNotMatch(cookie, /; Secure/);
   assert.match(setCookie(await login('linh', { 'X-Forwarded-Proto': 'https' })), /; Secure/);
@@ -92,7 +92,7 @@ test('COOKIE an Authorization header is used alone; a changed cookie is refused'
   const Cookie = cookieOf(await login('linh'));
   assert.equal((await me({ Cookie, ...(await bearer('thao')) })).body.user.id, 'u-thao');
   assert.equal((await me({ Cookie, Authorization: 'Bearer x.y.z' })).status, 401);
-  for (const bad of [`${Cookie}x`, 'gradstudio_session=', 'gradstudio_session=%E0%A4%A', 'xgradstudio_session=1'])
+  for (const bad of [`${Cookie}x`, 'gradstudio_access=', 'gradstudio_access=%E0%A4%A', 'xgradstudio_access=1'])
     assert.equal((await me({ Cookie: bad })).status, 401, bad);
 });
 
@@ -105,7 +105,7 @@ test('COOKIE sign-out clears it, also without a session; another site cannot sig
     const res = await out(headers);
     assert.equal(res.status, 200);
     assert.deepEqual(res.body, { ok: true });
-    assert.match(setCookie(res), /^gradstudio_session=;.*Path=\/api;.*Expires=Thu, 01 Jan 1970/);
+    assert.match(setCookie(res), /^gradstudio_access=;.*Path=\/api;.*Expires=Thu, 01 Jan 1970/);
   }
   const res = await out({ Origin: 'http://evil.test' });
   assert.equal(res.status, 403);

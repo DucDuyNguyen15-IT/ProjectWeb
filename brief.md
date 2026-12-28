@@ -553,3 +553,30 @@ Xong khi
 - Trên database thử: chọn ảnh, bỏ chọn, lưu, tải lại vẫn còn; chạm giới hạn ảnh thì báo đúng. Không trả tiền trên cổng VNPay.
 - Không commit. Báo cáo: đã đổi gì theo từng file, ảnh trước và sau, phần chưa kiểm tra.
 ```
+
+## PA#6 · Prompt 2 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+Giao diện quản lý, trong phạm vi Dự đã đồng ý ở Prompt 1. Assistant soạn và giao cho sub-agent `front-end`:
+
+```
+Task 2: đưa lại giao diện quản lý của Dự và sửa khung chat quản lý. Chỉ sửa trong client/.
+
+Mục tiêu
+1. Danh sách booking, chi tiết booking, danh sách hội thoại, chi tiết hội thoại của quản lý: dùng lại giao diện ở commit dbeffec (banner ảnh PhotoPage, ô trạng thái có số đếm StatFilters, thẻ có ảnh và số tiền đã trả BookingBits, thanh lịch trong ngày DaySchedule). Các component này đang có trong nhánh nhưng không dùng.
+2. Giữ mọi chức năng Duy thêm sau đó: chat trực tiếp và báo mất kết nối, số tin chưa đọc, tiền đang giữ và dùng khoản cọc đang giữ, gợi ý giờ trống, link file chỉ gửi được đúng lúc, khóa nút kèm lý do. So từng file giữa dbeffec và bản hiện tại trước khi gộp; không chép đè cả file.
+3. Khung chat của quản lý: cuộn riêng, mở ra ở tin mới nhất, không kéo xuống khi đang đọc tin cũ, giữ xuống dòng trong tin nhắn, giống phía khách (components/tu-van/Thread.jsx). Phần giống nhau thì dùng chung, không chép thành hai bản.
+4. Banner không được đẩy việc chính xuống quá sâu: ở 1280x800 phải thấy ngay ô trạng thái và dòng đầu của danh sách.
+
+Ràng buộc
+- Không đụng server/, docs/api/, mock/, test, seed, CLAUDE.md, brief.md, AI-LOG.md. Không thêm dependency. Không làm lịch tuần, tìm kiếm hay sửa giá; đó là task khác.
+- Giữ bộ màu, font, route. Số đếm lấy từ API, không bịa.
+- Sửa ít file, code dễ đọc. Component không còn dùng sau task này thì nêu trong báo cáo, không tự xóa.
+- Thiếu field hay endpoint thì dừng và báo.
+
+Xong khi
+- format:check, lint, build trong client/ đều qua, không tắt rule.
+- Xem ảnh chụp bốn màn ở 360, 768, 1280: không cuộn ngang, đúng một h1, console sạch, đi được bằng bàn phím.
+- Trên database thử: khách nhắn thì quản lý thấy ngay; quản lý trả lời; kiểm tra giờ bị trùng thấy lý do và giờ trống; gửi đề xuất; đổi giờ một booking chưa cọc.
+- Màn khách dùng chung component chat vẫn chạy như trước.
+- Không commit. Báo cáo: đã đổi gì theo từng file, chức năng nào của Duy đã kiểm tra còn chạy, ảnh trước và sau, phần chưa kiểm tra.
+```

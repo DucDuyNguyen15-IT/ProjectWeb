@@ -383,14 +383,23 @@ More examples are in [08-jobs.md](docs/api/08-jobs.md): a file 1 byte over 5 MB,
 
 `POST /api/auth/login` returns a JWT: HS256, signed with `JWT_SECRET`, expiring after 8 hours, carrying the user id and role. Every request checks it with `jwt.verify(..., {algorithms: ['HS256']})`, and the role comes only from the token.
 
-The web app keeps its session in a cookie that the server sets at sign-in, registration and a password change (`src/middleware/auth.js`, `server/test/session-cookie.test.js`):
+That token is for tools. The web app never gets it: a request with an `Origin` header is answered with two cookies instead (`src/middleware/auth.js`, `src/services/sessions.js`; tests: `session-cookie.test.js`, `refresh-token.test.js`):
+
+| | Access token | Refresh token |
+|---|---|---|
+| Cookie | `gradstudio_access`, `Path=/api` | `gradstudio_refresh`, `Path=/api/auth` |
+| What it is | JWT with the session id | 256 random bits |
+| Lives | 15 minutes | 7 days without use, 30 days at most |
+| On the server | nothing stored; its session must still exist | SHA-256 hash in `refresh_tokens` |
+
+- **Rotation:** `POST /api/auth/refresh` replaces the refresh token each time. A replaced token that comes back after more than 10 seconds means two parties hold it: the session is deleted for both, and one line without the token goes to the log. The 10 seconds are for two tabs that refresh together; inside them a stolen copy is not noticed.
+- **Ending a session:** sign-out deletes the browser's session, a password change deletes all of them. The access token stops at once, because every request checks that its session exists.
 - **`HttpOnly`**: a script injected into the page (XSS) cannot read the token and take it elsewhere. Such a script could still call the API while the page is open, so the other guards stay: React escapes all output, there is no third-party script, and uploads are served only as images with `nosniff`.
-- **CSRF**: `SameSite=Strict`, `Path=/api`, and a write or a WebSocket counts the cookie only when `Origin` is the page's own address (`Host`, or `X-Forwarded-Host` from the proxy). A proxy must pass one of these through.
+- **CSRF**: `SameSite=Strict`, and a write or a WebSocket counts the cookie only when `Origin` is the page's own address (`Host`, or `X-Forwarded-Host` from the proxy). A proxy must pass one of these through.
 - **`Secure`** is added when `X-Forwarded-Proto` from the proxy on this machine says `https`; on plain `http://localhost` it is left out.
-- **Tools** (tests, curl) send `Authorization: Bearer` with the `token` of the sign-in answer. With that header the cookie is ignored. The web app never stores this field.
-- `POST /api/auth/logout` clears the cookie. It does not revoke a token copied elsewhere; that ends after 8 hours or at a password change.
+- **Tools** (tests, curl) send `Authorization: Bearer` with the `token` of the sign-in answer. With that header the cookie is ignored. This token has no session: it ends after 8 hours or at a password change.
 - Cookies ignore the port, so `localhost:5173` and `localhost:5174` share one session. Use a private window for a second role.
-- A 401 from any request (expired or edited token) clears the session and sends the user to `/dang-nhap` with a message.
+- On a 401 the front end refreshes once and repeats the request. When the refresh is refused too, it sends the user to `/dang-nhap` with a message.
 
 ## 8. Payments and reminders
 

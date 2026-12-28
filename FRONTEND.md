@@ -58,7 +58,7 @@ Mọi route dạng `/#/…` (HashRouter). Route bảo vệ: chưa đăng nhập 
 | `/#/superadmin/cai-dat` | superadmin | G11 | Giờ mở cửa, số giờ gửi nhắc lịch trước buổi chụp | `GET /api/settings`, `PUT /api/settings` |
 | `/#/khong-co-trang-nay` (mọi đường dẫn lạ) | mọi người | | Trang 404 | |
 
-Phiên nằm trong cookie `HttpOnly`, code không đọc và không lưu token; `localStorage` chỉ nhớ id người đang đăng nhập. Mọi tab, kể cả `localhost` khác cổng, chung một phiên: muốn mở hai vai trò cùng lúc thì dùng thêm cửa sổ ẩn danh. Đang có phiên thì gọi `GET /api/auth/me` một lần trước khi hiện route (đang tải; lỗi → Thử lại).
+Phiên nằm trong hai cookie `HttpOnly`, code không đọc và không lưu token; access token hết hạn sau 15 phút thì `src/api/client.js` tự gọi `POST /api/auth/refresh` rồi gửi lại request; `localStorage` chỉ nhớ id người đang đăng nhập. Mọi tab, kể cả `localhost` khác cổng, chung một phiên: muốn mở hai vai trò cùng lúc thì dùng thêm cửa sổ ẩn danh. Đang có phiên thì gọi `GET /api/auth/me` một lần trước khi hiện route (đang tải; lỗi → Thử lại).
 
 ## 5. Product owner decisions
 

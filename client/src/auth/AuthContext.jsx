@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useLocation } from 'react-router'
 import { apiFetch } from '../api/client.js'
 
-// Phiên nằm trong cookie HttpOnly do server đặt (01-auth.md): JavaScript không đọc được token.
+// Phiên nằm trong hai cookie HttpOnly do server đặt (01-auth.md): JavaScript không đọc được token.
+// Access token hết hạn thì api/client.js tự đổi; 401 tới được đây nghĩa là cả phiên đã hết.
 // localStorage chỉ nhớ id người đang đăng nhập, để khách vãng lai không phải hỏi /me và để các tab biết khi phiên đổi.
 // Id này không mở được gì; user và vai trò luôn lấy từ API, đọc qua useAuth().
 const SESSION_KEY = 'gradstudio.session'

@@ -651,3 +651,11 @@ Việc làm theo đó, assistant tự làm trong phiên chính:
 - Trong form yêu cầu đặt lịch, khách chọn gói thì thấy 7 ngày một lần, mỗi ngày còn giờ bắt đầu nào (sáng, chiều, tối); bấm là điền vào form. Khách vẫn gõ được giờ khác.
 - Endpoint mới chỉ trả giờ trống, không trả tên nhân viên, phòng hay khách khác. Dùng chung hàm tìm giờ trống với gợi ý của quản lý, không viết luật trùng lịch thứ hai.
 - Nói rõ lịch chỉ được giữ sau khi cọc 30%. Thứ tự: contract, test đỏ, code. Không đổi endpoint cũ.
+
+## PA#6 · Prompt 7 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+af, neu da goi y nhu vay thi nen bo luon cai chon ngay gio thu cong nhi
+```
+
+Việc làm theo đó: form yêu cầu đặt lịch chỉ còn chọn ngày và giờ từ danh sách giờ trống, bỏ hai ô nhập tay. Không đổi API.

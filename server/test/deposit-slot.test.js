@@ -67,3 +67,36 @@ test('SLOT both results at the same moment: one booking holds the time, the othe
     await move({ start: '14:00', end: '16:00', staffId: 'u-tuan', roomId: 'room-b' });
   }
 });
+
+test('SLOT the second customer is warned that someone else is paying for the time, and may still go on', async () => {
+  const first = await press('linh', 'GS-1024');
+  assert.equal(first.body.othersPaying, false);
+  const again = await press('linh', 'GS-1024');
+  assert.equal(again.body.othersPaying, false, 'the own earlier try is not someone else');
+  const second = await press('customer2', 'GS-1022');
+  assert.equal(second.status, 201);
+  assert.equal(second.body.othersPaying, true);
+  assert.match(second.body.redirectUrl, /^https:/);
+  assert.doesNotMatch(JSON.stringify(second.body), /GS-1024|Linh/);
+});
+
+test('SLOT no warning when the other try has failed, is older than 15 minutes, or is for another time or room', async () => {
+  const { payment } = await startPayment('linh', 'GS-1024', 'deposit');
+  const warned = async () => (await press('customer2', 'GS-1022')).body.othersPaying;
+  assert.equal(await warned(), true);
+
+  await move({ start: '16:00', end: '18:00', staffId: 'u-tuan', roomId: 'room-b' });
+  assert.equal(await warned(), false, 'right after the other shoot');
+  await move({ start: '14:00', end: '16:00', staffId: 'u-tuan', roomId: 'room-b' });
+
+  await pool.query("UPDATE payments SET created_at = created_at - interval '16 minutes' WHERE id = $1", [payment.id]);
+  assert.equal(await warned(), false, 'the VNPay page has expired');
+  await pool.query('UPDATE payments SET created_at = now() WHERE id = $1', [payment.id]);
+  assert.equal(await warned(), true);
+
+  await api()
+    .post('/api/payments/vnpay-return')
+    .set(await bearer('linh'))
+    .send(vnpResult(payment, { code: '24' }));
+  assert.equal(await warned(), false, 'the other customer cancelled');
+});

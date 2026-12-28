@@ -21,6 +21,7 @@ import {
   SlotList,
   StatusChip,
   dayText,
+  formatMoney,
 } from '../components/booking/shared.jsx'
 import { CheckResult, SlotFields, slotBody, slotValues, validateSlot } from '../components/hoi-thoai/ProposalForm.jsx'
 
@@ -198,6 +199,12 @@ function CancelForm({ booking, onSaved }) {
     >
       <h2 className="text-2xl">Hủy booking</h2>
       <p>Không hoàn tác được. Nhắc lịch chưa gửi sẽ bị hủy, việc của nhân viên bị khóa.</p>
+      {booking.paidAmount > 0 && (
+        <p className="font-semibold">
+          Khách đã trả {formatMoney(booking.paidAmount)}. Web không tự hoàn tiền: hãy thống nhất với khách trước khi
+          hủy.
+        </p>
+      )}
       <TextField
         id="reason"
         label="Lý do hủy"

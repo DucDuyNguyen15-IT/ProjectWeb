@@ -154,6 +154,15 @@ export default function LichChupChiTiet() {
       ) : (
         <>
           {cancelled && <p>Booking đã hủy: {b.cancelReason}</p>}
+          {cancelled && b.paidAmount > 0 && (
+            <div className="flex flex-col gap-3 rounded-2xl bg-danger-soft p-4">
+              <p className="font-semibold text-danger">Bạn đã trả {formatMoney(b.paidAmount)} cho booking này</p>
+              <p>Tiền không tự chuyển lại. Nhắn studio để thống nhất về khoản này.</p>
+              <ButtonLink to="/tu-van" variant="outline" className="md:self-start">
+                Nhắn studio
+              </ButtonLink>
+            </div>
+          )}
           <HeldNotice booking={b} />
           {cancelled ? null : gallery.error ? (
             <div className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>

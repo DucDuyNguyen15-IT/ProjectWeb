@@ -55,7 +55,7 @@ function ProposalCard({ conversationId, proposal, onAnswered }) {
       </dl>
       {pending && (
         <>
-          <p className="text-muted">Đề xuất chưa giữ lịch. Lịch chỉ được giữ sau khi bạn đặt cọc 30% thành công.</p>
+          <p className="text-muted">Lịch chỉ được giữ sau khi bạn cọc 30% thành công.</p>
           <div className="flex flex-wrap gap-3">
             <ActionButton variant="primary" busy={busy === 'accept'} disabled={!!busy} onClick={() => answer('accept')}>
               Đồng ý
@@ -72,7 +72,7 @@ function ProposalCard({ conversationId, proposal, onAnswered }) {
         </ButtonLink>
       )}
       {proposal.status === 'Đã đồng ý' && !proposal.bookingId && (
-        <p>Studio sẽ tạo booking cho bạn. Lịch được giữ sau khi bạn đặt cọc 30% thành công.</p>
+        <p>Chờ studio tạo booking. Lịch chỉ được giữ sau khi bạn cọc 30% thành công.</p>
       )}
       {error && (
         <p role="alert" className="font-semibold text-danger">
@@ -85,8 +85,7 @@ function ProposalCard({ conversationId, proposal, onAnswered }) {
 
 /** Tin nhắn trong hội thoại: text, request (G3), proposal (G6). Tin của khách nằm bên phải. */
 export function Thread({ conversation, onAnswered }) {
-  if (conversation.messages.length === 0)
-    return <EmptyState>Chưa có tin nhắn nào. Hãy gửi câu hỏi cho studio.</EmptyState>
+  if (conversation.messages.length === 0) return <EmptyState>Chưa có tin nhắn nào.</EmptyState>
   const proposals = Object.fromEntries(conversation.proposals.map((p) => [p.id, p]))
 
   return (

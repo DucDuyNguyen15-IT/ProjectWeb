@@ -62,7 +62,7 @@ function RescheduleForm({ booking, onSaved }) {
     if (ok) {
       setCheck(null)
       const { date, shoot, status } = answer.booking
-      const used = status !== booking.status ? ' Tiền đang giữ đã được tính là cọc, booking đã được đặt.' : ''
+      const used = status !== booking.status ? ' Tiền đang giữ đã tính là cọc, booking đã được đặt.' : ''
       onSaved(
         answer.booking,
         `Đã đổi lịch ${booking.id} sang ${dayText(date)}, chụp ${shoot.start}–${shoot.end}.${used}`,
@@ -144,7 +144,7 @@ function FinalLinkForm({ booking, onSaved }) {
         body: { url: values.url.trim() },
       })
     })
-    if (ok) onSaved(answer.booking, 'Đã lưu link file ảnh. Khách nhận ảnh được sau khi trả đủ.')
+    if (ok) onSaved(answer.booking, 'Đã lưu link file ảnh.')
   }
 
   return (
@@ -265,9 +265,7 @@ export default function AdminBookingChiTiet() {
                 {b.status === 'Đã đặt lịch' ? (
                   <FinalLinkForm booking={b} onSaved={onSaved} />
                 ) : (
-                  <p className={`${CARD} p-4 md:p-6`}>
-                    Link file ảnh thêm được sau khi khách cọc 30% (booking Đã đặt lịch).
-                  </p>
+                  <p className={`${CARD} p-4 md:p-6`}>Thêm link file ảnh sau khi khách cọc 30%.</p>
                 )}
                 <CancelForm booking={b} onSaved={onSaved} />
               </div>

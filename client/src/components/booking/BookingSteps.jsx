@@ -1,7 +1,7 @@
 import { CARD } from '../ui.jsx'
 import { bookingSteps } from './steps.js'
 
-/** Khách đang ở bước nào của booking: một câu nói việc cần làm, rồi 5 bước (dọc ở 360, ngang từ 768). */
+/** Khách đang ở bước nào của booking: tên bước, một dòng ngắn nếu cần, rồi 5 bước (dọc ở 360, ngang từ 768). */
 export function BookingSteps({ booking, gallery }) {
   const { steps, current, hint } = bookingSteps(booking, gallery)
   return (
@@ -9,7 +9,7 @@ export function BookingSteps({ booking, gallery }) {
       <h2 id="tien-trinh" className="text-2xl">
         {current < 0 ? 'Đã xong cả 5 bước' : `Bước ${current + 1}/5: ${steps[current].label}`}
       </h2>
-      <p>{hint}</p>
+      {hint && <p>{hint}</p>}
       <ol className="grid gap-3 md:grid-cols-5">
         {steps.map((s, i) => (
           <li

@@ -115,7 +115,7 @@ export function RequestForm({ conversationId, onSent }) {
         )}
         {sent && (
           <p role="status" className="font-semibold text-success">
-            Đã gửi yêu cầu. Studio sẽ kiểm tra lịch và gửi đề xuất trong chat.
+            Đã gửi yêu cầu. Studio sẽ trả lời trong chat.
           </p>
         )}
         <Select
@@ -167,7 +167,7 @@ export function RequestForm({ conversationId, onSent }) {
           />
         </div>
         <fieldset className="flex flex-col gap-1" aria-describedby={errors.extraIds ? 'extraIds-error' : undefined}>
-          <legend className="font-semibold">Dịch vụ thêm (tính riêng, chưa gồm trong giá gói)</legend>
+          <legend className="font-semibold">Dịch vụ thêm (chưa gồm trong giá gói)</legend>
           {extras.data.extras.length === 0 ? (
             <p className="text-muted">Hiện không có dịch vụ thêm.</p>
           ) : (

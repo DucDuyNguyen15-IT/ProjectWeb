@@ -136,9 +136,9 @@ export default function NhanVienBooking() {
   const b = booking.data?.booking
   const g = gallery.data?.gallery
 
-  function onUploaded({ photos, previewCount }) {
+  function onUploaded({ photos }) {
     gallery.setData({ gallery: { ...g, photos: g.photos.concat(photos.map((p) => ({ ...p, selected: false }))) } })
-    setDone(`Đã thêm ${photos.length} ảnh. Booking có ${previewCount} ảnh preview.`)
+    setDone(`Đã thêm ${photos.length} ảnh.`)
   }
 
   return (
@@ -164,7 +164,7 @@ export default function NhanVienBooking() {
         {b?.status === 'Đã đặt lịch' ? (
           <UploadForm bookingId={id} onUploaded={onUploaded} />
         ) : (
-          b && <p>Chỉ tải được ảnh preview khi booking ở trạng thái Đã đặt lịch.</p>
+          b && <p>Chỉ tải ảnh lên được khi booking Đã đặt lịch.</p>
         )}
         <section aria-labelledby="anh-booking" className="flex flex-col gap-4 xl:col-span-2">
           <h2 id="anh-booking" className="text-2xl">

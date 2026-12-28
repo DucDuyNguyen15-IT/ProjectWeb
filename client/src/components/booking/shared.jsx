@@ -63,9 +63,7 @@ export function PriceList({ booking }) {
         ))}
       </dl>
       {booking.extras.length > 0 && (
-        <p className="text-muted">
-          Giá này chỉ gồm gói chụp, chưa gồm dịch vụ thêm: {booking.extras.map((x) => x.name).join(', ')}.
-        </p>
+        <p className="text-muted">Chưa gồm dịch vụ thêm: {booking.extras.map((x) => x.name).join(', ')}.</p>
       )}
     </div>
   )
@@ -123,12 +121,12 @@ export function HeldNotice({ booking, admin = false }) {
   let text
   if (admin)
     text = waiting
-      ? 'Khách đã trả nhưng giờ chụp vừa bị booking khác giữ. Đổi sang giờ còn trống thì khoản này được tính là cọc và booking được đặt luôn.'
-      : 'Khoản này không dùng cho booking. Liên hệ khách để hoàn tiền.'
+      ? 'Giờ chụp đã bị booking khác giữ. Đổi sang giờ còn trống thì khoản này thành tiền cọc và booking được đặt.'
+      : 'Liên hệ khách để hoàn tiền.'
   else
     text = waiting
-      ? 'Giờ chụp vừa bị khách khác giữ trước. Studio sẽ liên hệ để đổi giờ và tính khoản này là tiền cọc, bạn không cần trả lần nữa.'
-      : 'Khoản này không dùng cho booking. Studio sẽ liên hệ để hoàn lại cho bạn.'
+      ? 'Giờ chụp đã có khách khác giữ. Studio sẽ liên hệ để đổi giờ. Khoản này được tính là tiền cọc, bạn không cần trả lần nữa.'
+      : 'Studio sẽ liên hệ để hoàn tiền cho bạn.'
   return (
     <div className="flex flex-col gap-1 rounded-2xl bg-danger-soft p-4">
       <p className="font-semibold text-danger">Studio đang giữ {amount}</p>

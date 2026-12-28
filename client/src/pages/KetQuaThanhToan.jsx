@@ -12,10 +12,7 @@ import { usePayment } from '../components/booking/usePayment.js'
 function NoPayment() {
   return (
     <div className="flex flex-col gap-4">
-      <p>
-        Không có kết quả thanh toán nào để hiện. Hãy bắt đầu thanh toán từ trang chi tiết booking trong Lịch chụp của
-        tôi.
-      </p>
+      <p>Chưa có kết quả thanh toán. Chọn booking trong Lịch chụp để thanh toán.</p>
       <ButtonLink to="/lich-chup" variant="outline" className="self-start">
         Lịch chụp của tôi
       </ButtonLink>
@@ -34,7 +31,7 @@ function Refused({ error }) {
       <p role="alert" className="font-semibold text-danger">
         {reasons.length ? reasons.join(' ') : error.message}
       </p>
-      <p>Trạng thái booking không thay đổi. Mở booking trong Lịch chụp của tôi để xem và thanh toán lại.</p>
+      <p>Booking không thay đổi. Mở lại booking trong Lịch chụp để thanh toán.</p>
       <ButtonLink to="/lich-chup" variant="outline" className="self-start">
         Lịch chụp của tôi
       </ButtonLink>
@@ -81,13 +78,9 @@ function Result({ payment, booking }) {
         Booking {booking.id}: <StatusChip>{booking.status}</StatusChip> <StatusChip>{booking.paymentStatus}</StatusChip>
       </p>
       {ok ? (
-        <p>
-          {payment.type === 'deposit'
-            ? 'Studio đã giữ lịch cho bạn và sẽ gửi nhắc lịch trước buổi chụp.'
-            : 'Bạn đã thanh toán đủ. Bấm Nhận ảnh khi đã có link file ảnh.'}
-        </p>
+        <p>{payment.type === 'deposit' ? 'Lịch chụp của bạn đã được giữ.' : 'Nhận ảnh khi studio gửi link file.'}</p>
       ) : held ? null : booking.status === 'Chờ cọc 30%' ? (
-        <p>Booking vẫn ở trạng thái Chờ cọc 30%, studio chưa giữ lịch cho bạn. Bạn có thể thanh toán lại.</p>
+        <p>Lịch chưa được giữ.</p>
       ) : (
         <p>
           {unpaid ? 'Booking không thay đổi.' : 'Giao dịch này không còn hiệu lực, bạn không cần trả lại khoản này.'}

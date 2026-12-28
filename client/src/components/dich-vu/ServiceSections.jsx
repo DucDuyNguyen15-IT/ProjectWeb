@@ -24,7 +24,7 @@ export function PackageList() {
   const { user } = useAuth()
   const canAsk = canBook(user) // khách vãng lai đăng nhập xong vẫn về đúng gói
   return (
-    <Section id="goi-chup" title="Gói chụp" intro="Giá tham khảo. Studio báo giá chính xác trong chat.">
+    <Section id="goi-chup" title="Gói chụp" intro="Giá tham khảo.">
       <DataBlock state={services} list="services" shape="cards3" empty="Studio chưa có dịch vụ nào.">
         {(items) => (
           <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -102,7 +102,7 @@ export function PackageList() {
 export function Gallery() {
   const samples = useApi('/api/samples')
   return (
-    <Section id="anh-mau" title="Ảnh mẫu" intro="Phong cách ảnh bạn có thể chọn." tone="bg-paper">
+    <Section id="anh-mau" title="Ảnh mẫu" tone="bg-paper">
       <DataBlock state={samples} list="samples" shape="photos" empty="Chưa có ảnh mẫu.">
         {(items) => (
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4 xl:gap-6">
@@ -131,29 +131,29 @@ export function Gallery() {
 
 // Nội dung giới thiệu của trang (không phải dữ liệu luồng chính). Không hứa giữ lịch trước khi cọc.
 const STEPS = [
-  { title: 'Tư vấn trong chat', text: 'Hỏi gói, giá và giờ trống ngay trên web. Studio trả lời trong giờ làm việc.' },
-  {
-    title: 'Chốt lịch và cọc 30%',
-    text: 'Studio kiểm tra thợ và phòng rồi đề xuất giờ. Lịch chỉ được giữ khi bạn cọc 30% thành công.',
-  },
-  { title: 'Chụp ảnh', text: 'Có mặt sớm 10 phút để makeup. Thợ chụp hướng dẫn tạo dáng suốt buổi.' },
-  { title: 'Chọn và nhận ảnh', text: 'Chọn ảnh cần chỉnh trong tài khoản, thanh toán 70% còn lại và nhận file.' },
+  { title: 'Tư vấn', text: 'Gói, giá và giờ trống' },
+  { title: 'Cọc 30%', text: 'Cọc thành công mới giữ lịch' },
+  { title: 'Chụp ảnh', text: 'Có mặt sớm 10 phút' },
+  { title: 'Nhận ảnh', text: 'Chọn ảnh, trả 70% còn lại' },
 ]
 
+/** Dòng thời gian 4 bước: dọc ở 360, ngang từ 768. */
 export function Process() {
   return (
-    <Section id="quy-trinh" title="Quy trình" intro="Bốn bước từ lúc hỏi đến lúc nhận ảnh.">
-      <ol className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+    <Section id="quy-trinh" title="Quy trình">
+      <ol className="grid md:grid-cols-4">
         {STEPS.map((s, i) => (
-          <li key={s.title} className="flex flex-col gap-3 rounded-2xl border border-line bg-paper p-4 md:p-6">
-            <span
-              aria-hidden="true"
-              className="inline-flex size-10 items-center justify-center rounded-full border border-gold font-serif text-xl text-brand"
-            >
-              {i + 1}
-            </span>
-            <h3 className="text-lg xl:text-xl">{s.title}</h3>
-            <p className="text-muted">{s.text}</p>
+          <li key={s.title} className="group flex gap-4 md:flex-col">
+            <div aria-hidden="true" className="flex flex-col items-center md:flex-row">
+              <span className="inline-flex size-12 flex-none items-center justify-center rounded-full border border-gold bg-paper font-serif text-xl text-brand">
+                {i + 1}
+              </span>
+              <span className="w-px flex-1 bg-gold group-last:hidden md:h-px md:w-auto" />
+            </div>
+            <div className="flex flex-col gap-1 pt-2 pb-8 group-last:pb-0 md:pt-0 md:pr-4 md:pb-0">
+              <h3 className="text-lg xl:text-xl">{s.title}</h3>
+              <p className="text-muted">{s.text}</p>
+            </div>
           </li>
         ))}
       </ol>

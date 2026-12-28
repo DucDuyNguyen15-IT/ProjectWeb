@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { ROLE_HOME, ROLE_LABEL, ROLE_LINKS } from '../auth/roles.js'
-import { Avatar, CONTAINER } from './ui.jsx'
+import { Avatar, CONTAINER, Eyebrow } from './ui.jsx'
 
 // Header, footer và khung trang dùng chung.
 // Không có menu gập: mọi link luôn hiện ở cả 3 độ rộng.
@@ -95,27 +95,55 @@ export function SiteHeader({ dark = false }) {
   )
 }
 
+const GUEST_ACCOUNT_LINKS = [
+  { to: '/dang-nhap', label: 'Đăng nhập' },
+  { to: '/dang-ky', label: 'Đăng ký' },
+]
+
+const FOOTER_LINK =
+  'inline-flex min-h-11 items-center whitespace-nowrap text-sand underline-offset-4 hover:text-paper hover:underline focus-visible:outline-gold-light'
+
+/** Footer dùng chung: thương hiệu, link theo vai trò (ROLE_LINKS), liên hệ. 360: link xếp hàng ngang cho gọn. */
 export function SiteFooter() {
+  const { user } = useAuth()
+  const links = user ? ROLE_LINKS[user.role] : [...ROLE_LINKS.guest, ...GUEST_ACCOUNT_LINKS]
+
   return (
-    <footer className="bg-ink py-8 md:py-12">
-      <div className={`${CONTAINER} grid gap-6 md:grid-cols-3 md:gap-8`}>
-        <div className="flex flex-col gap-2">
-          <p className="font-serif text-2xl text-cream">
-            Grad<em>Studio</em>
+    <footer className="bg-ink text-sand">
+      <div className={`${CONTAINER} flex flex-col gap-6 py-8 md:flex-row md:gap-12 md:py-12 xl:gap-16`}>
+        <div className="flex flex-col items-start gap-1 md:flex-1">
+          <Logo to={user ? ROLE_HOME[user.role] : '/'} tone="text-cream focus-visible:outline-gold-light" />
+          <p className="max-w-xs">
+            Studio ảnh tốt nghiệp và chân dung tại <span className="whitespace-nowrap">TP. Hồ Chí Minh</span>.
           </p>
-          <p className="text-sand">Studio ảnh tốt nghiệp và chân dung tại TP. Hồ Chí Minh.</p>
         </div>
-        <div className="flex flex-col gap-2 text-sand">
-          <p className="font-semibold text-cream">Liên hệ</p>
-          <p>Hotline 0909 123 456</p>
-          <p>hello@gradstudio.vn</p>
-          <p>Mở cửa 08:00–20:00 mỗi ngày</p>
+        <nav aria-label="Điều hướng cuối trang" className="md:pt-3">
+          <Eyebrow tone="light">Danh mục</Eyebrow>
+          <ul className="mt-1 flex flex-wrap gap-x-4 md:mt-2 md:flex-col">
+            {links.map((l) => (
+              <li key={l.to}>
+                <Link to={l.to} className={FOOTER_LINK}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="md:pt-3">
+          <Eyebrow tone="light">Liên hệ</Eyebrow>
+          <address className="mt-1 flex flex-wrap gap-x-6 not-italic md:mt-2 md:flex-col md:items-start">
+            <a href="tel:+84909123456" className={FOOTER_LINK}>
+              0909 123 456
+            </a>
+            <a href="mailto:hello@gradstudio.vn" className={FOOTER_LINK}>
+              hello@gradstudio.vn
+            </a>
+          </address>
+          <p className="flex min-h-11 items-center whitespace-nowrap">Mở cửa 08:00–20:00 mỗi ngày</p>
         </div>
-        <div className="flex flex-col gap-2 text-sand">
-          <p className="font-semibold text-cream">Về trang này</p>
-          <p>Ảnh có giấy phép từ Pexels, nguồn ghi trong PROTOTYPE.md.</p>
-          <p>Đồ án CSC13008 · Nhóm 24120288 – 24120294.</p>
-        </div>
+      </div>
+      <div className="border-t border-ink-2">
+        <p className={`${CONTAINER} py-4 text-sm`}>© {new Date().getFullYear()} GradStudio. Bảo lưu mọi quyền.</p>
       </div>
     </footer>
   )

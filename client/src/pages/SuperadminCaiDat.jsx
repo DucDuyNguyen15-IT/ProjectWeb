@@ -69,9 +69,7 @@ function SettingsForm({ settings, onSubmitting, onSaved }) {
           onChange={set('close')}
           error={errors['openingHours.close']}
         />
-        <p className="text-muted md:col-span-2">
-          Ở bản thử nghiệm, giờ mở cửa mới được lưu nhưng kiểm tra lịch vẫn dùng 08:00–20:00.
-        </p>
+        <p className="text-muted md:col-span-2">Giờ mới chỉ được lưu, kiểm tra trùng lịch vẫn dùng 08:00–20:00.</p>
       </fieldset>
       <TextField
         id="reminderHoursBefore"
@@ -80,7 +78,7 @@ function SettingsForm({ settings, onSubmitting, onSaved }) {
         inputMode="numeric"
         min="1"
         max="168"
-        hint="1–168 giờ. Áp dụng cho nhắc lịch tạo sau khi lưu."
+        hint="1–168 giờ, chỉ áp dụng cho nhắc lịch mới."
         value={values.hours}
         onChange={set('hours')}
         error={errors.reminderHoursBefore}

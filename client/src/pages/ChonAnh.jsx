@@ -25,7 +25,7 @@ function PhotoPicker({ gallery, picked, toggle }) {
 
   return (
     <fieldset className="min-w-0">
-      <legend className="pb-3 font-semibold">Ảnh preview ({gallery.photos.length} ảnh)</legend>
+      <legend className="sr-only">Ảnh preview</legend>
       <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
         {gallery.photos.map((p, i) => {
           const on = picked.has(p.id)
@@ -123,7 +123,7 @@ function Finish({ booking, selectedCount, onReceived }) {
           </a>
         </p>
       ) : booking.status !== 'Đã đặt lịch' ? (
-        <p>Booking đang ở trạng thái {booking.status}, chưa nhận ảnh được.</p>
+        <p>Chưa nhận ảnh được.</p>
       ) : (
         <>
           {owed > 0 && selectedCount > 0 && (
@@ -132,11 +132,11 @@ function Finish({ booking, selectedCount, onReceived }) {
             </ActionButton>
           )}
           {owed > 0 && selectedCount === 0 && (
-            <p className="text-muted">Còn lại {formatMoney(owed)}, trả sau khi chụp và chọn ảnh.</p>
+            <p className="text-muted">Còn lại {formatMoney(owed)}, trả sau khi chọn ảnh.</p>
           )}
           {/* 409 của server (buổi chụp chưa xong, chưa chọn ảnh — R6) hiện nguyên văn cạnh nút. */}
           <FormError>{payError}</FormError>
-          {booking.finalLinkReady && <p>File ảnh đã sẵn sàng. Bạn nhận link sau khi trả đủ và bấm Nhận ảnh.</p>}
+          {booking.finalLinkReady && <p>File ảnh đã sẵn sàng.</p>}
           <ActionButton
             variant={owed > 0 ? 'outline' : 'primary'}
             onClick={receive}
@@ -217,7 +217,7 @@ export default function ChonAnh() {
   function onReceived(next) {
     booking.setData({ booking: next })
     gallery.setData({ gallery: { ...g, bookingStatus: next.status, selectionLocked: true } })
-    setDone('Bạn đã nhận ảnh. Booking chuyển sang Hoàn thành.')
+    setDone('Đã xác nhận nhận ảnh.')
   }
 
   return (
@@ -228,20 +228,20 @@ export default function ChonAnh() {
       <div className="grid gap-6 xl:grid-cols-4">
         <section aria-labelledby="chon-anh" className="flex min-w-0 flex-col gap-4 xl:col-span-3">
           <h2 id="chon-anh" className="text-2xl">
-            Ảnh preview
+            Ảnh preview{g ? ` (${g.photos.length})` : ''}
           </h2>
           {gallery.loading ? (
             <LoadingState shape="photos" label="Đang tải ảnh…" />
           ) : gallery.error ? (
             <ErrorState error={gallery.error} onRetry={gallery.reload} />
           ) : g.photos.length === 0 ? (
-            <EmptyState>Studio chưa tải ảnh preview. Ảnh sẽ có ở đây sau buổi chụp.</EmptyState>
+            <EmptyState>Ảnh preview sẽ có sau buổi chụp.</EmptyState>
           ) : (
             <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
               <p>
                 {g.selectionLocked
                   ? 'Lựa chọn đã khóa vì booking đã kết thúc.'
-                  : `Gói của bạn cho chọn tối đa ${g.maxSelect} ảnh để chỉnh.`}
+                  : `Chọn tối đa ${g.maxSelect} ảnh để chỉnh.`}
               </p>
               <PhotoPicker gallery={g} picked={picked} toggle={toggle} />
               <div className="sticky bottom-0 flex flex-col gap-2 border-t border-line bg-cream py-3">

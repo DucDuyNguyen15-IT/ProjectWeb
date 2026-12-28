@@ -23,7 +23,7 @@ function NextSteps() {
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : todo.length === 0 ? (
-        <EmptyState>Bạn chưa có việc nào cần làm. Chat với studio để đặt buổi chụp mới.</EmptyState>
+        <EmptyState>Chưa có việc cần làm.</EmptyState>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {todo.map(({ b, next }) => (
@@ -59,7 +59,7 @@ function Reminders() {
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : data.reminders.length === 0 ? (
-        <EmptyState>Chưa có nhắc lịch. Nhắc lịch xuất hiện sau khi bạn cọc 30%.</EmptyState>
+        <EmptyState>Chưa có nhắc lịch.</EmptyState>
       ) : (
         <ul className="grid gap-4 xl:grid-cols-2">
           {data.reminders.map((r) => (

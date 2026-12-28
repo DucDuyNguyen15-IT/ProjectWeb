@@ -100,12 +100,7 @@ export default function DangNhap() {
           <div
             className={`flex min-w-0 flex-col justify-center gap-6 p-6 md:p-8 xl:p-12 ${SLIDE} ${signUp ? 'md:-translate-x-full' : ''}`}
           >
-            <div className="flex flex-col gap-2">
-              <h1 className="text-3xl">{title}</h1>
-              <p className="text-muted">
-                {signUp ? 'Tạo tài khoản để chat và đặt lịch chụp.' : 'Vào tài khoản để chat và xem lịch chụp.'}
-              </p>
-            </div>
+            <h1 className="text-3xl">{title}</h1>
             <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
               {alert && (
                 <p role="alert" className="appear rounded-2xl bg-danger-soft px-4 py-3 font-semibold text-danger">

@@ -181,18 +181,14 @@ export default function AdminHoiThoaiChiTiet() {
 
               <div className="flex min-w-0 flex-col gap-6 xl:col-span-5">
                 {closed ? (
-                  <p className={`${CARD} p-4 md:p-6`}>
-                    Hội thoại đang ở trạng thái {c.status}, không gửi đề xuất mới. Khi khách gửi yêu cầu đặt lịch khác,
-                    hội thoại tự mở lại.
-                  </p>
+                  <p className={`${CARD} p-4 md:p-6`}>Chưa gửi được đề xuất mới: chờ khách gửi yêu cầu khác.</p>
                 ) : pending ? (
                   <section aria-labelledby="dang-cho" className={`${CARD} flex flex-col gap-2 p-4 md:p-6`}>
                     <h2 id="dang-cho" className="text-2xl">
                       Đang chờ khách trả lời
                     </h2>
                     <p>{slotText(pending)}.</p>
-                    <p className="text-muted">Đề xuất chưa giữ lịch. Lịch chỉ được giữ khi khách đặt cọc thành công.</p>
-                    <p>Khách trả lời thì mục này tự cập nhật.</p>
+                    <p className="text-muted">Lịch chỉ được giữ khi khách cọc 30% thành công.</p>
                   </section>
                 ) : (
                   <ProposalForm

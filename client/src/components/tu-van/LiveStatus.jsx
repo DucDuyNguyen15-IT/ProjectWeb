@@ -2,7 +2,7 @@
 export function LiveStatus({ online }) {
   return (
     <p role="status" className={online ? 'sr-only' : 'rounded-2xl bg-brand-soft p-3'}>
-      {online ? '' : 'Mất kết nối trực tiếp, đang nối lại… Tin mới có thể đến chậm.'}
+      {online ? '' : 'Mất kết nối trực tiếp, đang nối lại…'}
     </p>
   )
 }

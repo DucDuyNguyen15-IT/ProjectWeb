@@ -73,9 +73,7 @@ export default function AdminBooking() {
           </ul>
           <div className="hidden overflow-x-auto xl:block">
             <table className={`${CARD} w-full text-left`}>
-              <caption className="pb-2 text-left text-muted">
-                {data.bookings.length} booking, ngày chụp muộn nhất trước
-              </caption>
+              <caption className="pb-2 text-left text-muted">{data.bookings.length} booking</caption>
               <thead>
                 <tr className="border-b border-line">
                   {['Mã', 'Khách', 'Gói', 'Ngày chụp', 'Trạng thái', 'Thanh toán', 'Hành động'].map((h) => (

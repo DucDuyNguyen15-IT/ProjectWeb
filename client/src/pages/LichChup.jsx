@@ -12,14 +12,13 @@ export default function LichChup() {
 
   return (
     <SimplePage title="Lịch chụp của tôi">
-      <p>Xem lịch đã thống nhất với studio và thanh toán cọc 30% để giữ lịch.</p>
       {loading ? (
         <LoadingState shape="cards2" label="Đang tải lịch chụp…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : data.bookings.length === 0 ? (
         <div className="flex flex-col items-center gap-4">
-          <EmptyState>Bạn chưa có lịch chụp nào. Hỏi lịch với studio để bắt đầu.</EmptyState>
+          <EmptyState>Bạn chưa có lịch chụp nào.</EmptyState>
           <ButtonLink to="/tu-van" variant="outline">
             Chat với studio
           </ButtonLink>

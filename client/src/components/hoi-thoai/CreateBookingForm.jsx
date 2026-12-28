@@ -188,7 +188,7 @@ export default function CreateBookingForm({ conversationId, proposals, messages,
           </p>
           <p>
             Tổng {formatMoney(booking.price)} · cọc 30% {formatMoney(booking.deposit)} · còn lại{' '}
-            {formatMoney(booking.remaining)}. Khách thanh toán cọc ở mục Lịch chụp của mình.
+            {formatMoney(booking.remaining)}
           </p>
           <ButtonLink to={`/admin/booking/${encodeURIComponent(booking.id)}`} variant="outline" className="self-start">
             Quản lý booking {booking.id}
@@ -210,11 +210,7 @@ export default function CreateBookingForm({ conversationId, proposals, messages,
         </>
       ) : booked.length > 0 && !waiting ? null : (
         <div className="flex flex-col gap-2">
-          <p id="ly-do-khoa">
-            {waiting
-              ? 'Chưa tạo được booking: khách chưa trả lời đề xuất. Nút sẽ mở khi khách đồng ý.'
-              : 'Chưa tạo được booking: cần gửi đề xuất lịch và chờ khách đồng ý.'}
-          </p>
+          <p id="ly-do-khoa">{waiting ? 'Chờ khách đồng ý đề xuất.' : 'Cần khách đồng ý một đề xuất lịch trước.'}</p>
           <button
             type="button"
             disabled

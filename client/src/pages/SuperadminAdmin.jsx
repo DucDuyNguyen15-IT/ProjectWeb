@@ -93,7 +93,7 @@ export default function SuperadminAdmin() {
   function onCreated(admin) {
     setFormKey((k) => k + 1)
     setData({ admins: data.admins.concat(admin) })
-    setDone(`Đã tạo tài khoản cho ${admin.name}. Admin mới đăng nhập được ngay bằng ${admin.email}.`)
+    setDone(`Đã tạo tài khoản cho ${admin.name} (${admin.email}).`)
   }
 
   return (
@@ -109,7 +109,7 @@ export default function SuperadminAdmin() {
           ) : error ? (
             <ErrorState error={error} onRetry={reload} />
           ) : data.admins.length === 0 ? (
-            <EmptyState>Chưa có tài khoản admin nào. Tạo tài khoản đầu tiên ở form bên cạnh.</EmptyState>
+            <EmptyState>Chưa có tài khoản admin nào.</EmptyState>
           ) : (
             <ul className="flex flex-col gap-3">
               {data.admins.map((a) => (

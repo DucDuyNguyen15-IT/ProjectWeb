@@ -39,11 +39,11 @@ function PaymentCard({ booking, selectedCount }) {
           <ActionButton variant="primary" full onClick={() => pay('deposit')} busy={paying}>
             {paying ? 'Đang chuyển tới trang thanh toán…' : `Thanh toán cọc 30% · ${formatMoney(booking.deposit)}`}
           </ActionButton>
-          <p className="text-muted">Bạn sẽ sang trang VNPay để thanh toán. Lịch chỉ được giữ sau khi cọc thành công.</p>
+          <p className="text-muted">Thanh toán qua VNPay. Lịch chỉ được giữ sau khi cọc thành công.</p>
         </>
       )}
       {owesRest && !canPayRest && (
-        <p>Còn lại {formatMoney(booking.price - booking.paidAmount)}, trả sau khi chụp và chọn ảnh.</p>
+        <p>Còn lại {formatMoney(booking.price - booking.paidAmount)}, trả sau khi chọn ảnh.</p>
       )}
       {canPayRest && (
         <>
@@ -52,7 +52,7 @@ function PaymentCard({ booking, selectedCount }) {
               ? 'Đang chuyển tới trang thanh toán…'
               : `Thanh toán phần còn lại · ${formatMoney(booking.price - booking.paidAmount)}`}
           </ActionButton>
-          <p className="text-muted">Bạn sẽ sang trang VNPay để thanh toán. Trả đủ thì nhận được file ảnh.</p>
+          <p className="text-muted">Thanh toán qua VNPay.</p>
         </>
       )}
       {booking.status === 'Đã hủy' && <p>Booking đã hủy: {booking.cancelReason}</p>}
@@ -90,9 +90,7 @@ export default function LichChupChiTiet() {
             <div className="flex flex-col gap-6 xl:col-span-2">
               <p className="flex flex-wrap items-center gap-2">
                 <StatusChip>{b.status}</StatusChip>
-                {b.status === 'Chờ cọc 30%' && (
-                  <span>{b.heldAmount ? 'Chờ studio đổi giờ.' : 'Đã thống nhất lịch, chờ cọc 30% để giữ lịch.'}</span>
-                )}
+                {b.status === 'Chờ cọc 30%' && b.heldAmount > 0 && <span>Chờ studio đổi giờ.</span>}
               </p>
               <section aria-labelledby="ngay-chup" className="flex flex-col gap-3">
                 <h2 id="ngay-chup" className="text-2xl">
@@ -125,8 +123,8 @@ export default function LichChupChiTiet() {
                   </h2>
                   <p>
                     {g?.photos.length
-                      ? `Có ${g.photos.length} ảnh preview, bạn đã chọn ${g.selectedCount}/${g.maxSelect}.`
-                      : 'Sau buổi chụp, studio tải ảnh preview để bạn chọn ảnh muốn chỉnh.'}
+                      ? `${g.photos.length} ảnh preview · đã chọn ${g.selectedCount}/${g.maxSelect}`
+                      : 'Ảnh preview sẽ có sau buổi chụp.'}
                   </p>
                   <ButtonLink
                     to={`/lich-chup/${encodeURIComponent(b.id)}/anh`}

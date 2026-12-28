@@ -56,7 +56,7 @@ function JobCard({ job, onSaved }) {
         </dd>
       </dl>
       {cancelled ? (
-        <p>Booking {job.bookingId} đã hủy nên không cập nhật việc này được nữa.</p>
+        <p>Booking đã hủy, không cập nhật được nữa.</p>
       ) : (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3">
           <SelectField
@@ -107,13 +107,12 @@ export default function NhanVienViec() {
 
   return (
     <SimplePage title="Việc của tôi">
-      <p>Lịch làm việc được giao, việc chưa xong đứng trước: khi nào, ở đâu, làm gì.</p>
       {loading ? (
         <LoadingState shape="cards3" label="Đang tải việc…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : data.jobs.length === 0 ? (
-        <EmptyState>Bạn chưa có việc nào. Việc xuất hiện khi khách cọc 30%.</EmptyState>
+        <EmptyState>Bạn chưa có việc nào.</EmptyState>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {data.jobs

@@ -12,3 +12,4 @@ marking.env
 *.tfstate
 *.tfstate.*
 *.tfplan
+*.tfvars

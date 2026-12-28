@@ -8,6 +8,11 @@ import { seed } from '../src/db/seed.js';
 import { pool } from '../src/db/pool.js';
 import { config } from '../src/config.js';
 
+// Tests never reach real services, even when server/.env has them switched on.
+config.s3 = null;
+config.mailQueue = null;
+config.smtp.host = '';
+
 export const app = createApp();
 export const api = () => request(app);
 export { seed, pool, config };

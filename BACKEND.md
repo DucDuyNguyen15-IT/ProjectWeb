@@ -39,6 +39,7 @@ Every variable in `server/.env.example`. `src/config.js` is the only module that
 | `APP_NOW` | "Today" of the story in Vietnam time (`2026-10-23T14:00`). It is used for date checks and for which reminders are due. |
 | `UPLOAD_DIR` | Folder for uploaded preview photos, relative to `server/` (`./uploads`). |
 | `S3_BUCKET` | Optional. Private S3 bucket for uploaded preview photos (`src/services/storage.js`); empty = `UPLOAD_DIR`. Photos still leave only through `GET /api/files/previews/:file`, after the ownership check. The seed's drawings stay in `UPLOAD_DIR`, and reads look there first. |
+| `MAIL_QUEUE_URL` | Optional. SQS FIFO queue for the e-mail after a deposit (`src/services/mail.js`): SQS → Lambda → SES (`infra/mail.tf`). Empty = the same e-mail over SMTP. It is sent after the payment has committed, and a failed e-mail never changes a payment. |
 | `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Needed only when an AWS feature is on; without them the server then refuses to start. The key belongs to the limited IAM user in `infra/`. |
 | `VNP_URL` | VNPay sandbox payment page (`https://sandbox.vnpayment.vn/paymentv2/vpcpay.html`). |
 | `VNP_TMN_CODE` | VNPay sandbox merchant code (in `marking.env`). |

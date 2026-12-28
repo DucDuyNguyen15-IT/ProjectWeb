@@ -7,8 +7,9 @@ import { forbidden, notFound, conflict, throwIfInvalid } from '../middleware/err
 import { isId, isString } from '../middleware/check.js';
 import { checkSlot, lockSchedule } from '../services/schedule.js';
 import { viDate, vnIso } from '../services/time.js';
-import { loadBooking, bookingPayment, onDepositPaid } from '../services/bookings.js';
+import { loadBooking, bookingPayment, publicBooking, onDepositPaid } from '../services/bookings.js';
 import { planReminders } from '../services/reminders.js';
+import { depositMail, sendDepositMail } from '../services/mail.js';
 import { payUrl, verify } from '../services/vnpay.js';
 import { vnd } from '../services/money.js';
 
@@ -140,6 +141,7 @@ r.post('/payments/vnpay-return', async (req, res) => {
   throwIfInvalid(fields);
   if (!verify(params)) throwIfInvalid({ vnp_SecureHash: BAD_SIG }); // nothing unsigned is trusted, no payment looked up
 
+  let mail = null; // set only when this request is the one that applied the deposit
   const out = await tx(async (db) => {
     await lockSchedule(db); // before the row lock, same order as PATCH and cancel
     const p = (await db.query('SELECT * FROM payments WHERE gateway_ref = $1 FOR UPDATE', [params.vnp_TxnRef])).rows[0];
@@ -178,6 +180,8 @@ r.post('/payments/vnpay-return', async (req, res) => {
           ]);
           await onDepositPaid(db, { ...b, status: 'Đã đặt lịch' });
           await planReminders(db, b.id);
+          const { email } = (await db.query('SELECT email FROM users WHERE id = $1', [b.customer_id])).rows[0];
+          mail = depositMail(await publicBooking(db, b), email);
         }
       }
     } else if (b.status !== 'Đã đặt lịch' || b.paid_amount >= b.price) {
@@ -196,6 +200,8 @@ r.post('/payments/vnpay-return', async (req, res) => {
     );
     return answer(db, done, req.user);
   });
+  // Committed. Not awaited: the customer's answer does not wait for the e-mail.
+  if (mail) sendDepositMail(mail, out.booking.id, out.payment.gatewayRef);
   res.json(out);
 });
 

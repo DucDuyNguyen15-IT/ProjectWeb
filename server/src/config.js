@@ -39,6 +39,7 @@ export const config = {
   appNow: appNow(required('APP_NOW', env.APP_NOW)),
   uploadDir: path.resolve(root, required('UPLOAD_DIR', env.UPLOAD_DIR)),
   s3: env.S3_BUCKET ? { bucket: env.S3_BUCKET, ...awsKeys() } : null, // null: photos stay in uploadDir
+  mailQueue: env.MAIL_QUEUE_URL ? { url: env.MAIL_QUEUE_URL, ...awsKeys() } : null, // null: deposit e-mails use smtp
   vnp: {
     url: required('VNP_URL', env.VNP_URL),
     tmnCode: required('VNP_TMN_CODE', env.VNP_TMN_CODE),

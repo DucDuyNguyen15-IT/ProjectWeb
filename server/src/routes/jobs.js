@@ -15,8 +15,8 @@ const JOB_STATUSES = ['Chưa bắt đầu', 'Đang làm', 'Đã xong'];
 const MAX_BYTES = 5242880;
 const MAX_FILES = 20;
 
-const JOB_SQL = `SELECT j.*, b.status AS booking_status, b.customer_id, u.name AS customer_name, p.name AS package_name
-  FROM jobs j JOIN bookings b ON b.id = j.booking_id JOIN users u ON u.id = b.customer_id JOIN packages p ON p.id = b.package_id`;
+const JOB_SQL = `SELECT j.*, b.status AS booking_status, b.customer_id, u.name AS customer_name, b.package_name
+  FROM jobs j JOIN bookings b ON b.id = j.booking_id JOIN users u ON u.id = b.customer_id`;
 
 const publicJob = (j) => ({
   id: j.id,

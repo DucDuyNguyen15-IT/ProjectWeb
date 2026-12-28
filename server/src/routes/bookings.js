@@ -36,7 +36,7 @@ r.post('/bookings', async (req, res) => {
   let pkg = null;
   if (!nonEmpty(body.packageId)) fields.packageId = 'Chọn gói.';
   else {
-    pkg = (await pool.query('SELECT id, price FROM packages WHERE id = $1', [body.packageId])).rows[0];
+    pkg = (await pool.query('SELECT * FROM packages WHERE id = $1', [body.packageId])).rows[0];
     if (!pkg) fields.packageId = 'Gói không tồn tại.';
   }
   const shootType = isString(body.shootType) ? body.shootType.trim() : '';
@@ -79,7 +79,8 @@ r.post('/bookings', async (req, res) => {
     const id = `GS-${await nextId(db, 'GS')}`;
     await db.query(
       `INSERT INTO bookings (id, status, customer_id, conversation_id, proposal_id, package_id, shoot_type, quantity, date,
-        makeup, shoot, extras, price, deposit, remaining, paid_amount, note, created_at) VALUES ($1,'Chờ cọc 30%',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,0,$15,now())`,
+        makeup, shoot, extras, price, deposit, remaining, paid_amount, note, created_at,
+        package_name, duration_minutes, edited_photos) VALUES ($1,'Chờ cọc 30%',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,0,$15,now(),$16,$17,$18)`,
       [
         id,
         c.customer_id,
@@ -96,6 +97,9 @@ r.post('/bookings', async (req, res) => {
         m.deposit,
         m.remaining,
         note,
+        pkg.name,
+        pkg.duration_minutes,
+        pkg.edited_photos,
       ],
     );
     return publicBooking(db, await loadBooking(db, id, req.user));

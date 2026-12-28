@@ -210,12 +210,41 @@ function suggest(slot, busy, res) {
 
 const addDays = (date, n) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
+const DAYS = [0, 1, 2, 3, 4, 5, 6];
+// Monday of the week today is in.
+export const thisMonday = () => addDays(today(), -((new Date(`${today()}T00:00:00Z`).getUTCDay() + 6) % 7));
+
+// GET /api/schedule/week: the busy times of every staff member and room for 7 days from `start`.
+export async function busyWeek(db, start) {
+  const res = await resources(db);
+  const days = [];
+  for (const i of DAYS) {
+    const date = addDays(start, i);
+    const busy = await busyOfDate(db, date);
+    days.push({
+      date,
+      rows: res.map((x) => ({
+        resourceId: x.id,
+        resourceName: x.name,
+        kind: x.kind,
+        busy: (busy.get(x.id) || []).map(({ start, end, label, bookingId = null }) => ({
+          start,
+          end,
+          label,
+          bookingId,
+        })),
+      })),
+    });
+  }
+  return days;
+}
+
 // GET /api/availability: 7 days from `from`, each with the times a customer may ask for. No names, only times.
 export async function freeDays(db, { from, makeupMinutes, shootMinutes }) {
   const res = await resources(db);
   const now = vnIso(config.appNow); // "2026-10-23T14:00:00+07:00"
   const days = [];
-  for (let i = 0; i < 7; i++) {
+  for (const i of DAYS) {
     const date = addDays(from, i);
     const busy = await busyOfDate(db, date);
     const starts = freeStarts(busy, res, { dm: makeupMinutes, ds: shootMinutes }).map((x) => toTime(x.start));

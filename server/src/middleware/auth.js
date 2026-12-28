@@ -5,7 +5,10 @@ import { query } from '../db/pool.js';
 import { unauthenticated, forbidden } from './errors.js';
 
 export const signToken = (user) =>
-  jwt.sign({ sub: user.id, role: user.role }, config.jwtSecret, { algorithm: 'HS256', expiresIn: '8h' });
+  jwt.sign({ sub: user.id, role: user.role, v: user.token_version ?? 0 }, config.jwtSecret, {
+    algorithm: 'HS256',
+    expiresIn: '8h',
+  });
 
 // {user: {id, name, role}, expiresAt} for a valid token of an existing account, else null.
 export async function userFromToken(token) {
@@ -15,8 +18,12 @@ export async function userFromToken(token) {
   } catch {
     return null;
   }
-  const { rows } = await query('SELECT id, name FROM users WHERE id = $1 AND password_hash IS NOT NULL', [payload.sub]);
+  const { rows } = await query(
+    'SELECT id, name, token_version FROM users WHERE id = $1 AND password_hash IS NOT NULL',
+    [payload.sub],
+  );
   if (!rows[0] || typeof payload.role !== 'string') return null;
+  if ((payload.v ?? 0) !== rows[0].token_version) return null; // signed before the password was changed
   return { user: { id: rows[0].id, name: rows[0].name, role: payload.role }, expiresAt: payload.exp * 1000 };
 }
 

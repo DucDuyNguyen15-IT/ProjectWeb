@@ -5,7 +5,16 @@ import { need } from '../middleware/auth.js';
 import { notFound, throwIfInvalid } from '../middleware/errors.js';
 import { isRealDate, isId } from '../middleware/check.js';
 import { today } from '../services/time.js';
-import { resources, validateSlot, pickSlot, busyOfDate, checkSlot, freeDays } from '../services/schedule.js';
+import {
+  resources,
+  validateSlot,
+  pickSlot,
+  busyOfDate,
+  busyWeek,
+  thisMonday,
+  checkSlot,
+  freeDays,
+} from '../services/schedule.js';
 
 const r = Router();
 
@@ -32,6 +41,13 @@ r.get('/schedule', async (req, res) => {
       busy: (busy.get(x.id) || []).map(({ start, end, label }) => ({ start, end, label })),
     })),
   });
+});
+
+r.get('/schedule/week', async (req, res) => {
+  need(req, ['admin']);
+  const { start = thisMonday() } = req.query;
+  throwIfInvalid(isRealDate(start) ? {} : { start: 'Chọn ngày (YYYY-MM-DD).' });
+  res.json({ start, today: today(), days: await busyWeek(pool, start) });
 });
 
 r.get('/availability', async (req, res) => {

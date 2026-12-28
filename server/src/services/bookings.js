@@ -13,7 +13,7 @@ export const BOOKING_STATUSES = ['Chờ cọc 30%', 'Đã đặt lịch', 'Hoàn
 // held_amount: money VNPay confirmed ('00') that could not be applied to the booking (06). link_locked: the customer still owes.
 const HELD = "p.booking_id = b.id AND p.status = 'Thất bại' AND p.result_key LIKE '00:00:%'";
 const SELECT = `SELECT b.*, (SELECT coalesce(sum(p.amount), 0)::int FROM payments p WHERE ${HELD}) AS held_amount,
-    ($2 = 'customer' AND b.paid_amount < b.price) AS link_locked, u.name AS customer_name, p.name AS package_name, p.duration_minutes, p.edited_photos,
+    ($2 = 'customer' AND b.paid_amount < b.price) AS link_locked, u.name AS customer_name, u.phone AS customer_phone,
     s.id AS service_id, s.name AS service_name,
     ($2 = 'admin' OR ($2 = 'customer' AND b.customer_id = $1)
       OR ($2 = 'staff' AND ($1 = b.makeup->>'staffId' OR $1 = b.shoot->>'staffId'))) AS can_view
@@ -51,7 +51,7 @@ function shape(b, nameOf) {
   return {
     id: b.id,
     status: b.status,
-    customer: { id: b.customer_id, name: b.customer_name },
+    customer: { id: b.customer_id, name: b.customer_name, phone: b.customer_phone },
     conversationId: b.conversation_id,
     proposalId: b.proposal_id,
     service: { id: b.service_id, name: b.service_name },

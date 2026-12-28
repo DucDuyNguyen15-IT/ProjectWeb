@@ -23,8 +23,8 @@ async function findBooking(db, id, lock = false) {
   const {
     rows: [b],
   } = await db.query(
-    `SELECT b.id, b.status, b.customer_id, b.makeup, b.shoot, b.selected_photo_ids, p.edited_photos
-       FROM bookings b JOIN packages p ON p.id = b.package_id WHERE b.id = $1${lock ? ' FOR UPDATE OF b' : ''}`,
+    `SELECT b.id, b.status, b.customer_id, b.makeup, b.shoot, b.selected_photo_ids, b.edited_photos
+       FROM bookings b WHERE b.id = $1${lock ? ' FOR UPDATE OF b' : ''}`,
     [id],
   );
   if (!b) throw notFound(`Không tìm thấy booking ${id}.`);

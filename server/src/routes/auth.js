@@ -4,14 +4,17 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { query, tx } from '../db/pool.js';
 import { signToken, need } from '../middleware/auth.js';
-import { unauthenticated, conflict, throwIfInvalid } from '../middleware/errors.js';
+import { unauthenticated, conflict, validation, throwIfInvalid } from '../middleware/errors.js';
 import { isString } from '../middleware/check.js';
 import { config } from '../config.js';
 import { sendCode, checkCode } from '../services/emailCheck.js';
+import { countTry, clearTries } from '../services/attempts.js';
 
 const r = Router();
 // Compared when the e-mail is unknown, so both failures take the same time and give the same answer.
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
+
+const session = (u) => ({ token: signToken(u), user: { id: u.id, name: u.name, role: u.role } });
 
 r.post('/auth/login', async (req, res) => {
   const { email, password } = req.body;
@@ -22,14 +25,18 @@ r.post('/auth/login', async (req, res) => {
   else if (password.length > 128) fields.password = 'Mật khẩu tối đa 128 ký tự.';
   throwIfInvalid(fields);
 
+  const address = email.trim().toLowerCase();
+  const key = `login ${address} ${req.ip}`;
+  countTry(key);
   const { rows } = await query(
-    'SELECT id, name, role, password_hash FROM users WHERE email = $1 AND password_hash IS NOT NULL',
-    [email.trim().toLowerCase()],
+    'SELECT id, name, role, password_hash, token_version FROM users WHERE email = $1 AND password_hash IS NOT NULL',
+    [address],
   );
   const u = rows[0];
   const ok = await bcrypt.compare(password, u ? u.password_hash : DUMMY_HASH);
   if (!u || !ok) throw unauthenticated('E-mail hoặc mật khẩu không đúng.');
-  res.json({ token: signToken(u), user: { id: u.id, name: u.name, role: u.role } });
+  clearTries(key);
+  res.json(session(u));
 });
 
 // {email} ready to store, or {error} for fields.email.
@@ -40,6 +47,8 @@ function newEmail(value) {
     return { error: 'E-mail chưa đúng dạng.' };
   return { email };
 }
+const badPassword = (v) => !isString(v) || v.length < 8 || v.length > 128;
+const PASSWORD_RULE = 'Mật khẩu từ 8 đến 128 ký tự.';
 const emailTaken = (email) => conflict(`E-mail ${email} đã được dùng.`);
 
 r.post('/auth/register/code', async (req, res) => {
@@ -47,7 +56,7 @@ r.post('/auth/register/code', async (req, res) => {
   throwIfInvalid(error ? { email: error } : {});
   const { rows } = await query('SELECT 1 FROM users WHERE email = $1', [email]);
   if (rows[0]) throw emailTaken(email);
-  res.json({ verificationToken: config.cognito ? await sendCode(email) : null });
+  res.json({ verificationToken: config.cognito ? await sendCode(email, 'register') : null });
 });
 
 r.post('/auth/register', async (req, res) => {
@@ -57,11 +66,10 @@ r.post('/auth/register', async (req, res) => {
   if (name.length < 2 || name.length > 100 || /\p{Cc}/u.test(name)) fields.name = 'Họ tên từ 2 đến 100 ký tự.';
   const { email, error } = newEmail(body.email);
   if (error) fields.email = error;
-  if (!isString(body.password) || body.password.length < 8 || body.password.length > 128)
-    fields.password = 'Mật khẩu từ 8 đến 128 ký tự.';
+  if (badPassword(body.password)) fields.password = PASSWORD_RULE;
   throwIfInvalid(fields);
 
-  if (config.cognito) await checkCode(body, email);
+  if (config.cognito) await checkCode(body, email, 'register');
   const hash = await bcrypt.hash(body.password, 10);
   // The role is always 'customer': body.role is never read.
   const user = await tx(async (db) => {
@@ -84,6 +92,80 @@ r.post('/auth/register', async (req, res) => {
 r.get('/auth/me', (req, res) => {
   const u = need(req, ['customer', 'admin', 'staff', 'superadmin']);
   res.json({ user: u });
+});
+
+const ALL = ['customer', 'admin', 'staff', 'superadmin'];
+const PROFILE = 'name, email, phone';
+
+r.get('/auth/profile', async (req, res) => {
+  const { id } = need(req, ALL);
+  const { rows } = await query(`SELECT ${PROFILE} FROM users WHERE id = $1`, [id]);
+  res.json({ profile: rows[0] });
+});
+
+r.patch('/auth/profile', async (req, res) => {
+  const { id } = need(req, ['customer'], 'Chỉ khách hàng mới thêm số điện thoại.');
+  let { phone } = req.body;
+  if (phone !== null) {
+    phone = isString(phone) ? phone.replace(/[ .-]/g, '').replace(/^\+84/, '0') : '';
+    if (!/^0\d{9}$/.test(phone)) throw validation({ phone: 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.' });
+  }
+  const { rows } = await query(`UPDATE users SET phone = $2 WHERE id = $1 RETURNING ${PROFILE}`, [id, phone]);
+  res.json({ profile: rows[0] });
+});
+
+// Every token signed before this stops working (token_version, middleware/auth.js). Returns the account.
+async function setPassword(id, password) {
+  const { rows } = await query(
+    'UPDATE users SET password_hash = $2, token_version = token_version + 1 WHERE id = $1 RETURNING id, name, role, token_version',
+    [id, await bcrypt.hash(password, 10)],
+  );
+  return rows[0];
+}
+
+r.post('/auth/password', async (req, res) => {
+  const { id } = need(req, ALL);
+  const { currentPassword, password } = req.body;
+  const fields = {};
+  if (!isString(currentPassword) || !currentPassword || currentPassword.length > 128)
+    fields.currentPassword = 'Nhập mật khẩu đang dùng.';
+  if (badPassword(password)) fields.password = PASSWORD_RULE;
+  else if (password === currentPassword) fields.password = 'Mật khẩu mới phải khác mật khẩu đang dùng.';
+  throwIfInvalid(fields);
+  const key = `password ${id}`;
+  countTry(key);
+  const { rows } = await query('SELECT password_hash FROM users WHERE id = $1', [id]);
+  if (!(await bcrypt.compare(currentPassword, rows[0].password_hash)))
+    throw validation({ currentPassword: 'Mật khẩu đang dùng không đúng.' });
+  clearTries(key);
+  res.json(session(await setPassword(id, password)));
+});
+
+const findAccount = async (email) =>
+  (await query('SELECT id FROM users WHERE email = $1 AND password_hash IS NOT NULL', [email])).rows[0];
+
+r.post('/auth/password/code', async (req, res) => {
+  const { email, error } = newEmail(req.body.email);
+  throwIfInvalid(error ? { email: error } : {});
+  if (!config.cognito) return res.json({ verificationToken: null });
+  const deliver = Boolean(await findAccount(email));
+  res.json({ verificationToken: await sendCode(email, 'reset', { deliver }) });
+});
+
+r.post('/auth/password/reset', async (req, res) => {
+  const { body } = req;
+  const { email, error } = newEmail(body.email);
+  const fields = error ? { email: error } : {};
+  if (badPassword(body.password)) fields.password = PASSWORD_RULE;
+  throwIfInvalid(fields);
+  if (!config.cognito) throw conflict('Chưa đặt lại được mật khẩu qua e-mail. Liên hệ studio để được giúp.');
+  const account = await findAccount(email);
+  // The same answer as a wrong code: it does not say whether the address has an account.
+  if (!account) throw validation({ code: 'Mã không đúng.' });
+  await checkCode(body, email, 'reset');
+  const u = await setPassword(account.id, body.password);
+  clearTries(`login ${email} ${req.ip}`);
+  res.json(session(u));
 });
 
 export default r;

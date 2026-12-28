@@ -1,4 +1,4 @@
-// Does the person registering own this e-mail? Amazon Cognito sends a 6-digit code and says whether it is right (infra/signup.tf).
+// Does the person registering, or resetting a password, own this e-mail? Amazon Cognito sends a 6-digit code and says whether it is right (infra/signup.tf).
 // Only its public endpoints are used, so the server needs no AWS key here. Accounts, passwords and roles stay in our database.
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
@@ -30,8 +30,10 @@ async function cognito(action, input) {
 /**
  * Sends a code and returns the token that ties it to this address for 15 minutes.
  * Every request is a new Cognito user with a random name, so an address can be used again after a re-seed.
+ * purpose: what the code is for ('register' | 'reset'); a code for one is refused for the other.
+ * deliver false: nothing is sent, but the answer and the wait are the same (an unknown address at a password reset).
  */
-export async function sendCode(email) {
+export async function sendCode(email, purpose, { deliver = true } = {}) {
   const now = Date.now();
   for (const [key, at] of lastSent) if (now - at >= WAIT_MS) lastSent.delete(key);
   if (lastSent.has(email)) {
@@ -41,6 +43,10 @@ export async function sendCode(email) {
   lastSent.set(email, now); // before the call: two requests at once send one e-mail
 
   const username = crypto.randomUUID();
+  const token = () =>
+    // No sub and no role: middleware/auth.js never takes it for a sign-in token.
+    jwt.sign({ email, username, purpose }, config.jwtSecret, { algorithm: 'HS256', expiresIn: '15m' });
+  if (!deliver) return token();
   // Cognito asks for a password. This one is thrown away: nobody signs in through Cognito.
   const password = `Aa1!${crypto.randomBytes(24).toString('hex')}`;
   const { error } = await cognito('SignUp', {
@@ -50,15 +56,14 @@ export async function sendCode(email) {
   }).catch((e) => ({ error: e.message }));
   if (error) {
     lastSent.delete(email);
-    console.error(`Chưa gửi được mã đăng ký: ${error}`);
+    console.error(`Chưa gửi được mã xác minh: ${error}`);
     throw serverError('Chưa gửi được mã tới e-mail này. Thử lại sau.');
   }
-  // No sub and no role: middleware/auth.js never takes it for a sign-in token.
-  return jwt.sign({ email, username }, config.jwtSecret, { algorithm: 'HS256', expiresIn: '15m' });
+  return token();
 }
 
 /** Returns when the code is right for this address; otherwise throws 400 at fields.code. A code works once. */
-export async function checkCode({ verificationToken, code }, email) {
+export async function checkCode({ verificationToken, code }, email, purpose) {
   if (typeof code !== 'string' || !/^\d{6}$/.test(code)) throw badCode('Nhập mã 6 số trong e-mail.');
   let sent;
   try {
@@ -66,10 +71,10 @@ export async function checkCode({ verificationToken, code }, email) {
   } catch {
     throw badCode('Mã đã hết hạn. Hãy gửi lại mã.');
   }
-  if (!sent.username || sent.email !== email) throw badCode('Mã này không phải của e-mail đang đăng ký.');
+  if (sent.purpose !== purpose || sent.email !== email) throw badCode('Mã này không phải của e-mail đang nhập.');
 
   const { error } = await cognito('ConfirmSignUp', { Username: sent.username, ConfirmationCode: code }).catch((e) => {
-    console.error(`Chưa kiểm tra được mã đăng ký: ${e.message}`);
+    console.error(`Chưa kiểm tra được mã xác minh: ${e.message}`);
     throw serverError('Chưa kiểm tra được mã. Thử lại sau.');
   });
   if (!error) return;
@@ -78,6 +83,6 @@ export async function checkCode({ verificationToken, code }, email) {
     throw badCode('Mã đã hết hạn hoặc đã dùng. Hãy gửi lại mã.');
   if (error === 'TooManyFailedAttemptsException' || error === 'LimitExceededException')
     throw badCode('Nhập sai quá nhiều lần. Hãy gửi lại mã.');
-  console.error(`Chưa kiểm tra được mã đăng ký: ${error}`);
+  console.error(`Chưa kiểm tra được mã xác minh: ${error}`);
   throw serverError('Chưa kiểm tra được mã. Thử lại sau.');
 }

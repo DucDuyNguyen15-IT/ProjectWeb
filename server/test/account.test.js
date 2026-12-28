@@ -141,13 +141,23 @@ test('RESET a code asked for at registration cannot set a password; an account w
   const email = 'chua-dang-ky@example.com';
   const { verificationToken } = (await post('register/code', { email })).body;
   await pool.query(
-    "INSERT INTO users (id, name, role, email, password_hash) VALUES ('u-khoa','Tài khoản khóa','customer',$1,NULL)",
+    "INSERT INTO users (id, name, role, email, password_hash) VALUES ('u-khong-mat-khau','Tài khoản khóa','customer',$1,NULL)",
     [email],
   );
   const res = await post('password/reset', { email, verificationToken, code: CODE, password: 'mat-khau-9' });
   assert.equal(res.status, 400);
-  const { rows } = await pool.query("SELECT password_hash FROM users WHERE id = 'u-khoa'");
+  const { rows } = await pool.query("SELECT password_hash FROM users WHERE id = 'u-khong-mat-khau'");
   assert.equal(rows[0].password_hash, null);
+  // The same address and the right code, but the account can sign in: only the purpose of the code is wrong.
+  const other = 'dang-ky-roi@example.com';
+  const asked = (await post('register/code', { email: other })).body;
+  config.cognito = null;
+  assert.equal((await post('register', { name: 'Khách Mới', email: other, password: PASSWORD })).status, 201);
+  config.cognito = { clientId: 'test-client', region: 'ap-southeast-1' };
+  const wrong = await post('password/reset', { email: other, ...asked, code: CODE, password: 'mat-khau-9' });
+  assert.equal(wrong.status, 400);
+  assert.ok(wrong.body.error.fields.code);
+  assert.equal((await login(other, PASSWORD)).status, 200);
 });
 
 test('RESET with the code service off: no token, and the reset is refused', async () => {

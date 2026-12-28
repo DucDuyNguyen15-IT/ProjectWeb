@@ -10,8 +10,8 @@ Mọi endpoint bắt đầu bằng `/api`. Front-end chỉ gọi đường dẫn
 
 ## Ai đang gọi
 
-- `POST /api/auth/login` và `POST /api/auth/register` trả về `token` và `user` (`id`, `name`, `role`).
-- Trang web giữ phiên bằng **cookie `HttpOnly`** mà server đặt lúc đăng nhập; trình duyệt tự gửi kèm mỗi request, front-end không đọc và không lưu token (PA#6, xem *Cookie phiên* ở [01-auth.md](01-auth.md)).
+- `POST /api/auth/login` và `POST /api/auth/register` trả về `token` và `user` (`id`, `name`, `role`). Request gửi từ một trang web (có `Origin`) không nhận `token`.
+- Trang web giữ phiên bằng **cookie `HttpOnly`** mà server đặt lúc đăng nhập; trình duyệt tự gửi kèm mỗi request, front-end không đọc và không lưu token. Access token sống 15 phút; nhận `401` thì front-end gọi `POST /api/auth/refresh` rồi gửi lại request (PA#6, xem *Cookie phiên* ở [01-auth.md](01-auth.md)).
 - Công cụ gọi API (test, curl, ví dụ trong các file này) gửi header:
 
   ```text
@@ -89,6 +89,7 @@ Các file 05–10 do người phụ trách (xem `docs/PHAN-CONG.md`) viết chi 
 | `POST` | `/api/auth/login` | public | G2 | [01-auth.md](01-auth.md) |
 | `POST` | `/api/auth/register/code` | public | G2 | [01-auth.md](01-auth.md) |
 | `POST` | `/api/auth/register` | public | G2 | [01-auth.md](01-auth.md) |
+| `POST` | `/api/auth/refresh` | public | G2 | [01-auth.md](01-auth.md) |
 | `POST` | `/api/auth/logout` | public | G2 | [01-auth.md](01-auth.md) |
 | `GET` | `/api/auth/me` | customer, admin, staff, superadmin | G2 | [01-auth.md](01-auth.md) |
 | `GET` | `/api/auth/profile` | customer, admin, staff, superadmin | G2 | [01-auth.md](01-auth.md) |
@@ -165,3 +166,4 @@ Khi vừa khởi động (mock) hoặc vừa `npm run seed` (server), dữ liệ
 - 28/12/2026 — PA#6 (Dự): thêm hai dòng xác nhận yêu cầu đặt lịch vào bảng endpoint (xem `## Changes` của [03-conversations.md](03-conversations.md)).
 - 28/12/2026 — PA#6 (Duy): `429 TOO_MANY_REQUESTS` dùng cả khi xin mã qua e-mail quá nhiều lần (01).
 - 28/12/2026 — PA#6 (Dự): trang web dùng cookie phiên `HttpOnly`; thêm `POST /api/auth/logout` vào bảng endpoint (xem `## Changes` của [01-auth.md](01-auth.md)).
+- 28/12/2026 — PA#6 (Dự): thêm `POST /api/auth/refresh` vào bảng endpoint; `token` 8 giờ trong body chỉ còn cho công cụ gọi API (01).

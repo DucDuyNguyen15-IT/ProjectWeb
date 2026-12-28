@@ -24,16 +24,20 @@ Tài khoản demo (e-mail, mật khẩu, tên dùng trong ví dụ) nằm trong 
 
 ## Cookie phiên (PA#6)
 
-Đăng nhập, đăng ký, đổi và đặt lại mật khẩu thành công đều trả thêm header:
+Đăng nhập, đăng ký, đổi và đặt lại mật khẩu thành công đều mở một phiên mới và đặt hai cookie:
 
 ```text
-Set-Cookie: gradstudio_session=<token>; Max-Age=28800; Path=/api; HttpOnly; SameSite=Strict
+Set-Cookie: gradstudio_access=<JWT>; Max-Age=900; Path=/api; HttpOnly; SameSite=Strict
+Set-Cookie: gradstudio_refresh=<chuỗi ngẫu nhiên>; Max-Age=604800; Path=/api/auth; HttpOnly; SameSite=Strict
 ```
 
-- `HttpOnly`: JavaScript của trang không đọc được token. Front-end **không** lưu và không dùng `token` trong body; field đó dành cho công cụ gọi API bằng `Authorization: Bearer`.
+- **Access token** sống 15 phút, đi kèm mọi request. Hết hạn thì request nhận `401`; front-end gọi `POST /api/auth/refresh` một lần rồi gửi lại request đó.
+- **Refresh token** chỉ gửi tới `/api/auth`. Mỗi token chỉ đổi được **một lần**. Phiên hết hạn sau 7 ngày không dùng, và lâu nhất là 30 ngày. Server chỉ lưu bản băm SHA-256.
+- `HttpOnly`: JavaScript của trang không đọc được cả hai. Request có header `Origin` (gửi từ một trang web) thì body **không có** field `token`.
 - `Secure` được thêm khi người dùng mở trang bằng HTTPS.
 - **Chống CSRF:** với method khác `GET`/`HEAD`, server chỉ nhận cookie khi header `Origin` trùng với địa chỉ của trang. `Origin` thiếu hoặc khác thì coi như không có cookie (`401`).
 - Request có `Authorization` thì chỉ xét header đó, bỏ qua cookie.
+- Đăng xuất, đổi mật khẩu hay phát hiện refresh token bị dùng lại đều hủy phiên ở server: access token của phiên đó cũng hết dùng được ngay.
 - Cookie không phân biệt cổng: `localhost:5173` và `localhost:5174` chung một phiên.
 
 ---
@@ -176,17 +180,46 @@ Content-Type: application/json
 
 ---
 
+## `POST /api/auth/refresh`
+
+Đổi refresh token lấy một cặp cookie mới (PA#6).
+
+- **Vai trò:** public (không cần access token). Chỉ dùng cookie `gradstudio_refresh`, và chỉ khi `Origin` trùng với địa chỉ của trang.
+- **Mock (PA#3):** không có endpoint này.
+- **Phát hiện dùng lại:** refresh token đã đổi rồi mà còn được gửi lên thì có hai người cùng giữ nó. Server hủy cả phiên: cả hai đều phải đăng nhập lại. Trừ 10 giây đầu sau khi đổi, vì hai tab có thể cùng đổi một lúc.
+
+**Body:** không có.
+
+**200 OK**: `{"user": user}`, kèm hai cookie mới.
+
+**Lỗi**: `401 UNAUTHENTICATED` khi không có refresh token, token sai, hết hạn hoặc bị dùng lại; kèm `Set-Cookie` làm cả hai cookie hết hạn.
+
+### Ví dụ: không có cookie
+
+```http
+POST /api/auth/refresh
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+
+{"error": {"code": "UNAUTHENTICATED", "message": "Phiên đăng nhập đã hết hạn."}}
+```
+
+---
+
 ## `POST /api/auth/logout`
 
 Xóa cookie phiên. Front-end không tự xóa được cookie `HttpOnly` (PA#6).
 
 - **Vai trò:** public (không cần token): phiên đã hết hạn vẫn đăng xuất được.
 - **Mock (PA#3):** không có endpoint này.
-- Không thu hồi token: token đã chép ra ngoài còn dùng được tới khi hết hạn 8 giờ hoặc tới khi đổi mật khẩu.
+- Hủy phiên ở server: access token và refresh token của phiên này hết dùng được ngay, kể cả bản đã bị chép đi. Phiên ở thiết bị khác vẫn còn. `Origin` thiếu thì chỉ xóa cookie.
 
 **Body:** không có.
 
-**200 OK**: `{"ok": true}`, kèm `Set-Cookie` làm cookie hết hạn.
+**200 OK**: `{"ok": true}`, kèm `Set-Cookie` làm cả hai cookie hết hạn.
 
 **Lỗi**: `403 FORBIDDEN` khi có header `Origin` khác với địa chỉ của trang.
 
@@ -590,3 +623,4 @@ Content-Type: application/json
 - 28/12/2026 — PA#6 (Dự): thêm `GET` và `PATCH /api/auth/profile` (số điện thoại), `POST /api/auth/password` (đổi mật khẩu), `POST /api/auth/password/code` và `/reset` (quên mật khẩu); đăng nhập sai 5 lần trong 15 phút nhận `429`; token có thêm `v` để đổi mật khẩu thì token cũ hết dùng được.
 - 28/12/2026 — PA#6 (Duy): xin mã qua e-mail tối đa 20 lần trong 24 giờ từ một địa chỉ mạng (`429`), vì một người có thể dùng hết lượt gửi thư trong ngày của cả studio; ghi rõ địa chỉ mạng ở đăng nhập là của người gọi, vì sau proxy mọi người chung một địa chỉ nên ai cũng khóa được tài khoản của người khác.
 - 28/12/2026 — PA#6 (Dự): đăng nhập, đăng ký, đổi và đặt lại mật khẩu trả thêm cookie `HttpOnly`; thêm `POST /api/auth/logout`. Trước đó front-end giữ token trong `localStorage`, nơi mã độc chèn vào trang đọc được. Body và `Authorization: Bearer` giữ nguyên.
+- 28/12/2026 — PA#6 (Dự): cookie phiên tách thành access token 15 phút và refresh token xoay vòng; thêm `POST /api/auth/refresh`; đăng xuất hủy phiên ở server; request có `Origin` không nhận `token` trong body. Trước đó một token 8 giờ bị lấy cắp thì dùng được tới hết hạn.

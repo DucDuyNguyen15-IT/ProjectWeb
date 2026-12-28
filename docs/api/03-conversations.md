@@ -24,7 +24,7 @@ Báo cho màn chat biết một hội thoại vừa đổi để tự tải lạ
 1. Client mở kết nối rồi gửi ngay, trong 5 giây: `{"type": "auth"}`. Server dùng cookie phiên của request mở kết nối, và chỉ khi `Origin` trùng với địa chỉ của trang. Công cụ không có cookie thì gửi `{"type": "auth", "token": "…"}`. Token không nằm trong URL để khỏi lọt vào log.
 2. Token đúng, vai trò `customer` hoặc `admin`: server trả `{"type": "ready", "recent": false}`. `recent` là `true` khi có hội thoại đổi trong 10 giây vừa qua: client nên tải lại vì có thể đã lỡ thay đổi trước lúc nối xong.
 3. Mỗi khi hội thoại đổi **và đã lưu xong**, server gửi `{"type": "conversation.changed", "conversationId": "c-linh"}`. Khách chỉ nhận của hội thoại mình; admin nhận của mọi hội thoại. Thay đổi gồm: tin nhắn, yêu cầu, đề xuất, câu trả lời đề xuất, tạo booking, nhận ảnh. Request bị lỗi thì không báo.
-4. Server đóng với mã `4401` khi token sai hoặc không có, quá 5 giây chưa gửi `auth`, hoặc token hết hạn; mã `4403` khi vai trò khác. Mất kết nối vì lý do khác: client tự nối lại và tải lại hội thoại.
+4. Server đóng với mã `4401` khi token sai hoặc không có, quá 5 giây chưa gửi `auth`, hoặc token hết hạn (trang web: sau 15 phút, client gọi `POST /api/auth/refresh` rồi nối lại); mã `4403` khi vai trò khác. Mất kết nối vì lý do khác: client tự nối lại và tải lại hội thoại.
 
 ## Dữ liệu khởi đầu của mock
 

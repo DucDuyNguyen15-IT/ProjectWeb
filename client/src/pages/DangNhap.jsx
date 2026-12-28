@@ -8,6 +8,7 @@ import { POINTS } from '../components/dich-vu/Hero.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { ROLE_HOME } from '../auth/roles.js'
 
+// Thẻ cao tối thiểu bằng form đăng ký (md:min-h-152) để hai bên cao như nhau.
 // Hai cột trượt đổi chỗ cho nhau (từ 768px); cột nâu đi trên, che lúc form đổi nội dung.
 const SLIDE = 'transition-transform duration-500 ease-in-out motion-reduce:transition-none'
 
@@ -94,7 +95,7 @@ export default function DangNhap() {
   return (
     <PageShell title={title}>
       <div className="flex flex-1 flex-col items-center justify-center px-4 py-8 md:px-8 md:py-16">
-        <div className={`${CARD} grid w-full max-w-md overflow-hidden md:max-w-5xl md:grid-cols-2`}>
+        <div className={`${CARD} grid w-full max-w-md overflow-hidden md:min-h-152 md:max-w-5xl md:grid-cols-2`}>
           <BrandPanel signUp={signUp} />
           <div
             className={`flex min-w-0 flex-col justify-center gap-6 p-6 md:p-8 xl:p-12 ${SLIDE} ${signUp ? 'md:-translate-x-full' : ''}`}

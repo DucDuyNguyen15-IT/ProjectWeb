@@ -5,6 +5,7 @@ import { useRequest } from '../../auth/AuthContext.jsx'
 import { CheckField, FieldError, TextField } from '../Field.jsx'
 import { ActionButton, CARD, SELECT, TEXTAREA } from '../ui.jsx'
 import { Done } from '../booking/shared.jsx'
+import { FreeTimes } from './FreeTimes.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../DataState.jsx'
 import { useFormErrors } from '../useFormErrors.js'
 import { scrollToId } from '../../utils/scroll.js'
@@ -59,6 +60,8 @@ export function RequestForm({ conversationId, onSent, secondary = false }) {
   const [typed, setValues] = useState({ ...EMPTY, serviceId: null })
   const [askedService = '', askedPackage = ''] = asked ?? []
   const values = typed.serviceId === null ? { ...typed, serviceId: askedService, packageId: askedPackage } : typed
+  // Bấm một ngày là đã đụng tới form: giữ luôn gói đang điền sẵn từ ?goi=.
+  const picked = { serviceId: values.serviceId, packageId: values.packageId }
   const ready = Boolean(asked && extras.data)
   useEffect(() => {
     if (ready) scrollToId('yeu-cau')
@@ -139,6 +142,33 @@ export function RequestForm({ conversationId, onSent, secondary = false }) {
             </optgroup>
           ))}
         </Select>
+        <fieldset className="flex flex-col" aria-describedby={errors.extraIds ? 'extraIds-error' : undefined}>
+          <legend className="font-semibold">Dịch vụ thêm (chưa gồm trong giá gói)</legend>
+          {extras.data.extras.length === 0 ? (
+            <p className="text-muted">Hiện không có dịch vụ thêm.</p>
+          ) : (
+            extras.data.extras.map((x) => (
+              <CheckField
+                key={x.id}
+                id={`extra-${x.id}`}
+                label={`${x.name} · ${money(x.price)}`}
+                checked={values.extraIds.includes(x.id)}
+                onChange={toggleExtra(x.id)}
+              />
+            ))
+          )}
+          <FieldError id="extraIds" error={errors.extraIds} />
+        </fieldset>
+        {values.packageId && (
+          <FreeTimes
+            packageId={values.packageId}
+            extraIds={values.extraIds}
+            date={values.preferredDate}
+            time={values.preferredTime}
+            onDate={(preferredDate) => setValues((v) => ({ ...v, ...picked, preferredDate, preferredTime: '' }))}
+            onTime={(preferredTime) => setValues((v) => ({ ...v, preferredTime }))}
+          />
+        )}
         <div className="grid gap-4 md:grid-cols-2">
           <TextField
             id="preferredDate"
@@ -159,23 +189,6 @@ export function RequestForm({ conversationId, onSent, secondary = false }) {
             error={errors.preferredTime}
           />
         </div>
-        <fieldset className="flex flex-col" aria-describedby={errors.extraIds ? 'extraIds-error' : undefined}>
-          <legend className="font-semibold">Dịch vụ thêm (chưa gồm trong giá gói)</legend>
-          {extras.data.extras.length === 0 ? (
-            <p className="text-muted">Hiện không có dịch vụ thêm.</p>
-          ) : (
-            extras.data.extras.map((x) => (
-              <CheckField
-                key={x.id}
-                id={`extra-${x.id}`}
-                label={`${x.name} · ${money(x.price)}`}
-                checked={values.extraIds.includes(x.id)}
-                onChange={toggleExtra(x.id)}
-              />
-            ))
-          )}
-          <FieldError id="extraIds" error={errors.extraIds} />
-        </fieldset>
         <div className="flex flex-col gap-2">
           <label htmlFor="note" className="font-semibold">
             Ghi chú (không bắt buộc)

@@ -1,10 +1,11 @@
-// 04-schedule.md — admin only. Every clash answer comes from services/schedule.js (R1).
+// 04-schedule.md — admin only, except GET /availability for customers. Every clash answer comes from services/schedule.js (R1).
 import { Router } from 'express';
 import { query, pool } from '../db/pool.js';
 import { need } from '../middleware/auth.js';
 import { notFound, throwIfInvalid } from '../middleware/errors.js';
 import { isRealDate, isId } from '../middleware/check.js';
-import { resources, validateSlot, pickSlot, busyOfDate, checkSlot } from '../services/schedule.js';
+import { today } from '../services/time.js';
+import { resources, validateSlot, pickSlot, busyOfDate, checkSlot, freeDays } from '../services/schedule.js';
 
 const r = Router();
 
@@ -31,6 +32,25 @@ r.get('/schedule', async (req, res) => {
       busy: (busy.get(x.id) || []).map(({ start, end, label }) => ({ start, end, label })),
     })),
   });
+});
+
+r.get('/availability', async (req, res) => {
+  need(req, ['customer']);
+  const { packageId, extraIds = '', from = today() } = req.query;
+  const fields = {};
+  const {
+    rows: [pkg],
+  } = await query('SELECT duration_minutes FROM packages WHERE id = $1', [String(packageId ?? '')]);
+  if (!pkg) fields.packageId = 'Chọn gói chụp.';
+  const ids = [...new Set(String(extraIds).split(',').filter(Boolean))];
+  const { rows: extras } = await query('SELECT duration_minutes FROM extras WHERE id = ANY($1)', [ids]);
+  if (extras.length !== ids.length) fields.extraIds = 'Có dịch vụ thêm không tồn tại.';
+  if (!isRealDate(from)) fields.from = 'Ngày phải có dạng YYYY-MM-DD.';
+  else if (from < today()) fields.from = 'Ngày phải từ hôm nay trở đi.';
+  throwIfInvalid(fields);
+  // An extra that takes time (makeup) comes before the shoot.
+  const makeupMinutes = extras.reduce((sum, x) => sum + x.duration_minutes, 0);
+  res.json({ days: await freeDays(pool, { from, makeupMinutes, shootMinutes: pkg.duration_minutes }) });
 });
 
 r.post('/schedule/check', async (req, res) => {

@@ -41,7 +41,7 @@ function ScrollToTop() {
   return null
 }
 
-// Mở app có sẵn token: chờ GET /api/auth/me xong mới render route, để route bảo vệ biết vai trò.
+// Mở app khi đang có phiên: chờ GET /api/auth/me xong mới render route, để route bảo vệ biết vai trò.
 function AuthGate({ children }) {
   const { status, error, retry } = useAuth()
   if (status === 'checking')

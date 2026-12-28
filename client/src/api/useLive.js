@@ -6,7 +6,7 @@ import { useAuth } from '../auth/AuthContext.jsx'
  * onChange(null) khi có thể đã lỡ tin (vừa nối lại): tải lại hết. Trả false khi đang mất kết nối.
  */
 export function useLive(onChange) {
-  const { token } = useAuth()
+  const { session } = useAuth()
   const [online, setOnline] = useState(true)
   const handler = useRef(onChange)
   useEffect(() => {
@@ -14,13 +14,13 @@ export function useLive(onChange) {
   })
 
   useEffect(() => {
-    if (!token) return
+    if (!session) return
     let ws
     let timer
     let failed = 0
     function open() {
       ws = new WebSocket(`${window.location.origin.replace(/^http/, 'ws')}/api/ws`)
-      ws.onopen = () => ws.send(JSON.stringify({ type: 'auth', token }))
+      ws.onopen = () => ws.send(JSON.stringify({ type: 'auth' }))
       ws.onmessage = (e) => {
         const event = JSON.parse(e.data)
         if (event.type === 'conversation.changed') handler.current(event.conversationId)
@@ -43,7 +43,7 @@ export function useLive(onChange) {
       ws.onmessage = null
       ws.close()
     }
-  }, [token])
+  }, [session])
 
   return online
 }

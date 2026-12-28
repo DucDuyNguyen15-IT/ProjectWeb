@@ -375,7 +375,7 @@ More examples are in [08-jobs.md](docs/api/08-jobs.md): a file 1 byte over 5 MB,
 
 - **What:** `POST /api/bookings/:id/previews` (multipart field `photos`). It accepts up to **20 files** per request, each at most **5 MB** (5 242 880 bytes). Only **JPEG, PNG and WebP** are accepted, and the type is read from the first bytes, not from the name or the declared type. One bad file refuses the whole request, and nothing is stored. Only staff with a photo or edit job on the booking may upload.
 - **Where:** files go into `UPLOAD_DIR` (`server/uploads/`, not in git or the zip). Each file gets a server-made name of 32 random hex characters plus `.jpg`/`.png`/`.webp`. The original name is kept only as text in the `photos` table.
-- **Who may open them:** `GET /api/files/previews/ph-N.<ext>` needs a token. It is open to the booking's customer, the staff with a job on it, and admins. It answers with the stored image type, `X-Content-Type-Options: nosniff` and `Cache-Control: private, no-store`. The front end loads previews with `fetch` plus the token and shows them from a blob URL (`client/src/components/AuthImage.jsx`).
+- **Who may open them:** `GET /api/files/previews/ph-N.<ext>` needs a token. It is open to the booking's customer, the staff with a job on it, and admins. It answers with the stored image type, `X-Content-Type-Options: nosniff` and `Cache-Control: private, no-store`. The front end loads previews with `fetch` (the session cookie goes along) and shows them from a blob URL (`client/src/components/AuthImage.jsx`).
 
 ## 7. Sign-in
 
@@ -383,9 +383,13 @@ More examples are in [08-jobs.md](docs/api/08-jobs.md): a file 1 byte over 5 MB,
 
 `POST /api/auth/login` returns a JWT: HS256, signed with `JWT_SECRET`, expiring after 8 hours, carrying the user id and role. Every request checks it with `jwt.verify(..., {algorithms: ['HS256']})`, and the role comes only from the token.
 
-The front end keeps the token in **`localStorage`** (one key, read through `useAuth()`), and sign-out removes it. We chose it for these reasons:
-- The app is a static build behind `vite preview`. With the token in `localStorage`, a reload or a link opened directly stays signed in, and the server needs no cookie, CSRF token or session store.
-- The XSS risk that comes with `localStorage` is kept small: React escapes all output, the app loads no third-party script, uploaded files are served only as images with `nosniff`, and the token expires after 8 hours.
+The web app keeps its session in a cookie that the server sets at sign-in, registration and a password change (`src/middleware/auth.js`, `server/test/session-cookie.test.js`):
+- **`HttpOnly`**: a script injected into the page (XSS) cannot read the token and take it elsewhere. Such a script could still call the API while the page is open, so the other guards stay: React escapes all output, there is no third-party script, and uploads are served only as images with `nosniff`.
+- **CSRF**: `SameSite=Strict`, `Path=/api`, and a write or a WebSocket counts the cookie only when `Origin` is the page's own address (`Host`, or `X-Forwarded-Host` from the proxy). A proxy must pass one of these through.
+- **`Secure`** is added when `X-Forwarded-Proto` from the proxy on this machine says `https`; on plain `http://localhost` it is left out.
+- **Tools** (tests, curl) send `Authorization: Bearer` with the `token` of the sign-in answer. With that header the cookie is ignored. The web app never stores this field.
+- `POST /api/auth/logout` clears the cookie. It does not revoke a token copied elsewhere; that ends after 8 hours or at a password change.
+- Cookies ignore the port, so `localhost:5173` and `localhost:5174` share one session. Use a private window for a second role.
 - A 401 from any request (expired or edited token) clears the session and sends the user to `/dang-nhap` with a message.
 
 ## 8. Payments and reminders

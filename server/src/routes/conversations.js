@@ -93,7 +93,7 @@ r.get('/conversations', async (req, res) => {
     );
   const own = user.role === 'customer' ? user.id : null;
   const { rows: convs } = await query(
-    `SELECT c.id, c.customer_id, c.status, u.name AS customer_name FROM conversations c JOIN users u ON u.id = c.customer_id
+    `SELECT c.id, c.customer_id, c.status, u.name AS customer_name, u.created_at FROM conversations c JOIN users u ON u.id = c.customer_id
      WHERE ($1::text IS NULL OR c.customer_id = $1) AND ($2::text IS NULL OR c.status = $2)`,
     [own, status ?? null],
   );
@@ -106,19 +106,19 @@ r.get('/conversations', async (req, res) => {
     .flatMap((c) => {
       const list = msgs.filter((m) => m.conversation_id === c.id);
       const last = list.at(-1);
-      if (!last) return [];
+      if (!last && !own) return []; // the studio sees a conversation from its first message on
       let unread = 0;
       for (const m of list) unread = mine(m) ? 0 : unread + 1;
-      const sentAt = vnIso(last.sent_at);
+      const at = last?.sent_at ?? c.created_at;
       return [
         {
           id: c.id,
           customer: { id: c.customer_id, name: c.customer_name },
           status: c.status,
-          lastMessage: { text: last.text, sentAt },
+          lastMessage: last ? { text: last.text, sentAt: vnIso(at) } : null,
           unread,
-          updatedAt: sentAt,
-          at: last.sent_at,
+          updatedAt: vnIso(at),
+          at,
         },
       ];
     })

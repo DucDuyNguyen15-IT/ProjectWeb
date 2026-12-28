@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useApi } from '../../api/useApi.js'
 import { useRequest } from '../../auth/AuthContext.jsx'
-import { CheckField, FieldError, TextField } from '../Field.jsx'
+import { CheckField, FieldError } from '../Field.jsx'
 import { ActionButton, CARD, SELECT, TEXTAREA } from '../ui.jsx'
 import { Done } from '../booking/shared.jsx'
 import { FreeTimes } from './FreeTimes.jsx'
@@ -14,14 +14,12 @@ import { money } from './format.js'
 const EMPTY = { serviceId: '', packageId: '', preferredDate: '', preferredTime: '', extraIds: [], note: '' }
 
 // Giới hạn của POST /api/conversations/:id/requests (03-conversations.md).
-// "Từ hôm nay trở đi" để server kiểm tra: "hôm nay" của mock cố định 2026-10-21, khác ngày thật.
+// Ngày và giờ chỉ chọn được từ danh sách giờ trống của server (FreeTimes), nên ở đây chỉ kiểm tra đã chọn chưa.
 function validate(v) {
   const errors = {}
-  if (!v.serviceId) errors.serviceId = 'Chọn gói chụp.'
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.preferredDate)) errors.preferredDate = 'Chọn ngày chụp.'
-  if (!/^\d{2}:\d{2}$/.test(v.preferredTime)) errors.preferredTime = 'Chọn giờ chụp.'
-  else if (v.preferredTime < '08:00' || v.preferredTime > '20:00')
-    errors.preferredTime = 'Giờ phải trong giờ mở cửa 08:00–20:00.'
+  if (!v.packageId) errors.packageId = 'Chọn gói chụp.'
+  if (!v.preferredDate) errors.preferredDate = 'Chọn ngày chụp.'
+  else if (!v.preferredTime) errors.preferredTime = 'Chọn giờ chụp.'
   if (v.note.length > 500) errors.note = 'Ghi chú tối đa 500 ký tự.'
   return errors
 }
@@ -70,8 +68,13 @@ export function RequestForm({ conversationId, onSent, secondary = false }) {
   const { errors, formError, submitting, submit } = useFormErrors(values, validate)
 
   const set = (field) => (e) => setValues((v) => ({ ...v, [field]: e.target.value }))
+  // Đổi gói hay dịch vụ thêm thì giờ trống đổi theo: bỏ giờ đã chọn, giữ ngày.
   const toggleExtra = (id) => (e) =>
-    setValues((v) => ({ ...v, extraIds: e.target.checked ? [...v.extraIds, id] : v.extraIds.filter((x) => x !== id) }))
+    setValues((v) => ({
+      ...v,
+      extraIds: e.target.checked ? [...v.extraIds, id] : v.extraIds.filter((x) => x !== id),
+      preferredTime: '',
+    }))
 
   async function onSubmit(e) {
     e.preventDefault()
@@ -81,7 +84,7 @@ export function RequestForm({ conversationId, onSent, secondary = false }) {
         method: 'POST',
         body: {
           serviceId: values.serviceId,
-          packageId: values.packageId || null,
+          packageId: values.packageId,
           preferredDate: values.preferredDate,
           preferredTime: values.preferredTime,
           extraIds: values.extraIds,
@@ -119,14 +122,14 @@ export function RequestForm({ conversationId, onSent, secondary = false }) {
             {formError}
           </p>
         )}
-        {/* Một ô cho cả dịch vụ và gói: giá trị "<serviceId>/<packageId>", chưa chọn gói thì phần sau trống. */}
+        {/* Một ô cho cả dịch vụ và gói: giá trị "<serviceId>/<packageId>". */}
         <Select
           id="serviceId"
           label="Gói chụp"
           value={values.serviceId && `${values.serviceId}/${values.packageId}`}
           onChange={(e) => {
             const [serviceId, packageId = ''] = e.target.value.split('/')
-            setValues((v) => ({ ...v, serviceId, packageId }))
+            setValues((v) => ({ ...v, serviceId, packageId, preferredTime: '' }))
           }}
           error={errors.serviceId ?? errors.packageId}
         >
@@ -138,7 +141,6 @@ export function RequestForm({ conversationId, onSent, secondary = false }) {
                   {p.name} · {money(p.price)}/{s.priceUnit}
                 </option>
               ))}
-              <option value={`${s.id}/`}>{s.name}, chưa chọn gói</option>
             </optgroup>
           ))}
         </Select>
@@ -159,36 +161,19 @@ export function RequestForm({ conversationId, onSent, secondary = false }) {
           )}
           <FieldError id="extraIds" error={errors.extraIds} />
         </fieldset>
-        {values.packageId && (
+        {values.packageId ? (
           <FreeTimes
             packageId={values.packageId}
             extraIds={values.extraIds}
             date={values.preferredDate}
             time={values.preferredTime}
+            error={errors.preferredDate ?? errors.preferredTime}
             onDate={(preferredDate) => setValues((v) => ({ ...v, ...picked, preferredDate, preferredTime: '' }))}
             onTime={(preferredTime) => setValues((v) => ({ ...v, preferredTime }))}
           />
+        ) : (
+          <p className="text-muted">Chọn gói chụp để xem giờ studio còn trống.</p>
         )}
-        <div className="grid gap-4 md:grid-cols-2">
-          <TextField
-            id="preferredDate"
-            label="Ngày muốn chụp"
-            type="date"
-            value={values.preferredDate}
-            onChange={set('preferredDate')}
-            error={errors.preferredDate}
-          />
-          <TextField
-            id="preferredTime"
-            label="Giờ muốn chụp"
-            type="time"
-            min="08:00"
-            max="20:00"
-            value={values.preferredTime}
-            onChange={set('preferredTime')}
-            error={errors.preferredTime}
-          />
-        </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="note" className="font-semibold">
             Ghi chú (không bắt buộc)

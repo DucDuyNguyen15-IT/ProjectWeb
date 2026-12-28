@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useApi } from '../../api/useApi.js'
 import { ErrorState, LoadingState } from '../DataState.jsx'
+import { FieldError } from '../Field.jsx'
 
 const DAY_NAMES = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
 const dayName = (date) => DAY_NAMES[new Date(`${date}T00:00:00Z`).getUTCDay()]
 const dayMonth = (date) => `${date.slice(8)}/${date.slice(5, 7)}`
-const nextDay = (date) => new Date(Date.parse(`${date}T00:00:00Z`) + 86400000).toISOString().slice(0, 10)
+const addDays = (date, n) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10)
 
 const PARTS = [
   ['Sáng', (t) => t < '12:00'],
@@ -20,9 +21,9 @@ const choice = (on) =>
 
 /**
  * Giờ studio còn trống cho gói đang chọn (GET /api/availability), 7 ngày một lần.
- * Chỉ giúp điền nhanh hai ô ngày và giờ của form: khách vẫn gõ được giờ khác.
+ * Đây là cách duy nhất để chọn ngày và giờ trong form yêu cầu.
  */
-export function FreeTimes({ packageId, extraIds, date, time, onDate, onTime }) {
+export function FreeTimes({ packageId, extraIds, date, time, error: fieldError, onDate, onTime }) {
   const [froms, setFroms] = useState([null]) // ngày đầu của các trang đã mở; null = hôm nay, do server quyết định
   const query = new URLSearchParams({ packageId, extraIds: extraIds.join(',') })
   if (froms.at(-1)) query.set('from', froms.at(-1))
@@ -30,9 +31,16 @@ export function FreeTimes({ packageId, extraIds, date, time, onDate, onTime }) {
   const day = data?.days.find((d) => d.date === date)
 
   return (
-    <section aria-labelledby="gio-trong" className="flex flex-col gap-3 rounded-2xl bg-cream p-4">
+    <div
+      role="group"
+      tabIndex={-1}
+      aria-labelledby="gio-trong"
+      aria-describedby={fieldError ? 'preferredTime-error' : undefined}
+      aria-invalid={fieldError ? true : undefined}
+      className="flex flex-col gap-3 rounded-2xl bg-cream p-4"
+    >
       <h3 id="gio-trong" className="text-lg">
-        Giờ studio còn trống
+        Chọn ngày và giờ chụp
       </h3>
       {loading ? (
         <LoadingState shape="lines" label="Đang tìm giờ trống…" />
@@ -53,7 +61,7 @@ export function FreeTimes({ packageId, extraIds, date, time, onDate, onTime }) {
                   <span className="font-semibold whitespace-nowrap">
                     {dayName(d.date)} {dayMonth(d.date)}
                   </span>
-                  <span className="text-sm">{d.starts.length ? 'Còn trống' : 'Hết giờ'}</span>
+                  <span className="text-sm">{d.starts.length ? 'Còn giờ' : 'Hết giờ'}</span>
                 </button>
               </li>
             ))}
@@ -92,20 +100,33 @@ export function FreeTimes({ packageId, extraIds, date, time, onDate, onTime }) {
                 onClick={() => setFroms((f) => f.slice(0, -1))}
                 className="min-h-11 text-brand underline underline-offset-4"
               >
-                ← 7 ngày trước
+                ← Quay lại
               </button>
             )}
             <button
               type="button"
-              onClick={() => setFroms((f) => [...f, nextDay(data.days.at(-1).date)])}
+              onClick={() => setFroms((f) => [...f, addDays(data.days[0].date, 7)])}
               className="min-h-11 text-brand underline underline-offset-4"
             >
               7 ngày sau →
             </button>
+            <button
+              type="button"
+              onClick={() => setFroms((f) => [...f, addDays(data.days[0].date, 28)])}
+              className="min-h-11 text-brand underline underline-offset-4"
+            >
+              4 tuần sau →
+            </button>
           </div>
-          <p className="text-sm text-muted">Lịch chỉ được giữ sau khi bạn cọc 30% thành công.</p>
+          <p className="text-sm text-muted">
+            Giờ còn trống, tính theo gói và dịch vụ thêm bạn chọn. Lịch chỉ được giữ sau khi bạn cọc 30% thành công.
+          </p>
         </>
       )}
-    </section>
+      <p aria-live="polite" className="font-semibold">
+        {date && time && `Bạn chọn: ${dayName(date)} ${dayMonth(date)}/${date.slice(0, 4)} lúc ${time}`}
+      </p>
+      <FieldError id="preferredTime" error={fieldError} />
+    </div>
   )
 }

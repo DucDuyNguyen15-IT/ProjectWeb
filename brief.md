@@ -773,3 +773,11 @@ Chống trả trùng luôn hiểu không, không có trường hợp cả 2 cùn
 ```
 
 Việc làm theo đó, thay cho phần cảnh báo ở prompt 14: từ lúc bấm Đặt cọc tới lúc có kết quả (tối đa 15 phút), mỗi giờ chỉ một khách được sang VNPay; bấm lại cho cùng booking thì mở lại đúng giao dịch đang chờ. Web gửi `exclusive: true`; request không có field này giữ cách cũ, để đúng R4 và không sửa test cũ. Thứ tự: contract, test đỏ, code.
+
+## PA#6 · Prompt 16 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+oke, làm từ 1->4
+```
+
+Bốn việc theo thứ tự assistant đã đề nghị: (1) trả thử cọc trên VNPay sandbox với bản hiện tại; (2) server không tắt khi mất kết nối database, không trả 500 khi dữ liệu có ký tự rỗng; (3) nhân viên thấy ảnh khách chọn, hủy booking đã thu tiền thì nhắc về khoản tiền; (4) soạn nháp AI-LOG để người dùng duyệt.

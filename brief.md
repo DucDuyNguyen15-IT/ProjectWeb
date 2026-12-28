@@ -517,3 +517,39 @@ duyệt 85, PR #14 merge xong thì commit SELF_ASSESSMENT_REPORT đi rồi zip l
 ```
 duyệt, ghi AI-LOG mục 7 rồi push và mở PR đi xong rồi giao cho DỰ làm nốt còn lại rồi Dự zip nhé
 ```
+
+# PA#6 — các prompt đã gửi (nguyên văn, theo thứ tự)
+
+Rubric: *PA#6 — Final demo and individual oral*. Mỗi task một prompt, ghi và commit trước khi giao.
+
+## PA#6 · Prompt 1 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+Yêu cầu của Dự sau khi đọc bản đánh giá giao diện:
+
+```
+Vậy dùng sub-agent làm nhé. nếu được thì thêm mấy cái như email khi gửi cọc,dùng các service như sqs -> lambda-> ses.   Quản lý không có lịch tuần, tìm kiếm; gói và giá không sửa được trên web thêm phần này. cứ làm từ từ từng task 1 đi
+```
+
+Prompt Task 1, assistant soạn từ phạm vi Dự đã đồng ý và giao cho sub-agent `front-end`:
+
+```
+Task 1: làm lại ba màn phía khách. Chỉ sửa trong client/.
+
+Mục tiêu
+1. Trang chủ: gói chụp dùng lại băng chuyền có ảnh (client/src/components/dich-vu/PackageCarousel.jsx, đang có trong nhánh nhưng không dùng) thay cho ba thẻ toàn chữ. Bản dùng nó trước đây ở commit dbeffec, file ServiceSections.jsx. Giữ nút "Tư vấn gói này" dẫn tới /tu-van?goi=<mã gói> và giữ mọi chức năng Duy đã thêm.
+2. Chi tiết booking (LichChupChiTiet.jsx): tiêu đề là loại buổi chụp và ngày, mã booking là dòng phụ. Việc cần làm tiếp theo nằm ngay phần đầu, là nút chính duy nhất. Bớt khoảng trống ở 1280.
+3. Chọn ảnh (ChonAnh.jsx): ảnh là chính. Bấm vào ảnh để chọn, có dấu chọn rõ; nút xem lớn gọn trên ảnh; không lặp tên file dưới từng ảnh nhưng vẫn có tên cho trình đọc màn hình. Thanh "Đã chọn x/30" và nút lưu luôn thấy được mà không che ảnh. Sửa luôn lỗi: gallery tải lỗi bị tính là chưa chọn ảnh nào nên nút trả 70% biến mất (LichChupChiTiet.jsx).
+
+Ràng buộc
+- Không đụng server/, docs/api/, mock/, test, seed, CLAUDE.md, brief.md, AI-LOG.md. Không thêm dependency. Không sửa màn admin, nhân viên, superadmin; đó là task sau.
+- Giữ bộ màu, font, route và thứ tự các bước G1–G11. Không bịa dữ liệu, ảnh hay đánh giá.
+- Không làm mất: lịch chỉ giữ sau khi cọc 30% thành công, số tiền phải trả và còn nợ, tiền studio đang giữ, dịch vụ thêm chưa gồm trong giá, lý do nút bị khóa, giới hạn số ảnh theo gói.
+- Sửa ít file, code dễ đọc: người trong nhóm phải giải thích được từng phần khi vấn đáp.
+- Thiếu field hay endpoint thì dừng và báo.
+
+Xong khi
+- format:check, lint, build trong client/ đều qua, không tắt rule.
+- Xem ảnh chụp ba màn ở 360, 768, 1280: không cuộn ngang, đúng một h1, console sạch, đi được bằng bàn phím.
+- Trên database thử: chọn ảnh, bỏ chọn, lưu, tải lại vẫn còn; chạm giới hạn ảnh thì báo đúng. Không trả tiền trên cổng VNPay.
+- Không commit. Báo cáo: đã đổi gì theo từng file, ảnh trước và sau, phần chưa kiểm tra.
+```

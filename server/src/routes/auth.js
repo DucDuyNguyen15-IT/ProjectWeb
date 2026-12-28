@@ -3,8 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { query, tx } from '../db/pool.js';
-import { signToken, need } from '../middleware/auth.js';
-import { unauthenticated, conflict, validation, throwIfInvalid } from '../middleware/errors.js';
+import { signToken, need, setSessionCookie, clearSessionCookie, sameOrigin } from '../middleware/auth.js';
+import { unauthenticated, forbidden, conflict, validation, throwIfInvalid } from '../middleware/errors.js';
 import { isString } from '../middleware/check.js';
 import { config } from '../config.js';
 import { sendCode, checkCode } from '../services/emailCheck.js';
@@ -14,7 +14,12 @@ const r = Router();
 // Compared when the e-mail is unknown, so both failures take the same time and give the same answer.
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
 
-const session = (u) => ({ token: signToken(u), user: { id: u.id, name: u.name, role: u.role } });
+// Signed in: the cookie is for the web app, the token in the body for tools that send Authorization.
+function sendSession(req, res, u) {
+  const token = signToken(u);
+  setSessionCookie(req, res, token);
+  res.json({ token, user: { id: u.id, name: u.name, role: u.role } });
+}
 
 r.post('/auth/login', async (req, res) => {
   const { email, password } = req.body;
@@ -36,7 +41,13 @@ r.post('/auth/login', async (req, res) => {
   const ok = await bcrypt.compare(password, u ? u.password_hash : DUMMY_HASH);
   if (!u || !ok) throw unauthenticated('E-mail hoặc mật khẩu không đúng.');
   clearTries(key);
-  res.json(session(u));
+  sendSession(req, res, u);
+});
+
+r.post('/auth/logout', (req, res) => {
+  if (req.get('origin') && !sameOrigin(req.headers)) throw forbidden('Yêu cầu không đến từ trang GradStudio.');
+  clearSessionCookie(req, res);
+  res.json({ ok: true });
 });
 
 // {email} ready to store, or {error} for fields.email.
@@ -86,7 +97,7 @@ r.post('/auth/register', async (req, res) => {
     );
     return rows[0];
   });
-  res.status(201).json({ token: signToken(user), user });
+  sendSession(req, res.status(201), user);
 });
 
 r.get('/auth/me', (req, res) => {
@@ -138,7 +149,7 @@ r.post('/auth/password', async (req, res) => {
   if (!(await bcrypt.compare(currentPassword, rows[0].password_hash)))
     throw validation({ currentPassword: 'Mật khẩu đang dùng không đúng.' });
   clearTries(key);
-  res.json(session(await setPassword(id, password)));
+  sendSession(req, res, await setPassword(id, password));
 });
 
 const findAccount = async (email) =>
@@ -163,7 +174,7 @@ r.post('/auth/password/reset', async (req, res) => {
   await checkCode(body, email, 'reset', { known: Boolean(account) });
   const u = await setPassword(account.id, body.password);
   clearTries(`login ${email} ${req.ip}`);
-  res.json(session(u));
+  sendSession(req, res, u);
 });
 
 export default r;

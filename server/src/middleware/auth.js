@@ -4,11 +4,31 @@ import { config } from '../config.js';
 import { query } from '../db/pool.js';
 import { unauthenticated, forbidden } from './errors.js';
 
+const SESSION_S = 8 * 60 * 60;
+
 export const signToken = (user) =>
   jwt.sign({ sub: user.id, role: user.role, v: user.token_version ?? 0 }, config.jwtSecret, {
     algorithm: 'HS256',
-    expiresIn: '8h',
+    expiresIn: SESSION_S,
   });
+
+// The web app's session: the token in a cookie that scripts cannot read (01-auth.md, "Cookie phiên").
+const COOKIE = 'gradstudio_session';
+const cookieOptions = (req) => ({ httpOnly: true, sameSite: 'strict', path: '/api', secure: req.secure });
+export const setSessionCookie = (req, res, token) =>
+  res.cookie(COOKIE, token, { ...cookieOptions(req), maxAge: SESSION_S * 1000 });
+export const clearSessionCookie = (req, res) => res.clearCookie(COOKIE, cookieOptions(req));
+
+// A JWT needs no decoding: anything else in the cookie fails the check of the token.
+export const cookieToken = (headers) =>
+  new RegExp(`(?:^|;\\s*)${COOKIE}=([^;\\s]+)`).exec(headers.cookie ?? '')?.[1] ?? null;
+
+// CSRF: the browser says which page sent the request, and it must be ours. SameSite alone lets another port through.
+// Behind a proxy the page's address is in X-Forwarded-Host; another site cannot set that header without CORS.
+export function sameOrigin({ origin, host, 'x-forwarded-host': forwarded }) {
+  if (!origin || !URL.canParse(origin)) return false;
+  return new URL(origin).host === (forwarded ?? host);
+}
 
 // {user: {id, name, role}, expiresAt} for a valid token of an existing account, else null.
 export async function userFromToken(token) {
@@ -29,8 +49,11 @@ export async function userFromToken(token) {
 
 // Sets req.user for a valid token; a missing or bad token leaves it null (routes answer 401).
 export async function authenticate(req, res, next) {
-  const m = /^Bearer (\S+)$/.exec(req.get('authorization') || '');
-  req.user = (m && (await userFromToken(m[1])))?.user ?? null;
+  const header = req.get('authorization');
+  let token = null;
+  if (header) token = /^Bearer (\S+)$/.exec(header)?.[1];
+  else if (['GET', 'HEAD'].includes(req.method) || sameOrigin(req.headers)) token = cookieToken(req.headers);
+  req.user = (token && (await userFromToken(token)))?.user ?? null;
   next();
 }
 

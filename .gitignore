@@ -6,3 +6,9 @@ classroom-file/
 server/.env
 server/uploads/
 marking.env
+
+# Terraform: state can hold secrets and belongs to one machine
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan

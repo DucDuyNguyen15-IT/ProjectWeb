@@ -11,6 +11,7 @@ import { config } from '../src/config.js';
 // Tests never reach real services, even when server/.env has them switched on.
 config.s3 = null;
 config.mailQueue = null;
+config.cognito = null;
 config.smtp.host = '';
 
 export const app = createApp();

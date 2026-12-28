@@ -35,7 +35,7 @@ Mọi route dạng `/#/…` (HashRouter). Route bảo vệ: chưa đăng nhập 
 |---|---|---|---|---|
 | `/#/` | mọi người | G1 | Trang chủ: gói chụp, dịch vụ thêm, ảnh mẫu, đánh giá; nút **Đặt lịch** và **Tư vấn gói này** cho khách | `GET /api/services`, `/api/extras`, `/api/samples`, `/api/reviews` |
 | `/#/dang-nhap` | khách vãng lai | G2 | Đăng nhập; đã đăng nhập thì chuyển về trang đang mở hoặc trang chủ của vai trò | `POST /api/auth/login` |
-| `/#/dang-ky` | khách vãng lai | G2 | Đăng ký tài khoản khách hàng, cùng thẻ hai cột với đăng nhập, hai cột trượt đổi chỗ; tạo xong thì đăng nhập luôn | `POST /api/auth/register` |
+| `/#/dang-ky` | khách vãng lai | G2 | Đăng ký tài khoản khách hàng, cùng thẻ hai cột với đăng nhập, hai cột trượt đổi chỗ; server bật xác minh thì có thêm bước nhập mã 6 số gửi về e-mail; tạo xong thì đăng nhập luôn | `POST /api/auth/register/code`, `POST /api/auth/register` |
 | `/#/tai-khoan` | customer | G2 | Trang chủ của khách: việc cần làm, việc đang chờ studio | user từ `GET /api/auth/me`, `GET /api/bookings`, `/api/conversations(/:id)` |
 | `/#/tu-van` | customer | G3, G6 | Chat với studio, gửi yêu cầu đặt lịch (`?goi=<id gói>` chọn sẵn gói đó), đồng ý / từ chối đề xuất | `GET /api/conversations(/:id)`, `POST …/messages`, `POST …/requests`, `POST …/proposals/:proposalId/answer`, `GET /api/services`, `/api/extras` |
 | `/#/admin/hoi-thoai` | admin | G4 | Danh sách hội thoại, lọc theo trạng thái (`?trang-thai=`), mỗi ô lọc kèm số lượng nên tải đủ danh sách một lần | `GET /api/conversations` |

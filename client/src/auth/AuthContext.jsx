@@ -66,7 +66,13 @@ export function AuthProvider({ children }) {
     setExpired(false)
   }, [])
   const login = useCallback((email, password) => open('/api/auth/login', { email, password }), [open])
-  const register = useCallback((name, email, password) => open('/api/auth/register', { name, email, password }), [open])
+  // Trả verificationToken; null nghĩa là server không yêu cầu mã.
+  const requestCode = useCallback(async (email) => {
+    const data = await apiFetch('/api/auth/register/code', { method: 'POST', body: { email } })
+    return data.verificationToken
+  }, [])
+  // account: { name, email, password }, thêm { verificationToken, code } khi server yêu cầu mã.
+  const register = useCallback((account) => open('/api/auth/register', account), [open])
 
   const retry = useCallback(() => {
     setStatus('checking')
@@ -74,8 +80,8 @@ export function AuthProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, token, status, error, signedOut, expired, login, register, logout, retry }),
-    [user, token, status, error, signedOut, expired, login, register, logout, retry],
+    () => ({ user, token, status, error, signedOut, expired, login, requestCode, register, logout, retry }),
+    [user, token, status, error, signedOut, expired, login, requestCode, register, logout, retry],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

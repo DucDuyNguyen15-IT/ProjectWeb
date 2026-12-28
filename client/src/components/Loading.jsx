@@ -3,6 +3,24 @@ import { CARD } from './ui.jsx'
 // Hình lúc chờ dữ liệu, chỉ để nhìn: DataState.jsx LoadingState mang chữ cho trình đọc màn hình.
 // Chuyển động nằm ở index.css (.silk, .bone); người bật "giảm chuyển động" thấy hình đứng yên.
 
+/** Mũ cử nhân có tua vàng, đứng trên dải lụa. */
+export function GradCap() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 48 48" className="size-16">
+      <path d="M12 22v10c0 3.3 5.4 6 12 6s12-2.7 12-6V22Z" className="fill-ink-2" />
+      <path
+        d="M24 9 2.5 19 24 29l21.5-10Z"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        className="fill-brand stroke-cream"
+      />
+      <path d="m24 19 16.5 3.5V33" fill="none" strokeWidth="1.5" strokeLinecap="round" className="stroke-gold-light" />
+      <circle cx="24" cy="19" r="1.5" className="fill-gold-light" />
+      <path d="M40.5 31.5 38 40h5Z" strokeWidth="1" strokeLinejoin="round" className="fill-gold stroke-gold" />
+    </svg>
+  )
+}
+
 /** Hai dải lụa sáng lướt qua thanh ngang. Phỏng theo Silk Stream của Fragma UI (MIT), màu của GradStudio. */
 export function SilkBar() {
   return (

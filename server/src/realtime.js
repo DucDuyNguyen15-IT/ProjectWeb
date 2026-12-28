@@ -2,7 +2,7 @@
 // reading stays on GET /api/conversations/:id, so access is checked in one place.
 // shortcut: clients live in this process's memory, use PostgreSQL LISTEN/NOTIFY when running more than one server.
 import { WebSocketServer } from 'ws';
-import { cookieToken, sameOrigin, userFromToken } from './middleware/auth.js';
+import { accessToken, sameOrigin, userFromToken } from './middleware/auth.js';
 import { query } from './db/pool.js';
 
 const AUTH_MS = 5000;
@@ -21,7 +21,7 @@ function parse(data) {
 
 // headers: of the request that opened the socket. Its cookie counts only when our own page opened it.
 async function signIn(ws, data, headers) {
-  const { type, token = sameOrigin(headers) ? cookieToken(headers) : null } = parse(data);
+  const { type, token = sameOrigin(headers) ? accessToken(headers) : null } = parse(data);
   const found = type === 'auth' && typeof token === 'string' ? await userFromToken(token) : null;
   if (!found) return ws.close(4401);
   if (!['customer', 'admin'].includes(found.user.role)) return ws.close(4403);

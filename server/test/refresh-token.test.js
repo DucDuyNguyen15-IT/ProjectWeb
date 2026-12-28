@@ -14,8 +14,8 @@ class Browser {
     const Cookie = Object.entries(this.jar)
       .map(([k, v]) => `${k}=${v}`)
       .join('; ');
-    const res = await api()
-      [method](`/api${path}`)
+    const request = api();
+    const res = await request[method](`/api${path}`)
       .set({ ...headers, ...(Cookie ? { Cookie } : {}) })
       .send(body);
     this.setCookies = res.headers['set-cookie'] ?? [];

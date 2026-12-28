@@ -1,6 +1,6 @@
 -- GradStudio schema (PostgreSQL 17). npm run seed drops and recreates everything, so it is idempotent.
 -- Dates are 'YYYY-MM-DD' text and times 'HH:mm' text (Vietnam time), as in docs/api/README.md.
-DROP TABLE IF EXISTS reminders, jobs, photos, payments, bookings, messages, proposals, conversations,
+DROP TABLE IF EXISTS refresh_tokens, sessions, reminders, jobs, photos, payments, bookings, messages, proposals, conversations,
   busy_blocks, rooms, staff, reviews, samples, extras, packages, services, settings, counters, users CASCADE;
 
 CREATE TABLE users (
@@ -13,6 +13,21 @@ CREATE TABLE users (
   token_version integer NOT NULL DEFAULT 0,       -- +1 when the password changes: older tokens stop working
   created_at    timestamptz NOT NULL DEFAULT now()
 );
+
+-- One row per sign-in on the web. Deleting it signs that browser out.
+CREATE TABLE sessions (
+  id         uuid PRIMARY KEY,
+  user_id    text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  expires_at timestamptz NOT NULL
+);
+CREATE INDEX ON sessions (user_id);
+CREATE TABLE refresh_tokens (
+  hash        text PRIMARY KEY,                   -- SHA-256; the token itself is only in the browser's cookie
+  session_id  uuid NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+  replaced_at timestamptz                         -- used once; used again later = stolen, the session is deleted
+);
+CREATE INDEX ON refresh_tokens (session_id);
 
 CREATE TABLE counters (name text PRIMARY KEY, value integer NOT NULL);
 

@@ -2,7 +2,8 @@
 // the deposit result (R4) and rescheduling (05, R7). Busy = fixed busy blocks + bookings "Đã đặt lịch".
 // Every function takes a pg client (or the pool) so callers can run it inside their transaction.
 import { isObject, isRealDate, isTime, toMinutes, toTime } from '../middleware/check.js';
-import { today } from './time.js';
+import { today, vnIso } from './time.js';
+import { config } from '../config.js';
 
 const OPEN = toMinutes('08:00');
 const CLOSE = toMinutes('20:00');
@@ -161,43 +162,119 @@ function findClashes(slot, busy, nameOf) {
 const freeWithBuffer = (busy, rid, s, e) =>
   (busy.get(rid) || []).every((b) => !overlaps(s, e, b) && (toMinutes(b.end) > s || s - toMinutes(b.end) >= 60));
 
+// Who and where, for one start time: dm minutes of makeup (0 = none), then ds minutes of shooting. null when someone is missing.
+// prefer: the makeup staff, photo staff and room to try first. isFree: with or without the 60-minute gap.
+function placeAt(busy, res, start, { dm, ds, prefer = {} }, isFree = freeWithBuffer) {
+  const ids = (match, first) => {
+    const all = res.filter(match).map((r) => r.id);
+    return first ? [first, ...all.filter((id) => id !== first)] : all;
+  };
+  const ss = start + dm,
+    se = ss + ds;
+  if (start < OPEN || se > CLOSE) return null;
+  const m = dm ? ids((r) => r.skill === 'makeup', prefer.makeup).find((id) => isFree(busy, id, start, ss)) : null;
+  const p = ids((r) => r.skill === 'photo', prefer.shoot).find((id) => isFree(busy, id, ss, se));
+  const r = ids((x) => x.kind === 'room', prefer.room).find((id) => isFree(busy, id, ss, se));
+  return m === undefined || !p || !r ? null : { start, ss, se, makeupStaff: m, shootStaff: p, room: r };
+}
+
+// Every full hour of a day at which the studio can start. Shared by the admin's suggestions and the customer's free times.
+function freeStarts(busy, res, need) {
+  const found = [];
+  for (let start = OPEN; start < CLOSE; start += 60) {
+    const place = placeAt(busy, res, start, need);
+    if (place) found.push(place);
+  }
+  return found;
+}
+
+// A place found above as {date, makeup, shoot} with names, the shape of a proposal.
+function toSlot(date, res, { start, ss, se, makeupStaff: m, shootStaff: p, room: r }) {
+  const nameOf = (id) => res.find((x) => x.id === id)?.name ?? id;
+  return {
+    date,
+    makeup: m === null ? null : { start: toTime(start), end: toTime(ss), staffId: m, staffName: nameOf(m) },
+    shoot: { start: toTime(ss), end: toTime(se), staffId: p, staffName: nameOf(p), roomId: r, roomName: nameOf(r) },
+  };
+}
+
+// Staff and a room for the time a customer asked for: {available, slot}. Not available: slot = the nearest free time
+// that day, or null. Every time GET /api/availability offers is available here.
+export async function placeRequest(db, { date, time, makeupMinutes, shootMinutes }) {
+  const res = await resources(db);
+  const busy = await busyOfDate(db, date);
+  const need = { dm: makeupMinutes, ds: shootMinutes };
+  const wanted = toMinutes(time);
+  const passed = (start) => date < today() || (date === today() && toTime(start) <= nowTime());
+  const free = (b, id, s, e) => (b.get(id) || []).every((x) => !overlaps(s, e, x));
+  const exact = passed(wanted) ? null : (placeAt(busy, res, wanted, need) ?? placeAt(busy, res, wanted, need, free));
+  if (exact) return { available: true, slot: toSlot(date, res, exact) };
+  const [nearest] = freeStarts(busy, res, need)
+    .filter((x) => !passed(x.start))
+    .sort((a, b) => Math.abs(a.start - wanted) - Math.abs(b.start - wanted) || a.start - b.start);
+  return { available: false, slot: nearest ? toSlot(date, res, nearest) : null };
+}
+
 function suggest(slot, busy, res) {
-  const nameOf = (id) => res.find((r) => r.id === id)?.name ?? id;
   const dm = slot.makeup ? toMinutes(slot.makeup.end) - toMinutes(slot.makeup.start) : 0;
   const ds = toMinutes(slot.shoot.end) - toMinutes(slot.shoot.start);
   const wanted = toMinutes(slot.makeup ? slot.makeup.start : slot.shoot.start);
-  const withSkill = (skill, first) => [
-    first,
-    ...res.filter((r) => r.skill === skill && r.id !== first).map((r) => r.id),
-  ];
-  const makeupStaff = slot.makeup ? withSkill('makeup', slot.makeup.staffId) : [null];
-  const shootStaff = withSkill('photo', slot.shoot.staffId);
-  const rooms = [
-    slot.shoot.roomId,
-    ...res.filter((r) => r.kind === 'room' && r.id !== slot.shoot.roomId).map((r) => r.id),
-  ];
-
-  const found = [];
-  for (let start = OPEN; start + dm + ds <= CLOSE; start += 60) {
-    const ms = start,
-      ss = start + dm,
-      se = ss + ds;
-    const m = makeupStaff.find((id) => id === null || freeWithBuffer(busy, id, ms, ss));
-    const p = shootStaff.find((id) => freeWithBuffer(busy, id, ss, se));
-    const r = rooms.find((id) => freeWithBuffer(busy, id, ss, se));
-    if (m === undefined || !p || !r) continue;
-    found.push({
-      start,
-      date: slot.date,
-      makeup: m === null ? null : { start: toTime(ms), end: toTime(ss), staffId: m, staffName: nameOf(m) },
-      shoot: { start: toTime(ss), end: toTime(se), staffId: p, staffName: nameOf(p), roomId: r, roomName: nameOf(r) },
-    });
-  }
+  const prefer = { makeup: slot.makeup?.staffId, shoot: slot.shoot.staffId, room: slot.shoot.roomId };
+  const found = freeStarts(busy, res, { dm, ds, prefer }).map((x) => ({
+    start: x.start,
+    ...toSlot(slot.date, res, x),
+  }));
   found.sort((a, b) => Math.abs(a.start - wanted) - Math.abs(b.start - wanted) || a.start - b.start);
   return found.slice(0, 2).map(({ start, ...s }, i, arr) => {
     const diff = (start - arr[0].start) / 60;
     return { ...s, label: i === 0 ? 'Gần nhất' : diff > 0 ? `Muộn hơn ${diff} giờ` : `Sớm hơn ${-diff} giờ` };
   });
+}
+
+const nowTime = () => vnIso(config.appNow).slice(11, 16); // "14:00"
+const addDays = (date, n) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+
+const DAYS = [0, 1, 2, 3, 4, 5, 6];
+// Monday of the week today is in.
+export const thisMonday = () => addDays(today(), -((new Date(`${today()}T00:00:00Z`).getUTCDay() + 6) % 7));
+
+// GET /api/schedule/week: the busy times of every staff member and room for 7 days from `start`.
+export async function busyWeek(db, start) {
+  const res = await resources(db);
+  const days = [];
+  for (const i of DAYS) {
+    const date = addDays(start, i);
+    const busy = await busyOfDate(db, date);
+    days.push({
+      date,
+      rows: res.map((x) => ({
+        resourceId: x.id,
+        resourceName: x.name,
+        kind: x.kind,
+        busy: (busy.get(x.id) || []).map(({ start, end, label, bookingId = null }) => ({
+          start,
+          end,
+          label,
+          bookingId,
+        })),
+      })),
+    });
+  }
+  return days;
+}
+
+// GET /api/availability: 7 days from `from`, each with the times a customer may ask for. No names, only times.
+export async function freeDays(db, { from, makeupMinutes, shootMinutes }) {
+  const res = await resources(db);
+  const now = nowTime();
+  const days = [];
+  for (const i of DAYS) {
+    const date = addDays(from, i);
+    const busy = await busyOfDate(db, date);
+    const starts = freeStarts(busy, res, { dm: makeupMinutes, ds: shootMinutes }).map((x) => toTime(x.start));
+    days.push({ date, starts: date === today() ? starts.filter((t) => t > now) : starts });
+  }
+  return days;
 }
 
 // The answer of POST /api/schedule/check for a valid slot. excludeBookingId: the booking being moved (R7).

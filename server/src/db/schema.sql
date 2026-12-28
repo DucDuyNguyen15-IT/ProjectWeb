@@ -9,6 +9,8 @@ CREATE TABLE users (
   role          text NOT NULL CHECK (role IN ('customer', 'admin', 'staff', 'superadmin')),
   email         text NOT NULL UNIQUE,            -- stored lower-case
   password_hash text,                             -- bcryptjs; NULL = cannot sign in
+  phone         text,                             -- 0xxxxxxxxx, added by the customer
+  token_version integer NOT NULL DEFAULT 0,       -- +1 when the password changes: older tokens stop working
   created_at    timestamptz NOT NULL DEFAULT now()
 );
 
@@ -28,7 +30,8 @@ CREATE TABLE services (
 CREATE TABLE packages (
   id text PRIMARY KEY, service_id text NOT NULL REFERENCES services(id), name text NOT NULL,
   price integer NOT NULL, duration_minutes integer NOT NULL, edited_photos integer NOT NULL,
-  includes jsonb NOT NULL, sort integer NOT NULL
+  includes jsonb NOT NULL, sort integer NOT NULL,
+  description text NOT NULL                       -- what the shoot is like, written by the admin
 );
 CREATE TABLE extras (
   id text PRIMARY KEY, name text NOT NULL, price integer NOT NULL, duration_minutes integer NOT NULL,
@@ -75,6 +78,7 @@ CREATE TABLE bookings (
   conversation_id text REFERENCES conversations(id),
   proposal_id text UNIQUE REFERENCES proposals(id),               -- one booking per agreed proposal (R2)
   package_id text NOT NULL REFERENCES packages(id),
+  package_name text NOT NULL, duration_minutes integer NOT NULL, edited_photos integer NOT NULL, -- as booked: packages can be edited
   shoot_type text NOT NULL, quantity integer NOT NULL CHECK (quantity BETWEEN 1 AND 200),
   date text NOT NULL, makeup jsonb, shoot jsonb NOT NULL, extras jsonb NOT NULL,
   price integer NOT NULL, deposit integer NOT NULL, remaining integer NOT NULL,   -- computed by the server (R3)

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRequest } from '../../auth/AuthContext.jsx'
 
 /**
@@ -10,6 +10,13 @@ export function usePayment(bookingId) {
   const request = useRequest()
   const [paying, setPaying] = useState(false)
   const [error, setError] = useState(null)
+
+  // Bấm Back từ VNPay: trình duyệt khôi phục nguyên trang (bfcache), nút phải bấm lại được.
+  useEffect(() => {
+    const onShow = (e) => e.persisted && setPaying(false)
+    window.addEventListener('pageshow', onShow)
+    return () => window.removeEventListener('pageshow', onShow)
+  }, [])
 
   async function pay(type) {
     setPaying(true)

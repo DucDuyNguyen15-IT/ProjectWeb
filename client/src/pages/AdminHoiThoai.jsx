@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
+import { useLive } from '../api/useLive.js'
 import photo from '../assets/img/hero.jpg'
 import PhotoPage from '../components/PhotoPage.jsx'
 import StatFilters from '../components/admin/StatFilters.jsx'
@@ -12,7 +13,8 @@ import { CONVERSATION_STATUSES, STATUS_TONE, formatDateTime } from '../component
 export default function AdminHoiThoai() {
   const [params] = useSearchParams()
   const status = params.get('trang-thai')
-  const { data, error, loading, reload } = useApi('/api/conversations')
+  const { data, error, loading, reload, refresh } = useApi('/api/conversations')
+  useLive(refresh) // tin mới của khách tự lên đầu danh sách, số đếm đổi theo
   const shown = data?.conversations.filter((c) => !status || c.status === status)
 
   return (
@@ -30,7 +32,7 @@ export default function AdminHoiThoai() {
       }
     >
       {loading ? (
-        <LoadingState label="Đang tải hội thoại…" />
+        <LoadingState shape="people" label="Đang tải hội thoại…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : shown.length === 0 ? (
@@ -43,7 +45,7 @@ export default function AdminHoiThoai() {
             <li key={c.id}>
               <Link
                 to={`/admin/hoi-thoai/${encodeURIComponent(c.id)}`}
-                className={`${CARD} flex h-full flex-col gap-4 border-l-4 p-4 hover:bg-sand-soft md:p-6 ${c.unread > 0 ? 'border-brand' : 'border-line'}`}
+                className={`${CARD} press flex h-full flex-col gap-3 border-l-4 p-4 hover:bg-sand-soft md:p-6 ${c.unread > 0 ? 'border-brand' : 'border-line'}`}
               >
                 <span className="flex items-center gap-3">
                   <Avatar size="lg" tone={c.unread > 0 ? 'ink' : 'sand'}>
@@ -54,8 +56,8 @@ export default function AdminHoiThoai() {
                     <span className="text-sm text-muted">{formatDateTime(c.updatedAt)}</span>
                   </span>
                 </span>
-                <span className="self-start rounded-2xl rounded-tl-sm bg-sand px-4 py-3 break-words text-ink-soft">
-                  {c.lastMessage.text}
+                <span className="max-w-full self-start rounded-2xl rounded-tl-sm bg-sand px-4 py-3 text-ink-soft">
+                  <span className="line-clamp-2 break-words">{c.lastMessage.text}</span>
                 </span>
                 <span className="mt-auto flex flex-wrap items-center gap-2">
                   <Chip tone={STATUS_TONE[c.status]} dot>

@@ -2,58 +2,65 @@ import { useEffect, useRef } from 'react'
 import { AuthImage } from '../AuthImage.jsx'
 import { ActionButton } from '../ui.jsx'
 
-/**
- * Xem một ảnh preview cỡ lớn. <dialog> gốc: giữ focus bên trong, Esc để đóng, đóng xong focus về nút đã bấm.
- * Phím mũi tên trái/phải đổi ảnh.
- */
-export default function PhotoViewer({ gallery, index, setIndex, picked, toggle }) {
+/** Xem ảnh lớn và chọn ngay trong đó. <dialog> gốc: Esc đóng, nền bị khóa. Phím ← → chuyển ảnh. */
+export function PhotoViewer({ gallery, index, setIndex, picked, toggle, onClose }) {
   const ref = useRef(null)
-  const { photos } = gallery
+  const { photos, maxSelect, selectionLocked } = gallery
   const photo = photos[index]
-  const on = picked.has(photo.id)
+  const over = picked.size > maxSelect
 
   useEffect(() => {
-    if (!ref.current.open) ref.current.showModal()
+    ref.current.showModal()
   }, [])
 
   const go = (step) => setIndex((index + step + photos.length) % photos.length)
 
   function onKeyDown(e) {
-    if (e.key === 'ArrowRight') go(1)
     if (e.key === 'ArrowLeft') go(-1)
+    if (e.key === 'ArrowRight') go(1)
   }
 
   return (
     <dialog
       ref={ref}
-      aria-label={`Xem ảnh ${photo.name}`}
-      onClose={() => setIndex(null)}
+      aria-labelledby="xem-anh"
+      onClose={onClose}
       onKeyDown={onKeyDown}
-      className="m-auto w-full max-w-3xl rounded-2xl bg-paper p-4 text-ink backdrop:bg-ink/80"
+      onClick={(e) => e.target === ref.current && ref.current.close()}
+      className="m-auto w-full max-w-2xl rounded-2xl bg-paper text-ink shadow-card"
     >
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 p-4 md:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="xem-anh" aria-live="polite" className="min-w-0 break-words text-xl">
+            Ảnh {index + 1}/{photos.length}
+            <span className="sr-only"> {photo.name}</span>
+          </h2>
+          <ActionButton onClick={() => ref.current.close()}>Đóng</ActionButton>
+        </div>
         <AuthImage
+          key={photo.id}
           src={photo.url}
           alt={`Ảnh preview ${photo.name}`}
           className="aspect-4/3 h-auto w-full rounded-lg bg-sand object-contain"
         />
-        <p aria-live="polite" className="flex flex-wrap justify-between gap-x-4 gap-y-1">
-          <span className="break-words">
-            {photo.name} ({index + 1}/{photos.length})
-          </span>
-          <strong>
-            Đã chọn {picked.size}/{gallery.maxSelect} ảnh
-          </strong>
-        </p>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <ActionButton onClick={() => go(-1)}>Ảnh trước</ActionButton>
-          <ActionButton onClick={() => go(1)}>Ảnh sau</ActionButton>
-          {!gallery.selectionLocked && (
-            <ActionButton variant={on ? 'outline' : 'primary'} onClick={() => toggle(photo.id)}>
-              {on ? 'Bỏ chọn' : 'Chọn ảnh'}
-            </ActionButton>
-          )}
-          <ActionButton onClick={() => ref.current.close()}>Đóng</ActionButton>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label className="flex min-h-11 items-center gap-2 font-semibold">
+            <input
+              type="checkbox"
+              className="size-5 accent-brand"
+              checked={picked.has(photo.id)}
+              disabled={selectionLocked}
+              onChange={() => toggle(photo.id)}
+            />
+            Chọn ảnh này
+          </label>
+          <p aria-live="polite" className={over ? 'font-semibold text-danger' : 'text-muted'}>
+            Đã chọn {picked.size}/{maxSelect} ảnh
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <ActionButton onClick={() => go(-1)}>← Ảnh trước</ActionButton>
+          <ActionButton onClick={() => go(1)}>Ảnh sau →</ActionButton>
         </div>
       </div>
     </dialog>

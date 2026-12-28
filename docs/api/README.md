@@ -10,7 +10,7 @@ Mọi endpoint bắt đầu bằng `/api`. Front-end chỉ gọi đường dẫn
 
 ## Ai đang gọi
 
-- `POST /api/auth/login` trả về `token` và `user` (`id`, `name`, `role`).
+- `POST /api/auth/login` và `POST /api/auth/register` trả về `token` và `user` (`id`, `name`, `role`).
 - Các request sau đó gửi header:
 
   ```text
@@ -53,6 +53,7 @@ Mọi lỗi của mọi endpoint có cùng một dạng:
 | `403 Forbidden` | `FORBIDDEN` | Vai trò không được gọi endpoint này, hoặc tài nguyên không phải của người gọi |
 | `404 Not Found` | `NOT_FOUND` | Không có tài nguyên với id đó, hoặc đường dẫn không tồn tại |
 | `409 Conflict` | `CONFLICT` | Đúng dữ liệu nhưng sai trạng thái của luồng: trùng lịch, tạo booking khi khách chưa đồng ý, nhận ảnh khi chưa có link… |
+| `429 Too Many Requests` | `TOO_MANY_REQUESTS` | Sai mật khẩu quá nhiều lần; `message` nói bao lâu nữa thử lại được |
 | `500 Internal Server Error` | `SERVER_ERROR` | Lỗi server không lường trước. Không bao giờ kèm stack trace. Mock trả mã này cho mọi request trừ đăng nhập khi `MOCK_MODE=error` |
 
 Field không có trong bảng body của một endpoint bị bỏ qua, không bao giờ được lưu.
@@ -85,19 +86,31 @@ Các file 05–10 do người phụ trách (xem `docs/PHAN-CONG.md`) viết chi 
 | Method | Path | Vai trò | Bước | File |
 |---|---|---|---|---|
 | `POST` | `/api/auth/login` | public | G2 | [01-auth.md](01-auth.md) |
+| `POST` | `/api/auth/register/code` | public | G2 | [01-auth.md](01-auth.md) |
+| `POST` | `/api/auth/register` | public | G2 | [01-auth.md](01-auth.md) |
 | `GET` | `/api/auth/me` | customer, admin, staff, superadmin | G2 | [01-auth.md](01-auth.md) |
+| `GET` | `/api/auth/profile` | customer, admin, staff, superadmin | G2 | [01-auth.md](01-auth.md) |
+| `PATCH` | `/api/auth/profile` | customer | G2 | [01-auth.md](01-auth.md) |
+| `POST` | `/api/auth/password` | customer, admin, staff, superadmin | G2 | [01-auth.md](01-auth.md) |
+| `POST` | `/api/auth/password/code` | public | G2 | [01-auth.md](01-auth.md) |
+| `POST` | `/api/auth/password/reset` | public | G2 | [01-auth.md](01-auth.md) |
 | `GET` | `/api/services` | public | G1 | [02-catalog.md](02-catalog.md) |
 | `GET` | `/api/extras` | public | G1, G3 | [02-catalog.md](02-catalog.md) |
+| `PATCH` | `/api/packages/:id` | admin | G10 | [02-catalog.md](02-catalog.md) |
 | `GET` | `/api/samples` | public | G1 | [02-catalog.md](02-catalog.md) |
 | `GET` | `/api/reviews` | public | G1 | [02-catalog.md](02-catalog.md) |
 | `GET` | `/api/conversations` | customer, admin | G3, G4 | [03-conversations.md](03-conversations.md) |
 | `GET` | `/api/conversations/:id` | customer, admin | G3–G6 | [03-conversations.md](03-conversations.md) |
 | `POST` | `/api/conversations/:id/messages` | customer, admin | G3, G4 | [03-conversations.md](03-conversations.md) |
 | `POST` | `/api/conversations/:id/requests` | customer | G3 | [03-conversations.md](03-conversations.md) |
+| `GET` | `/api/conversations/:id/pending-request` | admin | G5 | [03-conversations.md](03-conversations.md) |
+| `POST` | `/api/conversations/:id/requests/:messageId/confirm` | admin | G5, G6 | [03-conversations.md](03-conversations.md) |
 | `POST` | `/api/conversations/:id/proposals` | admin | G5 | [03-conversations.md](03-conversations.md) |
 | `POST` | `/api/conversations/:id/proposals/:proposalId/answer` | customer | G6 | [03-conversations.md](03-conversations.md) |
 | `GET` | `/api/resources` | admin | G5, G10 | [04-schedule.md](04-schedule.md) |
 | `GET` | `/api/schedule` | admin | G5 | [04-schedule.md](04-schedule.md) |
+| `GET` | `/api/schedule/week` | admin | G10 | [04-schedule.md](04-schedule.md) |
+| `GET` | `/api/availability` | customer | G3 | [04-schedule.md](04-schedule.md) |
 | `POST` | `/api/schedule/check` | admin | G5, G10 | [04-schedule.md](04-schedule.md) |
 | `POST` | `/api/bookings` | admin | G6 | [05-bookings.md](05-bookings.md) |
 | `GET` | `/api/bookings` | customer, admin | G7, G10 | [05-bookings.md](05-bookings.md) |
@@ -143,3 +156,8 @@ Khi vừa khởi động (mock) hoặc vừa `npm run seed` (server), dữ liệ
 - 10/12/2026 — Bảng endpoint: thay `POST /api/payments/:id/simulate` bằng `POST /api/payments/vnpay-return` (PA#4, thanh toán qua VNPay sandbox, xem `## Changes` của [06-payments.md](06-payments.md)). Mục *Thanh toán thử* ở trên chưa sửa: chờ người phụ trách README.
 - 10/12/2026 — Bảng endpoint: `GET /api/files/previews/:file` đổi vai trò từ `public` sang customer, admin, staff (PA#4, S4: ảnh preview cần token; xem `## Changes` của [11-files.md](11-files.md)). Câu *Ảnh* ở mục Quy ước dữ liệu chưa sửa: chờ người phụ trách README.
 - 19/12/2026 — PA#4 (Duy): cập nhật README cho server Express. Token là JWT (HS256, `exp` 8 giờ, vai trò trong token); thêm `customer2`, `staff3` vào danh sách token; "hôm nay" lấy từ `APP_NOW`; mục *Thanh toán thử* viết lại theo VNPay sandbox (bỏ `simulate`); `400` cho body không phải JSON; field lạ bị bỏ qua; đường dẫn lạ `404`; mỗi file chạy một mình trên seed mới. Không đổi endpoint nào.
+- 28/12/2026 — PA#6 (Duy): thêm `POST /api/auth/register` vào bảng endpoint (xem `## Changes` của [01-auth.md](01-auth.md)).
+- 28/12/2026 — PA#6 (Dự): thêm `POST /api/auth/register/code` vào bảng endpoint (xem `## Changes` của [01-auth.md](01-auth.md)).
+- 28/12/2026 — PA#6 (Dự): thêm `GET /api/availability` vào bảng endpoint (xem `## Changes` của [04-schedule.md](04-schedule.md)).
+- 28/12/2026 — PA#6 (Dự): thêm mã `429 TOO_MANY_REQUESTS` và 7 dòng vào bảng endpoint: hồ sơ, đổi và quên mật khẩu, sửa gói, lịch tuần (xem `## Changes` của 01, 02, 04, 05).
+- 28/12/2026 — PA#6 (Dự): thêm hai dòng xác nhận yêu cầu đặt lịch vào bảng endpoint (xem `## Changes` của [03-conversations.md](03-conversations.md)).

@@ -1,7 +1,7 @@
 // 07-reminders.md — reminders of a booking (R4) and the e-mail run of `npm run reminders` (R9).
-import nodemailer from 'nodemailer';
 import { config } from '../config.js';
 import { tx, nextId } from '../db/pool.js';
+import { smtpSend } from './mail.js';
 import { vnIso, viDate, minusHours, weekday } from './time.js';
 
 // milestone, sendAt and text of a booking's reminder, worked out from the booking as it is now (mock reminderFields).
@@ -69,16 +69,6 @@ export const publicReminder = (r) => ({
   sentAt: vnIso(r.sent_at),
   text: r.text,
 });
-
-let transport;
-const smtpSend = (mail) => {
-  transport ??= nodemailer.createTransport({
-    host: config.smtp.host,
-    port: config.smtp.port,
-    ...(config.smtp.user ? { auth: { user: config.smtp.user, pass: config.smtp.pass } } : {}),
-  });
-  return transport.sendMail(mail);
-};
 
 // Sends every due reminder once. Each reminder is locked (SKIP LOCKED) and marked in the same transaction as its e-mail,
 // so a second run, or two runs at once, never send it again. A failed send leaves it 'Chờ gửi' for the next run.

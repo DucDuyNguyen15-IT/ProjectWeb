@@ -3,11 +3,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { Router } from 'express';
 import { query } from '../db/pool.js';
-import { config } from '../config.js';
 import { need } from '../middleware/auth.js';
 import { notFound, forbidden } from '../middleware/errors.js';
 import { mayView } from './gallery.js';
 import { sampleSvg } from '../services/images.js';
+import { readPhoto } from '../services/storage.js';
 
 const SAMPLE_DIR = path.join(import.meta.dirname, '..', 'assets', 'samples');
 
@@ -30,7 +30,7 @@ r.get('/files/samples/:file', async (req, res) => {
   res.type('image/jpeg').send(photo);
 });
 
-// Preview photos need a token (S4). The file on disk is found from the database row, never from :file (S5).
+// Preview photos need a token (S4). The file is found from the database row, never from :file (S5).
 r.get('/files/previews/:file', async (req, res) => {
   const user = need(req, ['customer', 'admin', 'staff'], 'Bạn không có quyền xem ảnh này.');
   if (!/^ph-\d{1,9}$/.test(req.params.file)) throw notFound('Không có ảnh này.');
@@ -43,7 +43,7 @@ r.get('/files/previews/:file', async (req, res) => {
   );
   if (!p) throw notFound('Không có ảnh này.');
   if (!(await mayView({ query }, user, p))) throw forbidden('Bạn không có quyền xem ảnh này.');
-  const data = await fs.readFile(path.join(config.uploadDir, path.basename(p.storage_name))).catch(() => null);
+  const data = await readPhoto(p.storage_name);
   if (!data) throw notFound('Không có ảnh này.');
   res.set('Cache-Control', 'private, no-store').type(p.mime).send(data);
 });

@@ -800,3 +800,50 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Rejected: không có. Duy muốn 95+ nhưng chốt 85 sau khi xem lý do trừ điểm.
 - Đã kiểm tra: 6 gate exit 0 trên bản clone sạch của 5af2633, 84/84 test; mọi hash trong bản tự chấm có
   trên nhánh.
+
+## PA#6
+
+## 1. Đăng ký tài khoản khách, trang đăng nhập mới và ô nhập của form — 28/12/2026
+- Người làm: Nguyễn Đức Duy
+- Tool: Claude Code (Claude Opus 5.6)
+- Request (viết lại đầy đủ):
+  > Bối cảnh: web chỉ đăng nhập được bằng tài khoản demo, chưa có trang đăng ký.
+  > Mục tiêu: khách tự tạo được tài khoản; thiết kế lại trang đăng nhập, đăng ký và các nút trong đó.
+  > Yêu cầu: hai cột, một bên GradStudio, một bên form; bấm Đăng ký thì hai cột trượt đổi chỗ; hai form
+  > cao bằng nhau; nút hiện / ẩn mật khẩu là icon tự vẽ; ô nhập có chữ mẫu. Ở mọi form: mũi tên của ô
+  > chọn không sát viền, nút chọn ngày và giờ nhìn là biết bấm được và có hiệu ứng khi rê chuột.
+  > Ràng buộc: contract → test đỏ → code; vai trò không lấy từ body; không thêm thư viện.
+- Kết quả: 3a7e84f (contract), ad49805 (test đỏ), 912219b (server), cd49664, cdde787, c635f69, 3adac78,
+  dacdd1d, 7ed0311 (client).
+- Changed: thêm POST /api/auth/register, tài khoản mới luôn là customer; route /dang-ky; Field.jsx,
+  Icons.jsx, ui.jsx, index.css; FRONTEND.md, BACKEND.md.
+- Phát hiện khi làm: khách mới không có hội thoại nào và không API nào tạo được, nên không chat được. Đăng
+  ký tạo luôn một hội thoại trống; admin chỉ thấy từ tin nhắn đầu tiên.
+- Sai và đã sửa: hiệu ứng rê chuột của nút lịch và nút giờ lúc đầu không chạy trên Chrome; phát hiện khi
+  xem ảnh chụp, sửa trước khi commit (7ed0311).
+- Rejected (của Duy với assistant):
+  1. Một thẻ hai tab (cd49664) → hai cột trượt đổi chỗ (cdde787).
+  2. Thẻ đăng ký cao hơn thẻ đăng nhập → cùng chiều cao từ 768px (c635f69).
+  3. Icon mắt nhắm có mi → con mắt nét mảnh có gạch chéo (3adac78).
+- Đã kiểm tra: test server 102/102 (thêm 5 test); contract-check 01-auth 14/14, 03-conversations 28/28;
+  trình duyệt ở 360 / 768 / 1280: 32/32. Bộ thử chat realtime lần đầu 12/13, chạy lại 13/13, chưa rõ
+  nguyên nhân.
+- Đọc `git diff -- server/test`: Duy chưa xác nhận đã đọc (register.test.js, 5 test mới).
+- Giới hạn: chưa xác minh e-mail, quên mật khẩu, giới hạn số lần đăng ký; mock PA#3 không có endpoint này;
+  nút lịch và nút giờ kiểu mới không áp dụng cho Firefox.
+
+## 2. Hiệu ứng loading: skeleton và dải lụa — 28/12/2026
+- Người làm: Nguyễn Đức Duy
+- Tool: Claude Code (Claude Opus 5.6). Prompt Silk Stream do Duy dán vào; mẫu gốc: Fragma UI (MIT).
+- Request (viết lại đầy đủ):
+  > Bối cảnh: các màn đã có trạng thái đang tải nhưng chỉ là vòng xoay kèm chữ.
+  > Mục tiêu: thêm hiệu ứng Silk Stream và loading skeleton cho cả app.
+  > Yêu cầu: chữ tiếng Trung trong mẫu đổi sang tiếng Việt; lấy phong cách của mẫu (vibe), dùng màu của
+  > GradStudio; tôn trọng chế độ giảm chuyển động; kiểm tra ở 360, 768 và 1280.
+  > Ràng buộc: JavaScript, không thêm thư viện.
+- Kết quả: dae4dae, 893332b.
+- Changed: thêm Loading.jsx; LoadingState có thêm shape để chọn khung theo bố cục từng màn; index.css.
+- Khác mẫu: không dùng TypeScript, không có nút tạm dừng, màu nâu vàng thay tím hồng.
+- Rejected (của Duy với assistant): ngôi sao bốn cánh của mẫu → mũ tốt nghiệp tự vẽ (893332b).
+- Đã kiểm tra: giữ API lại rồi chụp mọi màn, 94/94; dữ liệu về nhanh thì khung chờ không nháy.
+- Giới hạn: chưa thử dải lụa lúc nhân viên tải ảnh lên; chưa so từng điểm ảnh với demo gốc.

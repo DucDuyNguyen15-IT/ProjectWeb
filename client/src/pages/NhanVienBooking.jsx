@@ -4,9 +4,18 @@ import { useApi } from '../api/useApi.js'
 import { useRequest } from '../auth/AuthContext.jsx'
 import { SimplePage } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
+import { SilkBar } from '../components/Loading.jsx'
 import { FieldError } from '../components/Field.jsx'
-import { ActionButton, CARD } from '../components/ui.jsx'
-import { BackLink, Done, FormError, SlotList, StatusChip, dayText } from '../components/booking/shared.jsx'
+import { ActionButton, CARD, INVALID } from '../components/ui.jsx'
+import {
+  CustomerPhone,
+  BackLink,
+  Done,
+  FormError,
+  SlotList,
+  StatusChip,
+  dayText,
+} from '../components/booking/shared.jsx'
 import { AuthImage } from '../components/AuthImage.jsx'
 
 // Giới hạn của POST /api/bookings/:id/previews (08-jobs.md).
@@ -70,7 +79,7 @@ function UploadForm({ bookingId, onUploaded }) {
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
+    <form noValidate onSubmit={onSubmit} className={`${CARD} flex flex-col gap-4 self-start p-4 md:p-6`}>
       <h2 className="text-2xl">Thêm ảnh preview</h2>
       <div className="flex flex-col gap-2">
         <label htmlFor="photos" className="font-semibold">
@@ -86,7 +95,7 @@ function UploadForm({ bookingId, onUploaded }) {
           onChange={onPick}
           aria-describedby={`photos-hint${error ? ' photos-error' : ''}`}
           aria-invalid={error ? true : undefined}
-          className="min-h-11 w-full min-w-0 rounded-2xl border border-line-strong bg-paper p-2"
+          className={`min-h-11 w-full min-w-0 rounded-2xl border border-line-strong bg-paper p-2 file:mr-3 file:rounded-full file:border file:border-solid file:border-brand file:bg-paper file:px-4 file:py-1 file:font-semibold file:text-brand ${INVALID}`}
         />
         <p id="photos-hint" className="text-muted">
           JPEG, PNG hoặc WebP; tối đa 5 MB mỗi ảnh, 20 ảnh mỗi lần.
@@ -103,7 +112,8 @@ function UploadForm({ bookingId, onUploaded }) {
         </ul>
       )}
       <FormError>{formError}</FormError>
-      <ActionButton type="submit" variant="primary" disabled={sending} className="self-start">
+      {sending && <SilkBar />}
+      <ActionButton type="submit" variant="primary" busy={sending} className="self-start">
         {sending ? 'Đang tải ảnh lên…' : 'Tải ảnh lên'}
       </ActionButton>
     </form>
@@ -134,16 +144,16 @@ export default function NhanVienBooking() {
   const b = booking.data?.booking
   const g = gallery.data?.gallery
 
-  function onUploaded({ photos, previewCount }) {
+  function onUploaded({ photos }) {
     gallery.setData({ gallery: { ...g, photos: g.photos.concat(photos.map((p) => ({ ...p, selected: false }))) } })
-    setDone(`Đã thêm ${photos.length} ảnh. Booking có ${previewCount} ảnh preview.`)
+    setDone(`Đã thêm ${photos.length} ảnh.`)
   }
 
   return (
     <SimplePage title={`Ảnh preview · ${id}`}>
       <BackLink to="/nhan-vien/viec">Việc của tôi</BackLink>
       {booking.loading ? (
-        <LoadingState label="Đang tải booking…" />
+        <LoadingState shape="lines" label="Đang tải booking…" />
       ) : booking.error ? (
         <ErrorState error={booking.error} onRetry={booking.reload} />
       ) : (
@@ -154,6 +164,7 @@ export default function NhanVienBooking() {
           <p className="break-words">
             Khách {b.customer.name} · {dayText(b.date)}
           </p>
+          <CustomerPhone phone={b.customer.phone} />
           <SlotList booking={b} />
         </section>
       )}
@@ -162,14 +173,14 @@ export default function NhanVienBooking() {
         {b?.status === 'Đã đặt lịch' ? (
           <UploadForm bookingId={id} onUploaded={onUploaded} />
         ) : (
-          b && <p>Chỉ tải được ảnh preview khi booking ở trạng thái Đã đặt lịch.</p>
+          b && <p>Chỉ tải ảnh lên được khi booking Đã đặt lịch.</p>
         )}
         <section aria-labelledby="anh-booking" className="flex flex-col gap-4 xl:col-span-2">
           <h2 id="anh-booking" className="text-2xl">
             Ảnh trong booking{g ? ` (${g.photos.length})` : ''}
           </h2>
           {gallery.loading ? (
-            <LoadingState label="Đang tải ảnh…" />
+            <LoadingState shape="photos" label="Đang tải ảnh…" />
           ) : gallery.error ? (
             <ErrorState error={gallery.error} onRetry={gallery.reload} />
           ) : g.photos.length === 0 ? (

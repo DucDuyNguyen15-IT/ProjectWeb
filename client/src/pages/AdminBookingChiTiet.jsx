@@ -1,18 +1,27 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
 import { useRequest } from '../auth/AuthContext.jsx'
 import fallback from '../assets/img/ky-yeu.jpg'
 import PhotoPage from '../components/PhotoPage.jsx'
 import { DateTile, PaidBar, waitingFor } from '../components/admin/BookingBits.jsx'
-import { BookingSteps } from '../components/booking/BookingSteps.jsx'
 import { PACKAGE_PHOTOS } from '../components/packagePhotos.js'
 import DaySchedule from '../components/hoi-thoai/DaySchedule.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
 import { TextField } from '../components/Field.jsx'
 import { useFormErrors } from '../components/useFormErrors.js'
 import { ActionButton, CARD } from '../components/ui.jsx'
-import { Done, FormError, PriceList, SlotList, StatusChip, dayText } from '../components/booking/shared.jsx'
+import {
+  BackLink,
+  CustomerPhone,
+  Done,
+  FormError,
+  HeldNotice,
+  PriceList,
+  SlotList,
+  StatusChip,
+  dayText,
+} from '../components/booking/shared.jsx'
 import { CheckResult, SlotFields, slotBody, slotValues, validateSlot } from '../components/hoi-thoai/ProposalForm.jsx'
 
 /** Đổi ngày giờ: kiểm tra trùng với excludeBookingId (04) rồi PATCH /api/bookings/:id (05). */
@@ -50,7 +59,12 @@ function RescheduleForm({ booking, onSaved }) {
     })
     if (ok) {
       setCheck(null)
-      onSaved(answer.booking, `Đã đổi lịch ${booking.id} sang ${dayText(answer.booking.date)}.`)
+      const { date, shoot, status } = answer.booking
+      const used = status !== booking.status ? ' Tiền đang giữ đã tính là cọc, booking đã được đặt.' : ''
+      onSaved(
+        answer.booking,
+        `Đã đổi lịch ${booking.id} sang ${dayText(date)}, chụp ${shoot.start}–${shoot.end}.${used}`,
+      )
     }
   }
 
@@ -60,7 +74,7 @@ function RescheduleForm({ booking, onSaved }) {
         Đổi ngày giờ
       </h2>
       {resources.loading ? (
-        <LoadingState label="Đang tải nhân viên và phòng…" />
+        <LoadingState shape="form" label="Đang tải nhân viên và phòng…" />
       ) : resources.error ? (
         <ErrorState error={resources.error} onRetry={resources.reload} />
       ) : resources.data.staff.length === 0 && resources.data.rooms.length === 0 ? (
@@ -94,7 +108,7 @@ function RescheduleForm({ booking, onSaved }) {
             <ActionButton onClick={runCheck} disabled={submitting}>
               Kiểm tra lịch
             </ActionButton>
-            <ActionButton type="submit" variant="primary" disabled={submitting}>
+            <ActionButton type="submit" variant="primary" busy={submitting}>
               {submitting ? 'Đang lưu…' : 'Lưu giờ mới'}
             </ActionButton>
           </div>
@@ -128,7 +142,7 @@ function FinalLinkForm({ booking, onSaved }) {
         body: { url: values.url.trim() },
       })
     })
-    if (ok) onSaved(answer.booking, 'Đã lưu link file ảnh. Khách nhận ảnh được sau khi trả đủ.')
+    if (ok) onSaved(answer.booking, 'Đã lưu link file ảnh.')
   }
 
   return (
@@ -144,7 +158,7 @@ function FinalLinkForm({ booking, onSaved }) {
         error={errors.url}
       />
       <FormError>{formError}</FormError>
-      <ActionButton type="submit" disabled={submitting} className="self-start">
+      <ActionButton type="submit" busy={submitting} className="self-start">
         {submitting ? 'Đang lưu…' : 'Lưu link'}
       </ActionButton>
     </form>
@@ -192,13 +206,9 @@ function CancelForm({ booking, onSaved }) {
         error={errors.reason}
       />
       <FormError>{formError}</FormError>
-      <button
-        type="submit"
-        disabled={submitting}
-        className="inline-flex min-h-11 items-center justify-center self-start rounded-full border border-danger px-6 font-semibold text-danger hover:bg-danger-soft"
-      >
+      <ActionButton type="submit" variant="danger" busy={submitting} className="self-start">
         {submitting ? 'Đang hủy…' : 'Hủy booking'}
-      </button>
+      </ActionButton>
     </form>
   )
 }
@@ -207,23 +217,26 @@ function CancelForm({ booking, onSaved }) {
 export default function AdminBookingChiTiet() {
   const { id } = useParams()
   const { data, error, loading, reload, setData } = useApi(`/api/bookings/${encodeURIComponent(id)}`)
+  const extras = useApi(data?.booking.extras.length ? '/api/extras' : null)
   const [done, setDone] = useState(null)
+  const [saves, setSaves] = useState(0) // đổi key của Done: lưu hai lần cùng một câu vẫn cuộn tới
   const b = data?.booking
   const open = b && (b.status === 'Chờ cọc 30%' || b.status === 'Đã đặt lịch')
 
   function onSaved(next, message) {
     setData({ booking: next })
     setDone(message)
+    setSaves((n) => n + 1)
   }
 
   return (
     <PhotoPage
       title={`Booking ${id}`}
-      photo={PACKAGE_PHOTOS[b?.package.id] ?? fallback}
+      photo={b && (PACKAGE_PHOTOS[b.package.id] ?? fallback)}
       back={
-        <Link to="/admin/booking" className="inline-flex min-h-11 items-center self-start font-semibold underline">
-          ← Danh sách booking
-        </Link>
+        <BackLink to="/admin/booking" light>
+          Danh sách booking
+        </BackLink>
       }
       banner={
         b && (
@@ -234,17 +247,17 @@ export default function AdminBookingChiTiet() {
             <p className="flex flex-wrap gap-2">
               <StatusChip>{b.status}</StatusChip> <StatusChip>{b.paymentStatus}</StatusChip>
             </p>
+            <CustomerPhone phone={b.customer.phone} />
           </>
         )
       }
     >
       {loading ? (
-        <LoadingState label="Đang tải booking…" />
+        <LoadingState shape="booking" label="Đang tải booking…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : (
         <>
-          <BookingSteps booking={b} />
           <section aria-labelledby="tom-tat" className={`${CARD} grid gap-6 p-4 md:grid-cols-2 md:p-6`}>
             <div className="flex flex-col gap-4 md:flex-row">
               <DateTile date={b.date} />
@@ -254,15 +267,16 @@ export default function AdminBookingChiTiet() {
                 </h2>
                 <SlotList booking={b} />
                 {b.finalLink && <p className="break-all">Link file: {b.finalLink}</p>}
-                {b.cancelReason && <p>Lý do hủy: {b.cancelReason}</p>}
+                {b.cancelReason && <p className="break-words">Lý do hủy: {b.cancelReason}</p>}
               </div>
             </div>
             <div className="flex flex-col gap-4">
               <PaidBar booking={b} />
-              <PriceList booking={b} />
+              <PriceList booking={b} extraPrices={extras.data?.extras} />
+              <HeldNotice booking={b} admin />
             </div>
           </section>
-          <Done>{done}</Done>
+          <Done key={saves}>{done}</Done>
           {open ? (
             <div className="grid gap-6 xl:grid-cols-2">
               <RescheduleForm key={`${b.date}-${b.shoot.start}`} booking={b} onSaved={onSaved} />
@@ -270,9 +284,7 @@ export default function AdminBookingChiTiet() {
                 {b.status === 'Đã đặt lịch' ? (
                   <FinalLinkForm booking={b} onSaved={onSaved} />
                 ) : (
-                  <p className={`${CARD} p-4 md:p-6`}>
-                    Link file ảnh thêm được sau khi khách cọc 30% (booking Đã đặt lịch).
-                  </p>
+                  <p className={`${CARD} p-4 md:p-6`}>Thêm link file ảnh sau khi khách cọc 30%.</p>
                 )}
                 <CancelForm booking={b} onSaved={onSaved} />
               </div>

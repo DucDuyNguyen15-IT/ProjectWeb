@@ -163,6 +163,123 @@ Content-Type: application/json
 
 ---
 
+## `GET /api/schedule/week`
+
+Lịch bận của mọi nhân viên và phòng trong 7 ngày liên tiếp, cho màn lịch tuần của quản lý (PA#6).
+
+- **Vai trò:** admin.
+- **Mock (PA#3):** không có endpoint này.
+
+**Query**
+
+| Field | Kiểu | Bắt buộc | Giới hạn |
+|---|---|---|---|
+| `start` | string | không | YYYY-MM-DD, ngày có thật. Không gửi thì là thứ Hai của tuần có hôm nay |
+
+**200 OK**: `{"start": string, "today": string, "days": [day]}`, đúng 7 `day` từ `start`
+
+Mỗi `day` là `{"date": string, "rows": [row]}`, `row` như `GET /api/schedule`, mỗi khoảng bận có thêm:
+
+| Field | Kiểu | Ghi chú |
+|---|---|---|
+| `bookingId` | string \| null | Booking chiếm khoảng giờ này; `null` nếu là lịch bận có sẵn |
+
+**Lỗi**
+- `400 VALIDATION`: `start` sai dạng, thông báo ở `fields.start`.
+- `401 UNAUTHENTICATED`: thiếu token, hoặc token không hợp lệ.
+- `403 FORBIDDEN`: token không phải admin.
+
+### Ví dụ: ngày sai dạng
+
+```http
+GET /api/schedule/week?start=2026-02-30
+Authorization: Bearer {{token:thao}}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"start": "Chọn ngày (YYYY-MM-DD)."}}}
+```
+
+### Ví dụ: khách hàng không xem được
+
+```http
+GET /api/schedule/week
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": {"code": "FORBIDDEN", "message": "Bạn không có quyền xem mục này."}}
+```
+
+---
+
+## `GET /api/availability`
+
+Giờ bắt đầu còn trống trong 7 ngày, để khách chọn trước khi gửi yêu cầu (G3). Chỉ có giờ: không trả nhân viên, phòng hay lịch của khách khác (PA#6).
+
+- **Vai trò:** customer.
+- **Cách tính:** cùng luật với `suggestions` của `POST /api/schedule/check`: giờ chẵn trong giờ mở cửa, có một thợ chụp và một phòng rảnh suốt thời lượng của gói. Có dịch vụ thêm chiếm thời gian (makeup) thì phần đó làm trước buổi chụp và cần một thợ makeup rảnh; giờ trả về là giờ bắt đầu makeup.
+- **Không giữ chỗ:** giờ trống có thể mất trước khi khách cọc 30%. Khách vẫn gửi được yêu cầu với giờ khác.
+- **Mock (PA#3):** không có endpoint này.
+
+**Query**
+
+| Field | Kiểu | Bắt buộc | Giới hạn |
+|---|---|---|---|
+| `packageId` | string | có | id gói có thật |
+| `extraIds` | string | không | id dịch vụ thêm có thật, cách nhau bằng dấu phẩy |
+| `from` | string | không | YYYY-MM-DD, từ hôm nay trở đi. Không gửi thì là hôm nay |
+
+**200 OK**: `{"days": [day]}`, đúng 7 ngày liên tiếp từ `from`
+
+| Field | Kiểu | Ghi chú |
+|---|---|---|
+| `date` | string | YYYY-MM-DD |
+| `starts` | string[] | HH:mm tăng dần. Hết giờ trống thì `[]`. Hôm nay chỉ có các giờ chưa qua |
+
+**Lỗi**
+- `400 VALIDATION`: `fields.packageId`, `fields.extraIds`, `fields.from`.
+- `401 UNAUTHENTICATED`: thiếu token, hoặc token không hợp lệ.
+- `403 FORBIDDEN`: token không phải khách hàng.
+
+### Ví dụ: Linh xem giờ trống của gói Premium có makeup từ 24/10/2026
+
+Sáng 24/10 không có vì Mai bận 08:00–12:00.
+
+```http
+GET /api/availability?packageId=pkg-tn-premium&extraIds=ex-makeup&from=2026-10-24
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"days": [{"date": "2026-10-24", "starts": ["13:00", "14:00", "15:00", "16:00", "17:00"]}, {"date": "2026-10-25", "starts": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"]}, {"date": "2026-10-26", "starts": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"]}, {"date": "2026-10-27", "starts": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"]}, {"date": "2026-10-28", "starts": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"]}, {"date": "2026-10-29", "starts": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"]}, {"date": "2026-10-30", "starts": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"]}]}
+```
+
+### Ví dụ: gói không tồn tại
+
+```http
+GET /api/availability?packageId=pkg-khong-co
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"packageId": "Chọn gói chụp."}}}
+```
+
+---
+
 ## `POST /api/schedule/check`
 
 Kiểm tra một giờ makeup + giờ chụp có trùng với lịch bận không. Câu trả lời nói **bằng chữ** có trùng không, trùng với ai, vì sao, và giờ nào trống thay thế, để front-end không phải chỉ dựa vào màu.
@@ -298,3 +415,5 @@ Content-Type: application/json
 
 - 26/11/2026 — Tạo file. Chưa có front-end nào gọi tới.
 - 19/12/2026 — PA#4 (Duy): ghi rõ server dùng chung một hàm kiểm tra trùng cho 03, 04, 05, 06. Không đổi endpoint, field hay ví dụ.
+- 28/12/2026 — PA#6 (Dự): thêm `GET /api/availability` cho khách, vì trước đó khách phải đoán ngày giờ rồi chờ studio trả lời. Không đổi endpoint cũ.
+- 28/12/2026 — PA#6 (Dự): thêm `GET /api/schedule/week` cho lịch tuần của quản lý; trước đó chỉ xem được từng ngày. Không đổi endpoint cũ.

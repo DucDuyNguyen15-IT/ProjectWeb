@@ -56,7 +56,7 @@ function JobCard({ job, onSaved }) {
         </dd>
       </dl>
       {cancelled ? (
-        <p>Booking {job.bookingId} đã hủy nên không cập nhật việc này được nữa.</p>
+        <p>Booking đã hủy, không cập nhật được nữa.</p>
       ) : (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3">
           <SelectField
@@ -70,7 +70,7 @@ function JobCard({ job, onSaved }) {
             }}
             error={error ?? undefined}
           />
-          <ActionButton type="submit" disabled={saving} className="self-start">
+          <ActionButton type="submit" busy={saving} className="self-start">
             {saving ? 'Đang lưu…' : 'Lưu trạng thái'}
           </ActionButton>
           {saved && (
@@ -96,26 +96,32 @@ function JobCard({ job, onSaved }) {
 export default function NhanVienViec() {
   const { data, error, loading, reload, setData } = useApi('/api/jobs')
 
+  // Việc vừa bấm "Đã xong" giữ nguyên chỗ, lần mở sau mới xuống cuối.
+  const [justSaved, setJustSaved] = useState([])
+  const last = (j) => j.status === 'Đã xong' && !justSaved.includes(j.id)
+
   function onSaved(job) {
+    setJustSaved((ids) => ids.concat(job.id))
     setData({ jobs: data.jobs.map((j) => (j.id === job.id ? job : j)) })
   }
 
   return (
     <SimplePage title="Việc của tôi">
-      <p>Lịch làm việc được giao, sắp theo ngày: khi nào, ở đâu, làm gì.</p>
       {loading ? (
-        <LoadingState label="Đang tải việc…" />
+        <LoadingState shape="cards3" label="Đang tải việc…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : data.jobs.length === 0 ? (
-        <EmptyState>Bạn chưa có việc nào. Việc xuất hiện khi khách cọc 30%.</EmptyState>
+        <EmptyState>Bạn chưa có việc nào.</EmptyState>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {data.jobs.map((j) => (
-            <li key={j.id}>
-              <JobCard job={j} onSaved={onSaved} />
-            </li>
-          ))}
+          {data.jobs
+            .toSorted((x, y) => last(x) - last(y))
+            .map((j) => (
+              <li key={j.id}>
+                <JobCard job={j} onSaved={onSaved} />
+              </li>
+            ))}
         </ul>
       )}
     </SimplePage>

@@ -6,15 +6,15 @@ import StatFilters from '../components/admin/StatFilters.jsx'
 import { DateTile, PaidBar, waitingFor } from '../components/admin/BookingBits.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
 import { ArrowRight } from '../components/Icons.jsx'
-import { CARD } from '../components/ui.jsx'
+import { CARD, Chip } from '../components/ui.jsx'
 import { PACKAGE_PHOTOS } from '../components/packagePhotos.js'
-import { BOOKING_STATUSES, StatusChip } from '../components/booking/shared.jsx'
+import { BOOKING_STATUSES, StatusChip, formatMoney } from '../components/booking/shared.jsx'
 
 function BookingCard({ booking: b }) {
   return (
     <Link
       to={`/admin/booking/${encodeURIComponent(b.id)}`}
-      className={`${CARD} group flex flex-col overflow-hidden hover:bg-sand-soft md:flex-row`}
+      className={`${CARD} press flex flex-col overflow-hidden hover:bg-sand-soft md:flex-row`}
     >
       {PACKAGE_PHOTOS[b.package.id] && (
         <span className="relative h-32 flex-none md:h-auto md:w-48">
@@ -34,10 +34,16 @@ function BookingCard({ booking: b }) {
             <span className="flex flex-wrap items-center gap-2">
               <strong className="whitespace-nowrap text-brand">{b.id}</strong>
               <StatusChip>{b.status}</StatusChip>
+              <StatusChip>{b.paymentStatus}</StatusChip>
+              {b.heldAmount > 0 && <Chip tone="danger">Đang giữ {formatMoney(b.heldAmount)}</Chip>}
             </span>
             <span className="font-serif text-xl break-words">{b.customer.name}</span>
             <span className="break-words text-muted">
-              {b.package.name} · {b.makeup ? b.makeup.start : b.shoot.start}–{b.shoot.end} · {b.shoot.roomName}
+              {b.package.name} ·{' '}
+              <span className="whitespace-nowrap">
+                {b.makeup ? b.makeup.start : b.shoot.start}–{b.shoot.end}
+              </span>{' '}
+              · {b.shoot.roomName}
             </span>
           </span>
         </span>
@@ -76,7 +82,7 @@ export default function AdminBooking() {
       }
     >
       {loading ? (
-        <LoadingState label="Đang tải booking…" />
+        <LoadingState shape="people" label="Đang tải booking…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : shown.length === 0 ? (

@@ -517,3 +517,183 @@ duyệt 85, PR #14 merge xong thì commit SELF_ASSESSMENT_REPORT đi rồi zip l
 ```
 duyệt, ghi AI-LOG mục 7 rồi push và mở PR đi xong rồi giao cho DỰ làm nốt còn lại rồi Dự zip nhé
 ```
+
+# PA#6 — các prompt đã gửi (nguyên văn, theo thứ tự)
+
+Rubric: *PA#6 — Final demo and individual oral*. Mỗi task một prompt, ghi và commit trước khi giao.
+
+## PA#6 · Prompt 1 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+Yêu cầu của Dự sau khi đọc bản đánh giá giao diện:
+
+```
+Vậy dùng sub-agent làm nhé. nếu được thì thêm mấy cái như email khi gửi cọc,dùng các service như sqs -> lambda-> ses.   Quản lý không có lịch tuần, tìm kiếm; gói và giá không sửa được trên web thêm phần này. cứ làm từ từ từng task 1 đi
+```
+
+Prompt Task 1, assistant soạn từ phạm vi Dự đã đồng ý và giao cho sub-agent `front-end`:
+
+```
+Task 1: làm lại ba màn phía khách. Chỉ sửa trong client/.
+
+Mục tiêu
+1. Trang chủ: gói chụp dùng lại băng chuyền có ảnh (client/src/components/dich-vu/PackageCarousel.jsx, đang có trong nhánh nhưng không dùng) thay cho ba thẻ toàn chữ. Bản dùng nó trước đây ở commit dbeffec, file ServiceSections.jsx. Giữ nút "Tư vấn gói này" dẫn tới /tu-van?goi=<mã gói> và giữ mọi chức năng Duy đã thêm.
+2. Chi tiết booking (LichChupChiTiet.jsx): tiêu đề là loại buổi chụp và ngày, mã booking là dòng phụ. Việc cần làm tiếp theo nằm ngay phần đầu, là nút chính duy nhất. Bớt khoảng trống ở 1280.
+3. Chọn ảnh (ChonAnh.jsx): ảnh là chính. Bấm vào ảnh để chọn, có dấu chọn rõ; nút xem lớn gọn trên ảnh; không lặp tên file dưới từng ảnh nhưng vẫn có tên cho trình đọc màn hình. Thanh "Đã chọn x/30" và nút lưu luôn thấy được mà không che ảnh. Sửa luôn lỗi: gallery tải lỗi bị tính là chưa chọn ảnh nào nên nút trả 70% biến mất (LichChupChiTiet.jsx).
+
+Ràng buộc
+- Không đụng server/, docs/api/, mock/, test, seed, CLAUDE.md, brief.md, AI-LOG.md. Không thêm dependency. Không sửa màn admin, nhân viên, superadmin; đó là task sau.
+- Giữ bộ màu, font, route và thứ tự các bước G1–G11. Không bịa dữ liệu, ảnh hay đánh giá.
+- Không làm mất: lịch chỉ giữ sau khi cọc 30% thành công, số tiền phải trả và còn nợ, tiền studio đang giữ, dịch vụ thêm chưa gồm trong giá, lý do nút bị khóa, giới hạn số ảnh theo gói.
+- Sửa ít file, code dễ đọc: người trong nhóm phải giải thích được từng phần khi vấn đáp.
+- Thiếu field hay endpoint thì dừng và báo.
+
+Xong khi
+- format:check, lint, build trong client/ đều qua, không tắt rule.
+- Xem ảnh chụp ba màn ở 360, 768, 1280: không cuộn ngang, đúng một h1, console sạch, đi được bằng bàn phím.
+- Trên database thử: chọn ảnh, bỏ chọn, lưu, tải lại vẫn còn; chạm giới hạn ảnh thì báo đúng. Không trả tiền trên cổng VNPay.
+- Không commit. Báo cáo: đã đổi gì theo từng file, ảnh trước và sau, phần chưa kiểm tra.
+```
+
+## PA#6 · Prompt 2 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+Giao diện quản lý, trong phạm vi Dự đã đồng ý ở Prompt 1. Assistant soạn và giao cho sub-agent `front-end`:
+
+```
+Task 2: đưa lại giao diện quản lý của Dự và sửa khung chat quản lý. Chỉ sửa trong client/.
+
+Mục tiêu
+1. Danh sách booking, chi tiết booking, danh sách hội thoại, chi tiết hội thoại của quản lý: dùng lại giao diện ở commit dbeffec (banner ảnh PhotoPage, ô trạng thái có số đếm StatFilters, thẻ có ảnh và số tiền đã trả BookingBits, thanh lịch trong ngày DaySchedule). Các component này đang có trong nhánh nhưng không dùng.
+2. Giữ mọi chức năng Duy thêm sau đó: chat trực tiếp và báo mất kết nối, số tin chưa đọc, tiền đang giữ và dùng khoản cọc đang giữ, gợi ý giờ trống, link file chỉ gửi được đúng lúc, khóa nút kèm lý do. So từng file giữa dbeffec và bản hiện tại trước khi gộp; không chép đè cả file.
+3. Khung chat của quản lý: cuộn riêng, mở ra ở tin mới nhất, không kéo xuống khi đang đọc tin cũ, giữ xuống dòng trong tin nhắn, giống phía khách (components/tu-van/Thread.jsx). Phần giống nhau thì dùng chung, không chép thành hai bản.
+4. Banner không được đẩy việc chính xuống quá sâu: ở 1280x800 phải thấy ngay ô trạng thái và dòng đầu của danh sách.
+
+Ràng buộc
+- Không đụng server/, docs/api/, mock/, test, seed, CLAUDE.md, brief.md, AI-LOG.md. Không thêm dependency. Không làm lịch tuần, tìm kiếm hay sửa giá; đó là task khác.
+- Giữ bộ màu, font, route. Số đếm lấy từ API, không bịa.
+- Sửa ít file, code dễ đọc. Component không còn dùng sau task này thì nêu trong báo cáo, không tự xóa.
+- Thiếu field hay endpoint thì dừng và báo.
+
+Xong khi
+- format:check, lint, build trong client/ đều qua, không tắt rule.
+- Xem ảnh chụp bốn màn ở 360, 768, 1280: không cuộn ngang, đúng một h1, console sạch, đi được bằng bàn phím.
+- Trên database thử: khách nhắn thì quản lý thấy ngay; quản lý trả lời; kiểm tra giờ bị trùng thấy lý do và giờ trống; gửi đề xuất; đổi giờ một booking chưa cọc.
+- Màn khách dùng chung component chat vẫn chạy như trước.
+- Không commit. Báo cáo: đã đổi gì theo từng file, chức năng nào của Duy đã kiểm tra còn chạy, ảnh trước và sau, phần chưa kiểm tra.
+```
+
+## PA#6 · Prompt 3 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+Ảnh preview lên S3 (Task 5). Lời của Dự, theo thứ tự:
+
+```
+Không, dùng aws cho tôi. phần ảnh trả về lưu S3 được không nhe
+```
+
+```
+Tôi khuyên làm ảnh preview trước. File ảnh cuối tạm giữ cách dán link, vì F9 và F10 đang chạy được với cách này. oke,duy đồng ý rồi. dùng bên singapore nhé. [địa chỉ e-mail để gửi và nhận thử: bỏ khỏi file này]
+```
+
+```
+hay task 5 6 trước đi ha. 1 bảng dynamodb làm gì thế
+```
+
+Việc làm theo đó, assistant tự làm trong phiên chính:
+
+- Có `S3_BUCKET` thì ảnh nhân viên tải lên được ghi vào bucket riêng tư ở Singapore; không có thì ghi vào `UPLOAD_DIR` như cũ. Đọc ảnh: tìm trong `UPLOAD_DIR` trước, rồi tới S3.
+- Khách vẫn xem ảnh qua `GET /api/files/previews/:file`, server kiểm tra quyền trước khi lấy ảnh. Không dùng URL có chữ ký. Contract, client, seed và test cũ không đổi.
+- Test đỏ trước, không gọi AWS thật trong test. Khóa AWS chỉ nằm trong `server/.env`.
+- Hạ tầng viết bằng Terraform trong `infra/`.
+
+## PA#6 · Prompt 4 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+E-mail sau khi cọc (Task 6), cùng các lời của Dự ở Prompt 3. Bản đầu có một bảng DynamoDB để chống gửi trùng; sau câu hỏi của Dự, assistant bỏ bảng và dùng hàng đợi FIFO. Việc làm theo đó, assistant tự làm trong phiên chính:
+
+- Cọc 30% thành công thì khách nhận một e-mail. Server gửi tin vào SQS FIFO **sau khi** transaction đã commit; Lambda đọc hàng đợi và gửi qua SES; lỗi 3 lần thì tin vào hàng đợi lỗi.
+- Gửi mail lỗi không được làm hỏng hay làm chậm thanh toán. VNPay trả kết quả hai lần chỉ có một e-mail. Thanh toán thất bại và khoản 70% không gửi mail này.
+- Không có `MAIL_QUEUE_URL` thì gửi qua SMTP như nhắc lịch, để demo không phụ thuộc AWS.
+- Test đỏ trước, không gọi AWS thật trong test. Không đổi contract. Địa chỉ e-mail cá nhân không vào git.
+
+## PA#6 · Prompt 5 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+Xác minh e-mail khi đăng ký bằng Cognito. Lời của Dự, theo thứ tự:
+
+```
+tôi muốn dùng cognito của aws để mà xác thực otp khi mà người dùng đăng kí hoặc đăng nhập = email ấy
+```
+
+```
+Vậy sao biết là email người dùng đăng nhập là thật, chưa có cơ chế xác minh mà.
+```
+
+```
+uh, hợp lý hơn.
+```
+
+```
+oke. triển khai thôi
+```
+
+Phạm vi đã chốt sau trao đổi (câu 3 trả lời đề nghị chỉ bắt buộc OTP khi đăng ký):
+
+- Khách đăng ký phải nhập mã Cognito gửi về e-mail; server chỉ tạo tài khoản khi mã đúng. Đăng nhập, JWT, vai trò và tài khoản demo giữ nguyên.
+- Cognito chỉ xác minh e-mail; mật khẩu vẫn băm bằng bcrypt trong database của nhóm, không gửi cho Cognito.
+- Không có cấu hình Cognito thì đăng ký như cũ, nên test đăng ký hiện có không sửa.
+- Gọi API công khai của Cognito bằng `fetch`, không thêm thư viện. Thứ tự: contract, test đỏ, code. Test không gọi AWS thật.
+
+## PA#6 · Prompt 6 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+uh, rồi cho người dùng biết là bên studio rảnh buổi nào nữa chứ ha.
+```
+
+Việc làm theo đó, assistant tự làm trong phiên chính:
+
+- Trong form yêu cầu đặt lịch, khách chọn gói thì thấy 7 ngày một lần, mỗi ngày còn giờ bắt đầu nào (sáng, chiều, tối); bấm là điền vào form. Khách vẫn gõ được giờ khác.
+- Endpoint mới chỉ trả giờ trống, không trả tên nhân viên, phòng hay khách khác. Dùng chung hàm tìm giờ trống với gợi ý của quản lý, không viết luật trùng lịch thứ hai.
+- Nói rõ lịch chỉ được giữ sau khi cọc 30%. Thứ tự: contract, test đỏ, code. Không đổi endpoint cũ.
+
+## PA#6 · Prompt 7 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+af, neu da goi y nhu vay thi nen bo luon cai chon ngay gio thu cong nhi
+```
+
+Việc làm theo đó: form yêu cầu đặt lịch chỉ còn chọn ngày và giờ từ danh sách giờ trống, bỏ hai ô nhập tay. Không đổi API.
+
+## PA#6 · Prompt 8 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+- Lịch tuần cho quản lý và sửa gói, giá trên web: đang chờ bạn duyệt.
+- Quên mật khẩu, đổi mật khẩu: chưa có. Có thể gửi mã qua Cognito giống lúc đăng ký.
+- Báo cho khách qua mail khi có đề xuất mới, đổi giờ, hủy hoặc ảnh đã sẵn sàng. Hiện chỉ có mail sau khi cọc và mail nhắc lịch, nên khách không mở web sẽ bỏ lỡ.
+- Số điện thoại của khách: không lưu, ngày chụp studio không gọi được.
+- Giới hạn số lần đăng nhập sai: chưa có.
+
+ bỏ phần mail hoàn tiền trước đi đã
+```
+
+(Năm gạch đầu dòng là danh sách của assistant, Dự dán lại.) Việc làm theo đó: lịch tuần; sửa gói và giá; quên và đổi mật khẩu; số điện thoại của khách; giới hạn đăng nhập sai. Chưa làm mail báo khách và hoàn tiền. Thứ tự: contract, test đỏ, code.
+
+## PA#6 · Prompt 9 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+Tôi chưa hài lòng khúc là lịch rảnh á, xong rồi bên studio phải check lại, nó k đồng bộ kiểu gì á
+```
+
+```
+uh, nó phải thế nhé
+```
+
+(Câu sau trả lời đề nghị của assistant: Thảo xác nhận yêu cầu bằng một nút, Linh không phải đồng ý lại giờ mình đã chọn.) Việc làm theo đó: server tự xếp thợ và phòng cho giờ khách chọn; quản lý bấm một nút là có booking chờ cọc; muốn giờ khác thì form đề xuất điền sẵn. Giữ R1, R2, R4 và luồng cũ. Thứ tự: contract, test đỏ, code.
+
+## PA#6 · Prompt 10 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+Ban dong vai la 1 user ddenes day de tim kiem 1 dich vu nhu the. trai nghiem trang web nay va bao lai toi nen sua chua cho nao
+```
+
+```
+Với chưa có mô tả 1 gói chụp như thế nào hết ha. Tiếp đến là sửa các cái mà bạn recommend trước đi
+```
+
+Việc làm theo đó: mô tả cho từng gói (server lưu, quản lý sửa được, khách đọc trước khi đặt); và bốn mục đã đề nghị: tổng tiền và cọc trước khi gửi, khách mới bấm gói thì tới Đăng ký kèm lý do, nói rõ giờ makeup và giờ chụp, bỏ "Giá tham khảo" và đổi nút thành "Đặt gói này".

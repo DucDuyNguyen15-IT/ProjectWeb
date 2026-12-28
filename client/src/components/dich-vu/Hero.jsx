@@ -3,10 +3,10 @@ import { useAuth } from '../../auth/AuthContext.jsx'
 import { canBook } from '../../auth/roles.js'
 import { ActionButton, ButtonLink, Eyebrow, CONTAINER } from '../ui.jsx'
 
-const POINTS = ['Tư vấn trực tiếp trên web', 'Không lo trùng lịch', 'Chọn ảnh ngay trong tài khoản']
+export const POINTS = ['Tư vấn trực tuyến', 'Không lo trùng lịch', 'Chọn ảnh trong tài khoản']
 
 /**
- * Hero trang chủ (G1). Đặt lịch mở /tu-van (G3); khách chưa đăng nhập qua /dang-nhap rồi quay lại.
+ * Hero trang chủ (G1). Đặt lịch mở /tu-van (G3); khách chưa đăng nhập qua /dang-ky rồi quay lại.
  * Ảnh phủ kín khung, kể cả sau header (header của trang chủ nằm đè lên, xem DichVu.jsx).
  * Nút cuộn trong trang là <button>, không dùng href="#…" vì HashRouter coi đó là một route.
  */
@@ -34,13 +34,14 @@ export default function Hero({ onSeePackages }) {
           <h1 id="hero-title" className="text-4xl text-balance md:text-5xl xl:text-6xl">
             Lưu lại ngày <em className="text-gold-light">ra trường</em> theo cách của bạn
           </h1>
-          <p className="max-w-xl text-sand">
-            Kỷ yếu lớp, tốt nghiệp, chân dung CV. Tư vấn ngay trên web, chốt lịch rõ ràng, chọn ảnh trong tài khoản của
-            bạn.
-          </p>
+          <p className="max-w-xl text-sand">Kỷ yếu lớp, tốt nghiệp, chân dung CV.</p>
           <div className="flex flex-wrap gap-3">
             {canBook(user) && (
-              <ButtonLink to="/tu-van" variant="gold">
+              <ButtonLink
+                to={user ? '/tu-van' : '/dang-ky'}
+                state={user ? undefined : { from: { pathname: '/tu-van', search: '' } }}
+                variant="gold"
+              >
                 Đặt lịch
               </ButtonLink>
             )}

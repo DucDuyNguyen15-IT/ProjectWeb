@@ -1,50 +1,42 @@
-import { Check } from '../Icons.jsx'
-import { formatMoney } from './shared.jsx'
+import { CARD } from '../ui.jsx'
+import { bookingSteps } from './steps.js'
 
-/** Việc khách cần làm tiếp, suy từ trạng thái và số tiền server trả về. Đã xong hoặc đã hủy → null. */
-export function nextStep(b) {
-  if (b.status === 'Chờ cọc 30%') return `Cọc ${formatMoney(b.deposit)} để studio giữ lịch.`
-  if (b.status !== 'Đã đặt lịch') return null
-  if (b.paidAmount < b.price)
-    return `Sau buổi chụp, chọn ảnh rồi trả phần còn lại ${formatMoney(b.price - b.paidAmount)}.`
-  return b.finalLink ? 'Studio đã gửi link file, bạn vào nhận ảnh.' : 'Nhận ảnh khi studio gửi link file.'
-}
-
-/** Booking đang ở đâu trong 4 bước. Bước xong có dấu tích kèm chữ cho trình đọc màn hình. */
-export function BookingSteps({ booking: b }) {
-  if (b.status === 'Đã hủy') return null
-  const finished = b.status === 'Hoàn thành'
-  const steps = [
-    ['Thống nhất lịch', true],
-    ['Cọc 30%', finished || b.paidAmount >= b.deposit],
-    ['Trả phần còn lại', finished || b.paidAmount >= b.price],
-    ['Nhận ảnh', finished],
-  ]
-  const current = steps.findIndex(([, done]) => !done)
+/** Khách đang ở bước nào của booking: tên bước, một dòng ngắn nếu cần, việc cần làm (children), rồi 5 bước. */
+export function BookingSteps({ booking, gallery, children }) {
+  const { steps, current, hint } = bookingSteps(booking, gallery)
   return (
-    <ol aria-label="Tiến trình" className="grid gap-3 md:grid-cols-4">
-      {steps.map(([label, done], i) => (
-        <li
-          key={label}
-          aria-current={i === current ? 'step' : undefined}
-          className={`flex items-center gap-3 border-l-4 pl-3 md:border-t-4 md:border-l-0 md:pt-3 md:pl-0 ${
-            done ? 'border-success' : i === current ? 'border-brand' : 'border-line'
-          }`}
-        >
-          <span
-            aria-hidden="true"
-            className={`flex size-8 flex-none items-center justify-center rounded-full text-sm font-semibold ${
-              done ? 'bg-success-soft text-success' : i === current ? 'bg-brand text-on-brand' : 'bg-sand text-ink'
-            }`}
+    <section aria-labelledby="tien-trinh" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
+      <h2 id="tien-trinh" className="text-2xl">
+        {current < 0 ? 'Đã xong cả 5 bước' : `Bước ${current + 1}/5: ${steps[current].label}`}
+      </h2>
+      {hint && <p>{hint}</p>}
+      {children}
+      <ol className="grid grid-cols-5 gap-2">
+        {steps.map((s, i) => (
+          <li
+            key={s.label}
+            aria-current={i === current ? 'step' : undefined}
+            className="flex flex-col items-center gap-1 text-center text-sm md:flex-row md:gap-2 md:text-left md:text-base"
           >
-            {done ? <Check size="size-4" /> : i + 1}
-          </span>
-          <span className={i === current ? 'font-semibold' : done ? '' : 'text-muted'}>
-            {label}
-            {done && <span className="sr-only"> (đã xong)</span>}
-          </span>
-        </li>
-      ))}
-    </ol>
+            <span
+              aria-hidden="true"
+              className={`inline-flex size-8 flex-none items-center justify-center rounded-full border text-sm font-semibold ${
+                s.done
+                  ? 'pop border-success bg-success text-on-brand'
+                  : i === current
+                    ? 'border-brand bg-brand text-on-brand'
+                    : 'border-line-strong text-muted'
+              }`}
+            >
+              {s.done ? '✓' : i + 1}
+            </span>
+            <span className={i === current ? 'font-semibold' : ''}>
+              {s.label}
+              <span className="sr-only">: {s.done ? 'đã xong' : i === current ? 'đang làm' : 'chưa tới'}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }

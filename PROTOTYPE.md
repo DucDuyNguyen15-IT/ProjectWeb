@@ -54,6 +54,8 @@ Mockup trước khi code: canvas "GradStudio PA#2 — 3 màn × 3 độ rộng" 
 | Hero dùng nền nâu tối thay cho slideshow 4 ảnh; ảnh gói và ảnh mẫu tạm là khối màu có chú thích | Chưa có bộ ảnh được phép đưa vào repo; slideshow tự chuyển gây chuyển động liên tục |
 | 25/12/2026: hero, từng gói chụp và ảnh mẫu dùng ảnh thật có giấy phép (mục 7), mỗi gói có nút **Đặt gói này** | Khách xem giá xong không thấy ảnh và không biết bấm gì tiếp |
 | 25/12/2026: sáu gói trôi liên tục sang phải, không nút, không thanh cuộn; đứng lại khi rê chuột, nhấn giữ hoặc Tab vào thẻ; máy bật giảm chuyển động thì xếp đủ sáu gói và đứng yên | Mỗi gói có ảnh riêng, trang ngắn hơn trên điện thoại |
+| 28/12/2026: ở 360 các gói đứng yên và vuốt ngang, từ 768 vẫn trôi; nút đổi tên thành **Tư vấn gói này** | Dải trôi trên điện thoại không vuốt được; nút mở trang tư vấn, chưa đặt lịch |
+| 28/12/2026: nút đổi thành **Đặt gói này**, thêm **Xem chi tiết** (mô tả gói); form yêu cầu có phần tạm tính và ghi rõ giờ makeup, giờ chụp; bỏ "Giá tham khảo" | Đi thử như khách mới: không hình dung được buổi chụp, không biết tổng tiền, bấm gói thì bị đưa sang Đăng nhập không lời giải thích |
 | 25/12/2026: ảnh hero phủ kín màn hình đầu, chữ và header nằm đè lên một lớp tối | Ảnh là điều đầu tiên khách của studio muốn thấy; lớp tối giữ tương phản chữ ít nhất 4.5:1 |
 | Bỏ hiệu ứng "đang gõ…" | Hiệu ứng động không mang thông tin |
 | "Bạn" / "Tài khoản của tôi" thay cho tên "Linh" | Trang khách dùng lời chung cho mọi khách; trang Admin giữ tên thật |
@@ -84,7 +86,7 @@ Mockup trước khi code: canvas "GradStudio PA#2 — 3 màn × 3 độ rộng" 
 |---|---|
 | Lịch chụp và chi tiết booking có ảnh của gói, 4 bước tiến trình và câu "Bước tiếp theo" | Khách biết ngay booking đang ở đâu và phải làm gì; các bước suy từ trạng thái và số tiền server trả về |
 | Chọn ảnh: ảnh to hơn, nút "Xem lớn" mở `<dialog>` gốc, thanh "Đã chọn x/y" kèm nút Lưu dính đáy màn hình | Phải nhìn rõ mới chọn được; trước đây nút Lưu nằm trên đầu lưới 36 ảnh |
-| Đăng nhập có ảnh bên trái từ 1280; Tài khoản có hai lối vào bằng ảnh | Đồng bộ với trang chủ; màn hẹp giữ form lên đầu |
+| Đăng nhập có ảnh bên trái từ 1280; Tài khoản có thẻ ảnh cho việc cần làm, việc chờ studio nằm riêng | Đồng bộ với trang chủ, khách thấy ngay bước tiếp theo; màn hẹp giữ form lên đầu |
 | Trang admin và superadmin có banner ảnh; bộ lọc thành ô số liệu kèm số lượng | Trước đây chỉ có chữ và bảng; admin thấy ngay còn bao nhiêu việc ở mỗi trạng thái |
 | Danh sách booking là thẻ có ảnh gói, tờ lịch, thanh tiền đã thu và câu "đang chờ gì", thay cho bảng | Đọc nhanh hơn, dùng chung một bố cục cho 360, 768 và 1280 |
 | Lịch bận vẽ thành thanh giờ 08:00–20:00, có khung của giờ đang chọn; chữ giờ bận vẫn ghi bên dưới | Nhìn là thấy chỗ trống; không truyền thông tin chỉ bằng màu |

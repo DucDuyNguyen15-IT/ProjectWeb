@@ -48,7 +48,7 @@ export async function seed() {
       ...data.services.map((x, i) => [x.id, x.name, x.description, x.priceUnit, i]),
     );
     await ins(
-      'INSERT INTO packages VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
+      'INSERT INTO packages VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
       ...data.services.flatMap((x) =>
         x.packages.map((p, i) => [
           p.id,
@@ -59,6 +59,7 @@ export async function seed() {
           p.editedPhotos,
           JSON.stringify(p.includes),
           i,
+          p.description,
         ]),
       ),
     );
@@ -93,11 +94,14 @@ export async function seed() {
     for (const b of data.bookings) {
       const {
         rows: [pkg],
-      } = await db.query('SELECT price FROM packages WHERE id = $1', [b.packageId]);
+      } = await db.query('SELECT name, price, duration_minutes, edited_photos FROM packages WHERE id = $1', [
+        b.packageId,
+      ]);
       const m = pricing(pkg.price, b.quantity);
       await db.query(
         `INSERT INTO bookings (id, status, customer_id, conversation_id, proposal_id, package_id, shoot_type, quantity, date,
-          makeup, shoot, extras, price, deposit, remaining, paid_amount, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
+          makeup, shoot, extras, price, deposit, remaining, paid_amount, created_at,
+          package_name, duration_minutes, edited_photos) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`,
         [
           b.id,
           b.status,
@@ -116,6 +120,9 @@ export async function seed() {
           m.remaining,
           b.paidAmount,
           b.createdAt,
+          pkg.name,
+          pkg.duration_minutes,
+          pkg.edited_photos,
         ],
       );
     }

@@ -1,116 +1,79 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
-import { useRequest } from '../auth/AuthContext.jsx'
+import { useLive } from '../api/useLive.js'
 import kyYeu from '../assets/img/ky-yeu.jpg'
 import chanDung from '../assets/img/chan-dung.jpg'
 import totNghiep from '../assets/img/tot-nghiep.jpg'
 import PhotoPage from '../components/PhotoPage.jsx'
-import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
-import { TextField } from '../components/Field.jsx'
-import { useFormErrors } from '../components/useFormErrors.js'
-import { ActionButton, Avatar, Chip, CARD } from '../components/ui.jsx'
-import { STATUS_TONE, formatDateTime, slotText } from '../components/hoi-thoai/admin.jsx'
+import { ErrorState, LoadingState } from '../components/DataState.jsx'
+import { Avatar, Chip, CARD } from '../components/ui.jsx'
+import { BackLink } from '../components/booking/shared.jsx'
+import { STATUS_TONE, slotText } from '../components/hoi-thoai/admin.jsx'
+import { Bubble, ChatLog } from '../components/tu-van/ChatLog.jsx'
+import { LiveStatus } from '../components/tu-van/LiveStatus.jsx'
+import { MessageForm } from '../components/tu-van/MessageForm.jsx'
+import { withMessage } from '../components/tu-van/format.js'
+import PendingRequest from '../components/hoi-thoai/PendingRequest.jsx'
 import ProposalForm from '../components/hoi-thoai/ProposalForm.jsx'
 import CreateBookingForm from '../components/hoi-thoai/CreateBookingForm.jsx'
 
 /** Ảnh banner theo dịch vụ khách hỏi (chỉ trang trí). */
-function topicPhoto(topic = '') {
+function topicPhoto(topic) {
   if (topic.includes('Kỷ yếu')) return kyYeu
   return topic.includes('Chân dung') ? chanDung : totNghiep
 }
 
-const validateReply = ({ text }) => {
-  const t = text.trim()
-  if (!t) return { text: 'Nhập nội dung tin nhắn.' }
-  if (t.length > 1000) return { text: 'Tin nhắn tối đa 1000 ký tự.' }
-  return {}
-}
-
-/** Tin nhắn trong chat; tin request / proposal có thêm thẻ chi tiết. */
-function Message({ m, proposals }) {
-  const studio = m.sender.role === 'admin'
-  const proposal = m.proposalId && proposals.find((p) => p.id === m.proposalId)
-  return (
-    <li className={`flex flex-col gap-1 ${studio ? 'items-end' : 'items-start'}`}>
-      <div
-        className={`flex max-w-full flex-col gap-2 rounded-2xl px-4 py-3 text-ink-soft md:max-w-4/5 ${studio ? 'rounded-br-sm bg-brand-soft' : 'rounded-bl-sm bg-paper shadow-card'}`}
-      >
-        {m.type === 'request' && <strong>Yêu cầu đặt lịch</strong>}
-        {m.type === 'proposal' && <strong>Đề xuất lịch</strong>}
-        <p className="break-words">{m.text}</p>
-        {m.requestDetails?.note && <p className="break-words">Ghi chú của khách: {m.requestDetails.note}</p>}
-        {proposal && (
-          <p className="flex flex-wrap items-center gap-2">
-            <Chip tone={STATUS_TONE[proposal.status]} dot>
-              {proposal.status}
-            </Chip>
-          </p>
-        )}
-      </div>
-      <p className="text-sm text-muted">
-        {m.sender.name} · {formatDateTime(m.sentAt)}
-      </p>
-    </li>
-  )
-}
-
-function ReplyForm({ conversationId, customerName, onSent }) {
-  const send = useRequest()
-  const [text, setText] = useState('')
-  const { errors, formError, submitting, submit } = useFormErrors({ text }, validateReply)
-
-  async function onSubmit(e) {
-    e.preventDefault()
-    let answer
-    const ok = await submit(async () => {
-      answer = await send(`/api/conversations/${encodeURIComponent(conversationId)}/messages`, {
-        method: 'POST',
-        body: { text: text.trim() },
-      })
-    })
-    if (ok) {
-      setText('')
-      onSent(answer.message)
-    }
-  }
-
-  return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-3 border-t border-line pt-4">
-      {formError && (
-        <p role="alert" className="font-semibold text-danger">
-          {formError}
-        </p>
-      )}
-      <TextField
-        id="text"
-        label={`Tin nhắn gửi ${customerName}`}
-        maxLength={1000}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        error={errors.text}
-      />
-      <ActionButton type="submit" variant="primary" disabled={submitting} className="self-start">
-        {submitting ? 'Đang gửi…' : 'Gửi'}
-      </ActionButton>
-    </form>
-  )
-}
-
-// G4 (trả lời), G5 (kiểm tra trùng + đề xuất), G6 (tạo booking khi khách đã đồng ý).
+// G4 (trả lời), G5 (xác nhận giờ khách chọn, hoặc kiểm tra trùng + đề xuất giờ khác), G6 (tạo booking khi khách đã đồng ý).
 export default function AdminHoiThoaiChiTiet() {
   const { id } = useParams()
-  const { data, error, loading, reload, setData } = useApi(`/api/conversations/${encodeURIComponent(id)}`)
+  const { data, error, loading, reload, refresh, setData } = useApi(`/api/conversations/${encodeURIComponent(id)}`)
   const c = data?.conversation
-  const update = (patch) => setData({ conversation: { ...c, ...patch } })
+  // Yêu cầu đang chờ, server xếp sẵn thợ và phòng. Lịch đổi vì khách khác cọc thì cũng phải tính lại, nên luôn tải lại.
+  const request = useApi(`/api/conversations/${encodeURIComponent(id)}/pending-request`)
+  const waiting = request.data?.pending
+  const [otherFor, setOtherFor] = useState(null) // id yêu cầu mà quản lý muốn đề xuất giờ khác
+  const online = useLive((changed) => {
+    request.refresh()
+    if (changed === null || changed === id) refresh()
+  })
+  // Dựa trên dữ liệu mới nhất, không phải lúc bấm gửi: tin của khách có thể vừa tới.
+  const update = (change) => setData((d) => ({ conversation: { ...d.conversation, ...change(d.conversation) } }))
 
   function onSent(message) {
     // 03: admin gửi vào hội thoại "Chưa trả lời" thì server chuyển sang "Đang tư vấn".
-    update({ messages: [...c.messages, message], status: c.status === 'Chưa trả lời' ? 'Đang tư vấn' : c.status })
+    update((c) => ({
+      messages: withMessage(c, message),
+      status: c.status === 'Chưa trả lời' ? 'Đang tư vấn' : c.status,
+    }))
   }
 
   function onProposed({ proposal, message }) {
-    update({ messages: [...c.messages, message], proposals: [...c.proposals, proposal] })
+    request.refresh()
+    update((c) => ({
+      messages: withMessage(c, message),
+      proposals: c.proposals.some((p) => p.id === proposal.id) ? c.proposals : [...c.proposals, proposal],
+    }))
+  }
+
+  function onConfirmed({ proposal, message }) {
+    request.setData({ pending: null })
+    update((c) => ({
+      status: 'Đã chốt lịch',
+      messages: withMessage(c, message),
+      proposals: [
+        ...c.proposals
+          .filter((p) => p.id !== proposal.id)
+          .map((p) => (p.status === 'Chờ khách trả lời' ? { ...p, status: 'Đã từ chối' } : p)),
+        proposal,
+      ],
+    }))
+  }
+
+  function onBooked(booking) {
+    update((c) => ({
+      proposals: c.proposals.map((p) => (p.id === booking.proposalId ? { ...p, bookingId: booking.id } : p)),
+    }))
   }
 
   const latestRequest = c?.messages.findLast((m) => m.type === 'request')
@@ -130,11 +93,11 @@ export default function AdminHoiThoaiChiTiet() {
           'Hội thoại'
         )
       }
-      photo={topicPhoto(c?.topic)}
+      photo={c && topicPhoto(c.topic)}
       back={
-        <Link to="/admin/hoi-thoai" className="inline-flex min-h-11 items-center self-start font-semibold underline">
-          ← Tất cả hội thoại
-        </Link>
+        <BackLink to="/admin/hoi-thoai" light>
+          Tất cả hội thoại
+        </BackLink>
       }
       banner={
         c && (
@@ -148,50 +111,79 @@ export default function AdminHoiThoaiChiTiet() {
       }
     >
       {loading ? (
-        <LoadingState label="Đang tải hội thoại…" />
+        <LoadingState shape="chat" label="Đang tải hội thoại…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : (
         <div className="flex flex-col gap-6 xl:grid xl:grid-cols-12 xl:items-start">
-          <section aria-labelledby="chat" className={`${CARD} flex min-w-0 flex-col gap-4 p-4 md:p-6 xl:col-span-7`}>
-            <h2 id="chat" className="text-2xl">
+          <section
+            aria-labelledby="chat"
+            className={`${CARD} flex min-w-0 flex-col gap-4 p-4 md:p-6 xl:sticky xl:top-6 xl:col-span-7`}
+          >
+            <h2 id="chat" className="sr-only">
               Chat với {c.customer.name}
             </h2>
-            {c.messages.length === 0 ? (
-              <EmptyState>Chưa có tin nhắn nào.</EmptyState>
-            ) : (
-              <ol className="flex flex-col gap-4 rounded-2xl bg-sand-soft p-4" aria-live="polite">
-                {c.messages.map((m) => (
-                  <Message key={m.id} m={m} proposals={c.proposals} />
-                ))}
-              </ol>
-            )}
-            <ReplyForm conversationId={c.id} customerName={c.customer.name} onSent={onSent} />
+            <LiveStatus online={online} />
+            <ChatLog conversation={c} empty="Chưa có tin nhắn nào." className="under-banner">
+              {(m, mine) => {
+                const proposal = c.proposals.find((p) => p.id === m.proposalId)
+                return (
+                  <Bubble m={m} mine={mine}>
+                    {proposal && (
+                      <Chip tone={STATUS_TONE[proposal.status]} dot className="self-start">
+                        {proposal.status}
+                      </Chip>
+                    )}
+                  </Bubble>
+                )
+              }}
+            </ChatLog>
+            <MessageForm conversationId={c.id} label={`Tin nhắn gửi ${c.customer.name}`} onSent={onSent} />
           </section>
 
           <div className="flex min-w-0 flex-col gap-6 xl:col-span-5">
-            {closed ? (
-              <p className={`${CARD} p-4 md:p-6`}>Hội thoại đang ở trạng thái {c.status}, không gửi đề xuất mới.</p>
-            ) : pending ? (
+            {request.loading ? (
+              <LoadingState shape="lines" label="Đang tìm thợ và phòng…" />
+            ) : request.error ? (
+              <ErrorState error={request.error} onRetry={request.reload} />
+            ) : waiting && otherFor !== waiting.messageId ? (
+              <PendingRequest
+                key={waiting.messageId}
+                conversationId={c.id}
+                pending={waiting}
+                onConfirmed={onConfirmed}
+                onFailed={request.refresh}
+                onOther={() => setOtherFor(waiting.messageId)}
+              />
+            ) : closed ? (
+              <p className={`${CARD} p-4 md:p-6`}>Chưa gửi được đề xuất mới: chờ khách gửi yêu cầu khác.</p>
+            ) : pending && !waiting ? (
               <section aria-labelledby="dang-cho" className={`${CARD} flex flex-col gap-2 p-4 md:p-6`}>
                 <h2 id="dang-cho" className="text-2xl">
                   Đang chờ khách trả lời
                 </h2>
                 <p>{slotText(pending)}.</p>
-                <p className="text-muted">Đề xuất chưa giữ lịch. Lịch chỉ được giữ khi khách đặt cọc thành công.</p>
-                <ActionButton onClick={reload} className="self-start">
-                  Xem khách đã trả lời chưa
-                </ActionButton>
+                <p className="text-muted">Lịch chỉ được giữ khi khách cọc 30% thành công.</p>
               </section>
             ) : (
               <ProposalForm
                 key={c.proposals.length}
                 conversationId={c.id}
                 latestRequest={latestRequest}
+                slot={waiting?.slot}
+                onBack={waiting ? () => setOtherFor(null) : undefined}
                 onProposed={onProposed}
               />
             )}
-            <CreateBookingForm conversationId={c.id} proposals={c.proposals} latestRequest={latestRequest} />
+            {/* Đang có yêu cầu chờ thì xác nhận là có booking luôn, chưa cần bước tạo booking riêng. */}
+            {(!waiting || c.proposals.some((p) => p.bookingId)) && (
+              <CreateBookingForm
+                conversationId={c.id}
+                proposals={c.proposals}
+                messages={c.messages}
+                onBooked={onBooked}
+              />
+            )}
           </div>
         </div>
       )}

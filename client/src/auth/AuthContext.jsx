@@ -54,8 +54,9 @@ export function AuthProvider({ children }) {
     return () => ac.abort()
   }, [token, user, attempt, logout])
 
-  const login = useCallback(async (email, password) => {
-    const data = await apiFetch('/api/auth/login', { method: 'POST', body: { email, password } })
+  // Đăng nhập và đăng ký cùng trả {token, user}: mở phiên giống nhau.
+  const open = useCallback(async (path, body, token) => {
+    const data = await apiFetch(path, { method: 'POST', body, token })
     localStorage.setItem(TOKEN_KEY, data.token)
     setToken(data.token)
     setUser(data.user)
@@ -63,8 +64,34 @@ export function AuthProvider({ children }) {
     setStatus('ready')
     setSignedOut(false)
     setExpired(false)
-    return data.user
   }, [])
+  const login = useCallback((email, password) => open('/api/auth/login', { email, password }), [open])
+  // Trả verificationToken; null nghĩa là server không yêu cầu mã.
+  const requestCode = useCallback(async (email) => {
+    const data = await apiFetch('/api/auth/register/code', { method: 'POST', body: { email } })
+    return data.verificationToken
+  }, [])
+  // account: { name, email, password }, thêm { verificationToken, code } khi server yêu cầu mã.
+  const register = useCallback((account) => open('/api/auth/register', account), [open])
+
+  // Quên mật khẩu: xin mã rồi đặt mật khẩu mới, đặt xong thì đăng nhập luôn.
+  const requestResetCode = useCallback(async (email) => {
+    const data = await apiFetch('/api/auth/password/code', { method: 'POST', body: { email } })
+    return data.verificationToken
+  }, [])
+  const resetPassword = useCallback((body) => open('/api/auth/password/reset', body), [open])
+  // Đổi mật khẩu làm token cũ hết dùng được: phiên này nhận ngay token mới.
+  const changePassword = useCallback(
+    async (body) => {
+      try {
+        await open('/api/auth/password', body, token)
+      } catch (e) {
+        if (e.status === 401) logout({ expired: true })
+        throw e
+      }
+    },
+    [open, token, logout],
+  )
 
   const retry = useCallback(() => {
     setStatus('checking')
@@ -72,8 +99,38 @@ export function AuthProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, token, status, error, signedOut, expired, login, logout, retry }),
-    [user, token, status, error, signedOut, expired, login, logout, retry],
+    () => ({
+      user,
+      token,
+      status,
+      error,
+      signedOut,
+      expired,
+      login,
+      requestCode,
+      register,
+      requestResetCode,
+      resetPassword,
+      changePassword,
+      logout,
+      retry,
+    }),
+    [
+      user,
+      token,
+      status,
+      error,
+      signedOut,
+      expired,
+      login,
+      requestCode,
+      register,
+      requestResetCode,
+      resetPassword,
+      changePassword,
+      logout,
+      retry,
+    ],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

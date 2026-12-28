@@ -1,12 +1,25 @@
 import { ActionButton } from './ui.jsx'
+import { GradCap, SilkBar, Skeleton } from './Loading.jsx'
 
 // Ba trạng thái của mọi vùng có dữ liệu (CLAUDE.md): đang tải, lỗi + Thử lại, rỗng.
 
-export function LoadingState({ label = 'Đang tải…' }) {
+/** shape: khung xương theo bố cục sắp hiện (Loading.jsx). Không có shape (chưa biết sẽ hiện gì) → dải lụa kèm chữ. */
+export function LoadingState({ label = 'Đang tải…', shape }) {
+  if (shape)
+    return (
+      <div className="loading">
+        <p role="status" className="sr-only">
+          {label}
+        </p>
+        <Skeleton shape={shape} />
+      </div>
+    )
   return (
-    <p role="status" className="py-8 text-center text-muted">
-      {label}
-    </p>
+    <div className="loading flex flex-col items-center gap-4 py-8 text-center text-muted">
+      <GradCap />
+      <SilkBar />
+      <p role="status">{label}</p>
+    </div>
   )
 }
 

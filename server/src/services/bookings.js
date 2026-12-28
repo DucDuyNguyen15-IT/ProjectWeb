@@ -3,18 +3,54 @@
 import { notFound } from '../middleware/errors.js';
 import { isId } from '../middleware/check.js';
 import { nextId } from '../db/pool.js';
-import { paymentStatus } from './money.js';
+import { paymentStatus, pricing } from './money.js';
 import { resources } from './schedule.js';
 import { vnIso } from './time.js';
 
 export const BOOKING_STATUSES = ['Chờ cọc 30%', 'Đã đặt lịch', 'Hoàn thành', 'Đã hủy'];
 
 // $1 = caller id, $2 = caller role. can_view: customer → own booking; staff → makeup or shoot staff; admin → all.
-const SELECT = `SELECT b.*, u.name AS customer_name, p.name AS package_name, p.duration_minutes, p.edited_photos,
+// held_amount: money VNPay confirmed ('00') that could not be applied to the booking (06). link_locked: the customer still owes.
+const HELD = "p.booking_id = b.id AND p.status = 'Thất bại' AND p.result_key LIKE '00:00:%'";
+const SELECT = `SELECT b.*, (SELECT coalesce(sum(p.amount), 0)::int FROM payments p WHERE ${HELD}) AS held_amount,
+    ($2 = 'customer' AND b.paid_amount < b.price) AS link_locked, u.name AS customer_name, u.phone AS customer_phone,
     s.id AS service_id, s.name AS service_name,
     ($2 = 'admin' OR ($2 = 'customer' AND b.customer_id = $1)
       OR ($2 = 'staff' AND ($1 = b.makeup->>'staffId' OR $1 = b.shoot->>'staffId'))) AS can_view
   FROM bookings b JOIN users u ON u.id = b.customer_id JOIN packages p ON p.id = b.package_id JOIN services s ON s.id = p.service_id`;
+
+// A new booking waiting for its 30% (R3: the money comes from the package row). slot: ids only (pickSlot). Returns its id.
+export async function insertBooking(db, b) {
+  const { pkg, slot } = b;
+  const m = pricing(pkg.price, b.quantity);
+  const id = `GS-${await nextId(db, 'GS')}`;
+  await db.query(
+    `INSERT INTO bookings (id, status, customer_id, conversation_id, proposal_id, package_id, shoot_type, quantity, date,
+      makeup, shoot, extras, price, deposit, remaining, paid_amount, note, created_at,
+      package_name, duration_minutes, edited_photos) VALUES ($1,'Chờ cọc 30%',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,0,$15,now(),$16,$17,$18)`,
+    [
+      id,
+      b.customerId,
+      b.conversationId,
+      b.proposalId,
+      pkg.id,
+      b.shootType,
+      b.quantity,
+      slot.date,
+      slot.makeup && JSON.stringify(slot.makeup),
+      JSON.stringify(slot.shoot),
+      JSON.stringify(b.extras),
+      m.price,
+      m.deposit,
+      m.remaining,
+      b.note,
+      pkg.name,
+      pkg.duration_minutes,
+      pkg.edited_photos,
+    ],
+  );
+  return id;
+}
 
 // One booking row (404 when missing). forUpdate locks it for the rest of the caller's transaction.
 export async function loadBooking(db, id, user, { forUpdate = false } = {}) {
@@ -48,7 +84,7 @@ function shape(b, nameOf) {
   return {
     id: b.id,
     status: b.status,
-    customer: { id: b.customer_id, name: b.customer_name },
+    customer: { id: b.customer_id, name: b.customer_name, phone: b.customer_phone },
     conversationId: b.conversation_id,
     proposalId: b.proposal_id,
     service: { id: b.service_id, name: b.service_name },
@@ -76,7 +112,9 @@ function shape(b, nameOf) {
     remaining: b.remaining,
     paidAmount: b.paid_amount,
     paymentStatus: paymentStatus(b.paid_amount, b.price),
-    finalLink: b.final_link,
+    heldAmount: b.held_amount,
+    finalLink: b.link_locked ? null : b.final_link,
+    finalLinkReady: b.final_link !== null,
     note: b.note,
     cancelReason: b.cancel_reason,
     createdAt: vnIso(b.created_at),
@@ -98,6 +136,7 @@ export const bookingPayment = (b) => ({
   status: b.status,
   paidAmount: b.paid_amount,
   paymentStatus: paymentStatus(b.paid_amount, b.price),
+  heldAmount: b.held_amount,
 });
 
 // The makeup and photo jobs a booked slot gives (08). Edit jobs are given by the studio after the shoot, not here.
@@ -145,6 +184,22 @@ async function insertJob(client, bookingId, j) {
 // Deposit confirmed: give the makeup and photo jobs.
 export async function onDepositPaid(client, b) {
   for (const j of await slotJobs(client, b)) await insertJob(client, b.id, j);
+}
+
+// A booking waiting for its deposit moved to a free time: the deposit the studio already holds books it (06).
+export async function useHeldDeposit(client, b) {
+  const { rows } = await client.query(
+    `UPDATE payments SET status = 'Thành công', failure_reason = NULL WHERE id = (
+       SELECT p.id FROM payments p JOIN bookings b ON ${HELD} WHERE b.id = $1 AND p.type = 'deposit' ORDER BY p.created_at LIMIT 1)
+     RETURNING amount`,
+    [b.id],
+  );
+  if (!rows[0]) return false;
+  await client.query("UPDATE bookings SET status = 'Đã đặt lịch', paid_amount = paid_amount + $2 WHERE id = $1", [
+    b.id,
+    rows[0].amount,
+  ]);
+  return true;
 }
 
 // Moved: the makeup/photo jobs follow the new time, staff and room (status kept). b = the row with the new slot.

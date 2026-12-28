@@ -1,4 +1,8 @@
-import { useEffect } from 'react'
+import AdminGoi from './pages/AdminGoi.jsx'
+import AdminLich from './pages/AdminLich.jsx'
+import HoSo from './pages/HoSo.jsx'
+import QuenMatKhau from './pages/QuenMatKhau.jsx'
+import { useEffect, useRef } from 'react'
 import { Routes, Route, useLocation } from 'react-router'
 import { useAuth } from './auth/AuthContext.jsx'
 import { ProtectedRoute } from './auth/ProtectedRoute.jsx'
@@ -22,11 +26,17 @@ import AdminBookingChiTiet from './pages/AdminBookingChiTiet.jsx'
 import SuperadminAdmin from './pages/SuperadminAdmin.jsx'
 import SuperadminCaiDat from './pages/SuperadminCaiDat.jsx'
 
-// Sang màn mới thì về đầu trang (HashRouter không tự làm việc này).
+// Sang màn mới thì về đầu trang và focus vào <h1> cho bàn phím, trình đọc màn hình (HashRouter không tự làm).
 function ScrollToTop() {
   const { pathname } = useLocation()
+  const last = useRef(pathname)
   useEffect(() => {
     window.scrollTo(0, 0)
+    if (last.current === pathname) return // lần mở app đầu tiên
+    last.current = pathname
+    const h1 = document.querySelector('h1')
+    h1?.setAttribute('tabindex', '-1')
+    h1?.focus({ preventScroll: true })
   }, [pathname])
   return null
 }
@@ -56,7 +66,35 @@ export default function App() {
       <AuthGate>
         <Routes>
           <Route path="/" element={<DichVu />} />
-          <Route path="/dang-nhap" element={<DangNhap />} />
+          <Route element={<DangNhap />}>
+            <Route path="/dang-nhap" />
+            <Route path="/dang-ky" />
+          </Route>
+          <Route path="/quen-mat-khau" element={<QuenMatKhau />} />
+          <Route
+            path="/ho-so"
+            element={
+              <ProtectedRoute roles={['customer', 'admin', 'staff', 'superadmin']}>
+                <HoSo />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/lich"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <AdminLich />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/goi"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <AdminGoi />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/tai-khoan"
             element={

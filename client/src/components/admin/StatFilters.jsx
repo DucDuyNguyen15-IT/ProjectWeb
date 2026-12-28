@@ -15,20 +15,20 @@ export default function StatFilters({ base, statuses, items, current }) {
     })),
   ]
   return (
-    <nav aria-label="Lọc theo trạng thái" className="pt-4">
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-5">
+    <nav aria-label="Lọc theo trạng thái" className="pt-1 md:pt-3">
+      <ul className="grid grid-cols-2 gap-2 md:grid-cols-5 md:gap-3">
         {tiles.map((t, i) => (
           <li key={t.label} className={i === 0 ? 'col-span-2 md:col-span-1' : ''}>
             <Link
               to={t.to}
               aria-current={t.active ? 'page' : undefined}
-              className={`flex h-full flex-col gap-1 rounded-2xl border p-4 ${
+              className={`press flex h-full min-h-11 items-center gap-2 rounded-2xl border px-4 py-2 focus-visible:outline-gold-light md:flex-col md:px-3 xl:px-4 md:items-start md:gap-1 md:py-3 ${
                 t.active
                   ? 'border-gold-light bg-gold-light text-ink'
                   : 'border-paper/40 bg-ink/60 text-paper hover:border-gold-light'
               }`}
             >
-              <span className="font-serif text-3xl">{t.count ?? '…'}</span>
+              <span className="font-serif text-xl md:text-3xl">{t.count ?? '…'}</span>
               <span className="font-semibold">{t.label}</span>
             </Link>
           </li>

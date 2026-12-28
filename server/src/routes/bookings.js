@@ -1,19 +1,22 @@
 // 05-bookings.md. Check order: 401 → 403 (role) → 404 (path id) → 403 (not the caller's) → 400 → 404 (body ids) → 409.
 import { Router } from 'express';
-import { pool, tx, nextId } from '../db/pool.js';
+import { pool, tx } from '../db/pool.js';
 import { need } from '../middleware/auth.js';
 import { forbidden, notFound, conflict, throwIfInvalid } from '../middleware/errors.js';
 import { isString, nonEmpty } from '../middleware/check.js';
-import { pricing, vnd } from '../services/money.js';
+import { conversationChanged } from '../realtime.js';
+import { vnd } from '../services/money.js';
 import { resources, validateSlot, pickSlot, checkSlot, suggestionText, lockSchedule } from '../services/schedule.js';
 import { viDate } from '../services/time.js';
 import {
   BOOKING_STATUSES,
+  insertBooking,
   loadBooking,
   listBookings,
   publicBooking,
   publicBookings,
   onRescheduled,
+  useHeldDeposit,
 } from '../services/bookings.js';
 import { planReminders, cancelReminders } from '../services/reminders.js';
 
@@ -34,7 +37,7 @@ r.post('/bookings', async (req, res) => {
   let pkg = null;
   if (!nonEmpty(body.packageId)) fields.packageId = 'Chọn gói.';
   else {
-    pkg = (await pool.query('SELECT id, price FROM packages WHERE id = $1', [body.packageId])).rows[0];
+    pkg = (await pool.query('SELECT * FROM packages WHERE id = $1', [body.packageId])).rows[0];
     if (!pkg) fields.packageId = 'Gói không tồn tại.';
   }
   const shootType = isString(body.shootType) ? body.shootType.trim() : '';
@@ -72,32 +75,20 @@ r.post('/bookings', async (req, res) => {
     if (existing) throw conflict(`Đề xuất này đã có booking ${existing.id}.`);
 
     const slot = pickSlot({ date: p.date, makeup: p.makeup, shoot: p.shoot });
-    const m = pricing(pkg.price, quantity);
-    const extras = extraIds.map((id) => ({ id, name: allExtras.find((x) => x.id === id).name }));
-    const id = `GS-${await nextId(db, 'GS')}`;
-    await db.query(
-      `INSERT INTO bookings (id, status, customer_id, conversation_id, proposal_id, package_id, shoot_type, quantity, date,
-        makeup, shoot, extras, price, deposit, remaining, paid_amount, note, created_at) VALUES ($1,'Chờ cọc 30%',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,0,$15,now())`,
-      [
-        id,
-        c.customer_id,
-        c.id,
-        p.id,
-        pkg.id,
-        shootType,
-        quantity,
-        slot.date,
-        slot.makeup && JSON.stringify(slot.makeup),
-        JSON.stringify(slot.shoot),
-        JSON.stringify(extras),
-        m.price,
-        m.deposit,
-        m.remaining,
-        note,
-      ],
-    );
+    const id = await insertBooking(db, {
+      customerId: c.customer_id,
+      conversationId: c.id,
+      proposalId: p.id,
+      pkg,
+      shootType,
+      quantity,
+      slot,
+      extras: extraIds.map((x) => ({ id: x, name: allExtras.find((y) => y.id === x).name })),
+      note,
+    });
     return publicBooking(db, await loadBooking(db, id, req.user));
   });
+  conversationChanged(booking.conversationId); // the chat card now links to the booking
   res.status(201).json({ booking });
 });
 
@@ -142,6 +133,7 @@ r.patch('/bookings/:id', async (req, res) => {
       slot.makeup && JSON.stringify(slot.makeup),
       JSON.stringify(slot.shoot),
     ]);
+    if (b.status === 'Chờ cọc 30%') await useHeldDeposit(db, b);
     const moved = await loadBooking(db, b.id, req.user);
     await onRescheduled(db, moved);
     if (moved.status === 'Đã đặt lịch') await planReminders(db, b.id);
@@ -199,9 +191,16 @@ r.post('/bookings/:id/receive', async (req, res) => {
       );
     await db.query("UPDATE bookings SET status = 'Hoàn thành' WHERE id = $1", [b.id]);
     if (b.proposal_id && b.conversation_id)
-      await db.query("UPDATE conversations SET status = 'Hoàn thành' WHERE id = $1", [b.conversation_id]);
+      // Not when the customer has started the next session: conversation reopened, or a newer proposal.
+      await db.query(
+        `UPDATE conversations c SET status = 'Hoàn thành' WHERE c.id = $1 AND c.status = 'Đã chốt lịch' AND NOT EXISTS (
+           SELECT 1 FROM proposals n JOIN proposals mine ON mine.id = $2
+            WHERE n.conversation_id = c.id AND n.created_at > mine.created_at)`,
+        [b.conversation_id, b.proposal_id],
+      );
     return publicBooking(db, await loadBooking(db, b.id, req.user));
   });
+  if (booking.conversationId) conversationChanged(booking.conversationId);
   res.json({ booking });
 });
 

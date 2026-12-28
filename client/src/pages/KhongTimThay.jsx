@@ -11,7 +11,7 @@ export default function KhongTimThay() {
   return (
     <SimplePage title="Không tìm thấy trang">
       <p>
-        Không có trang nào ở đường dẫn <code className="break-all">{pathname}</code>.
+        Đường dẫn <code className="break-all">{pathname}</code> không tồn tại.
       </p>
       <p>
         <ButtonLink to={user ? ROLE_HOME[user.role] : '/'}>Về trang chủ</ButtonLink>

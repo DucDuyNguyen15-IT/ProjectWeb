@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useApi } from '../../api/useApi.js'
 import { useRequest } from '../../auth/AuthContext.jsx'
+import { FormError } from '../booking/shared.jsx'
 import { CheckField, TextField } from '../Field.jsx'
 import { useFormErrors } from '../useFormErrors.js'
 import { ActionButton, CARD } from '../ui.jsx'
@@ -173,7 +174,9 @@ export function CheckResult({ check, onUse }) {
                 <span>
                   <strong>{s.label}:</strong> {slotText(s)}
                 </span>
-                <ActionButton onClick={() => onUse(s)}>Dùng giờ này</ActionButton>
+                <ActionButton onClick={() => onUse(s)} className="flex-none">
+                  Dùng giờ này
+                </ActionButton>
               </li>
             ))}
           </ul>
@@ -200,12 +203,13 @@ export function slotValues(s) {
 
 /**
  * G5: kiểm tra trùng (POST /api/schedule/check) rồi gửi đề xuất (POST …/proposals).
+ * slot: thợ, phòng và giờ server đã xếp cho yêu cầu của khách, điền sẵn vào form. onBack: quay lại yêu cầu đó.
  * onProposed({proposal, message}) cập nhật màn theo câu trả lời của API.
  */
-export default function ProposalForm({ conversationId, latestRequest, onProposed }) {
+export default function ProposalForm({ conversationId, latestRequest, slot, onBack, onProposed }) {
   const send = useRequest()
   const resources = useApi('/api/resources')
-  const [values, setValues] = useState(() => initialValues(latestRequest))
+  const [values, setValues] = useState(() => (slot ? slotValues(slot) : initialValues(latestRequest)))
   const [check, setCheck] = useState(null)
   const { errors, formError, submitting, submit } = useFormErrors(values, validateSlot)
 
@@ -247,19 +251,19 @@ export default function ProposalForm({ conversationId, latestRequest, onProposed
       <h2 id="de-xuat" className="text-2xl">
         Đề xuất lịch
       </h2>
+      {onBack && (
+        <ActionButton onClick={onBack} className="self-start">
+          ← Yêu cầu của khách
+        </ActionButton>
+      )}
       {resources.loading ? (
-        <LoadingState label="Đang tải nhân viên và phòng…" />
+        <LoadingState shape="form" label="Đang tải nhân viên và phòng…" />
       ) : resources.error ? (
         <ErrorState error={resources.error} onRetry={resources.reload} />
       ) : staff.length === 0 && resources.data.rooms.length === 0 ? (
         <EmptyState>Chưa có nhân viên hay phòng nào để xếp lịch.</EmptyState>
       ) : (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-          {formError && (
-            <p role="alert" className="font-semibold text-danger">
-              {formError}
-            </p>
-          )}
           <TextField
             id="date"
             label="Ngày chụp"
@@ -271,12 +275,13 @@ export default function ProposalForm({ conversationId, latestRequest, onProposed
 
           <SlotFields values={values} set={set} errors={errors} staff={staff} rooms={resources.data.rooms} />
           <CheckResult check={check} onUse={applySuggestion} />
+          <FormError>{formError}</FormError>
 
           <div className="flex flex-wrap gap-3">
             <ActionButton onClick={runCheck} disabled={submitting}>
               Kiểm tra trùng
             </ActionButton>
-            <ActionButton type="submit" variant="primary" disabled={submitting}>
+            <ActionButton type="submit" variant="primary" busy={submitting}>
               {submitting ? 'Đang gửi…' : 'Gửi đề xuất cho khách'}
             </ActionButton>
           </div>

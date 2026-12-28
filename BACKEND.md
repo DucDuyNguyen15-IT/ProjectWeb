@@ -38,6 +38,10 @@ Every variable in `server/.env.example`. `src/config.js` is the only module that
 | `JWT_SECRET` | Long random string that signs the JWTs (HS256). Required: without it the server stops at start with a message. |
 | `APP_NOW` | "Today" of the story in Vietnam time (`2026-10-23T14:00`). It is used for date checks and for which reminders are due. |
 | `UPLOAD_DIR` | Folder for uploaded preview photos, relative to `server/` (`./uploads`). |
+| `S3_BUCKET` | Optional. Private S3 bucket for uploaded preview photos (`src/services/storage.js`); empty = `UPLOAD_DIR`. Photos still leave only through `GET /api/files/previews/:file`, after the ownership check. The seed's drawings stay in `UPLOAD_DIR`, and reads look there first. |
+| `MAIL_QUEUE_URL` | Optional. SQS FIFO queue for the e-mail after a deposit (`src/services/mail.js`): SQS → Lambda → SES (`infra/mail.tf`). Empty = the same e-mail over SMTP. It is sent after the payment has committed, and a failed e-mail never changes a payment. |
+| `COGNITO_CLIENT_ID` | Optional. Cognito app client that e-mails a 6-digit code to a new customer (`src/services/emailCheck.js`, `infra/signup.tf`); the account is made only with the right code. The same codes reset a forgotten password. Empty = registration without a code and no password reset. Cognito never gets the password, and sign-in does not use it. Needs `AWS_REGION`. |
+| `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Needed only when an AWS feature is on; without them the server then refuses to start. The key belongs to the limited IAM user in `infra/`. |
 | `VNP_URL` | VNPay sandbox payment page (`https://sandbox.vnpayment.vn/paymentv2/vpcpay.html`). |
 | `VNP_TMN_CODE` | VNPay sandbox merchant code (in `marking.env`). |
 | `VNP_HASH_SECRET` | VNPay sandbox secret for the HMAC-SHA512 signature (in `marking.env`). |
@@ -70,7 +74,7 @@ PostgreSQL tables, from `server/src/db/schema.sql`. All SQL is hand-written with
 
 | Table | Main fields | Links |
 |---|---|---|
-| `users` | id, name, role (customer/admin/staff/superadmin), email (unique), password_hash | — |
+| `users` | id, name, role (customer/admin/staff/superadmin), email (unique), password_hash, phone, token_version (+1 on a password change, older tokens stop working) | — |
 | `staff` | id, skill (makeup/photo) | id → users |
 | `rooms` | id, name | — |
 | `busy_blocks` | date, resource_id, start_time, end_time, label, activity | resource_id → a staff or room id (fixed busy times) |
@@ -79,7 +83,7 @@ PostgreSQL tables, from `server/src/db/schema.sql`. All SQL is hand-written with
 | `conversations` | id, status (4 values), topic | customer_id → users (one per customer) |
 | `messages` | id, type (text/request/proposal), text, sent_at, request_details | conversation_id → conversations, sender_id → users, proposal_id → proposals |
 | `proposals` | id, date, makeup, shoot (jsonb, with staff/room), status | conversation_id → conversations |
-| `bookings` | id, status (Chờ cọc 30% / Đã đặt lịch / Hoàn thành / Đã hủy), date, makeup, shoot, extras, quantity, price, deposit, remaining, paid_amount, final_link, cancel_reason, selected_photo_ids | customer_id → users, conversation_id → conversations, proposal_id → proposals (unique: one booking per proposal), package_id → packages |
+| `bookings` | id, status (Chờ cọc 30% / Đã đặt lịch / Hoàn thành / Đã hủy), date, makeup, shoot, extras, quantity, package_name / duration_minutes / edited_photos (as booked, because packages can be edited), price, deposit, remaining, paid_amount, final_link, cancel_reason, selected_photo_ids | customer_id → users, conversation_id → conversations, proposal_id → proposals (unique: one booking per proposal), package_id → packages |
 | `payments` | id, type (deposit/remaining), amount, status, failure_reason, gateway_ref (unique, the vnp_TxnRef), gateway_transaction_no, result_key | booking_id → bookings |
 | `jobs` | id, task (makeup/photo/edit), date, start/end, place, status | booking_id → bookings, staff_id → users |
 | `reminders` | id, milestone, send_at, email_status (Chờ gửi/Đã gửi/Đã hủy), sent_at, text | booking_id → bookings |
@@ -97,6 +101,7 @@ Every test is in `server/test/` and runs with `npm test`; each test name starts 
 |---|---|---|
 | R1 clash | `src/services/schedule.js` (`checkSlot`, the only clash check), used by `routes/schedule.js` and `routes/conversations.js` | `R1 a proposal at 09:00 is refused with 409 naming Mai and 08:00–12:00; 13:00 is accepted` (+4 more in `r1-clash.test.js`) |
 | R2 agreement | `src/routes/bookings.js` (POST: proposal must be *Đã đồng ý*, `proposal_id` unique) | `R2 a booking from a proposal the customer has not answered is refused with 409, then created after agreement` |
+| R1, R2 one-step confirmation | `src/routes/conversations.js` (`confirm`: the customer's own time is stored as an agreed proposal), `services/schedule.js` (`placeRequest`) | `CONFIRM the manager sees staff and room already chosen, and one step makes the booking to pay for`, `CONFIRM two clicks at once make one booking` |
 | R3 money | `src/services/money.js` (`pricing`), `routes/bookings.js`, `routes/payments.js` | `R3 deposit amount comes from the package: 1.800.000đ, 540.000đ, 1.260.000đ, body money ignored` |
 | R4 deposit | `src/routes/payments.js` (vnpay-return: `lockSchedule` + `checkSlot` in one transaction, then booking, jobs, reminders) | `R4 taken in the meantime: GS-1022 deposited first on Tuấn and Phòng B, so GS-1024 stays Chờ cọc 30% and says why` |
 | R5 photo choice | `src/routes/gallery.js` (PUT selection) | `R5 choosing 31 photos gets 400 at fields.photoIds and saves nothing; 30 is accepted` |
@@ -104,6 +109,9 @@ Every test is in `server/test/` and runs with `npm test`; each test name starts 
 | R7 reschedule/cancel | `src/routes/bookings.js` (PATCH with `excludeBookingId`, cancel), `services/bookings.js` (jobs move) | `R7 moving GS-1024 to make-up 09:00 with Mai is refused with 409 naming Mai 08:00–12:00; a free time is saved` |
 | R8 gateway | `src/services/vnpay.js` (sign, `timingSafeEqual` verify), `routes/payments.js` | `R8 a tampered amount re-signed with a wrong secret is refused`, `R8 the same result sent twice is applied once` |
 | R9 reminders | `src/services/reminders.js` (`runReminders`, `FOR UPDATE SKIP LOCKED`), `src/reminders-cli.js` | `R9 running the reminders again sends nothing new`, `R9 a cancelled booking gets no e-mail and its reminder shows Đã hủy` |
+| Sign-in limit | `src/services/attempts.js` (5 wrong passwords in 15 minutes per e-mail and address, kept in memory) | `LIMIT after 5 wrong passwords even the right one waits; other accounts do not; a success starts again` |
+| Password reset | `src/routes/auth.js`, `src/services/emailCheck.js` (a code has one purpose; an unknown e-mail gets the same answer) | `RESET the right code sets the password and signs in; it works once and old sessions end` |
+| Package editing | `src/routes/catalog.js` (admin only, fixed list of columns) | `PACKAGE a booking made before the change keeps its price, name, length and photo count` |
 | S1 injection | every query in `src/` uses placeholders; status/sort filters checked against lists in each route | `S1 status and other query parameters on GET /api/bookings return no more than they should` |
 | S2 secrets | `src/config.js` (no fallback, stops without `JWT_SECRET`); `.gitignore` | `S2 the server refuses to start without JWT_SECRET, and starts the app with it` |
 | S3 CORS | `src/app.js` (no CORS middleware; the Vite proxy is same-origin) | `S3 a request from http://attacker.example gets no Access-Control-Allow-Origin, the API still answers` |
@@ -371,6 +379,8 @@ More examples are in [08-jobs.md](docs/api/08-jobs.md): a file 1 byte over 5 MB,
 
 ## 7. Sign-in
 
+`POST /api/auth/register` lets a customer make an account. The role is always `customer` whatever the body says, the password is stored as a bcrypt hash, and the answer is the same as a sign-in. The e-mail address is not verified (`server/test/register.test.js`).
+
 `POST /api/auth/login` returns a JWT: HS256, signed with `JWT_SECRET`, expiring after 8 hours, carrying the user id and role. Every request checks it with `jwt.verify(..., {algorithms: ['HS256']})`, and the role comes only from the token.
 
 The front end keeps the token in **`localStorage`** (one key, read through `useAuth()`), and sign-out removes it. We chose it for these reasons:
@@ -406,7 +416,7 @@ The product owner's post that we rely on: https://www.facebook.com/share/p/1LcQB
 
 - **"Shoot done" (R6):** the booking's photo job is *Đã xong*. Paying the remaining 70% also needs a photo choice that is not empty. See [06-payments.md](docs/api/06-payments.md) `## Changes`.
 - **What a clash 409 says (R1/R7):** the clashing people or rooms and their times, plus "Giờ trống gần nhất: …" taken from the same suggestions as `POST /api/schedule/check`.
-- **Booking taken meanwhile (R4):** the payment becomes *Thất bại* with the reason, and the booking stays *Chờ cọc 30%*. There is no automatic refund.
+- **Booking taken meanwhile (R4):** the payment becomes *Thất bại* with the reason, and the booking stays *Chờ cọc 30%*. The money received shows as `heldAmount` to the customer and the admin, a second deposit is refused, and moving the booking to a free time uses the held deposit. There is no automatic refund.
 - **Which jobs a deposit creates:** the makeup and photo jobs. The edit job is assigned by the studio after the shoot ([08-jobs.md](docs/api/08-jobs.md)).
 - **Timestamps:** new records get the real time. "Today" for date checks and due reminders is `APP_NOW`.
 

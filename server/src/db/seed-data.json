@@ -83,6 +83,7 @@
         {
           "id": "pkg-ky-yeu-lop",
           "name": "Gói Kỷ yếu lớp",
+          "description": "Dành cho lớp muốn có cả ảnh tập thể lẫn ảnh riêng trong một buổi 3 tiếng. Cả lớp chụp chung trước, sau đó từng nhóm và từng bạn lần lượt chụp cá nhân. Chụp xong, lớp xem ảnh preview trên web và chọn ảnh muốn chỉnh sửa; ảnh gốc gửi qua link tải.",
           "price": 350000,
           "durationMinutes": 180,
           "editedPhotos": 5,
@@ -91,6 +92,7 @@
         {
           "id": "pkg-ky-yeu-tron-ngay",
           "name": "Gói Kỷ yếu lớp ngoại cảnh trọn ngày kèm quay phim flycam và album in bìa cứng",
+          "description": "Dành cho lớp muốn đi ngoại cảnh trọn một ngày. Ê-kíp theo lớp suốt 8 tiếng để chụp tập thể, chụp nhóm và quay phim flycam. Lớp chọn ảnh trên web, studio chỉnh sửa rồi in thành album bìa cứng.",
           "price": 650000,
           "durationMinutes": 480,
           "editedPhotos": 10,
@@ -107,6 +109,7 @@
         {
           "id": "pkg-tn-premium",
           "name": "Gói Tốt nghiệp Premium",
+          "description": "Dành cho bạn muốn một bộ ảnh tốt nghiệp cá nhân chỉn chu trong 2 tiếng. Bạn mặc áo cử nhân, chụp chân dung tại studio và chụp ở khuôn viên trường. Sau buổi chụp, bạn xem ảnh preview trên web và chọn tối đa 30 ảnh để studio chỉnh sửa.",
           "price": 1800000,
           "durationMinutes": 120,
           "editedPhotos": 30,
@@ -115,6 +118,7 @@
         {
           "id": "pkg-tn-gia-dinh",
           "name": "Gói Tốt nghiệp cùng gia đình",
+          "description": "Dành cho ngày tốt nghiệp có bố mẹ và người thân đi cùng. Buổi chụp dài 3 tiếng, gồm ảnh cả nhà, ảnh bạn với từng người thân và ảnh riêng của bạn, có sẵn áo cử nhân và hoa. Bạn chọn tối đa 45 ảnh trên web để studio chỉnh sửa.",
           "price": 2500000,
           "durationMinutes": 180,
           "editedPhotos": 45,
@@ -131,6 +135,7 @@
         {
           "id": "pkg-cv-co-ban",
           "name": "Gói Chân dung CV cơ bản",
+          "description": "Dành cho bạn cần ảnh gọn gàng cho CV, hồ sơ xin việc hoặc LinkedIn. Buổi chụp 45 phút trên phông nền studio, có người hướng dẫn tạo dáng nên bạn không cần quen chụp ảnh. Bạn chọn tối đa 5 ảnh để studio chỉnh sửa.",
           "price": 690000,
           "durationMinutes": 45,
           "editedPhotos": 5,
@@ -139,6 +144,7 @@
         {
           "id": "pkg-cv-nang-cao",
           "name": "Gói Chân dung cá nhân nâng cao",
+          "description": "Dành cho bạn muốn nhiều phong cách trong một buổi. Trong 90 phút, bạn mặc 2 bộ trang phục, chụp trong studio rồi ra ngoại cảnh gần đó. Hợp làm ảnh hồ sơ, trang cá nhân hoặc portfolio. Bạn chọn tối đa 12 ảnh để studio chỉnh sửa.",
           "price": 1200000,
           "durationMinutes": 90,
           "editedPhotos": 12,

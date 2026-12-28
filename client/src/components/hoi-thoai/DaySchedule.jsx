@@ -31,7 +31,7 @@ export default function DaySchedule({ values }) {
   const { date } = values
   const { data, error, loading, reload } = useApi(DATE.test(date) ? `/api/schedule?date=${date}` : null)
   if (!DATE.test(date)) return <p className="text-muted">Chọn ngày để xem lịch bận của nhân viên và phòng.</p>
-  if (loading) return <LoadingState label="Đang tải lịch bận…" />
+  if (loading) return <LoadingState shape="lines" label="Đang tải lịch bận…" />
   if (error) return <ErrorState error={error} onRetry={reload} />
   if (data.rows.length === 0) return <EmptyState>Chưa có nhân viên hay phòng nào trong lịch.</EmptyState>
   const chosen = chosenSlots(values)
@@ -68,7 +68,7 @@ export default function DaySchedule({ values }) {
                   <span
                     key={s.start}
                     data-chosen={`${s.start}-${s.end}`}
-                    className="absolute inset-y-0 rounded-lg border-4 border-success"
+                    className="absolute inset-y-0 rounded-lg border-4 border-success bg-paper/70"
                     style={place(s)}
                   />
                 ))}

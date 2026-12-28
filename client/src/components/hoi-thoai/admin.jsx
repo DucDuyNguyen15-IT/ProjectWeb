@@ -1,4 +1,4 @@
-import { INPUT } from '../ui.jsx'
+import { SELECT } from '../ui.jsx'
 import { FieldError } from '../Field.jsx'
 
 // Phần nhỏ dùng chung cho màn hội thoại của admin (G4–G6).
@@ -49,7 +49,7 @@ export function OptionField({ id, label, options, error, placeholder = 'Chọn�
       <select
         id={id}
         name={id}
-        className={INPUT}
+        className={SELECT}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         {...select}

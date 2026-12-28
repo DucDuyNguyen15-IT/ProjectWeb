@@ -12,10 +12,7 @@ import { usePayment } from '../components/booking/usePayment.js'
 function NoPayment() {
   return (
     <div className="flex flex-col gap-4">
-      <p>
-        Không có kết quả thanh toán nào để hiện. Hãy bắt đầu thanh toán từ trang chi tiết booking trong Lịch chụp của
-        tôi.
-      </p>
+      <p>Chưa có kết quả thanh toán. Chọn booking trong Lịch chụp để thanh toán.</p>
       <ButtonLink to="/lich-chup" variant="outline" className="self-start">
         Lịch chụp của tôi
       </ButtonLink>
@@ -34,7 +31,7 @@ function Refused({ error }) {
       <p role="alert" className="font-semibold text-danger">
         {reasons.length ? reasons.join(' ') : error.message}
       </p>
-      <p>Trạng thái booking không thay đổi. Mở booking trong Lịch chụp của tôi để xem và thanh toán lại.</p>
+      <p>Booking không thay đổi. Mở lại booking trong Lịch chụp để thanh toán.</p>
       <ButtonLink to="/lich-chup" variant="outline" className="self-start">
         Lịch chụp của tôi
       </ButtonLink>
@@ -45,6 +42,12 @@ function Refused({ error }) {
 function Result({ payment, booking }) {
   const { pay, paying, error } = usePayment(payment.bookingId)
   const ok = payment.status === 'Thành công'
+  const held = !ok && booking.heldAmount > 0
+  // Mở lại kết quả cũ: chỉ mời trả lại khi booking còn chờ đúng khoản này.
+  const unpaid =
+    payment.type === 'deposit'
+      ? booking.status === 'Chờ cọc 30%'
+      : booking.status === 'Đã đặt lịch' && booking.paymentStatus !== 'Đã thanh toán đủ'
   const bookingLink = `/lich-chup/${encodeURIComponent(payment.bookingId)}`
 
   if (payment.status === 'Chờ thanh toán') {
@@ -63,7 +66,8 @@ function Result({ payment, booking }) {
   return (
     <section aria-labelledby="ket-qua" className={`${CARD} flex w-full max-w-xl flex-col gap-4 p-4 md:p-6`}>
       <h2 id="ket-qua" className="flex flex-wrap items-center gap-3 text-2xl">
-        {ok ? 'Thanh toán thành công' : 'Thanh toán chưa thành công'} <StatusChip>{payment.status}</StatusChip>
+        {ok ? 'Thanh toán thành công' : held ? 'Đã nhận tiền, chưa giữ được lịch' : 'Thanh toán chưa thành công'}{' '}
+        {!held && <StatusChip>{payment.status}</StatusChip>}
       </h2>
       <p>
         Giao dịch {payment.id}: {formatMoney(payment.amount)} (
@@ -74,23 +78,22 @@ function Result({ payment, booking }) {
         Booking {booking.id}: <StatusChip>{booking.status}</StatusChip> <StatusChip>{booking.paymentStatus}</StatusChip>
       </p>
       {ok ? (
-        <p>
-          {payment.type === 'deposit'
-            ? 'Studio đã giữ lịch cho bạn và sẽ gửi nhắc lịch trước buổi chụp.'
-            : 'Bạn đã thanh toán đủ. Bấm Nhận ảnh khi đã có link file ảnh.'}
-        </p>
-      ) : booking.status === 'Chờ cọc 30%' ? (
-        <p>Booking vẫn ở trạng thái Chờ cọc 30%, studio chưa giữ lịch cho bạn. Bạn có thể thanh toán lại.</p>
+        <p>{payment.type === 'deposit' ? 'Lịch chụp của bạn đã được giữ.' : 'Nhận ảnh khi studio gửi link file.'}</p>
+      ) : held ? null : booking.status === 'Chờ cọc 30%' ? (
+        <p>Lịch chưa được giữ.</p>
       ) : (
-        <p>Booking không thay đổi.</p>
+        <p>
+          {unpaid ? 'Booking không thay đổi.' : 'Giao dịch này không còn hiệu lực, bạn không cần trả lại khoản này.'}
+        </p>
       )}
       <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
-        {!ok && booking.status !== 'Đã hủy' && (
-          <ActionButton variant="primary" onClick={() => pay(payment.type)} disabled={paying}>
+        {!ok && !held && unpaid && (
+          <ActionButton variant="primary" onClick={() => pay(payment.type)} busy={paying}>
             {paying ? 'Đang chuyển tới trang thanh toán…' : 'Thanh toán lại'}
           </ActionButton>
         )}
-        <ButtonLink to={bookingLink} variant={ok ? 'primary' : 'outline'}>
+        {ok && payment.type === 'remaining' && <ButtonLink to={`${bookingLink}/anh`}>Đến trang nhận ảnh</ButtonLink>}
+        <ButtonLink to={bookingLink} variant={ok && payment.type === 'deposit' ? 'primary' : 'outline'}>
           Xem booking {payment.bookingId}
         </ButtonLink>
         {ok && payment.type === 'deposit' && (

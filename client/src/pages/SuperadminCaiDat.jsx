@@ -26,7 +26,7 @@ function validate(v) {
   return e
 }
 
-function SettingsForm({ settings, onSaved }) {
+function SettingsForm({ settings, onSubmitting, onSaved }) {
   const send = useRequest()
   const [values, setValues] = useState({
     open: settings.openingHours.open,
@@ -38,6 +38,7 @@ function SettingsForm({ settings, onSaved }) {
 
   async function onSubmit(e) {
     e.preventDefault()
+    onSubmitting()
     let answer
     const ok = await submit(async () => {
       answer = await send('/api/settings', {
@@ -68,9 +69,7 @@ function SettingsForm({ settings, onSaved }) {
           onChange={set('close')}
           error={errors['openingHours.close']}
         />
-        <p className="text-muted md:col-span-2">
-          Ở bản thử nghiệm, giờ mở cửa mới được lưu nhưng kiểm tra lịch vẫn dùng 08:00–20:00.
-        </p>
+        <p className="text-muted md:col-span-2">Giờ mới chỉ được lưu, kiểm tra trùng lịch vẫn dùng 08:00–20:00.</p>
       </fieldset>
       <TextField
         id="reminderHoursBefore"
@@ -79,13 +78,13 @@ function SettingsForm({ settings, onSaved }) {
         inputMode="numeric"
         min="1"
         max="168"
-        hint="1–168 giờ. Áp dụng cho nhắc lịch tạo sau khi lưu."
+        hint="1–168 giờ, chỉ áp dụng cho nhắc lịch mới."
         value={values.hours}
         onChange={set('hours')}
         error={errors.reminderHoursBefore}
       />
       <FormError>{formError}</FormError>
-      <ActionButton type="submit" variant="primary" disabled={submitting} className="self-start">
+      <ActionButton type="submit" variant="primary" busy={submitting} className="self-start">
         {submitting ? 'Đang lưu…' : 'Lưu cài đặt'}
       </ActionButton>
     </form>
@@ -105,7 +104,7 @@ export default function SuperadminCaiDat() {
   return (
     <PhotoPage eyebrow="Superadmin" photo={photo} title="Cài đặt hệ thống">
       {loading ? (
-        <LoadingState label="Đang tải cài đặt…" />
+        <LoadingState shape="form" label="Đang tải cài đặt…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : (
@@ -114,7 +113,7 @@ export default function SuperadminCaiDat() {
             Cập nhật lần cuối: {data.settings.updatedAt ? formatDateTime(data.settings.updatedAt) : 'chưa đổi lần nào'}
           </p>
           <Done>{done}</Done>
-          <SettingsForm settings={data.settings} onSaved={onSaved} />
+          <SettingsForm settings={data.settings} onSubmitting={() => setDone(null)} onSaved={onSaved} />
         </>
       )}
     </PhotoPage>

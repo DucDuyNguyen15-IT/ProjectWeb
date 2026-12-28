@@ -673,3 +673,15 @@ Việc làm theo đó: form yêu cầu đặt lịch chỉ còn chọn ngày và
 ```
 
 (Năm gạch đầu dòng là danh sách của assistant, Dự dán lại.) Việc làm theo đó: lịch tuần; sửa gói và giá; quên và đổi mật khẩu; số điện thoại của khách; giới hạn đăng nhập sai. Chưa làm mail báo khách và hoàn tiền. Thứ tự: contract, test đỏ, code.
+
+## PA#6 · Prompt 9 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+Tôi chưa hài lòng khúc là lịch rảnh á, xong rồi bên studio phải check lại, nó k đồng bộ kiểu gì á
+```
+
+```
+uh, nó phải thế nhé
+```
+
+(Câu sau trả lời đề nghị của assistant: Thảo xác nhận yêu cầu bằng một nút, Linh không phải đồng ý lại giờ mình đã chọn.) Việc làm theo đó: server tự xếp thợ và phòng cho giờ khách chọn; quản lý bấm một nút là có booking chờ cọc; muốn giờ khác thì form đề xuất điền sẵn. Giữ R1, R2, R4 và luồng cũ. Thứ tự: contract, test đỏ, code.

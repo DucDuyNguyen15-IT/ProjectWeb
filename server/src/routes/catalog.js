@@ -11,6 +11,7 @@ const r = Router();
 const publicPackage = (p) => ({
   id: p.id,
   name: p.name,
+  description: p.description,
   price: p.price,
   durationMinutes: p.duration_minutes,
   editedPhotos: p.edited_photos,
@@ -41,6 +42,13 @@ const line = (v, min) =>
   isString(v) && v.trim().length >= min && v.trim().length <= 100 && !/\p{Cc}/u.test(v) ? v.trim() : null;
 const EDITABLE = {
   name: { column: 'name', ok: (v) => line(v, 2), store: (v) => v.trim(), message: 'Tên gói từ 2 đến 100 ký tự.' },
+  description: {
+    column: 'description',
+    // Line breaks are fine, other control characters are not.
+    ok: (v) => isString(v) && v.trim().length >= 10 && v.trim().length <= 600 && !/[^\P{Cc}\n]/u.test(v),
+    store: (v) => v.trim(),
+    message: 'Mô tả gói từ 10 đến 600 ký tự.',
+  },
   // 20.000đ: the 30% deposit must reach VNPay's minimum of 5.000đ. 10.000.000đ × 200 people still fits the column.
   price: {
     column: 'price',

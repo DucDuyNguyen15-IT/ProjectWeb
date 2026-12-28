@@ -24,12 +24,13 @@ export function bookingSteps(b, gallery) {
   return { steps, current, hint: hints[current] }
 }
 
-/** Việc khách cần làm với một booking, chỉ từ GET /api/bookings (không gọi gallery cho từng booking). */
+/** Việc khách cần làm với một booking, chỉ từ GET /api/bookings (không gọi gallery cho từng booking).
+ *  waiting: khách không phải làm gì, chỉ chờ studio. */
 export function nextStep(b) {
   const detail = `/lich-chup/${encodeURIComponent(b.id)}`
   if (b.status === 'Chờ cọc 30%')
     return b.heldAmount > 0
-      ? { text: 'Đã nhận tiền, studio sẽ liên hệ để đổi giờ.', label: 'Xem booking', to: detail }
+      ? { text: 'Đã nhận tiền, studio sẽ liên hệ để đổi giờ.', label: 'Xem booking', to: detail, waiting: true }
       : { text: `Cọc ${formatMoney(b.deposit)} để giữ lịch ${formatDate(b.date)}.`, label: 'Đặt cọc', to: detail }
   if (b.status !== 'Đã đặt lịch') return null
   if (b.paidAmount < b.price)
@@ -40,5 +41,23 @@ export function nextStep(b) {
     }
   return b.finalLinkReady
     ? { text: 'File ảnh đã sẵn sàng.', label: 'Nhận ảnh', to: `${detail}/anh` }
-    : { text: 'Đã trả đủ, chờ file ảnh.', label: 'Xem ảnh', to: `${detail}/anh` }
+    : { text: 'Đã trả đủ, chờ file ảnh.', label: 'Xem ảnh', to: `${detail}/anh`, waiting: true }
+}
+
+/** Việc tiếp theo trong hội thoại, trước khi có booking (GET /api/conversations/:id). */
+export function conversationStep(c) {
+  const to = '/tu-van'
+  const pending = c.proposals.find((p) => p.status === 'Chờ khách trả lời')
+  if (pending) return { text: `Studio đề xuất lịch ngày ${formatDate(pending.date)}.`, label: 'Trả lời đề xuất', to }
+  const agreed = c.proposals.find((p) => p.status === 'Đã đồng ý' && !p.bookingId)
+  if (agreed)
+    return {
+      text: `Bạn đã đồng ý lịch ngày ${formatDate(agreed.date)}, chờ studio tạo booking.`,
+      label: 'Xem tư vấn',
+      to,
+      waiting: true,
+    }
+  const last = c.messages.findLast((m) => m.type !== 'text')
+  if (last?.type !== 'request' || c.status === 'Đã chốt lịch' || c.status === 'Hoàn thành') return null
+  return { text: 'Đã gửi yêu cầu, chờ studio đề xuất giờ chụp.', label: 'Xem tư vấn', to, waiting: true }
 }

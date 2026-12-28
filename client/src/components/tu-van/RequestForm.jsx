@@ -3,7 +3,8 @@ import { useSearchParams } from 'react-router'
 import { useApi } from '../../api/useApi.js'
 import { useRequest } from '../../auth/AuthContext.jsx'
 import { CheckField, FieldError, TextField } from '../Field.jsx'
-import { ActionButton, CARD, INVALID, SELECT } from '../ui.jsx'
+import { ActionButton, CARD, SELECT, TEXTAREA } from '../ui.jsx'
+import { Done } from '../booking/shared.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../DataState.jsx'
 import { useFormErrors } from '../useFormErrors.js'
 import { scrollToId } from '../../utils/scroll.js'
@@ -15,7 +16,7 @@ const EMPTY = { serviceId: '', packageId: '', preferredDate: '', preferredTime: 
 // "Từ hôm nay trở đi" để server kiểm tra: "hôm nay" của mock cố định 2026-10-21, khác ngày thật.
 function validate(v) {
   const errors = {}
-  if (!v.serviceId) errors.serviceId = 'Chọn dịch vụ.'
+  if (!v.serviceId) errors.serviceId = 'Chọn gói chụp.'
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v.preferredDate)) errors.preferredDate = 'Chọn ngày chụp.'
   if (!/^\d{2}:\d{2}$/.test(v.preferredTime)) errors.preferredTime = 'Chọn giờ chụp.'
   else if (v.preferredTime < '08:00' || v.preferredTime > '20:00')
@@ -45,12 +46,13 @@ function Select({ id, label, error, children, ...select }) {
   )
 }
 
-/** Form yêu cầu đặt lịch (G3). Dịch vụ, gói, dịch vụ thêm lấy từ 02-catalog. */
-export function RequestForm({ conversationId, onSent }) {
+/** Form yêu cầu đặt lịch (G3). Dịch vụ, gói, dịch vụ thêm lấy từ 02-catalog.
+ *  secondary: khách đang có việc chính khác (trả lời đề xuất), nút gửi chỉ là nút viền. */
+export function RequestForm({ conversationId, onSent, secondary = false }) {
   const services = useApi('/api/services')
   const extras = useApi('/api/extras')
   const request = useRequest()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const goi = params.get('goi') // từ nút "Tư vấn gói này" ở trang chủ
   const asked = services.data?.services.flatMap((s) => s.packages.map((p) => [s.id, p.id])).find(([, id]) => id === goi)
   // serviceId null = khách chưa đụng tới dịch vụ và gói: điền theo gói đã bấm (mã lạ thì để trống).
@@ -88,6 +90,8 @@ export function RequestForm({ conversationId, onSent }) {
     if (ok) {
       setValues(EMPTY)
       setSent(true)
+      // Bỏ ?goi= để tải lại trang không điền sẵn gói vừa gửi.
+      if (goi) setParams({}, { replace: true })
     }
   }
 
@@ -105,7 +109,6 @@ export function RequestForm({ conversationId, onSent }) {
     )
   else if (services.data.services.length === 0) body = <EmptyState>Studio chưa có dịch vụ nào để đặt lịch.</EmptyState>
   else {
-    const service = services.data.services.find((s) => s.id === values.serviceId)
     body = (
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
         {formError && (
@@ -113,37 +116,27 @@ export function RequestForm({ conversationId, onSent }) {
             {formError}
           </p>
         )}
-        {sent && (
-          <p role="status" className="font-semibold text-success">
-            Đã gửi yêu cầu. Studio sẽ trả lời trong chat.
-          </p>
-        )}
+        {/* Một ô cho cả dịch vụ và gói: giá trị "<serviceId>/<packageId>", chưa chọn gói thì phần sau trống. */}
         <Select
           id="serviceId"
-          label="Dịch vụ"
-          value={values.serviceId}
-          onChange={(e) => setValues((v) => ({ ...v, serviceId: e.target.value, packageId: '' }))}
-          error={errors.serviceId}
+          label="Gói chụp"
+          value={values.serviceId && `${values.serviceId}/${values.packageId}`}
+          onChange={(e) => {
+            const [serviceId, packageId = ''] = e.target.value.split('/')
+            setValues((v) => ({ ...v, serviceId, packageId }))
+          }}
+          error={errors.serviceId ?? errors.packageId}
         >
-          <option value="">Chọn dịch vụ</option>
+          <option value="">Chọn gói chụp</option>
           {services.data.services.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </Select>
-        <Select
-          id="packageId"
-          label="Gói (không bắt buộc)"
-          value={values.packageId}
-          onChange={(e) => setValues((v) => ({ ...v, serviceId: values.serviceId, packageId: e.target.value }))}
-          error={errors.packageId}
-        >
-          <option value="">Chưa chọn gói</option>
-          {service?.packages.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name} · {money(p.price)}/{service.priceUnit}
-            </option>
+            <optgroup key={s.id} label={s.name}>
+              {s.packages.map((p) => (
+                <option key={p.id} value={`${s.id}/${p.id}`}>
+                  {p.name} · {money(p.price)}/{s.priceUnit}
+                </option>
+              ))}
+              <option value={`${s.id}/`}>{s.name}, chưa chọn gói</option>
+            </optgroup>
           ))}
         </Select>
         <div className="grid gap-4 md:grid-cols-2">
@@ -166,7 +159,7 @@ export function RequestForm({ conversationId, onSent }) {
             error={errors.preferredTime}
           />
         </div>
-        <fieldset className="flex flex-col gap-1" aria-describedby={errors.extraIds ? 'extraIds-error' : undefined}>
+        <fieldset className="flex flex-col" aria-describedby={errors.extraIds ? 'extraIds-error' : undefined}>
           <legend className="font-semibold">Dịch vụ thêm (chưa gồm trong giá gói)</legend>
           {extras.data.extras.length === 0 ? (
             <p className="text-muted">Hiện không có dịch vụ thêm.</p>
@@ -190,8 +183,8 @@ export function RequestForm({ conversationId, onSent }) {
           <textarea
             id="note"
             name="note"
-            rows={3}
-            className={`w-full rounded-2xl border border-line-strong bg-paper px-4 py-3 text-ink ${INVALID}`}
+            rows={2}
+            className={TEXTAREA}
             aria-describedby={errors.note ? 'note-error' : undefined}
             aria-invalid={errors.note ? true : undefined}
             value={values.note}
@@ -199,9 +192,10 @@ export function RequestForm({ conversationId, onSent }) {
           />
           <FieldError id="note" error={errors.note} />
         </div>
-        <ActionButton type="submit" variant="primary" busy={submitting} full>
-          {submitting ? 'Đang gửi…' : 'Gửi yêu cầu đặt lịch'}
+        <ActionButton type="submit" variant={secondary ? 'outline' : 'primary'} busy={submitting} full>
+          {submitting ? 'Đang gửi…' : 'Gửi yêu cầu'}
         </ActionButton>
+        <Done>{sent && 'Đã gửi yêu cầu. Studio sẽ trả lời trong chat.'}</Done>
       </form>
     )
   }
@@ -209,7 +203,7 @@ export function RequestForm({ conversationId, onSent }) {
   return (
     <section aria-labelledby="yeu-cau" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
       <h2 id="yeu-cau" className="scroll-mt-4 text-2xl">
-        Gửi yêu cầu đặt lịch
+        Yêu cầu đặt lịch
       </h2>
       {body}
     </section>

@@ -1,7 +1,7 @@
 import { useAuth } from '../../auth/AuthContext.jsx'
 import { ActionButton, ButtonLink, Eyebrow, CONTAINER } from '../ui.jsx'
 
-const POINTS = ['Tư vấn trực tiếp trên web', 'Không lo trùng lịch', 'Chọn ảnh ngay trong tài khoản']
+export const POINTS = ['Tư vấn trực tiếp trên web', 'Không lo trùng lịch', 'Chọn ảnh ngay trong tài khoản']
 
 /**
  * Hero trang chủ (G1). Chat với studio nằm ở /tu-van (G3), chỉ dành cho khách đã đăng nhập.

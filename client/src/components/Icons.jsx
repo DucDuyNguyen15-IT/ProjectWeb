@@ -50,3 +50,25 @@ export function Check(props) {
     </Icon>
   )
 }
+
+/** Mắt mở: mật khẩu đang hiện. */
+export function EyeOpen(props) {
+  return (
+    <Icon {...props}>
+      <path d="M2.5 12.5C5 8 8.3 6 12 6s7 2 9.5 6.5C19 17 15.7 19 12 19s-7-2-9.5-6.5Z" />
+      <circle cx="12" cy="12.5" r="3" />
+    </Icon>
+  )
+}
+
+/** Mắt nhắm, có mi: mật khẩu đang che. */
+export function EyeClosed(props) {
+  return (
+    <Icon {...props}>
+      <path d="M2.5 10c2.5 4 5.8 6 9.5 6s7-2 9.5-6" />
+      <path d="M12 16v3.5" />
+      <path d="m7.2 14.9-1.7 3" />
+      <path d="m16.8 14.9 1.7 3" />
+    </Icon>
+  )
+}

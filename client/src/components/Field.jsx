@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { INPUT } from './ui.jsx'
+import { EyeClosed, EyeOpen } from './Icons.jsx'
 
 // Ô nhập luôn có <label> hiển thị phía trên, gắn bằng htmlFor/id.
 // error: thông báo hiện ngay dưới ô, gắn bằng aria-describedby + aria-invalid (CLAUDE.md mục Form).
@@ -47,7 +48,7 @@ export function Fold({ open, children }) {
   )
 }
 
-/** Ô mật khẩu: mặc định che, nút Hiện / Ẩn nằm trong ô. describedBy: id của lời nhắc nằm ngoài ô. */
+/** Ô mật khẩu: mặc định che, nút con mắt trong ô để hiện / ẩn. describedBy: id của lời nhắc nằm ngoài ô. */
 export function PasswordField({ id, label, hint, hintClass = 'text-muted', error, describedBy, ...input }) {
   const [shown, setShown] = useState(false)
   const described = describe(id, hint, error)
@@ -71,10 +72,11 @@ export function PasswordField({ id, label, hint, hintClass = 'text-muted', error
           type="button"
           aria-controls={id}
           aria-label={shown ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+          title={shown ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
           onClick={() => setShown(!shown)}
-          className="absolute inset-y-0 right-0 min-h-11 rounded-full px-4 font-semibold text-brand hover:text-ink"
+          className="absolute inset-y-0 right-0 min-h-11 rounded-full px-3 text-brand hover:text-ink"
         >
-          {shown ? 'Ẩn' : 'Hiện'}
+          {shown ? <EyeOpen size="size-6" /> : <EyeClosed size="size-6" />}
         </button>
       </div>
       <Hint id={id} hint={hint} hintClass={hintClass} />

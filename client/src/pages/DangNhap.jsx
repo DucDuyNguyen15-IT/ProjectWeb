@@ -4,13 +4,35 @@ import { PageShell } from '../components/layout.jsx'
 import { Fold, PasswordField, TextField } from '../components/Field.jsx'
 import { useFormErrors } from '../components/useFormErrors.js'
 import { ActionButton, CARD } from '../components/ui.jsx'
+import { POINTS } from '../components/dich-vu/Hero.jsx'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { ROLE_HOME } from '../auth/roles.js'
 
-const TABS = [
-  { to: '/dang-nhap', label: 'Đăng nhập' },
-  { to: '/dang-ky', label: 'Đăng ký' },
-]
+// Hai cột trượt đổi chỗ cho nhau (từ 768px); cột nâu đi trên, che lúc form đổi nội dung.
+const SLIDE = 'transition-transform duration-500 ease-in-out motion-reduce:transition-none'
+
+function BrandPanel({ signUp }) {
+  return (
+    <div
+      className={`relative z-10 flex flex-col justify-center gap-6 bg-ink-2 p-6 text-paper md:p-8 xl:p-12 ${SLIDE} ${signUp ? 'md:translate-x-full' : ''}`}
+    >
+      <p className="hidden font-serif text-4xl md:block xl:text-5xl">
+        Grad<em className="text-gold-light">Studio</em>
+      </p>
+      <p className="font-serif text-xl md:text-2xl">
+        Lưu lại ngày <em className="text-gold-light">ra trường</em> theo cách của bạn
+      </p>
+      <ul className="hidden flex-col gap-3 text-sand md:flex">
+        {POINTS.map((p) => (
+          <li key={p} className="flex items-center gap-2">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-gold-light" />
+            {p}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 
 // Giới hạn theo docs/api/01-auth.md.
 function validateSignIn({ email, password }) {
@@ -35,7 +57,7 @@ function validateSignUp({ name, email, password }) {
   return errors
 }
 
-/** /dang-nhap và /dang-ky: một thẻ hai tab. Hai route dùng chung component này nên đổi tab
+/** /dang-nhap và /dang-ky: một thẻ hai cột. Hai route dùng chung component này nên chuyển qua lại
  *  không dựng lại form: e-mail đã gõ còn nguyên, ô Họ tên mở ra ngay trong thẻ. */
 export default function DangNhap() {
   const { user, expired, login, register } = useAuth()
@@ -43,7 +65,7 @@ export default function DangNhap() {
   const signUp = location.pathname === '/dang-ky'
   const [values, setValues] = useState({ name: '', email: '', password: '' })
   const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.value }))
-  // Mỗi tab giữ lỗi riêng: lỗi đăng nhập không hiện sang tab đăng ký.
+  // Mỗi form giữ lỗi riêng: lỗi đăng nhập không hiện sang đăng ký.
   const signInForm = useFormErrors(values, validateSignIn)
   const signUpForm = useFormErrors(values, validateSignUp)
   const { errors, formError, submitting, submit } = signUp ? signUpForm : signInForm
@@ -57,8 +79,7 @@ export default function DangNhap() {
   const email = values.email.trim()
   // 409 e-mail trùng → hiện dưới ô E-mail; sửa e-mail rồi thì câu lỗi về e-mail cũ không còn đúng nữa.
   const aboutEmail = signUp && formError?.startsWith('E-mail ')
-  const taken =
-    aboutEmail && formError.includes(` ${email.toLowerCase()} `) ? `${formError} Chuyển sang tab Đăng nhập.` : null
+  const taken = aboutEmail && formError.includes(` ${email.toLowerCase()} `) ? `${formError} Hãy đăng nhập.` : null
   const alert = aboutEmail
     ? null
     : (formError ??
@@ -72,86 +93,78 @@ export default function DangNhap() {
   const title = signUp ? 'Đăng ký' : 'Đăng nhập'
   return (
     <PageShell title={title}>
-      <div className="flex flex-1 flex-col items-center gap-6 px-4 py-8 md:py-16">
-        <div className="flex flex-col gap-2 text-center">
-          <h1 className="text-3xl">{title}</h1>
-          <p className="text-muted">
-            {signUp ? 'Tạo tài khoản để chat và đặt lịch chụp.' : 'Vào tài khoản để chat và xem lịch chụp.'}
-          </p>
-        </div>
-        <div className={`${CARD} flex w-full max-w-md flex-col gap-6 p-4 md:p-6`}>
-          <nav aria-label="Đăng nhập hoặc đăng ký" className="relative rounded-full bg-sand">
-            <span
-              aria-hidden="true"
-              className={`absolute inset-y-0 left-0 w-1/2 rounded-full border border-brand bg-paper transition-transform duration-300 ease-out motion-reduce:transition-none ${signUp ? 'translate-x-full' : ''}`}
-            />
-            <ul className="relative grid grid-cols-2">
-              {TABS.map((t) => {
-                const active = t.to === location.pathname
-                return (
-                  <li key={t.to}>
-                    <Link
-                      to={t.to}
-                      replace
-                      state={location.state}
-                      aria-current={active ? 'page' : undefined}
-                      className={`flex min-h-11 items-center justify-center rounded-full font-semibold ${active ? 'text-brand' : 'text-ink-soft hover:text-brand'}`}
-                    >
-                      {t.label}
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
-          <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-            {alert && (
-              <p role="alert" className="appear rounded-2xl bg-danger-soft px-4 py-3 font-semibold text-danger">
-                {alert}
+      <div className="flex flex-1 flex-col items-center justify-center px-4 py-8 md:px-8 md:py-16">
+        <div className={`${CARD} grid w-full max-w-md overflow-hidden md:max-w-5xl md:grid-cols-2`}>
+          <BrandPanel signUp={signUp} />
+          <div
+            className={`flex min-w-0 flex-col justify-center gap-6 p-6 md:p-8 xl:p-12 ${SLIDE} ${signUp ? 'md:-translate-x-full' : ''}`}
+          >
+            <div className="flex flex-col gap-2">
+              <h1 className="text-3xl">{title}</h1>
+              <p className="text-muted">
+                {signUp ? 'Tạo tài khoản để chat và đặt lịch chụp.' : 'Vào tài khoản để chat và xem lịch chụp.'}
               </p>
-            )}
-            <div>
-              <Fold open={signUp}>
-                <TextField
-                  id="name"
-                  label="Họ tên"
-                  autoComplete="name"
-                  value={values.name}
-                  onChange={set('name')}
-                  error={signUp ? errors.name : undefined}
-                  className="pb-4"
-                />
-              </Fold>
-              <TextField
-                id="email"
-                label="E-mail"
-                type="email"
-                autoComplete="username"
-                value={values.email}
-                onChange={set('email')}
-                error={errors.email ?? taken}
-              />
             </div>
-            <div>
-              <PasswordField
-                id="password"
-                label="Mật khẩu"
-                autoComplete={signUp ? 'new-password' : 'current-password'}
-                value={values.password}
-                onChange={set('password')}
-                error={errors.password}
-                describedBy={signUp ? 'password-rule' : undefined}
-              />
-              <Fold open={signUp}>
-                <p id="password-rule" className="pt-1 text-muted">
-                  8–128 ký tự
+            <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
+              {alert && (
+                <p role="alert" className="appear rounded-2xl bg-danger-soft px-4 py-3 font-semibold text-danger">
+                  {alert}
                 </p>
-              </Fold>
-            </div>
-            <ActionButton type="submit" variant="primary" busy={submitting} full>
-              {signUp ? (submitting ? 'Đang tạo…' : 'Tạo tài khoản') : submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
-            </ActionButton>
-          </form>
+              )}
+              <div>
+                <Fold open={signUp}>
+                  <TextField
+                    id="name"
+                    label="Họ tên"
+                    autoComplete="name"
+                    value={values.name}
+                    onChange={set('name')}
+                    error={signUp ? errors.name : undefined}
+                    className="pb-4"
+                  />
+                </Fold>
+                <TextField
+                  id="email"
+                  label="E-mail"
+                  type="email"
+                  autoComplete="username"
+                  value={values.email}
+                  onChange={set('email')}
+                  error={errors.email ?? taken}
+                />
+              </div>
+              <div>
+                <PasswordField
+                  id="password"
+                  label="Mật khẩu"
+                  autoComplete={signUp ? 'new-password' : 'current-password'}
+                  value={values.password}
+                  onChange={set('password')}
+                  error={errors.password}
+                  describedBy={signUp ? 'password-rule' : undefined}
+                />
+                <Fold open={signUp}>
+                  <p id="password-rule" className="pt-1 text-muted">
+                    8–128 ký tự
+                  </p>
+                </Fold>
+              </div>
+              <ActionButton type="submit" variant="primary" busy={submitting} full>
+                {signUp ? (submitting ? 'Đang tạo…' : 'Tạo tài khoản') : submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
+              </ActionButton>
+            </form>
+            <p className="flex flex-wrap items-center justify-center gap-x-2">
+              {signUp ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}
+              <Link
+                to={signUp ? '/dang-nhap' : '/dang-ky'}
+                replace
+                state={location.state}
+                className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4"
+              >
+                {signUp ? 'Đăng nhập' : 'Đăng ký'}
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </PageShell>

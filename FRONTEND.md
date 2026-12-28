@@ -35,7 +35,7 @@ Mọi route dạng `/#/…` (HashRouter). Route bảo vệ: chưa đăng nhập 
 |---|---|---|---|---|
 | `/#/` | mọi người | G1 | Trang chủ: gói chụp, dịch vụ thêm, ảnh mẫu, đánh giá; nút chat theo vai trò | `GET /api/services`, `/api/extras`, `/api/samples`, `/api/reviews` |
 | `/#/dang-nhap` | khách vãng lai | G2 | Đăng nhập; đã đăng nhập thì chuyển về trang đang mở hoặc trang chủ của vai trò | `POST /api/auth/login` |
-| `/#/dang-ky` | khách vãng lai | G2 | Đăng ký tài khoản khách hàng, tab thứ hai của cùng thẻ với đăng nhập; tạo xong thì đăng nhập luôn | `POST /api/auth/register` |
+| `/#/dang-ky` | khách vãng lai | G2 | Đăng ký tài khoản khách hàng, cùng thẻ hai cột với đăng nhập, hai cột trượt đổi chỗ; tạo xong thì đăng nhập luôn | `POST /api/auth/register` |
 | `/#/tai-khoan` | customer | G2 | Trang chủ của khách | (user từ `GET /api/auth/me`) |
 | `/#/tu-van` | customer | G3, G6 | Chat với studio, gửi yêu cầu đặt lịch, đồng ý / từ chối đề xuất | `GET /api/conversations(/:id)`, `POST …/messages`, `POST …/requests`, `POST …/proposals/:proposalId/answer`, `GET /api/services`, `/api/extras` |
 | `/#/admin/hoi-thoai` | admin | G4 | Danh sách hội thoại, lọc theo trạng thái (`?trang-thai=`) | `GET /api/conversations?status=` |

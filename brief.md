@@ -741,3 +741,15 @@ Có refresh token thì cũng không hết lo. Kẻ trộm lấy access token th�
 ```
 
 (Trừ câu cuối, đoạn thứ hai là lời assistant Dự dán lại.) Việc làm theo đó: access token 15 phút; refresh token xoay vòng, dùng lại token cũ thì hủy cả phiên; đăng xuất hủy phiên ở server. Thứ tự: contract, test đỏ, code.
+
+## PA#6 · Prompt 13 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+lỡ 2 khách cùng order cùng 1 giờ chụp 1 lần thì sao, có cơ chế chống trùng k
+```
+
+```
+Vc, phải kiểm tra lúc ấn Đặt cọc mới đúng bestpractice chứ. trả tiền rồi thì đớ à
+```
+
+Việc làm theo đó: bấm Đặt cọc thì server kiểm tra lịch trước, giờ đã có người giữ thì không mở trang VNPay. Giữ nguyên lần kiểm tra khi tiền về (R4). Thêm test hai khách trả cùng lúc. Thứ tự: contract, test đỏ, code.

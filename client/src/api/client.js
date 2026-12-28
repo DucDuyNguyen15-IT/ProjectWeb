@@ -61,7 +61,8 @@ async function request(path, init) {
   return res
 }
 
-export async function apiFetch(path, { method = 'GET', body, signal } = {}) {
+/** withStatus: trả { status, data }, cho nơi cần phân biệt 200 với 201 (thanh toán, 06-payments.md). */
+export async function apiFetch(path, { method = 'GET', body, signal, withStatus = false } = {}) {
   const headers = { Accept: 'application/json' }
   // FormData (upload ảnh preview, 08-jobs.md): để trình duyệt tự đặt multipart/form-data kèm boundary.
   const isForm = body instanceof FormData
@@ -72,7 +73,8 @@ export async function apiFetch(path, { method = 'GET', body, signal } = {}) {
     body: body === undefined || isForm ? body : JSON.stringify(body),
     signal,
   })
-  return res.json().catch(() => null)
+  const data = await res.json().catch(() => null)
+  return withStatus ? { status: res.status, data } : data
 }
 
 // Ảnh preview cần đăng nhập (11-files.md): tải bằng fetch rồi trả Blob, để biết ảnh lỗi vì sao (hết phiên, mất mạng).

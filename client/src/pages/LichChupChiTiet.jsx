@@ -15,13 +15,14 @@ import {
 } from '../components/booking/shared.jsx'
 import { BookingSteps } from '../components/booking/BookingSteps.jsx'
 import { usePayment } from '../components/booking/usePayment.js'
+import { PendingPayment } from '../components/booking/PendingPayment.jsx'
 
 /**
  * Việc khách cần làm tiếp theo, là nút chính duy nhất của màn. Trả null khi chỉ còn chờ studio.
  * gallery = undefined: tải ảnh lỗi nên chưa biết đã chọn ảnh chưa; vẫn cho trả 70%, server kiểm tra lại (R6).
  */
 function NextAction({ booking: b, gallery }) {
-  const { pay, paying, error, refused } = usePayment(b.id)
+  const { pay, paying, error, refused, pending } = usePayment(b.id)
   const photosPage = `/lich-chup/${encodeURIComponent(b.id)}/anh`
   const owed = b.price - b.paidAmount
 
@@ -43,6 +44,8 @@ function NextAction({ booking: b, gallery }) {
       )}
     </div>
   )
+  if (pending) return <PendingPayment pending={pending} />
+
   const photos = (label, variant = 'primary') => (
     <ButtonLink to={photosPage} variant={variant} className="md:self-start">
       {label}

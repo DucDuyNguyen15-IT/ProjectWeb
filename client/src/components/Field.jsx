@@ -25,17 +25,13 @@ export function FieldError({ id, error }) {
   ) : null
 }
 
-/** action: nút đứng cạnh ô nhập (vd. Gửi trong chat); lỗi vẫn hiện dưới cả hàng. */
-export function TextField({ id, label, hint, hintClass = 'text-muted', error, action, className = '', ...input }) {
+export function TextField({ id, label, hint, hintClass = 'text-muted', error, className = '', ...input }) {
   return (
     <div className={`flex min-w-0 flex-col gap-2 ${className}`}>
       <label htmlFor={id} className="font-semibold">
         {label}
       </label>
-      <div className="flex items-center gap-2">
-        <input id={id} name={id} type="text" className={`min-w-0 ${INPUT}`} {...describe(id, hint, error)} {...input} />
-        {action}
-      </div>
+      <input id={id} name={id} type="text" className={INPUT} {...describe(id, hint, error)} {...input} />
       <Hint id={id} hint={hint} hintClass={hintClass} />
       <FieldError id={id} error={error} />
     </div>

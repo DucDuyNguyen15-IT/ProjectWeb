@@ -231,7 +231,8 @@ export default function AdminBookingChiTiet() {
   }
 
   return (
-    <SimplePage title={`Booking ${id}`} back={<BackLink to="/admin/booking">Danh sách booking</BackLink>}>
+    <SimplePage title={`Booking ${id}`}>
+      <BackLink to="/admin/booking">Danh sách booking</BackLink>
       {loading ? (
         <LoadingState label="Đang tải booking…" />
       ) : error ? (

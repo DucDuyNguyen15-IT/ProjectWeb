@@ -56,7 +56,7 @@ export default function TuVan() {
           <p className="text-muted">Đang tư vấn về: {c.topic}</p>
           <LiveStatus online={online} />
           <Thread conversation={c} onAnswered={applyAnswer} />
-          <MessageForm conversationId={c.id} label="Tin nhắn cho studio" onSent={addMessage} />
+          <MessageForm conversationId={c.id} onSent={addMessage} />
         </section>
         <RequestForm conversationId={c.id} onSent={addRequest} />
       </div>

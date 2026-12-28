@@ -4,7 +4,8 @@ import tailwindcss from '@tailwindcss/vite'
 
 // base './': dist/ chạy được dưới mọi thư mục của static server khi chấm.
 // ws: chat trực tiếp ở /api/ws (PA#6).
-const api = { target: 'http://localhost:3001', ws: true }
+// xfwd: báo địa chỉ thật của người gọi, server đếm số lần sai mật khẩu theo địa chỉ đó.
+const api = { target: 'http://localhost:3001', ws: true, xfwd: true }
 
 export default defineConfig({
   base: './',

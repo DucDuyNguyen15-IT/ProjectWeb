@@ -231,7 +231,7 @@ export default function ChonAnh() {
             Ảnh preview
           </h2>
           {gallery.loading ? (
-            <LoadingState label="Đang tải ảnh…" />
+            <LoadingState shape="photos" label="Đang tải ảnh…" />
           ) : gallery.error ? (
             <ErrorState error={gallery.error} onRetry={gallery.reload} />
           ) : g.photos.length === 0 ? (
@@ -268,7 +268,7 @@ export default function ChonAnh() {
         </section>
         <div className="flex flex-col gap-4">
           {booking.loading ? (
-            <LoadingState label="Đang tải booking…" />
+            <LoadingState shape="card" label="Đang tải booking…" />
           ) : booking.error ? (
             <ErrorState error={booking.error} onRetry={booking.reload} />
           ) : (

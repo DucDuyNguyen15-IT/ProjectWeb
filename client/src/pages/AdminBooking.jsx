@@ -47,7 +47,7 @@ export default function AdminBooking() {
       </nav>
 
       {loading ? (
-        <LoadingState label="Đang tải booking…" />
+        <LoadingState shape="table" label="Đang tải booking…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : data.bookings.length === 0 ? (

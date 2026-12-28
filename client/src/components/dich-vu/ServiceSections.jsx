@@ -9,8 +9,8 @@ import { useApi } from '../../api/useApi.js'
 export const formatPrice = (n) => `${n.toLocaleString('vi-VN')}đ`
 
 /** Hiện đúng một trong 3 trạng thái, hoặc children(data) khi có dữ liệu. */
-function DataBlock({ state, list, empty, children }) {
-  if (state.loading) return <LoadingState />
+function DataBlock({ state, list, empty, shape, children }) {
+  if (state.loading) return <LoadingState shape={shape} />
   if (state.error) return <ErrorState error={state.error} onRetry={state.reload} />
   const items = state.data?.[list] ?? []
   if (items.length === 0) return <EmptyState>{empty}</EmptyState>
@@ -25,7 +25,7 @@ export function PackageList() {
   const canAsk = !user || user.role === 'customer' // khách vãng lai đăng nhập xong vẫn về đúng gói
   return (
     <Section id="goi-chup" title="Gói chụp" intro="Giá tham khảo. Studio báo giá chính xác trong chat.">
-      <DataBlock state={services} list="services" empty="Studio chưa có dịch vụ nào.">
+      <DataBlock state={services} list="services" shape="cards3" empty="Studio chưa có dịch vụ nào.">
         {(items) => (
           <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {items.map((s) => (
@@ -81,7 +81,7 @@ export function PackageList() {
       </DataBlock>
 
       <h3 className="text-xl">Dịch vụ thêm</h3>
-      <DataBlock state={extras} list="extras" empty="Chưa có dịch vụ thêm.">
+      <DataBlock state={extras} list="extras" shape="cards2" empty="Chưa có dịch vụ thêm.">
         {(items) => (
           <ul className="grid gap-4 md:grid-cols-2">
             {items.map((x) => (
@@ -103,7 +103,7 @@ export function Gallery() {
   const samples = useApi('/api/samples')
   return (
     <Section id="anh-mau" title="Ảnh mẫu" intro="Một vài buổi chụp gần đây của studio." tone="bg-paper">
-      <DataBlock state={samples} list="samples" empty="Chưa có ảnh mẫu.">
+      <DataBlock state={samples} list="samples" shape="photos" empty="Chưa có ảnh mẫu.">
         {(items) => (
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:gap-6">
             {items.map((g) => (
@@ -157,7 +157,7 @@ export function Reviews() {
   const reviews = useApi('/api/reviews')
   return (
     <Section id="danh-gia" title="Khách nói gì" tone="bg-sand-soft">
-      <DataBlock state={reviews} list="reviews" empty="Chưa có đánh giá nào.">
+      <DataBlock state={reviews} list="reviews" shape="cards3" empty="Chưa có đánh giá nào.">
         {(items) => (
           <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {items.map((r) => (

@@ -14,7 +14,7 @@ export default function LichChup() {
     <SimplePage title="Lịch chụp của tôi">
       <p>Xem lịch đã thống nhất với studio và thanh toán cọc 30% để giữ lịch.</p>
       {loading ? (
-        <LoadingState label="Đang tải lịch chụp…" />
+        <LoadingState shape="cards2" label="Đang tải lịch chụp…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : data.bookings.length === 0 ? (

@@ -105,7 +105,7 @@ export default function SuperadminCaiDat() {
   return (
     <SimplePage title="Cài đặt hệ thống">
       {loading ? (
-        <LoadingState label="Đang tải cài đặt…" />
+        <LoadingState shape="form" label="Đang tải cài đặt…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : (

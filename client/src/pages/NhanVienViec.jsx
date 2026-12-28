@@ -109,7 +109,7 @@ export default function NhanVienViec() {
     <SimplePage title="Việc của tôi">
       <p>Lịch làm việc được giao, việc chưa xong đứng trước: khi nào, ở đâu, làm gì.</p>
       {loading ? (
-        <LoadingState label="Đang tải việc…" />
+        <LoadingState shape="cards3" label="Đang tải việc…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : data.jobs.length === 0 ? (

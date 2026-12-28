@@ -4,6 +4,7 @@ import { useApi } from '../api/useApi.js'
 import { useRequest } from '../auth/AuthContext.jsx'
 import { SimplePage } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
+import { SilkBar } from '../components/Loading.jsx'
 import { FieldError } from '../components/Field.jsx'
 import { ActionButton, CARD, INVALID } from '../components/ui.jsx'
 import { BackLink, Done, FormError, SlotList, StatusChip, dayText } from '../components/booking/shared.jsx'
@@ -103,6 +104,7 @@ function UploadForm({ bookingId, onUploaded }) {
         </ul>
       )}
       <FormError>{formError}</FormError>
+      {sending && <SilkBar />}
       <ActionButton type="submit" variant="primary" busy={sending} className="self-start">
         {sending ? 'Đang tải ảnh lên…' : 'Tải ảnh lên'}
       </ActionButton>
@@ -143,7 +145,7 @@ export default function NhanVienBooking() {
     <SimplePage title={`Ảnh preview · ${id}`}>
       <BackLink to="/nhan-vien/viec">Việc của tôi</BackLink>
       {booking.loading ? (
-        <LoadingState label="Đang tải booking…" />
+        <LoadingState shape="lines" label="Đang tải booking…" />
       ) : booking.error ? (
         <ErrorState error={booking.error} onRetry={booking.reload} />
       ) : (
@@ -169,7 +171,7 @@ export default function NhanVienBooking() {
             Ảnh trong booking{g ? ` (${g.photos.length})` : ''}
           </h2>
           {gallery.loading ? (
-            <LoadingState label="Đang tải ảnh…" />
+            <LoadingState shape="photos" label="Đang tải ảnh…" />
           ) : gallery.error ? (
             <ErrorState error={gallery.error} onRetry={gallery.reload} />
           ) : g.photos.length === 0 ? (

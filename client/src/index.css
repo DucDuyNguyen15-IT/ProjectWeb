@@ -80,6 +80,59 @@
     overflow: hidden;
     padding-inline: 4px;
   }
+  /* Dải lụa lúc chờ (Loading.jsx SilkBar): hai dải màu, hai vệt sáng mảnh. */
+  .silk {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgb(43 33 24 / 0.2);
+  }
+  .silk i {
+    position: absolute;
+    inset: 0 0 0 -48%;
+    width: 48%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, transparent, var(--color-brand) 48%, var(--color-gold) 86%, var(--color-paper));
+    transform: translateX(140%);
+  }
+  .silk i:nth-child(2) {
+    background: linear-gradient(90deg, transparent, var(--color-gold-light), var(--color-brand));
+    transform: translateX(76%);
+  }
+  .silk i:nth-child(n + 3) {
+    top: 9%;
+    height: 45%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+  }
+  .silk i:last-child {
+    top: 55%;
+    height: 40%;
+  }
+  .silk-star {
+    background: linear-gradient(143deg, var(--color-gold), var(--color-brand));
+    clip-path: polygon(
+      50% 0,
+      60% 32%,
+      68% 40%,
+      100% 50%,
+      68% 60%,
+      60% 68%,
+      50% 100%,
+      40% 68%,
+      32% 60%,
+      0 50%,
+      32% 40%,
+      40% 32%
+    );
+  }
+  /* Khung xương: vệt sáng lướt qua. */
+  .bone {
+    background-color: var(--color-line);
+    background-image: linear-gradient(100deg, transparent 30%, rgb(255 253 249 / 0.7) 50%, transparent 70%);
+    background-position: 150% 0;
+    background-repeat: no-repeat;
+    background-size: 200% 100%;
+  }
   dialog::backdrop {
     background-color: rgb(43 33 24 / 0.7);
   }
@@ -101,6 +154,25 @@
       opacity 300ms ease-out,
       visibility 300ms;
   }
+  /* Dữ liệu tới trong 150ms thì không kịp hiện khung chờ, trang khỏi nháy. */
+  .loading {
+    animation: appear 200ms ease-out 150ms backwards;
+  }
+  .silk i {
+    animation: silk 2.7s cubic-bezier(0.47, 0, 0.53, 1) infinite;
+  }
+  .silk i:nth-child(2) {
+    animation-delay: -1.35s;
+  }
+  .silk i:nth-child(3) {
+    animation-delay: -0.15s;
+  }
+  .silk i:last-child {
+    animation-delay: -1.2s;
+  }
+  .bone {
+    animation: bone 1.6s ease-in-out infinite;
+  }
   .spinner {
     animation: spin 700ms linear infinite;
   }
@@ -116,6 +188,19 @@
 @keyframes spin {
   to {
     rotate: 360deg;
+  }
+}
+@keyframes silk {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(310%);
+  }
+}
+@keyframes bone {
+  to {
+    background-position: -50% 0;
   }
 }
 @keyframes appear {

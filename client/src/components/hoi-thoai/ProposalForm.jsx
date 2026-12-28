@@ -65,7 +65,7 @@ function initialValues(request) {
 export function DaySchedule({ date }) {
   const { data, error, loading, reload } = useApi(DATE.test(date) ? `/api/schedule?date=${date}` : null)
   if (!DATE.test(date)) return <p className="text-muted">Chọn ngày để xem lịch bận của nhân viên và phòng.</p>
-  if (loading) return <LoadingState label="Đang tải lịch bận…" />
+  if (loading) return <LoadingState shape="lines" label="Đang tải lịch bận…" />
   if (error) return <ErrorState error={error} onRetry={reload} />
   if (data.rows.length === 0) return <EmptyState>Chưa có nhân viên hay phòng nào trong lịch.</EmptyState>
   return (
@@ -301,7 +301,7 @@ export default function ProposalForm({ conversationId, latestRequest, onProposed
         Đề xuất lịch
       </h2>
       {resources.loading ? (
-        <LoadingState label="Đang tải nhân viên và phòng…" />
+        <LoadingState shape="form" label="Đang tải nhân viên và phòng…" />
       ) : resources.error ? (
         <ErrorState error={resources.error} onRetry={resources.reload} />
       ) : staff.length === 0 && resources.data.rooms.length === 0 ? (

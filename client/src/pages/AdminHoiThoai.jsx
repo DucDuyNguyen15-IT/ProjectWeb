@@ -46,7 +46,7 @@ export default function AdminHoiThoai() {
       </nav>
 
       {loading ? (
-        <LoadingState label="Đang tải hội thoại…" />
+        <LoadingState shape="people" label="Đang tải hội thoại…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : data.conversations.length === 0 ? (

@@ -1,13 +1,25 @@
-import { ActionButton, Spinner } from './ui.jsx'
+import { ActionButton } from './ui.jsx'
+import { SilkBar, Skeleton } from './Loading.jsx'
 
 // Ba trạng thái của mọi vùng có dữ liệu (CLAUDE.md): đang tải, lỗi + Thử lại, rỗng.
 
-export function LoadingState({ label = 'Đang tải…' }) {
+/** shape: khung xương theo bố cục sắp hiện (Loading.jsx). Không có shape (chưa biết sẽ hiện gì) → dải lụa kèm chữ. */
+export function LoadingState({ label = 'Đang tải…', shape }) {
+  if (shape)
+    return (
+      <div className="loading">
+        <p role="status" className="sr-only">
+          {label}
+        </p>
+        <Skeleton shape={shape} />
+      </div>
+    )
   return (
-    <p role="status" className="flex items-center justify-center gap-2 py-8 text-center text-muted">
-      <Spinner />
-      {label}
-    </p>
+    <div className="loading flex flex-col items-center gap-4 py-8 text-center text-muted">
+      <span aria-hidden="true" className="silk-star size-8" />
+      <SilkBar />
+      <p role="status">{label}</p>
+    </div>
   )
 }
 

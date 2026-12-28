@@ -58,7 +58,7 @@ function BookingFields({ conversationId, proposal, request, onCreated }) {
     if (ok) onCreated(answer.booking)
   }
 
-  if (services.loading || extras.loading) return <LoadingState label="Đang tải gói và dịch vụ thêm…" />
+  if (services.loading || extras.loading) return <LoadingState shape="form" label="Đang tải gói và dịch vụ thêm…" />
   if (services.error) return <ErrorState error={services.error} onRetry={services.reload} />
   if (extras.error) return <ErrorState error={extras.error} onRetry={extras.reload} />
   const packages = services.data.services.flatMap((s) =>

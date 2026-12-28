@@ -76,7 +76,7 @@ function RescheduleForm({ booking, onSaved }) {
         Đổi ngày giờ
       </h2>
       {resources.loading ? (
-        <LoadingState label="Đang tải nhân viên và phòng…" />
+        <LoadingState shape="form" label="Đang tải nhân viên và phòng…" />
       ) : resources.error ? (
         <ErrorState error={resources.error} onRetry={resources.reload} />
       ) : resources.data.staff.length === 0 && resources.data.rooms.length === 0 ? (
@@ -234,7 +234,7 @@ export default function AdminBookingChiTiet() {
     <SimplePage title={`Booking ${id}`}>
       <BackLink to="/admin/booking">Danh sách booking</BackLink>
       {loading ? (
-        <LoadingState label="Đang tải booking…" />
+        <LoadingState shape="booking" label="Đang tải booking…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : (

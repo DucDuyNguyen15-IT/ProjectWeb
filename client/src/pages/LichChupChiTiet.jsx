@@ -74,7 +74,7 @@ export default function LichChupChiTiet() {
     <SimplePage title={`Booking ${id}`}>
       <BackLink to="/lich-chup">Lịch chụp của tôi</BackLink>
       {loading ? (
-        <LoadingState label="Đang tải booking…" />
+        <LoadingState shape="booking" label="Đang tải booking…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : (
@@ -84,7 +84,7 @@ export default function LichChupChiTiet() {
           ) : g ? (
             <BookingSteps booking={b} gallery={g} />
           ) : (
-            <LoadingState label="Đang tải tiến trình…" />
+            <LoadingState shape="card" label="Đang tải tiến trình…" />
           )}
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             <div className="flex flex-col gap-6 xl:col-span-2">

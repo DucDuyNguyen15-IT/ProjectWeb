@@ -61,7 +61,7 @@ export function AuthImage({ src, alt, className = '', ...rest }) {
       </span>
     )
   return (
-    <span ref={frame} role="img" aria-label={alt} className={frameClass}>
+    <span ref={frame} role="img" aria-label={alt} className={`${frameClass} bone`}>
       Đang tải ảnh…
     </span>
   )

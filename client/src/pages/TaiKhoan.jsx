@@ -19,7 +19,7 @@ function NextSteps() {
         Việc cần làm tiếp
       </h2>
       {loading ? (
-        <LoadingState label="Đang tải lịch chụp…" />
+        <LoadingState shape="cards2" label="Đang tải lịch chụp…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : todo.length === 0 ? (
@@ -55,7 +55,7 @@ function Reminders() {
         Nhắc lịch
       </h2>
       {loading ? (
-        <LoadingState label="Đang tải nhắc lịch…" />
+        <LoadingState shape="cards2" label="Đang tải nhắc lịch…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : data.reminders.length === 0 ? (

@@ -136,7 +136,7 @@ export default function AdminHoiThoaiChiTiet() {
         {loading ? (
           <>
             <h1 className="text-3xl xl:text-5xl">Hội thoại</h1>
-            <LoadingState label="Đang tải hội thoại…" />
+            <LoadingState shape="chat" label="Đang tải hội thoại…" />
           </>
         ) : error ? (
           <>

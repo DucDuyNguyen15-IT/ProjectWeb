@@ -36,11 +36,11 @@ export default function TuVan() {
     }))
 
   let body
-  if (list.loading || detail.loading) body = <LoadingState label="Đang tải hội thoại…" />
+  if (list.loading || detail.loading) body = <LoadingState shape="chat" label="Đang tải hội thoại…" />
   else if (list.error) body = <ErrorState error={list.error} onRetry={list.reload} />
   else if (!id) body = <EmptyState>Bạn chưa có hội thoại nào với studio.</EmptyState>
   else if (detail.error) body = <ErrorState error={detail.error} onRetry={detail.reload} />
-  else if (!c) body = <LoadingState label="Đang tải hội thoại…" />
+  else if (!c) body = <LoadingState shape="chat" label="Đang tải hội thoại…" />
   else
     body = (
       <div className="grid gap-6 xl:grid-cols-3 xl:items-start">

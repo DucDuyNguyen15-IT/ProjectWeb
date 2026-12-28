@@ -92,7 +92,7 @@ export function RequestForm({ conversationId, onSent }) {
   }
 
   let body
-  if (services.loading || extras.loading) body = <LoadingState label="Đang tải dịch vụ…" />
+  if (services.loading || extras.loading) body = <LoadingState shape="form" label="Đang tải dịch vụ…" />
   else if (services.error || extras.error)
     body = (
       <ErrorState

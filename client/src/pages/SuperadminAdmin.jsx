@@ -104,7 +104,7 @@ export default function SuperadminAdmin() {
             Admin hiện có
           </h2>
           {loading ? (
-            <LoadingState label="Đang tải tài khoản admin…" />
+            <LoadingState shape="people" label="Đang tải tài khoản admin…" />
           ) : error ? (
             <ErrorState error={error} onRetry={reload} />
           ) : data.admins.length === 0 ? (

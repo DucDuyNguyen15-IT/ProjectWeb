@@ -6,6 +6,7 @@ import { SimplePage } from '../components/layout.jsx'
 import { ErrorState, LoadingState } from '../components/DataState.jsx'
 import { ActionButton, ButtonLink, CARD } from '../components/ui.jsx'
 import { FormError, StatusChip, formatMoney } from '../components/booking/shared.jsx'
+import { OthersPaying } from '../components/booking/OthersPaying.jsx'
 import { usePayment } from '../components/booking/usePayment.js'
 
 /** Mở trang mà không có kết quả nào (chưa qua bước thanh toán của G7): hướng dẫn, không để trang trắng. */
@@ -40,7 +41,7 @@ function Refused({ error }) {
 }
 
 function Result({ payment, booking }) {
-  const { pay, paying, error } = usePayment(payment.bookingId)
+  const { pay, paying, error, warning } = usePayment(payment.bookingId)
   const ok = payment.status === 'Thành công'
   const held = !ok && booking.heldAmount > 0
   // Mở lại kết quả cũ: chỉ mời trả lại khi booking còn chờ đúng khoản này.
@@ -87,7 +88,7 @@ function Result({ payment, booking }) {
         </p>
       )}
       <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
-        {!ok && !held && unpaid && (
+        {!ok && !held && unpaid && !warning && (
           <ActionButton variant="primary" onClick={() => pay(payment.type)} busy={paying}>
             {paying ? 'Đang chuyển tới trang thanh toán…' : 'Thanh toán lại'}
           </ActionButton>
@@ -102,6 +103,7 @@ function Result({ payment, booking }) {
           </ButtonLink>
         )}
       </div>
+      {warning && <OthersPaying warning={warning} />}
       <FormError>{error}</FormError>
     </section>
   )

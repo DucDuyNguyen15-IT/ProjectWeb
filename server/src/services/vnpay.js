@@ -16,6 +16,8 @@ const hmac = (data) =>
 // "yyyyMMddHHmmss" in GMT+7 of a real moment (VNPay refuses payments created in the past, so never APP_NOW).
 const vnpDate = (ms) => new Date(ms + 7 * 3600 * 1000).toISOString().replace(/\D/g, '').slice(0, 14);
 
+export const PAY_MINUTES = 15; // how long the payment page stays open
+
 export function payUrl({ amount, txnRef, orderInfo, ip }) {
   const now = Date.now();
   const params = {
@@ -31,7 +33,7 @@ export function payUrl({ amount, txnRef, orderInfo, ip }) {
     vnp_ReturnUrl: config.vnp.returnUrl,
     vnp_IpAddr: ip,
     vnp_CreateDate: vnpDate(now),
-    vnp_ExpireDate: vnpDate(now + 15 * 60 * 1000),
+    vnp_ExpireDate: vnpDate(now + PAY_MINUTES * 60 * 1000),
   };
   const data = signData(params);
   return `${config.vnp.url}?${data}&vnp_SecureHash=${hmac(data)}`;

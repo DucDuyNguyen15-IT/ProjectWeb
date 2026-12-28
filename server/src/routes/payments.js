@@ -5,12 +5,12 @@ import { config } from '../config.js';
 import { need } from '../middleware/auth.js';
 import { forbidden, notFound, conflict, throwIfInvalid } from '../middleware/errors.js';
 import { isId, isString } from '../middleware/check.js';
-import { checkSlot, lockSchedule } from '../services/schedule.js';
+import { checkSlot, lockSchedule, othersPaying } from '../services/schedule.js';
 import { viDate, vnIso } from '../services/time.js';
 import { loadBooking, bookingPayment, publicBooking, onDepositPaid } from '../services/bookings.js';
 import { planReminders } from '../services/reminders.js';
 import { depositMail, sendDepositMail } from '../services/mail.js';
-import { payUrl, verify } from '../services/vnpay.js';
+import { payUrl, verify, PAY_MINUTES } from '../services/vnpay.js';
 import { vnd } from '../services/money.js';
 
 const r = Router();
@@ -59,6 +59,7 @@ r.post('/bookings/:id/payments', async (req, res) => {
       throw conflict(
         `Studio đã nhận ${vnd(b.held_amount)} của booking ${b.id} và sẽ đổi sang giờ còn trống. Bạn không cần trả cọc lần nữa.`,
       );
+    let warn = false;
     if (type === 'deposit') {
       // Nobody is sent to pay for a time that is gone. It holds nothing: the result is checked again (R4).
       const slot = { date: b.date, makeup: b.makeup, shoot: b.shoot };
@@ -66,6 +67,7 @@ r.post('/bookings/:id/payments', async (req, res) => {
         throw conflict(
           `Giờ ${(b.makeup ?? b.shoot).start}–${b.shoot.end} ngày ${viDate(b.date)} đã có khách khác giữ. Bạn chưa bị trừ tiền. Nhắn studio để đổi sang giờ khác.`,
         );
+      warn = await othersPaying(db, slot, b, PAY_MINUTES);
     }
     if (type === 'remaining') {
       if (b.status === 'Chờ cọc 30%') throw conflict(`Booking ${b.id} chưa cọc 30%, chưa trả được phần còn lại.`);
@@ -91,7 +93,8 @@ r.post('/bookings/:id/payments', async (req, res) => {
       [id, b.id, type, amount, ref],
     );
     const orderInfo = type === 'deposit' ? `Thanh toan coc 30% ${b.id}` : `Thanh toan phan con lai ${b.id}`;
-    return { payment: publicPayment(p), redirectUrl: payUrl({ amount, txnRef: ref, orderInfo, ip: clientIp(req) }) };
+    const redirectUrl = payUrl({ amount, txnRef: ref, orderInfo, ip: clientIp(req) });
+    return { payment: publicPayment(p), redirectUrl, othersPaying: warn };
   });
   res.status(201).json(out);
 });

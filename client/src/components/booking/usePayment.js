@@ -13,6 +13,9 @@ export function usePayment(bookingId) {
   // refused: server từ chối vì trạng thái (409), vd. giờ đã có khách khác giữ. Bấm lại không ích gì, cần nhắn studio.
   const [refused, setRefused] = useState(false)
 
+  // Có khách khác đang trả cọc cho cùng giờ: giữ lại link VNPay, hỏi khách trước (OthersPaying).
+  const [waitingUrl, setWaitingUrl] = useState(null)
+
   // Bấm Back từ VNPay: trình duyệt khôi phục nguyên trang (bfcache), nút phải bấm lại được.
   useEffect(() => {
     const onShow = (e) => e.persisted && setPaying(false)
@@ -29,7 +32,10 @@ export function usePayment(bookingId) {
         method: 'POST',
         body: { type },
       })
-      window.location.assign(data.redirectUrl)
+      if (data.othersPaying) {
+        setWaitingUrl(data.redirectUrl)
+        setPaying(false)
+      } else window.location.assign(data.redirectUrl)
     } catch (e) {
       setError(e.fields?.type ?? e.message)
       setRefused(e.status === 409)
@@ -37,5 +43,9 @@ export function usePayment(bookingId) {
     }
   }
 
-  return { pay, paying, error, refused }
+  const warning = waitingUrl && {
+    goOn: () => window.location.assign(waitingUrl),
+    stop: () => setWaitingUrl(null),
+  }
+  return { pay, paying, error, refused, warning }
 }

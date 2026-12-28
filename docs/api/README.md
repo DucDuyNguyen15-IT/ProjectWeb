@@ -53,7 +53,7 @@ Mọi lỗi của mọi endpoint có cùng một dạng:
 | `403 Forbidden` | `FORBIDDEN` | Vai trò không được gọi endpoint này, hoặc tài nguyên không phải của người gọi |
 | `404 Not Found` | `NOT_FOUND` | Không có tài nguyên với id đó, hoặc đường dẫn không tồn tại |
 | `409 Conflict` | `CONFLICT` | Đúng dữ liệu nhưng sai trạng thái của luồng: trùng lịch, tạo booking khi khách chưa đồng ý, nhận ảnh khi chưa có link… |
-| `429 Too Many Requests` | `TOO_MANY_REQUESTS` | Sai mật khẩu quá nhiều lần; `message` nói bao lâu nữa thử lại được |
+| `429 Too Many Requests` | `TOO_MANY_REQUESTS` | Sai mật khẩu hoặc xin mã qua e-mail quá nhiều lần; `message` nói bao lâu nữa thử lại được |
 | `500 Internal Server Error` | `SERVER_ERROR` | Lỗi server không lường trước. Không bao giờ kèm stack trace. Mock trả mã này cho mọi request trừ đăng nhập khi `MOCK_MODE=error` |
 
 Field không có trong bảng body của một endpoint bị bỏ qua, không bao giờ được lưu.
@@ -161,3 +161,4 @@ Khi vừa khởi động (mock) hoặc vừa `npm run seed` (server), dữ liệ
 - 28/12/2026 — PA#6 (Dự): thêm `GET /api/availability` vào bảng endpoint (xem `## Changes` của [04-schedule.md](04-schedule.md)).
 - 28/12/2026 — PA#6 (Dự): thêm mã `429 TOO_MANY_REQUESTS` và 7 dòng vào bảng endpoint: hồ sơ, đổi và quên mật khẩu, sửa gói, lịch tuần (xem `## Changes` của 01, 02, 04, 05).
 - 28/12/2026 — PA#6 (Dự): thêm hai dòng xác nhận yêu cầu đặt lịch vào bảng endpoint (xem `## Changes` của [03-conversations.md](03-conversations.md)).
+- 28/12/2026 — PA#6 (Duy): `429 TOO_MANY_REQUESTS` dùng cả khi xin mã qua e-mail quá nhiều lần (01).

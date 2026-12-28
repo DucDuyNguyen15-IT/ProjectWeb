@@ -44,7 +44,7 @@ Tài khoản demo (e-mail, mật khẩu, tên dùng trong ví dụ) nằm trong 
 **Lỗi**
 - `400 VALIDATION`: thiếu hoặc sai dạng `email` / `password`, mỗi field một thông báo trong `fields`.
 - `401 UNAUTHENTICATED`: e-mail không có trong hệ thống, hoặc sai mật khẩu. Không nói rõ sai cái nào.
-- `429 TOO_MANY_REQUESTS`: sai 5 lần liên tiếp với cùng e-mail từ cùng địa chỉ mạng trong 15 phút. Trong lúc bị khóa, mật khẩu đúng cũng nhận `429`. Đăng nhập đúng thì đếm lại từ đầu.
+- `429 TOO_MANY_REQUESTS`: sai 5 lần liên tiếp với cùng e-mail từ cùng địa chỉ mạng trong 15 phút. Trong lúc bị khóa, mật khẩu đúng cũng nhận `429`. Đăng nhập đúng thì đếm lại từ đầu. Địa chỉ mạng là của người gọi, không phải của proxy đứng trước server.
 
 ### Ví dụ: Linh đăng nhập
 
@@ -181,6 +181,7 @@ Gửi mã 6 số tới e-mail muốn đăng ký, để biết khách mở đư�
 **Lỗi**
 - `400 VALIDATION`: e-mail sai, thông báo ở `fields.email`.
 - `409 CONFLICT`: e-mail đã được dùng, hoặc vừa gửi mã tới e-mail này chưa đủ 60 giây.
+- `429 TOO_MANY_REQUESTS`: cùng một địa chỉ mạng đã xin 20 mã trong 24 giờ, tính chung với `POST /api/auth/password/code`.
 - `500 SERVER_ERROR`: chưa gửi được mã (dịch vụ gửi mã lỗi hoặc hết lượt trong ngày).
 
 ### Ví dụ: server không bật xác minh
@@ -479,7 +480,7 @@ Quên mật khẩu: gửi mã 6 số tới e-mail của tài khoản, cùng các
 
 **200 OK**: `{"verificationToken": string | null}`. `null` khi server không bật gửi mã. Token có hạn 15 phút và chỉ dùng để đặt lại mật khẩu.
 
-**Lỗi**: `400 VALIDATION` ở `fields.email`; `409 CONFLICT` khi vừa xin mã chưa đủ 60 giây; `500 SERVER_ERROR` khi chưa gửi được.
+**Lỗi**: `400 VALIDATION` ở `fields.email`; `409 CONFLICT` khi vừa xin mã chưa đủ 60 giây; `429 TOO_MANY_REQUESTS` như `POST /api/auth/register/code`; `500 SERVER_ERROR` khi chưa gửi được.
 
 ### Ví dụ: server không bật gửi mã
 
@@ -544,3 +545,4 @@ Content-Type: application/json
 - 28/12/2026 — PA#6 (Duy): thêm `POST /api/auth/register` để khách tự tạo tài khoản; trước đó chỉ có tài khoản demo. Mock PA#3 giữ nguyên, không có endpoint này.
 - 28/12/2026 — PA#6 (Dự): thêm `POST /api/auth/register/code` và hai field `verificationToken`, `code` của `POST /api/auth/register`, vì trước đó ai cũng đăng ký được bằng e-mail của người khác. Server không bật xác minh thì đăng ký như cũ.
 - 28/12/2026 — PA#6 (Dự): thêm `GET` và `PATCH /api/auth/profile` (số điện thoại), `POST /api/auth/password` (đổi mật khẩu), `POST /api/auth/password/code` và `/reset` (quên mật khẩu); đăng nhập sai 5 lần trong 15 phút nhận `429`; token có thêm `v` để đổi mật khẩu thì token cũ hết dùng được.
+- 28/12/2026 — PA#6 (Duy): xin mã qua e-mail tối đa 20 lần trong 24 giờ từ một địa chỉ mạng (`429`), vì một người có thể dùng hết lượt gửi thư trong ngày của cả studio; ghi rõ địa chỉ mạng ở đăng nhập là của người gọi, vì sau proxy mọi người chung một địa chỉ nên ai cũng khóa được tài khoản của người khác.

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { INPUT } from './ui.jsx'
-import { EyeClosed, EyeOpen } from './Icons.jsx'
+import { Eye } from './Icons.jsx'
 
 // Ô nhập luôn có <label> hiển thị phía trên, gắn bằng htmlFor/id.
 // error: thông báo hiện ngay dưới ô, gắn bằng aria-describedby + aria-invalid (CLAUDE.md mục Form).
@@ -74,9 +74,9 @@ export function PasswordField({ id, label, hint, hintClass = 'text-muted', error
           aria-label={shown ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
           title={shown ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
           onClick={() => setShown(!shown)}
-          className="absolute inset-y-0 right-0 min-h-11 rounded-full px-3 text-brand hover:text-ink"
+          className="absolute inset-y-0 right-0 min-h-11 rounded-full px-3 text-muted hover:text-ink"
         >
-          {shown ? <EyeOpen size="size-6" /> : <EyeClosed size="size-6" />}
+          <Eye size="size-6" off={!shown} />
         </button>
       </div>
       <Hint id={id} hint={hint} hintClass={hintClass} />

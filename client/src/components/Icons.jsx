@@ -51,24 +51,15 @@ export function Check(props) {
   )
 }
 
-/** Mắt mở: mật khẩu đang hiện. */
-export function EyeOpen(props) {
+/** Con mắt nét mảnh. off: có gạch chéo, mật khẩu đang che. */
+export function Eye({ off = false, ...props }) {
   return (
     <Icon {...props}>
-      <path d="M2.5 12.5C5 8 8.3 6 12 6s7 2 9.5 6.5C19 17 15.7 19 12 19s-7-2-9.5-6.5Z" />
-      <circle cx="12" cy="12.5" r="3" />
-    </Icon>
-  )
-}
-
-/** Mắt nhắm, có mi: mật khẩu đang che. */
-export function EyeClosed(props) {
-  return (
-    <Icon {...props}>
-      <path d="M2.5 10c2.5 4 5.8 6 9.5 6s7-2 9.5-6" />
-      <path d="M12 16v3.5" />
-      <path d="m7.2 14.9-1.7 3" />
-      <path d="m16.8 14.9 1.7 3" />
+      <g strokeWidth="1.5">
+        <path d="M2.5 12C5 7.5 8.3 5.5 12 5.5s7 2 9.5 6.5c-2.5 4.5-5.8 6.5-9.5 6.5S5 16.5 2.5 12Z" />
+        <circle cx="12" cy="12" r="3" />
+        {off && <path d="m4 4 16 16" />}
+      </g>
     </Icon>
   )
 }

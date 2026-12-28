@@ -56,7 +56,7 @@ r.post('/auth/register/code', async (req, res) => {
   throwIfInvalid(error ? { email: error } : {});
   const { rows } = await query('SELECT 1 FROM users WHERE email = $1', [email]);
   if (rows[0]) throw emailTaken(email);
-  res.json({ verificationToken: config.cognito ? await sendCode(email, 'register') : null });
+  res.json({ verificationToken: config.cognito ? await sendCode(email, 'register', { ip: req.ip }) : null });
 });
 
 r.post('/auth/register', async (req, res) => {
@@ -149,7 +149,7 @@ r.post('/auth/password/code', async (req, res) => {
   throwIfInvalid(error ? { email: error } : {});
   if (!config.cognito) return res.json({ verificationToken: null });
   const deliver = Boolean(await findAccount(email));
-  res.json({ verificationToken: await sendCode(email, 'reset', { deliver }) });
+  res.json({ verificationToken: await sendCode(email, 'reset', { ip: req.ip, deliver }) });
 });
 
 r.post('/auth/password/reset', async (req, res) => {
@@ -160,9 +160,7 @@ r.post('/auth/password/reset', async (req, res) => {
   throwIfInvalid(fields);
   if (!config.cognito) throw conflict('Chưa đặt lại được mật khẩu qua e-mail. Liên hệ studio để được giúp.');
   const account = await findAccount(email);
-  // The same answer as a wrong code: it does not say whether the address has an account.
-  if (!account) throw validation({ code: 'Mã không đúng.' });
-  await checkCode(body, email, 'reset');
+  await checkCode(body, email, 'reset', { known: Boolean(account) });
   const u = await setPassword(account.id, body.password);
   clearTries(`login ${email} ${req.ip}`);
   res.json(session(u));

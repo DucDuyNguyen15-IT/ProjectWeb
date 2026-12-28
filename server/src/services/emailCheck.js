@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { config } from '../config.js';
 import { ApiError, conflict, validation } from '../middleware/errors.js';
+import { countTry, CODE } from './attempts.js';
 
 const WAIT_MS = 60_000; // between two codes to the same address
 const lastSent = new Map(); // e-mail → time, in this process only
@@ -31,15 +32,17 @@ async function cognito(action, input) {
  * Sends a code and returns the token that ties it to this address for 15 minutes.
  * Every request is a new Cognito user with a random name, so an address can be used again after a re-seed.
  * purpose: what the code is for ('register' | 'reset'); a code for one is refused for the other.
+ * ip: the caller's address. The studio has few e-mails a day, so one address may not ask for all of them.
  * deliver false: nothing is sent, but the answer and the wait are the same (an unknown address at a password reset).
  */
-export async function sendCode(email, purpose, { deliver = true } = {}) {
+export async function sendCode(email, purpose, { ip, deliver = true }) {
   const now = Date.now();
   for (const [key, at] of lastSent) if (now - at >= WAIT_MS) lastSent.delete(key);
   if (lastSent.has(email)) {
     const seconds = Math.ceil((lastSent.get(email) + WAIT_MS - now) / 1000);
     throw conflict(`Mã vừa được gửi. Đợi ${seconds} giây rồi gửi lại.`);
   }
+  countTry(`code ${ip}`, CODE);
   lastSent.set(email, now); // before the call: two requests at once send one e-mail
 
   const username = crypto.randomUUID();
@@ -62,8 +65,11 @@ export async function sendCode(email, purpose, { deliver = true } = {}) {
   return token();
 }
 
-/** Returns when the code is right for this address; otherwise throws 400 at fields.code. A code works once. */
-export async function checkCode({ verificationToken, code }, email, purpose) {
+/**
+ * Returns when the code is right for this address; otherwise throws 400 at fields.code. A code works once.
+ * known false: the address has no account. Answered like a wrong code, after the same checks as a real account.
+ */
+export async function checkCode({ verificationToken, code }, email, purpose, { known = true } = {}) {
   if (typeof code !== 'string' || !/^\d{6}$/.test(code)) throw badCode('Nhập mã 6 số trong e-mail.');
   let sent;
   try {
@@ -72,6 +78,7 @@ export async function checkCode({ verificationToken, code }, email, purpose) {
     throw badCode('Mã đã hết hạn. Hãy gửi lại mã.');
   }
   if (sent.purpose !== purpose || sent.email !== email) throw badCode('Mã này không phải của e-mail đang nhập.');
+  if (!known) throw badCode('Mã không đúng.');
 
   const { error } = await cognito('ConfirmSignUp', { Username: sent.username, ConfirmationCode: code }).catch((e) => {
     console.error(`Chưa kiểm tra được mã xác minh: ${e.message}`);

@@ -38,6 +38,7 @@ Mỗi file contract chạy trên một seed mới (`npm run seed`). Các ví d�
     - `type: "remaining"` → payment `"Thành công"`, `paidAmount` bằng `price`, `paymentStatus` `"Đã thanh toán đủ"`. Trạng thái booking giữ `"Đã đặt lịch"` tới khi khách bấm *Nhận ảnh* ([05-bookings.md](05-bookings.md)) (R6).
   - Mã khác (vd. `24` khách hủy, `51` không đủ số dư) → payment `"Thất bại"`, `failureReason` nêu mã và lý do. Booking, việc của nhân viên và nhắc lịch **không đổi**.
 - **Lịch được kiểm tra hai lần** (PA#6): khi khách bấm trả cọc, để không ai trả tiền cho giờ đã mất; và khi VNPay báo thành công, vì trong lúc khách ở trang VNPay người khác có thể cọc xong trước. Bấm trả cọc **chưa giữ chỗ** (R4).
+- **Cảnh báo có khách khác đang trả** (PA#6): `othersPaying` là `true` khi một khách khác đã bấm trả cọc trong 15 phút qua (thời hạn của trang VNPay), chưa có kết quả, cho một booking trùng thợ hoặc phòng trong cùng giờ. Chỉ là cảnh báo: payment vẫn được tạo, không ai bị chặn và không giữ chỗ (R4). Front-end hỏi khách có muốn tiếp tục không rồi mới chuyển tới `redirectUrl`. `remaining` luôn là `false`.
 - **Tiền đã nhận nhưng chưa giữ được lịch.** Khi VNPay báo thành công (`"00"`) mà server không áp dụng được (lịch vừa bị chiếm, booking đã hủy, khoản đó đã được trả), payment là `"Thất bại"` nhưng tiền **đã về studio**. Số tiền này hiện ở `booking.heldAmount`, không cộng vào `paidAmount`.
   - Booking còn `"Chờ cọc 30%"`: tạo payment `deposit` mới → `409`, để khách không trả hai lần. Admin đổi sang giờ còn trống (`PATCH /api/bookings/:id`) thì payment đó thành `"Thành công"`, tiền được tính là cọc và booking chuyển `"Đã đặt lịch"` như khi cọc thành công (giao việc, nhắc lịch).
   - Trường hợp khác: studio hoàn tiền ngoài hệ thống. Server không tự hoàn.
@@ -87,7 +88,7 @@ Khách bắt đầu một lần thanh toán (G7 cọc, G9 phần còn lại).
 
 Field khác bị bỏ qua (xem *Số tiền do server quyết định*).
 
-**201 Created**: `{"payment": payment, "redirectUrl": string}`. `redirectUrl` là URL trang thanh toán VNPay sandbox (`https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?…`), có `vnp_SecureHash`.
+**201 Created**: `{"payment": payment, "redirectUrl": string, "othersPaying": boolean}`. `redirectUrl` là URL trang thanh toán VNPay sandbox (`https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?…`), có `vnp_SecureHash`. `othersPaying`: xem *Cảnh báo có khách khác đang trả*.
 
 **Lỗi**
 - `400 VALIDATION`: thiếu hoặc sai `type`, thông báo ở `fields.type`.
@@ -275,7 +276,7 @@ HTTP/1.1 201 Created
 Content-Type: application/json
 
 {"payment": {"id": "pay-1", "bookingId": "GS-1024", "type": "deposit", "amount": 540000, "status": "Chờ thanh toán", "failureReason": null, "gatewayRef": "pay-1-…", "gatewayTransactionNo": null, "createdAt": "…", "processedAt": null},
- "redirectUrl": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=54000000&vnp_Command=pay&…&vnp_SecureHash=…"}
+ "redirectUrl": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=54000000&vnp_Command=pay&…&vnp_SecureHash=…", "othersPaying": false}
 ```
 
 ### Ví dụ: Linh trả 70% của GS-1023 khi chưa chọn ảnh (R6)
@@ -368,7 +369,7 @@ HTTP/1.1 201 Created
 Content-Type: application/json
 
 {"payment": {"id": "pay-2", "bookingId": "GS-1023", "type": "remaining", "amount": 1260000, "status": "Chờ thanh toán", "failureReason": null, "gatewayRef": "pay-2-…", "gatewayTransactionNo": null, "createdAt": "…", "processedAt": null},
- "redirectUrl": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=126000000&vnp_Command=pay&…&vnp_SecureHash=…"}
+ "redirectUrl": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=126000000&vnp_Command=pay&…&vnp_SecureHash=…", "othersPaying": false}
 ```
 
 ---
@@ -598,3 +599,4 @@ Content-Type: application/json
 - 27/12/2026 — PA#6 (Duy): khách trả cọc thành công nhưng lịch vừa bị chiếm thì trước đây app chỉ ghi "Thất bại", "Đã trả 0đ" và mời trả lại. Thêm `heldAmount`, chặn trả cọc lần hai, và dùng khoản đang giữ làm cọc khi admin đổi sang giờ còn trống. Vẫn không hoàn tiền tự động.
 - 28/12/2026 — PA#6 (Dự): ví dụ booking có thêm `customer.phone` (xem [05-bookings.md](05-bookings.md)).
 - 28/12/2026 — PA#6 (Dự): bấm trả cọc cũng kiểm tra lịch, giờ đã có người giữ thì `409`. Trước đó khách vẫn được đưa sang VNPay và trả tiền xong mới biết mất chỗ.
+- 28/12/2026 — PA#6 (Dự): câu trả lời tạo payment có thêm `othersPaying`, để khách biết trước khi trả tiền là có người khác đang trả cho cùng giờ. Không giữ chỗ, vì R4 chỉ cho giữ sau khi cọc.

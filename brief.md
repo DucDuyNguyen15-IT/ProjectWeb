@@ -685,3 +685,15 @@ uh, nó phải thế nhé
 ```
 
 (Câu sau trả lời đề nghị của assistant: Thảo xác nhận yêu cầu bằng một nút, Linh không phải đồng ý lại giờ mình đã chọn.) Việc làm theo đó: server tự xếp thợ và phòng cho giờ khách chọn; quản lý bấm một nút là có booking chờ cọc; muốn giờ khác thì form đề xuất điền sẵn. Giữ R1, R2, R4 và luồng cũ. Thứ tự: contract, test đỏ, code.
+
+## PA#6 · Prompt 10 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+Ban dong vai la 1 user ddenes day de tim kiem 1 dich vu nhu the. trai nghiem trang web nay va bao lai toi nen sua chua cho nao
+```
+
+```
+Với chưa có mô tả 1 gói chụp như thế nào hết ha. Tiếp đến là sửa các cái mà bạn recommend trước đi
+```
+
+Việc làm theo đó: mô tả cho từng gói (server lưu, quản lý sửa được, khách đọc trước khi đặt); và bốn mục đã đề nghị: tổng tiền và cọc trước khi gửi, khách mới bấm gói thì tới Đăng ký kèm lý do, nói rõ giờ makeup và giờ chụp, bỏ "Giá tham khảo" và đổi nút thành "Đặt gói này".

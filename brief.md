@@ -580,3 +580,26 @@ Xong khi
 - Màn khách dùng chung component chat vẫn chạy như trước.
 - Không commit. Báo cáo: đã đổi gì theo từng file, chức năng nào của Duy đã kiểm tra còn chạy, ảnh trước và sau, phần chưa kiểm tra.
 ```
+
+## PA#6 · Prompt 3 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+Ảnh preview lên S3 (Task 5). Lời của Dự, theo thứ tự:
+
+```
+Không, dùng aws cho tôi. phần ảnh trả về lưu S3 được không nhe
+```
+
+```
+Tôi khuyên làm ảnh preview trước. File ảnh cuối tạm giữ cách dán link, vì F9 và F10 đang chạy được với cách này. oke,duy đồng ý rồi. dùng bên singapore nhé. [địa chỉ e-mail để gửi và nhận thử: bỏ khỏi file này]
+```
+
+```
+hay task 5 6 trước đi ha. 1 bảng dynamodb làm gì thế
+```
+
+Việc làm theo đó, assistant tự làm trong phiên chính:
+
+- Có `S3_BUCKET` thì ảnh nhân viên tải lên được ghi vào bucket riêng tư ở Singapore; không có thì ghi vào `UPLOAD_DIR` như cũ. Đọc ảnh: tìm trong `UPLOAD_DIR` trước, rồi tới S3.
+- Khách vẫn xem ảnh qua `GET /api/files/previews/:file`, server kiểm tra quyền trước khi lấy ảnh. Không dùng URL có chữ ký. Contract, client, seed và test cũ không đổi.
+- Test đỏ trước, không gọi AWS thật trong test. Khóa AWS chỉ nằm trong `server/.env`.
+- Hạ tầng viết bằng Terraform trong `infra/`.

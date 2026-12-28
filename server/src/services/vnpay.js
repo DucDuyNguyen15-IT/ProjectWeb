@@ -18,8 +18,9 @@ const vnpDate = (ms) => new Date(ms + 7 * 3600 * 1000).toISOString().replace(/\D
 
 export const PAY_MINUTES = 15; // how long the payment page stays open
 
-export function payUrl({ amount, txnRef, orderInfo, ip }) {
-  const now = Date.now();
+// createdAt: of the payment, so the same payment opened again keeps its end time.
+export function payUrl({ amount, txnRef, orderInfo, ip, createdAt = new Date() }) {
+  const now = createdAt.getTime();
   const params = {
     vnp_Version: '2.1.0',
     vnp_Command: 'pay',

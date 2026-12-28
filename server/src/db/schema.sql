@@ -30,7 +30,8 @@ CREATE TABLE services (
 CREATE TABLE packages (
   id text PRIMARY KEY, service_id text NOT NULL REFERENCES services(id), name text NOT NULL,
   price integer NOT NULL, duration_minutes integer NOT NULL, edited_photos integer NOT NULL,
-  includes jsonb NOT NULL, sort integer NOT NULL
+  includes jsonb NOT NULL, sort integer NOT NULL,
+  description text NOT NULL                       -- what the shoot is like, written by the admin
 );
 CREATE TABLE extras (
   id text PRIMARY KEY, name text NOT NULL, price integer NOT NULL, duration_minutes integer NOT NULL,

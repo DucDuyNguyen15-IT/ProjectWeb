@@ -48,7 +48,7 @@ export async function seed() {
       ...data.services.map((x, i) => [x.id, x.name, x.description, x.priceUnit, i]),
     );
     await ins(
-      'INSERT INTO packages VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
+      'INSERT INTO packages VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
       ...data.services.flatMap((x) =>
         x.packages.map((p, i) => [
           p.id,
@@ -59,6 +59,7 @@ export async function seed() {
           p.editedPhotos,
           JSON.stringify(p.includes),
           i,
+          p.description,
         ]),
       ),
     );

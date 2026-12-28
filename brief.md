@@ -765,3 +765,11 @@ laf chua fix cai viec ca 2 cung luc an vao nut dat coc thi deu duoc chuyen qua h
 ```
 
 (Câu sau trả lời đề nghị của assistant: thêm cảnh báo "có khách khác đang thanh toán giờ này", không giữ chỗ 15 phút, vì R4 của đề ghi "The deposit holds the slot, and only then".) Việc làm theo đó: server báo có khách khác đang trả cọc cho giờ trùng trong 15 phút qua; web hỏi lại trước khi sang VNPay. Không chặn, không giữ chỗ. Thứ tự: contract, test đỏ, code.
+
+## PA#6 · Prompt 15 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+Chống trả trùng luôn hiểu không, không có trường hợp cả 2 cùng thanh toán 1 lúc cùng đơn hàng,check từ lúc ấn nút đặt cọc. đến lúc thanh toán
+```
+
+Việc làm theo đó, thay cho phần cảnh báo ở prompt 14: từ lúc bấm Đặt cọc tới lúc có kết quả (tối đa 15 phút), mỗi giờ chỉ một khách được sang VNPay; bấm lại cho cùng booking thì mở lại đúng giao dịch đang chờ. Web gửi `exclusive: true`; request không có field này giữ cách cũ, để đúng R4 và không sửa test cũ. Thứ tự: contract, test đỏ, code.

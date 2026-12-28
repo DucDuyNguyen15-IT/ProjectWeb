@@ -39,6 +39,8 @@ const clientIp = (req) => {
 r.post('/bookings/:id/payments', async (req, res) => {
   need(req, ['customer'], 'Chỉ khách hàng mới thanh toán được.');
   const out = await tx(async (db) => {
+    // Before the row lock, same order as the result below: a deposit being applied right now is waited for.
+    if (req.body.type === 'deposit') await lockSchedule(db);
     const b = await loadBooking(db, req.params.id, req.user, { forUpdate: true });
     if (!b.can_view) throw forbidden('Bạn không có quyền thanh toán booking này.');
     const { type } = req.body;
@@ -57,6 +59,14 @@ r.post('/bookings/:id/payments', async (req, res) => {
       throw conflict(
         `Studio đã nhận ${vnd(b.held_amount)} của booking ${b.id} và sẽ đổi sang giờ còn trống. Bạn không cần trả cọc lần nữa.`,
       );
+    if (type === 'deposit') {
+      // Nobody is sent to pay for a time that is gone. It holds nothing: the result is checked again (R4).
+      const slot = { date: b.date, makeup: b.makeup, shoot: b.shoot };
+      if (!(await checkSlot(db, slot, b.id)).available)
+        throw conflict(
+          `Giờ ${(b.makeup ?? b.shoot).start}–${b.shoot.end} ngày ${viDate(b.date)} đã có khách khác giữ. Bạn chưa bị trừ tiền. Nhắn studio để đổi sang giờ khác.`,
+        );
+    }
     if (type === 'remaining') {
       if (b.status === 'Chờ cọc 30%') throw conflict(`Booking ${b.id} chưa cọc 30%, chưa trả được phần còn lại.`);
       if (b.status !== 'Đã đặt lịch')

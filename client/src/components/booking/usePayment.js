@@ -10,6 +10,8 @@ export function usePayment(bookingId) {
   const request = useRequest()
   const [paying, setPaying] = useState(false)
   const [error, setError] = useState(null)
+  // refused: server từ chối vì trạng thái (409), vd. giờ đã có khách khác giữ. Bấm lại không ích gì, cần nhắn studio.
+  const [refused, setRefused] = useState(false)
 
   // Bấm Back từ VNPay: trình duyệt khôi phục nguyên trang (bfcache), nút phải bấm lại được.
   useEffect(() => {
@@ -21,6 +23,7 @@ export function usePayment(bookingId) {
   async function pay(type) {
     setPaying(true)
     setError(null)
+    setRefused(false)
     try {
       const data = await request(`/api/bookings/${encodeURIComponent(bookingId)}/payments`, {
         method: 'POST',
@@ -29,9 +32,10 @@ export function usePayment(bookingId) {
       window.location.assign(data.redirectUrl)
     } catch (e) {
       setError(e.fields?.type ?? e.message)
+      setRefused(e.status === 409)
       setPaying(false)
     }
   }
 
-  return { pay, paying, error }
+  return { pay, paying, error, refused }
 }

@@ -21,7 +21,7 @@ import { usePayment } from '../components/booking/usePayment.js'
  * gallery = undefined: tải ảnh lỗi nên chưa biết đã chọn ảnh chưa; vẫn cho trả 70%, server kiểm tra lại (R6).
  */
 function NextAction({ booking: b, gallery }) {
-  const { pay, paying, error } = usePayment(b.id)
+  const { pay, paying, error, refused } = usePayment(b.id)
   const photosPage = `/lich-chup/${encodeURIComponent(b.id)}/anh`
   const owed = b.price - b.paidAmount
 
@@ -36,6 +36,11 @@ function NextAction({ booking: b, gallery }) {
       </div>
       <p className="text-muted">{note}</p>
       <FormError>{error}</FormError>
+      {refused && type === 'deposit' && (
+        <ButtonLink to="/tu-van" variant="outline" className="md:self-start">
+          Nhắn studio
+        </ButtonLink>
+      )}
     </div>
   )
   const photos = (label, variant = 'primary') => (

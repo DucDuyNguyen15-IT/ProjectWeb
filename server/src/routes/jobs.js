@@ -1,15 +1,13 @@
 // 08-jobs.md — staff jobs and preview uploads. Order: 401 → 403 (role) → 404 → 403 (not yours) → 400 → 409.
 import crypto from 'node:crypto';
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import { Router } from 'express';
 import multer from 'multer';
 import { query, tx, nextId } from '../db/pool.js';
-import { config } from '../config.js';
 import { need } from '../middleware/auth.js';
 import { notFound, forbidden, conflict, validation, throwIfInvalid } from '../middleware/errors.js';
 import { isId } from '../middleware/check.js';
 import { vnIso } from '../services/time.js';
+import { savePhoto, removePhoto } from '../services/storage.js';
 import { publicPhoto } from './gallery.js';
 
 const r = Router();
@@ -142,15 +140,13 @@ r.post('/bookings/:id/previews', async (req, res) => {
   if (!message && bad) message = `${displayName(bad.f.originalname)}: ${NOT_IMAGE}`;
   throwIfInvalid(message ? { photos: message } : {});
 
-  // Every file passed: write them under server-made names, then record them in one transaction; on failure remove them.
-  await fs.mkdir(config.uploadDir, { recursive: true });
+  // Every file passed: store them under server-made names, then record them in one transaction; on failure remove them.
   const written = [];
   try {
     for (const t of typed) {
       t.storage = `${crypto.randomBytes(16).toString('hex')}.${t.type.ext}`;
-      const file = path.join(config.uploadDir, t.storage);
-      await fs.writeFile(file, t.f.buffer, { flag: 'wx' });
-      written.push(file);
+      written.push(t.storage); // before the write: one that fails half-way is removed too
+      await savePhoto(t.storage, t.f.buffer, t.type.mime);
     }
     const out = await tx(async (db) => {
       const b = await uploadBooking(db, user, req.params.id, true);
@@ -173,7 +169,7 @@ r.post('/bookings/:id/previews', async (req, res) => {
     });
     res.status(201).json(out);
   } catch (e) {
-    await Promise.all(written.map((f) => fs.rm(f, { force: true })));
+    await Promise.allSettled(written.map(removePhoto)); // the first error is the one to report
     throw e;
   }
 });

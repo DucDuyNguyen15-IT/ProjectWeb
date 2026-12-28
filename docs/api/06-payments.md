@@ -37,6 +37,7 @@ Mỗi file contract chạy trên một seed mới (`npm run seed`). Các ví d�
       - Booking đã bị hủy trong lúc khách đang ở trang VNPay: payment `"Thất bại"`, `failureReason` nói booking đã hủy, booking giữ `"Đã hủy"`.
     - `type: "remaining"` → payment `"Thành công"`, `paidAmount` bằng `price`, `paymentStatus` `"Đã thanh toán đủ"`. Trạng thái booking giữ `"Đã đặt lịch"` tới khi khách bấm *Nhận ảnh* ([05-bookings.md](05-bookings.md)) (R6).
   - Mã khác (vd. `24` khách hủy, `51` không đủ số dư) → payment `"Thất bại"`, `failureReason` nêu mã và lý do. Booking, việc của nhân viên và nhắc lịch **không đổi**.
+- **Lịch được kiểm tra hai lần** (PA#6): khi khách bấm trả cọc, để không ai trả tiền cho giờ đã mất; và khi VNPay báo thành công, vì trong lúc khách ở trang VNPay người khác có thể cọc xong trước. Bấm trả cọc **chưa giữ chỗ** (R4).
 - **Tiền đã nhận nhưng chưa giữ được lịch.** Khi VNPay báo thành công (`"00"`) mà server không áp dụng được (lịch vừa bị chiếm, booking đã hủy, khoản đó đã được trả), payment là `"Thất bại"` nhưng tiền **đã về studio**. Số tiền này hiện ở `booking.heldAmount`, không cộng vào `paidAmount`.
   - Booking còn `"Chờ cọc 30%"`: tạo payment `deposit` mới → `409`, để khách không trả hai lần. Admin đổi sang giờ còn trống (`PATCH /api/bookings/:id`) thì payment đó thành `"Thành công"`, tiền được tính là cọc và booking chuyển `"Đã đặt lịch"` như khi cọc thành công (giao việc, nhắc lịch).
   - Trường hợp khác: studio hoàn tiền ngoài hệ thống. Server không tự hoàn.
@@ -95,6 +96,7 @@ Field khác bị bỏ qua (xem *Số tiền do server quyết định*).
 - `404 NOT_FOUND`: không có booking với id đó.
 - `409 CONFLICT`:
   - `deposit` khi booking không ở `"Chờ cọc 30%"` (đã cọc, đã hoàn thành, đã hủy), hoặc khi studio đang giữ tiền cọc của booking (`heldAmount` > 0).
+  - `deposit` khi thợ hoặc phòng của booking **đã có booking khác giữ** trong giờ đó. Kiểm tra sau các lý do trên. Không tạo payment, khách chưa mất tiền; `message` nói giờ nào và cách đổi giờ, không nói ai đã đặt.
   - `remaining` khi booking chưa cọc (`"Chờ cọc 30%"`), đã hoàn thành hoặc đã hủy, đã trả đủ; khi **buổi chụp chưa xong** (việc `photo` của booking chưa `"Đã xong"`, [08-jobs.md](08-jobs.md)); hoặc khi **khách chưa chọn ảnh** nào ([09-gallery.md](09-gallery.md)) (R6). Kiểm tra theo đúng thứ tự này, `message` nói lý do.
 
 ### Ví dụ: chuẩn bị — Thảo gửi đề xuất 13:00 cho Linh (p-1)
@@ -595,3 +597,4 @@ Content-Type: application/json
 - 19/12/2026 — PA#4 (Duy): R6 của rubric PA#4 nói *phần còn lại 70% chỉ trả được sau buổi chụp và sau khi chọn ảnh*; file cũ chỉ chặn khi chưa cọc. `remaining` thêm hai lý do `409`: buổi chụp chưa xong (việc `photo` của booking chưa `"Đã xong"`) và khách chưa chọn ảnh. Vì seed không có lựa chọn ảnh cho GS-1023, file thêm ví dụ `409` khi chưa chọn rồi ví dụ *chuẩn bị* Linh chọn 2 ảnh (`PUT /api/bookings/GS-1023/selection`) trước ví dụ trả 70% (`pay-2`). [09-gallery.md](09-gallery.md) sửa câu "không bắt buộc trước khi trả 70%".
 - 27/12/2026 — PA#6 (Duy): khách trả cọc thành công nhưng lịch vừa bị chiếm thì trước đây app chỉ ghi "Thất bại", "Đã trả 0đ" và mời trả lại. Thêm `heldAmount`, chặn trả cọc lần hai, và dùng khoản đang giữ làm cọc khi admin đổi sang giờ còn trống. Vẫn không hoàn tiền tự động.
 - 28/12/2026 — PA#6 (Dự): ví dụ booking có thêm `customer.phone` (xem [05-bookings.md](05-bookings.md)).
+- 28/12/2026 — PA#6 (Dự): bấm trả cọc cũng kiểm tra lịch, giờ đã có người giữ thì `409`. Trước đó khách vẫn được đưa sang VNPay và trả tiền xong mới biết mất chỗ.

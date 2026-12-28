@@ -16,6 +16,7 @@ import {
   StatusChip,
   dayText,
 } from '../components/booking/shared.jsx'
+import { Check } from '../components/Icons.jsx'
 import { AuthImage } from '../components/AuthImage.jsx'
 
 // Giới hạn của POST /api/bookings/:id/previews (08-jobs.md).
@@ -120,16 +121,21 @@ function UploadForm({ bookingId, onUploaded }) {
   )
 }
 
-/** Lưới ảnh preview; khung 4:3 giữ chỗ trước khi ảnh tải. */
+/** Lưới ảnh preview; khung 4:3 giữ chỗ trước khi ảnh tải. Ảnh khách chọn có viền và nhãn: đó là ảnh phải chỉnh. */
 export function PhotoFigure({ photo }) {
   return (
-    <figure className="flex flex-col gap-1">
+    <figure className="relative flex flex-col gap-1">
       <AuthImage
         src={photo.url}
         alt={`Ảnh preview ${photo.name}`}
         loading="lazy"
-        className="aspect-4/3 h-auto w-full max-w-full rounded-lg bg-sand object-cover"
+        className={`aspect-4/3 h-auto w-full max-w-full rounded-lg bg-sand object-cover${photo.selected ? ' ring-4 ring-brand' : ''}`}
       />
+      {photo.selected && (
+        <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-brand px-2 py-1 text-sm font-semibold text-on-brand">
+          <Check size="size-4" /> Khách chọn
+        </span>
+      )}
       <figcaption className="break-words text-sm text-muted">{photo.name}</figcaption>
     </figure>
   )
@@ -186,13 +192,22 @@ export default function NhanVienBooking() {
           ) : g.photos.length === 0 ? (
             <EmptyState>Booking chưa có ảnh preview nào.</EmptyState>
           ) : (
-            <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-              {g.photos.map((p) => (
-                <li key={p.id}>
-                  <PhotoFigure photo={p} />
-                </li>
-              ))}
-            </ul>
+            <>
+              <p>
+                {g.selectedCount > 0
+                  ? `Khách đã chọn ${g.selectedCount}/${g.maxSelect} ảnh để chỉnh, xếp ở đầu danh sách.`
+                  : 'Khách chưa chọn ảnh nào để chỉnh.'}
+              </p>
+              <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+                {[...g.photos]
+                  .sort((x, y) => y.selected - x.selected)
+                  .map((p) => (
+                    <li key={p.id}>
+                      <PhotoFigure photo={p} />
+                    </li>
+                  ))}
+              </ul>
+            </>
           )}
         </section>
       </div>

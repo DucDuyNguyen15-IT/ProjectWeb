@@ -4,11 +4,22 @@ import { config } from '../config.js';
 
 export const pool = new pg.Pool({ connectionString: config.databaseUrl, max: 10 });
 
+// A cut connection (database restart) is an 'error' event, and an event nobody listens to stops Node.
+// The pool drops the dead connection itself and opens a new one for the next query.
+const onLost = (e) => console.error('Database connection lost:', e.message);
+pool.on('error', onLost);
+
 export const query = (text, params) => pool.query(text, params);
 
 // Runs fn(client) in one transaction; any throw rolls back, so a refused request changes nothing and uses no id.
 export async function tx(fn) {
   const client = await pool.connect();
+  let lost; // given to release(): a dead connection is thrown away, not reused
+  const onError = (e) => {
+    lost = e;
+    onLost(e);
+  };
+  client.on('error', onError); // the pool only listens to the connections it is not lending
   try {
     await client.query('BEGIN');
     const out = await fn(client);
@@ -18,7 +29,8 @@ export async function tx(fn) {
     await client.query('ROLLBACK').catch(() => {});
     throw e;
   } finally {
-    client.release();
+    client.off('error', onError);
+    client.release(lost);
   }
 }
 

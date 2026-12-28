@@ -10,8 +10,9 @@ Mọi endpoint bắt đầu bằng `/api`. Front-end chỉ gọi đường dẫn
 
 ## Ai đang gọi
 
-- `POST /api/auth/login` và `POST /api/auth/register` trả về `token` và `user` (`id`, `name`, `role`).
-- Các request sau đó gửi header:
+- `POST /api/auth/login` và `POST /api/auth/register` trả về `token` và `user` (`id`, `name`, `role`). Request gửi từ một trang web (có `Origin`) không nhận `token`.
+- Trang web giữ phiên bằng **cookie `HttpOnly`** mà server đặt lúc đăng nhập; trình duyệt tự gửi kèm mỗi request, front-end không đọc và không lưu token. Access token sống 15 phút; nhận `401` thì front-end gọi `POST /api/auth/refresh` rồi gửi lại request (PA#6, xem *Cookie phiên* ở [01-auth.md](01-auth.md)).
+- Công cụ gọi API (test, curl, ví dụ trong các file này) gửi header:
 
   ```text
   Authorization: Bearer <token>
@@ -19,10 +20,10 @@ Mọi endpoint bắt đầu bằng `/api`. Front-end chỉ gọi đường dẫn
 
 - Vai trò (`role`): `customer`, `admin`, `staff`, `superadmin`.
 - PA#4: token là **JWT** ký HS256 bằng `JWT_SECRET`, hết hạn sau 8 giờ (`exp`). Vai trò đọc từ token, không bao giờ từ body. Token sai chữ ký, `alg: none`, hết hạn hay bị sửa payload → `401`. (Ở mock PA#3, token có dạng `token-<user id>`.) Front-end không cần biết token có dạng gì.
-- Đăng xuất chỉ diễn ra ở front-end: xóa token và user khỏi context. Không có endpoint đăng xuất.
+- Đăng xuất: front-end gọi `POST /api/auth/logout` để server xóa cookie, rồi xóa user khỏi context.
 - Tài khoản demo: bảng *Demo accounts* trong `FRONTEND.md` và `BACKEND.md` (thêm `customer2`, `staff3`). Trong ví dụ, token được viết `{{token:linh}}`, `{{token:customer2}}`, `{{token:thao}}`, `{{token:mai}}`, `{{token:tuan}}`, `{{token:staff3}}`, `{{token:superadmin}}`.
 
-Endpoint ghi vai trò `public` thì không cần token. Endpoint khác mà thiếu token, hoặc token không hợp lệ, trả `401`. Đúng token nhưng sai vai trò, hoặc tài nguyên không thuộc về người gọi (vd. Linh xem booking của khách khác), trả `403`.
+Endpoint ghi vai trò `public` thì không cần token. "Thiếu token" là không có cả header lẫn cookie dùng được. Endpoint khác mà thiếu token, hoặc token không hợp lệ, trả `401`. Đúng token nhưng sai vai trò, hoặc tài nguyên không thuộc về người gọi (vd. Linh xem booking của khách khác), trả `403`.
 
 ## Dạng lỗi chung
 
@@ -53,7 +54,7 @@ Mọi lỗi của mọi endpoint có cùng một dạng:
 | `403 Forbidden` | `FORBIDDEN` | Vai trò không được gọi endpoint này, hoặc tài nguyên không phải của người gọi |
 | `404 Not Found` | `NOT_FOUND` | Không có tài nguyên với id đó, hoặc đường dẫn không tồn tại |
 | `409 Conflict` | `CONFLICT` | Đúng dữ liệu nhưng sai trạng thái của luồng: trùng lịch, tạo booking khi khách chưa đồng ý, nhận ảnh khi chưa có link… |
-| `429 Too Many Requests` | `TOO_MANY_REQUESTS` | Sai mật khẩu quá nhiều lần; `message` nói bao lâu nữa thử lại được |
+| `429 Too Many Requests` | `TOO_MANY_REQUESTS` | Sai mật khẩu hoặc xin mã qua e-mail quá nhiều lần; `message` nói bao lâu nữa thử lại được |
 | `500 Internal Server Error` | `SERVER_ERROR` | Lỗi server không lường trước. Không bao giờ kèm stack trace. Mock trả mã này cho mọi request trừ đăng nhập khi `MOCK_MODE=error` |
 
 Field không có trong bảng body của một endpoint bị bỏ qua, không bao giờ được lưu.
@@ -88,6 +89,8 @@ Các file 05–10 do người phụ trách (xem `docs/PHAN-CONG.md`) viết chi 
 | `POST` | `/api/auth/login` | public | G2 | [01-auth.md](01-auth.md) |
 | `POST` | `/api/auth/register/code` | public | G2 | [01-auth.md](01-auth.md) |
 | `POST` | `/api/auth/register` | public | G2 | [01-auth.md](01-auth.md) |
+| `POST` | `/api/auth/refresh` | public | G2 | [01-auth.md](01-auth.md) |
+| `POST` | `/api/auth/logout` | public | G2 | [01-auth.md](01-auth.md) |
 | `GET` | `/api/auth/me` | customer, admin, staff, superadmin | G2 | [01-auth.md](01-auth.md) |
 | `GET` | `/api/auth/profile` | customer, admin, staff, superadmin | G2 | [01-auth.md](01-auth.md) |
 | `PATCH` | `/api/auth/profile` | customer | G2 | [01-auth.md](01-auth.md) |
@@ -161,3 +164,6 @@ Khi vừa khởi động (mock) hoặc vừa `npm run seed` (server), dữ liệ
 - 28/12/2026 — PA#6 (Dự): thêm `GET /api/availability` vào bảng endpoint (xem `## Changes` của [04-schedule.md](04-schedule.md)).
 - 28/12/2026 — PA#6 (Dự): thêm mã `429 TOO_MANY_REQUESTS` và 7 dòng vào bảng endpoint: hồ sơ, đổi và quên mật khẩu, sửa gói, lịch tuần (xem `## Changes` của 01, 02, 04, 05).
 - 28/12/2026 — PA#6 (Dự): thêm hai dòng xác nhận yêu cầu đặt lịch vào bảng endpoint (xem `## Changes` của [03-conversations.md](03-conversations.md)).
+- 28/12/2026 — PA#6 (Duy): `429 TOO_MANY_REQUESTS` dùng cả khi xin mã qua e-mail quá nhiều lần (01).
+- 28/12/2026 — PA#6 (Dự): trang web dùng cookie phiên `HttpOnly`; thêm `POST /api/auth/logout` vào bảng endpoint (xem `## Changes` của [01-auth.md](01-auth.md)).
+- 28/12/2026 — PA#6 (Dự): thêm `POST /api/auth/refresh` vào bảng endpoint; `token` 8 giờ trong body chỉ còn cho công cụ gọi API (01).

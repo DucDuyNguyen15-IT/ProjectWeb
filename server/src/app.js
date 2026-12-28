@@ -11,6 +11,8 @@ import { optionalRouters } from './routes/index.js';
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  // req.ip is the caller, not the Vite proxy on this machine. X-Forwarded-For from anywhere else is ignored.
+  app.set('trust proxy', 'loopback');
   app.set('query parser', 'simple'); // ?a[b]=1 stays a string, never an object
   app.use((req, res, next) => {
     res.set('X-Content-Type-Options', 'nosniff');

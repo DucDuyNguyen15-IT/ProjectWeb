@@ -103,7 +103,7 @@ Every test is in `server/test/` and runs with `npm test`; each test name starts 
 | R2 agreement | `src/routes/bookings.js` (POST: proposal must be *Đã đồng ý*, `proposal_id` unique) | `R2 a booking from a proposal the customer has not answered is refused with 409, then created after agreement` |
 | R1, R2 one-step confirmation | `src/routes/conversations.js` (`confirm`: the customer's own time is stored as an agreed proposal), `services/schedule.js` (`placeRequest`) | `CONFIRM the manager sees staff and room already chosen, and one step makes the booking to pay for`, `CONFIRM two clicks at once make one booking` |
 | R3 money | `src/services/money.js` (`pricing`), `routes/bookings.js`, `routes/payments.js` | `R3 deposit amount comes from the package: 1.800.000đ, 540.000đ, 1.260.000đ, body money ignored` |
-| R4 deposit | `src/routes/payments.js` (vnpay-return: `lockSchedule` + `checkSlot` in one transaction, then booking, jobs, reminders) | `R4 taken in the meantime: GS-1022 deposited first on Tuấn and Phòng B, so GS-1024 stays Chờ cọc 30% and says why` |
+| R4 deposit | `src/routes/payments.js` (vnpay-return: `lockSchedule` + `checkSlot` in one transaction, then booking, jobs, reminders; the same check refuses to start a deposit for a slot already held, `deposit-slot.test.js`) | `R4 taken in the meantime: GS-1022 deposited first on Tuấn and Phòng B, so GS-1024 stays Chờ cọc 30% and says why` |
 | R5 photo choice | `src/routes/gallery.js` (PUT selection) | `R5 choosing 31 photos gets 400 at fields.photoIds and saves nothing; 30 is accepted` |
 | R6 steps | `src/routes/bookings.js` (receive, final-link, cancel), `routes/payments.js` (remaining) | `R6 the remaining 70% is refused before the photo choice, allowed after it` |
 | R7 reschedule/cancel | `src/routes/bookings.js` (PATCH with `excludeBookingId`, cancel), `services/bookings.js` (jobs move) | `R7 moving GS-1024 to make-up 09:00 with Mai is refused with 409 naming Mai 08:00–12:00; a free time is saved` |
@@ -375,7 +375,7 @@ More examples are in [08-jobs.md](docs/api/08-jobs.md): a file 1 byte over 5 MB,
 
 - **What:** `POST /api/bookings/:id/previews` (multipart field `photos`). It accepts up to **20 files** per request, each at most **5 MB** (5 242 880 bytes). Only **JPEG, PNG and WebP** are accepted, and the type is read from the first bytes, not from the name or the declared type. One bad file refuses the whole request, and nothing is stored. Only staff with a photo or edit job on the booking may upload.
 - **Where:** files go into `UPLOAD_DIR` (`server/uploads/`, not in git or the zip). Each file gets a server-made name of 32 random hex characters plus `.jpg`/`.png`/`.webp`. The original name is kept only as text in the `photos` table.
-- **Who may open them:** `GET /api/files/previews/ph-N.<ext>` needs a token. It is open to the booking's customer, the staff with a job on it, and admins. It answers with the stored image type, `X-Content-Type-Options: nosniff` and `Cache-Control: private, no-store`. The front end loads previews with `fetch` plus the token and shows them from a blob URL (`client/src/components/AuthImage.jsx`).
+- **Who may open them:** `GET /api/files/previews/ph-N.<ext>` needs a token. It is open to the booking's customer, the staff with a job on it, and admins. It answers with the stored image type, `X-Content-Type-Options: nosniff` and `Cache-Control: private, no-store`. The front end loads previews with `fetch` (the session cookie goes along) and shows them from a blob URL (`client/src/components/AuthImage.jsx`).
 
 ## 7. Sign-in
 
@@ -383,10 +383,23 @@ More examples are in [08-jobs.md](docs/api/08-jobs.md): a file 1 byte over 5 MB,
 
 `POST /api/auth/login` returns a JWT: HS256, signed with `JWT_SECRET`, expiring after 8 hours, carrying the user id and role. Every request checks it with `jwt.verify(..., {algorithms: ['HS256']})`, and the role comes only from the token.
 
-The front end keeps the token in **`localStorage`** (one key, read through `useAuth()`), and sign-out removes it. We chose it for these reasons:
-- The app is a static build behind `vite preview`. With the token in `localStorage`, a reload or a link opened directly stays signed in, and the server needs no cookie, CSRF token or session store.
-- The XSS risk that comes with `localStorage` is kept small: React escapes all output, the app loads no third-party script, uploaded files are served only as images with `nosniff`, and the token expires after 8 hours.
-- A 401 from any request (expired or edited token) clears the session and sends the user to `/dang-nhap` with a message.
+That token is for tools. The web app never gets it: a request with an `Origin` header is answered with two cookies instead (`src/middleware/auth.js`, `src/services/sessions.js`; tests: `session-cookie.test.js`, `refresh-token.test.js`):
+
+| | Access token | Refresh token |
+|---|---|---|
+| Cookie | `gradstudio_access`, `Path=/api` | `gradstudio_refresh`, `Path=/api/auth` |
+| What it is | JWT with the session id | 256 random bits |
+| Lives | 15 minutes | 7 days without use, 30 days at most |
+| On the server | nothing stored; its session must still exist | SHA-256 hash in `refresh_tokens` |
+
+- **Rotation:** `POST /api/auth/refresh` replaces the refresh token each time. A replaced token that comes back after more than 10 seconds means two parties hold it: the session is deleted for both, and one line without the token goes to the log. The 10 seconds are for two tabs that refresh together; inside them a stolen copy is not noticed.
+- **Ending a session:** sign-out deletes the browser's session, a password change deletes all of them. The access token stops at once, because every request checks that its session exists.
+- **`HttpOnly`**: a script injected into the page (XSS) cannot read the token and take it elsewhere. Such a script could still call the API while the page is open, so the other guards stay: React escapes all output, there is no third-party script, and uploads are served only as images with `nosniff`.
+- **CSRF**: `SameSite=Strict`, and a write or a WebSocket counts the cookie only when `Origin` is the page's own address (`Host`, or `X-Forwarded-Host` from the proxy). A proxy must pass one of these through.
+- **`Secure`** is added when `X-Forwarded-Proto` from the proxy on this machine says `https`; on plain `http://localhost` it is left out.
+- **Tools** (tests, curl) send `Authorization: Bearer` with the `token` of the sign-in answer. With that header the cookie is ignored. This token has no session: it ends after 8 hours or at a password change.
+- Cookies ignore the port, so `localhost:5173` and `localhost:5174` share one session. Use a private window for a second role.
+- On a 401 the front end refreshes once and repeats the request. When the refresh is refused too, it sends the user to `/dang-nhap` with a message.
 
 ## 8. Payments and reminders
 
@@ -416,7 +429,7 @@ The product owner's post that we rely on: https://www.facebook.com/share/p/1LcQB
 
 - **"Shoot done" (R6):** the booking's photo job is *Đã xong*. Paying the remaining 70% also needs a photo choice that is not empty. See [06-payments.md](docs/api/06-payments.md) `## Changes`.
 - **What a clash 409 says (R1/R7):** the clashing people or rooms and their times, plus "Giờ trống gần nhất: …" taken from the same suggestions as `POST /api/schedule/check`.
-- **Booking taken meanwhile (R4):** the payment becomes *Thất bại* with the reason, and the booking stays *Chờ cọc 30%*. The money received shows as `heldAmount` to the customer and the admin, a second deposit is refused, and moving the booking to a free time uses the held deposit. There is no automatic refund.
+- **Booking taken meanwhile (R4):** the payment becomes *Thất bại* with the reason, and the booking stays *Chờ cọc 30%*. The money received shows as `heldAmount` to the customer and the admin, a second deposit is refused, and moving the booking to a free time uses the held deposit. There is no automatic refund. To keep this rare, the web app pays with `exclusive: true`: from the button to the result (15 minutes at most) only one customer can pay for a time, and one booking has one open transaction. Pressing again gets that same one back, and the web app asks before opening it: tried on the sandbox, VNPay then stops the page still open in the other tab, and refuses a code whose card was already entered until the 15 minutes are over. This is a turn to pay, not a hold: the slot stays free until a deposit is paid.
 - **Which jobs a deposit creates:** the makeup and photo jobs. The edit job is assigned by the studio after the shoot ([08-jobs.md](docs/api/08-jobs.md)).
 - **Timestamps:** new records get the real time. "Today" for date checks and due reminders is `APP_NOW`.
 

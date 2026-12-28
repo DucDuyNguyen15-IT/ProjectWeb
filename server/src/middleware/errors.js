@@ -31,6 +31,8 @@ export function errorHandler(err, req, res, next) {
     if (err.type === 'entity.parse.failed') e = validation({ body: 'Body không phải JSON hợp lệ.' });
     else if (err.type === 'entity.too.large')
       e = new ApiError(413, 'VALIDATION', 'Body quá lớn.', { body: 'Body quá lớn.' });
+    // PostgreSQL text cannot hold a NUL character (\u0000): bad input, wherever it was sent.
+    else if (err.code === '22021' || err.code === '22P05') e = validation({ body: 'Dữ liệu có ký tự không hợp lệ.' });
     else {
       console.error(err);
       e = new ApiError(500, 'SERVER_ERROR', 'Máy chủ đang gặp sự cố. Thử lại sau.');

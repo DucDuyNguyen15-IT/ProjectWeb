@@ -697,3 +697,87 @@ Với chưa có mô tả 1 gói chụp như thế nào hết ha. Tiếp đến l
 ```
 
 Việc làm theo đó: mô tả cho từng gói (server lưu, quản lý sửa được, khách đọc trước khi đặt); và bốn mục đã đề nghị: tổng tiền và cọc trước khi gửi, khách mới bấm gói thì tới Đăng ký kèm lý do, nói rõ giờ makeup và giờ chụp, bỏ "Giá tham khảo" và đổi nút thành "Đặt gói này".
+
+## PA#6 · Prompt 11 — Nguyễn Đức Duy · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+pull tu main ve va xem can lam gi tiep theo khi xong roi thi dung /security-audit
+```
+
+```
+đồng ý, sửa trên nhánh riêng đi
+```
+
+```
+đồng ý, push rồi mở PR đi
+```
+
+(Hai câu sau trả lời đề nghị của assistant: sửa ba lỗi bảo mật và nâng Vite trên một nhánh riêng; push nhánh và mở PR.) Việc làm theo đó: giới hạn đăng nhập sai tính theo địa chỉ thật của người gọi; tối đa 20 mã e-mail trong 24 giờ cho mỗi địa chỉ mạng; đặt lại mật khẩu trả lời như nhau dù e-mail có tài khoản hay không; Vite 8.4.6. Thứ tự: contract, test đỏ, code.
+
+## PA#6 · Prompt 11 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+ủa, jwt token thì nên lưu ở đâu là best practice
+```
+
+```
+ủa , cái nào tốt thì hơn.
+```
+
+```
+thì sửa và làm lại cho tôi chứ sao vậy ha
+```
+
+Việc làm theo đó: trang web giữ phiên bằng cookie `HttpOnly` thay cho token trong `localStorage`. Header `Authorization: Bearer` vẫn chạy, để không phải sửa test cũ. Thứ tự: contract, test đỏ, code.
+
+## PA#6 · Prompt 12 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+ủa k có refresh token luôn à :)), rồi token nó mất thì sao
+```
+
+```
+Có refresh token thì cũng không hết lo. Kẻ trộm lấy access token thì chỉ dùng được 5–15 phút, nhưng lấy được refresh token thì dùng được nhiều ngày, nên phải làm thêm phần xoay vòng và phát hiện token bị dùng lại. Với web đặt lịch cỡ này, tôi thấy chưa đáng. làm cho nó giống doanh nghiệp đi
+```
+
+(Trừ câu cuối, đoạn thứ hai là lời assistant Dự dán lại.) Việc làm theo đó: access token 15 phút; refresh token xoay vòng, dùng lại token cũ thì hủy cả phiên; đăng xuất hủy phiên ở server. Thứ tự: contract, test đỏ, code.
+
+## PA#6 · Prompt 13 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+lỡ 2 khách cùng order cùng 1 giờ chụp 1 lần thì sao, có cơ chế chống trùng k
+```
+
+```
+Vc, phải kiểm tra lúc ấn Đặt cọc mới đúng bestpractice chứ. trả tiền rồi thì đớ à
+```
+
+Việc làm theo đó: bấm Đặt cọc thì server kiểm tra lịch trước, giờ đã có người giữ thì không mở trang VNPay. Giữ nguyên lần kiểm tra khi tiền về (R4). Thêm test hai khách trả cùng lúc. Thứ tự: contract, test đỏ, code.
+
+## PA#6 · Prompt 14 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+laf chua fix cai viec ca 2 cung luc an vao nut dat coc thi deu duoc chuyen qua ha. ?
+```
+
+```
+Đúng, phải như thế
+```
+
+(Câu sau trả lời đề nghị của assistant: thêm cảnh báo "có khách khác đang thanh toán giờ này", không giữ chỗ 15 phút, vì R4 của đề ghi "The deposit holds the slot, and only then".) Việc làm theo đó: server báo có khách khác đang trả cọc cho giờ trùng trong 15 phút qua; web hỏi lại trước khi sang VNPay. Không chặn, không giữ chỗ. Thứ tự: contract, test đỏ, code.
+
+## PA#6 · Prompt 15 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+Chống trả trùng luôn hiểu không, không có trường hợp cả 2 cùng thanh toán 1 lúc cùng đơn hàng,check từ lúc ấn nút đặt cọc. đến lúc thanh toán
+```
+
+Việc làm theo đó, thay cho phần cảnh báo ở prompt 14: từ lúc bấm Đặt cọc tới lúc có kết quả (tối đa 15 phút), mỗi giờ chỉ một khách được sang VNPay; bấm lại cho cùng booking thì mở lại đúng giao dịch đang chờ. Web gửi `exclusive: true`; request không có field này giữ cách cũ, để đúng R4 và không sửa test cũ. Thứ tự: contract, test đỏ, code.
+
+## PA#6 · Prompt 16 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+oke, làm từ 1->4
+```
+
+Bốn việc theo thứ tự assistant đã đề nghị: (1) trả thử cọc trên VNPay sandbox với bản hiện tại; (2) server không tắt khi mất kết nối database, không trả 500 khi dữ liệu có ký tự rỗng; (3) nhân viên thấy ảnh khách chọn, hủy booking đã thu tiền thì nhắc về khoản tiền; (4) soạn nháp AI-LOG để người dùng duyệt.

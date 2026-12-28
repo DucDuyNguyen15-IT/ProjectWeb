@@ -5,7 +5,8 @@ export function waitingFor(b) {
   if (b.heldAmount > 0)
     return b.status === 'Chờ cọc 30%' ? 'Cần đổi giờ để dùng cọc đang giữ' : 'Cần liên hệ khách để hoàn tiền'
   if (b.status === 'Chờ cọc 30%') return `Chờ khách cọc ${formatMoney(b.deposit)}`
-  if (b.status === 'Đã hủy') return 'Đã hủy, không còn việc'
+  if (b.status === 'Đã hủy')
+    return b.paidAmount > 0 ? `Đã thu ${formatMoney(b.paidAmount)}, cần thống nhất với khách` : 'Đã hủy, không còn việc'
   if (b.status === 'Hoàn thành') return 'Khách đã nhận ảnh'
   if (b.paidAmount < b.price) return `Chờ khách trả nốt ${formatMoney(b.price - b.paidAmount)}`
   return b.finalLink ? 'Chờ khách nhận ảnh' : 'Studio cần gửi link file ảnh'

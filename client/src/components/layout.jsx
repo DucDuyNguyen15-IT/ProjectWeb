@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { ROLE_HOME, ROLE_LABEL, ROLE_LINKS } from '../auth/roles.js'
@@ -31,13 +31,25 @@ export function SiteHeader({ dark = false }) {
   const idle = dark ? 'text-sand' : 'text-muted'
   const links = ROLE_LINKS[user?.role ?? 'guest']
 
-  function signOut() {
-    navigate('/')
-    logout()
+  const [failed, setFailed] = useState(false)
+
+  async function signOut() {
+    setFailed(false)
+    try {
+      await logout()
+      navigate('/')
+    } catch {
+      setFailed(true)
+    }
   }
 
   return (
     <header className={dark ? '' : 'border-b border-line bg-paper'}>
+      {failed && (
+        <p role="alert" className={`${CONTAINER} pt-3 font-semibold ${tone}`}>
+          Chưa đăng xuất được, bạn vẫn đang đăng nhập. Kiểm tra mạng rồi bấm Đăng xuất lần nữa.
+        </p>
+      )}
       <div
         className={`${CONTAINER} flex flex-col gap-1 py-2 md:flex-row md:items-center md:justify-between md:gap-6 md:py-3`}
       >

@@ -158,6 +158,24 @@ function findClashes(slot, busy, nameOf) {
   return clashes;
 }
 
+// Minutes until the payment pages that other customers have open, for a deposit on the same person or room, are over.
+// 0 = nobody else is paying. This is about paying only: the slot is still held by a paid deposit and nothing else (R4).
+export async function othersPaying(db, slot, booking, minutes) {
+  const { rows } = await db.query(
+    `SELECT b.date, b.makeup, b.shoot,
+            LEAST($3, ceil(extract(epoch FROM p.created_at + make_interval(mins => $3) - now()) / 60)::int) AS left
+       FROM bookings b JOIN payments p ON p.booking_id = b.id
+      WHERE b.date = $1 AND b.status = 'Chờ cọc 30%' AND b.customer_id <> $2
+        AND p.type = 'deposit' AND p.status = 'Chờ thanh toán' AND p.created_at > now() - make_interval(mins => $3)`,
+    [slot.date, booking.customer_id, minutes],
+  );
+  const same = (other) =>
+    parts(other).some(([id, start, end]) =>
+      parts(slot).some(([rid, s, e]) => rid === id && overlaps(toMinutes(s), toMinutes(e), { start, end })),
+    );
+  return Math.max(0, ...rows.filter(same).map((r) => r.left));
+}
+
 // Free and at least 60 minutes after the busy block before it (rule for suggestions only, 04).
 const freeWithBuffer = (busy, rid, s, e) =>
   (busy.get(rid) || []).every((b) => !overlaps(s, e, b) && (toMinutes(b.end) > s || s - toMinutes(b.end) >= 60));

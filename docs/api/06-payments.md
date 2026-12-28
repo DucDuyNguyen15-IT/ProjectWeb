@@ -24,7 +24,7 @@ Mỗi file contract chạy trên một seed mới (`npm run seed`). Các ví d�
 
 - **Thứ tự kiểm tra** của `POST /api/bookings/:id/payments` và `GET /api/payments/:id`: `401` (token) → `403` (vai trò) → `404` (id trên path) → `403` (không phải của khách đang gọi) → `400` (body) → `409` (trạng thái). Thứ tự của `POST /api/payments/vnpay-return`: xem endpoint đó.
 - **Số tiền do server quyết định (R3).** `deposit` → `booking.deposit` (30% giá gói); `remaining` → `booking.remaining` (70%). Body chỉ có `type`. Field khác trong body (`amount`, `price`, `returnUrl`…) bị **bỏ qua**, không lưu, không ảnh hưởng số tiền.
-- **Mỗi lần bấm thanh toán là một payment mới**, có `gatewayRef` mới. Thất bại xong có thể tạo payment mới để thử lại. Payment cũ đang `"Chờ thanh toán"` không chặn payment mới.
+- **Mỗi lần gọi là một payment mới**, có `gatewayRef` mới, trừ khi gửi `exclusive` (bên dưới). Thất bại xong có thể tạo payment mới để thử lại. Payment cũ đang `"Chờ thanh toán"` không chặn payment mới.
 - **`gatewayRef`** là mã giao dịch gửi sang VNPay (`vnp_TxnRef`): id payment, gạch nối, rồi số giây Unix lúc tạo (vd. `pay-1-1765380000`). VNPay từ chối `vnp_TxnRef` đã dùng, mà seed lại sẽ cấp lại `pay-1`, nên mã gửi sang cổng phải khác nhau ở mỗi lần seed.
 - **Ngày giờ gửi sang VNPay** (`vnp_CreateDate`, `vnp_ExpireDate`, hết hạn sau 15 phút) lấy theo **giờ thật**, không theo `APP_NOW`. Cổng thật từ chối giao dịch tạo trong quá khứ. `APP_NOW` vẫn dùng cho lịch và nhắc lịch.
 - **Tham số gửi VNPay** (phiên bản `2.1.0`, `vnp_Command=pay`): `vnp_TmnCode` từ `VNP_TMN_CODE`, `vnp_Amount` = số tiền × 100, `vnp_CurrCode=VND`, `vnp_TxnRef` = `gatewayRef`, `vnp_OrderInfo` không dấu (vd. `Thanh toan coc 30% GS-1024`), `vnp_OrderType=other`, `vnp_Locale=vn`, `vnp_ReturnUrl` từ `VNP_RETURN_URL`, `vnp_IpAddr` là IP của request. `redirectUrl` = `VNP_URL` + các tham số đó + `vnp_SecureHash`.
@@ -37,6 +37,12 @@ Mỗi file contract chạy trên một seed mới (`npm run seed`). Các ví d�
       - Booking đã bị hủy trong lúc khách đang ở trang VNPay: payment `"Thất bại"`, `failureReason` nói booking đã hủy, booking giữ `"Đã hủy"`.
     - `type: "remaining"` → payment `"Thành công"`, `paidAmount` bằng `price`, `paymentStatus` `"Đã thanh toán đủ"`. Trạng thái booking giữ `"Đã đặt lịch"` tới khi khách bấm *Nhận ảnh* ([05-bookings.md](05-bookings.md)) (R6).
   - Mã khác (vd. `24` khách hủy, `51` không đủ số dư) → payment `"Thất bại"`, `failureReason` nêu mã và lý do. Booking, việc của nhân viên và nhắc lịch **không đổi**.
+- **Lịch được kiểm tra hai lần** (PA#6): khi khách bấm trả cọc, để không ai trả tiền cho giờ đã mất; và khi VNPay báo thành công, vì trong lúc khách ở trang VNPay người khác có thể cọc xong trước. Bấm trả cọc **chưa giữ chỗ** (R4).
+- **Mỗi lúc một người trả (`exclusive: true`, PA#6).** Trang web luôn gửi field này. Một giao dịch *đang mở* là giao dịch `"Chờ thanh toán"` tạo chưa quá 15 phút (thời hạn của trang VNPay).
+  - Booking đã có giao dịch đang mở cùng `type`: không tạo thêm, trả lại đúng giao dịch và `redirectUrl` của nó (`200`). Hai tab dùng chung một `vnp_TxnRef`, VNPay chỉ nhận tiền một lần cho mỗi mã.
+  - `deposit`, và một khách khác đang có giao dịch cọc mở cho booking trùng thợ hoặc phòng trong cùng giờ: `409`, không tạo giao dịch, `message` nói thử lại sau mấy phút.
+  - Khách kia trả xong, hủy hay thất bại thì thôi chặn ngay; đóng tab thì chặn tới hết 15 phút.
+  - Đây **không phải giữ chỗ** (R4): booking vẫn `"Chờ cọc 30%"`, lịch vẫn trống với studio, và lịch vẫn được kiểm tra lại khi cọc thành công. Không gửi `exclusive` thì mỗi lần gọi là một payment mới như trước.
 - **Tiền đã nhận nhưng chưa giữ được lịch.** Khi VNPay báo thành công (`"00"`) mà server không áp dụng được (lịch vừa bị chiếm, booking đã hủy, khoản đó đã được trả), payment là `"Thất bại"` nhưng tiền **đã về studio**. Số tiền này hiện ở `booking.heldAmount`, không cộng vào `paidAmount`.
   - Booking còn `"Chờ cọc 30%"`: tạo payment `deposit` mới → `409`, để khách không trả hai lần. Admin đổi sang giờ còn trống (`PATCH /api/bookings/:id`) thì payment đó thành `"Thành công"`, tiền được tính là cọc và booking chuyển `"Đã đặt lịch"` như khi cọc thành công (giao việc, nhắc lịch).
   - Trường hợp khác: studio hoàn tiền ngoài hệ thống. Server không tự hoàn.
@@ -83,18 +89,23 @@ Khách bắt đầu một lần thanh toán (G7 cọc, G9 phần còn lại).
 | Field | Kiểu | Bắt buộc | Giới hạn |
 |---|---|---|---|
 | `type` | string | có | `deposit` · `remaining` |
+| `exclusive` | boolean | không | `true`: mỗi lúc một người trả, xem *Quy tắc chung* |
 
 Field khác bị bỏ qua (xem *Số tiền do server quyết định*).
 
 **201 Created**: `{"payment": payment, "redirectUrl": string}`. `redirectUrl` là URL trang thanh toán VNPay sandbox (`https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?…`), có `vnp_SecureHash`.
 
+**200 OK**: cùng dạng, khi `exclusive` và booking đang có giao dịch chờ còn mở: trả lại đúng giao dịch đó.
+
 **Lỗi**
-- `400 VALIDATION`: thiếu hoặc sai `type`, thông báo ở `fields.type`.
+- `400 VALIDATION`: thiếu hoặc sai `type` (`fields.type`); `exclusive` không phải boolean (`fields.exclusive`).
 - `401 UNAUTHENTICATED`: thiếu token hoặc token không hợp lệ.
 - `403 FORBIDDEN`: vai trò không phải customer, hoặc booking của khách khác.
 - `404 NOT_FOUND`: không có booking với id đó.
 - `409 CONFLICT`:
   - `deposit` khi booking không ở `"Chờ cọc 30%"` (đã cọc, đã hoàn thành, đã hủy), hoặc khi studio đang giữ tiền cọc của booking (`heldAmount` > 0).
+  - `deposit` khi thợ hoặc phòng của booking **đã có booking khác giữ** trong giờ đó. Kiểm tra sau các lý do trên. Không tạo payment, khách chưa mất tiền; `message` nói giờ nào và cách đổi giờ, không nói ai đã đặt.
+  - `deposit` với `exclusive` khi khách khác đang trả cọc cho cùng giờ.
   - `remaining` khi booking chưa cọc (`"Chờ cọc 30%"`), đã hoàn thành hoặc đã hủy, đã trả đủ; khi **buổi chụp chưa xong** (việc `photo` của booking chưa `"Đã xong"`, [08-jobs.md](08-jobs.md)); hoặc khi **khách chưa chọn ảnh** nào ([09-gallery.md](09-gallery.md)) (R6). Kiểm tra theo đúng thứ tự này, `message` nói lý do.
 
 ### Ví dụ: chuẩn bị — Thảo gửi đề xuất 13:00 cho Linh (p-1)
@@ -595,3 +606,5 @@ Content-Type: application/json
 - 19/12/2026 — PA#4 (Duy): R6 của rubric PA#4 nói *phần còn lại 70% chỉ trả được sau buổi chụp và sau khi chọn ảnh*; file cũ chỉ chặn khi chưa cọc. `remaining` thêm hai lý do `409`: buổi chụp chưa xong (việc `photo` của booking chưa `"Đã xong"`) và khách chưa chọn ảnh. Vì seed không có lựa chọn ảnh cho GS-1023, file thêm ví dụ `409` khi chưa chọn rồi ví dụ *chuẩn bị* Linh chọn 2 ảnh (`PUT /api/bookings/GS-1023/selection`) trước ví dụ trả 70% (`pay-2`). [09-gallery.md](09-gallery.md) sửa câu "không bắt buộc trước khi trả 70%".
 - 27/12/2026 — PA#6 (Duy): khách trả cọc thành công nhưng lịch vừa bị chiếm thì trước đây app chỉ ghi "Thất bại", "Đã trả 0đ" và mời trả lại. Thêm `heldAmount`, chặn trả cọc lần hai, và dùng khoản đang giữ làm cọc khi admin đổi sang giờ còn trống. Vẫn không hoàn tiền tự động.
 - 28/12/2026 — PA#6 (Dự): ví dụ booking có thêm `customer.phone` (xem [05-bookings.md](05-bookings.md)).
+- 28/12/2026 — PA#6 (Dự): bấm trả cọc cũng kiểm tra lịch, giờ đã có người giữ thì `409`. Trước đó khách vẫn được đưa sang VNPay và trả tiền xong mới biết mất chỗ.
+- 28/12/2026 — PA#6 (Dự): body tạo payment nhận thêm `exclusive`, để hai khách không cùng trả cho một giờ và một khách không trả hai lần ở hai tab. Không giữ chỗ, vì R4 chỉ cho giữ sau khi cọc.

@@ -847,3 +847,34 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Rejected (của Duy với assistant): ngôi sao bốn cánh của mẫu → mũ tốt nghiệp tự vẽ (893332b).
 - Đã kiểm tra: giữ API lại rồi chụp mọi màn, 94/94; dữ liệu về nhanh thì khung chờ không nháy.
 - Giới hạn: chưa thử dải lụa lúc nhân viên tải ảnh lên; chưa so từng điểm ảnh với demo gốc.
+
+## 3. Rà soát bảo mật và sửa ba lỗi ở đăng nhập, mã e-mail — 28/12/2026
+- Người làm: Nguyễn Đức Duy
+- Tool: Claude Code (Claude Opus 5.6), skill security-audit (chế độ hướng dẫn, không chạy đủ quy trình audit)
+- Request (viết lại đầy đủ):
+  > Bối cảnh: main vừa gộp PR #17 và #18, có thêm mã xác minh e-mail, quên mật khẩu và giới hạn đăng
+  > nhập sai.
+  > Mục tiêu: rà soát bảo mật bản main này, báo lỗi thật kèm chỗ trong code, rồi sửa các lỗi đã duyệt.
+  > Yêu cầu: sửa trên nhánh riêng; mỗi thay đổi một commit; chạy đủ gate rồi mở PR để Dự duyệt.
+  > Ràng buộc: contract → test đỏ → code; không sửa test cũ; không thêm thư viện; không tự merge.
+- Kết quả: c26f321 (contract), 13f798e (test đỏ), 4b18b85, 8c3f99b (code), 1660251 (Vite); PR #19.
+- Lỗi tìm thấy và cách sửa:
+  1. Sau proxy của Vite, server thấy mọi người cùng một địa chỉ, nên ai cũng có thể nhập sai để khóa đăng
+     nhập của người khác → proxy chuyển địa chỉ thật, server chỉ tin proxy trên cùng máy.
+  2. Một người có thể xin mã liên tục cho nhiều e-mail và dùng hết lượt gửi mail trong ngày → tối đa 20 mã
+     trong 24 giờ cho mỗi địa chỉ mạng, tính chung đăng ký và quên mật khẩu.
+  3. Đặt lại mật khẩu trả lời khác nhau khi e-mail có và không có tài khoản → trả lời giống nhau.
+  4. Vite 8.3.x có lỗ hổng khi mở dev server ra mạng (GHSA-p4f5-76q4-ffq7) → 8.4.6.
+- Changed: docs/api/01-auth.md, docs/api/README.md; app.js, attempts.js, emailCheck.js, routes/auth.js;
+  vite.config.js, package-lock.json; thêm limits.test.js.
+- Sai và đã sửa: báo cáo đầu của assistant nói lỗi 3 hẹp hơn thực tế; token sai cũng làm lộ e-mail nào có
+  tài khoản. Phát hiện khi sửa, gộp phần kiểm tra vào checkCode.
+- Assistant tự chọn: con số 20 mã trong 24 giờ; ghi trong PR để Dự xem.
+- Rejected: không có.
+- Đã kiểm tra: 4 test mới đỏ trước khi sửa; sau khi sửa, test server 155/155, format, lint, build và CI
+  xanh; npm audit của client còn 0 lỗi. Trên Vite thật: địa chỉ người gọi được chuyển đúng, địa chỉ giả bị
+  bỏ qua; 5 tài khoản demo đăng nhập được, chat realtime kết nối được.
+- Đọc `git diff -- server/test`: Duy chưa xác nhận đã đọc (limits.test.js, 4 test mới).
+- Giới hạn: người cùng mạng vẫn khóa được tài khoản của nhau 15 phút; cả Wi-Fi trường tính là một địa chỉ;
+  nhiều mạng cùng lúc vẫn có thể dùng hết lượt mail; trang đăng ký vẫn cho biết e-mail đã được dùng; bộ đếm
+  mất khi server khởi động lại. Chưa kiểm tra cấu hình AWS thật, chưa bấm lại đủ G1–G11.

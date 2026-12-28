@@ -5,12 +5,12 @@ import { config } from '../config.js';
 import { need } from '../middleware/auth.js';
 import { forbidden, notFound, conflict, throwIfInvalid } from '../middleware/errors.js';
 import { isId, isString } from '../middleware/check.js';
-import { checkSlot, lockSchedule } from '../services/schedule.js';
+import { checkSlot, lockSchedule, othersPaying } from '../services/schedule.js';
 import { viDate, vnIso } from '../services/time.js';
 import { loadBooking, bookingPayment, publicBooking, onDepositPaid } from '../services/bookings.js';
 import { planReminders } from '../services/reminders.js';
 import { depositMail, sendDepositMail } from '../services/mail.js';
-import { payUrl, verify } from '../services/vnpay.js';
+import { payUrl, verify, PAY_MINUTES } from '../services/vnpay.js';
 import { vnd } from '../services/money.js';
 
 const r = Router();
@@ -38,13 +38,18 @@ const clientIp = (req) => {
 
 r.post('/bookings/:id/payments', async (req, res) => {
   need(req, ['customer'], 'Chỉ khách hàng mới thanh toán được.');
+  res.status(201);
   const out = await tx(async (db) => {
+    // Before the row lock, same order as the result below: a deposit being applied right now is waited for.
+    if (req.body.type === 'deposit') await lockSchedule(db);
     const b = await loadBooking(db, req.params.id, req.user, { forUpdate: true });
     if (!b.can_view) throw forbidden('Bạn không có quyền thanh toán booking này.');
-    const { type } = req.body;
-    throwIfInvalid(
-      ['deposit', 'remaining'].includes(type) ? {} : { type: 'Loại thanh toán phải là deposit hoặc remaining.' },
-    );
+    const { type, exclusive } = req.body;
+    const fields = {};
+    if (!['deposit', 'remaining'].includes(type)) fields.type = 'Loại thanh toán phải là deposit hoặc remaining.';
+    if (exclusive !== undefined && typeof exclusive !== 'boolean')
+      fields.exclusive = 'exclusive phải là true hoặc false.';
+    throwIfInvalid(fields);
 
     if (type === 'deposit' && b.status !== 'Chờ cọc 30%') {
       throw conflict(
@@ -57,6 +62,14 @@ r.post('/bookings/:id/payments', async (req, res) => {
       throw conflict(
         `Studio đã nhận ${vnd(b.held_amount)} của booking ${b.id} và sẽ đổi sang giờ còn trống. Bạn không cần trả cọc lần nữa.`,
       );
+    const slot = { date: b.date, makeup: b.makeup, shoot: b.shoot };
+    if (type === 'deposit') {
+      // Nobody is sent to pay for a time that is gone. It holds nothing: the result is checked again (R4).
+      if (!(await checkSlot(db, slot, b.id)).available)
+        throw conflict(
+          `Giờ ${(b.makeup ?? b.shoot).start}–${b.shoot.end} ngày ${viDate(b.date)} đã có khách khác giữ. Bạn chưa bị trừ tiền. Nhắn studio để đổi sang giờ khác.`,
+        );
+    }
     if (type === 'remaining') {
       if (b.status === 'Chờ cọc 30%') throw conflict(`Booking ${b.id} chưa cọc 30%, chưa trả được phần còn lại.`);
       if (b.status !== 'Đã đặt lịch')
@@ -70,8 +83,33 @@ r.post('/bookings/:id/payments', async (req, res) => {
         throw conflict(`Chọn ảnh muốn chỉnh của booking ${b.id} trước khi trả phần còn lại.`);
     }
 
-    const id = `pay-${await nextId(db, 'pay')}`;
     const amount = type === 'deposit' ? b.deposit : b.remaining;
+    const orderInfo = type === 'deposit' ? `Thanh toan coc 30% ${b.id}` : `Thanh toan phan con lai ${b.id}`;
+    const open = (p) => ({
+      payment: publicPayment(p),
+      redirectUrl: payUrl({ amount, txnRef: p.gateway_ref, orderInfo, ip: clientIp(req), createdAt: p.created_at }),
+    });
+
+    // One payer at a time, from this button to the result. The locks above make simultaneous presses wait in line.
+    if (exclusive) {
+      // The same booking in a second tab: the same transaction, which VNPay takes money for only once.
+      const { rows } = await db.query(
+        `SELECT * FROM payments WHERE booking_id = $1 AND type = $2 AND amount = $3 AND status = 'Chờ thanh toán'
+            AND created_at > now() - make_interval(mins => $4) ORDER BY created_at DESC LIMIT 1`,
+        [b.id, type, amount, PAY_MINUTES],
+      );
+      if (rows[0]) {
+        res.status(200);
+        return open(rows[0]);
+      }
+      const wait = type === 'deposit' ? await othersPaying(db, slot, b, PAY_MINUTES) : 0;
+      if (wait)
+        throw conflict(
+          `Có khách khác đang thanh toán giờ này. Nếu họ không trả xong, bạn thử lại được sau ${wait} phút. Bạn chưa bị trừ tiền.`,
+        );
+    }
+
+    const id = `pay-${await nextId(db, 'pay')}`;
     const ref = `${id}-${Math.floor(Date.now() / 1000)}`; // unique across re-seeds: VNPay refuses a used vnp_TxnRef
     const {
       rows: [p],
@@ -80,10 +118,9 @@ r.post('/bookings/:id/payments', async (req, res) => {
       VALUES ($1,$2,$3,$4,'Chờ thanh toán',$5,now()) RETURNING *`,
       [id, b.id, type, amount, ref],
     );
-    const orderInfo = type === 'deposit' ? `Thanh toan coc 30% ${b.id}` : `Thanh toan phan con lai ${b.id}`;
-    return { payment: publicPayment(p), redirectUrl: payUrl({ amount, txnRef: ref, orderInfo, ip: clientIp(req) }) };
+    return open(p);
   });
-  res.status(201).json(out);
+  res.json(out);
 });
 
 r.get('/payments/:id', async (req, res) => {

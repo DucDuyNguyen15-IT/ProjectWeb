@@ -11,6 +11,7 @@ import { BackLink, Done, FormError, StatusChip, formatMoney } from '../component
 import { BookingSteps } from '../components/booking/BookingSteps.jsx'
 import { PhotoViewer } from '../components/booking/PhotoViewer.jsx'
 import { usePayment } from '../components/booking/usePayment.js'
+import { PendingPayment } from '../components/booking/PendingPayment.jsx'
 import { AuthImage } from '../components/AuthImage.jsx'
 
 /** Lưới ảnh: bấm vào ảnh là chọn (checkbox thật phủ kín ảnh, ẩn khỏi mắt), nút góc dưới để xem lớn. */
@@ -102,7 +103,7 @@ function PhotoPicker({ gallery, picked, toggle }) {
  */
 function Finish({ booking, selectedCount, unsaved, onReceived }) {
   const request = useRequest()
-  const { pay, paying, error: payError } = usePayment(booking.id)
+  const { pay, paying, error: payError, pending } = usePayment(booking.id)
   const [receiving, setReceiving] = useState(false)
   const [error, setError] = useState(null)
   const owed = booking.price - booking.paidAmount
@@ -146,7 +147,8 @@ function Finish({ booking, selectedCount, unsaved, onReceived }) {
         <p>Chưa nhận ảnh được.</p>
       ) : (
         <>
-          {owed > 0 && selectedCount !== 0 && (
+          {pending && <PendingPayment pending={pending} />}
+          {owed > 0 && selectedCount !== 0 && !pending && (
             <ActionButton variant={unsaved ? 'outline' : 'primary'} onClick={() => pay('remaining')} busy={paying}>
               {paying ? 'Đang chuyển tới trang thanh toán…' : `Thanh toán phần còn lại · ${formatMoney(owed)}`}
             </ActionButton>

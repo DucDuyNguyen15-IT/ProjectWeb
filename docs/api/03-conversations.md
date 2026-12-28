@@ -2,7 +2,7 @@
 
 Bước G3–G6. Dạng lỗi chung và mã trạng thái: xem [README.md](README.md). Tên token trong ví dụ (`linh`, `thao`…): xem [01-auth.md](01-auth.md).
 
-Mỗi khách có **đúng một** hội thoại với studio. Yêu cầu đặt lịch (G3) là một tin nhắn đặc biệt (`type: "request"`) trong hội thoại đó. Đề xuất lịch của admin (G5) cũng hiện thành một tin nhắn (`type: "proposal"`). Booking được tạo sau, ở [05-bookings.md](05-bookings.md), từ đề xuất khách đã đồng ý.
+Mỗi khách có **đúng một** hội thoại với studio, tạo cùng lúc với tài khoản ([01-auth.md](01-auth.md)). Hội thoại chưa có tin nhắn thì chỉ khách đó thấy trong danh sách, admin chưa thấy. Yêu cầu đặt lịch (G3) là một tin nhắn đặc biệt (`type: "request"`) trong hội thoại đó. Đề xuất lịch của admin (G5) cũng hiện thành một tin nhắn (`type: "proposal"`). Booking được tạo sau, ở [05-bookings.md](05-bookings.md), từ đề xuất khách đã đồng ý.
 
 ## Quy tắc chung
 
@@ -54,9 +54,9 @@ Nhân viên và phòng dùng trong đề xuất:
 | `id` | string | `c-linh`… |
 | `customer` | object | `{id, name}` của khách |
 | `status` | string | `"Chưa trả lời"` · `"Đang tư vấn"` · `"Đã chốt lịch"` · `"Hoàn thành"` |
-| `lastMessage` | object | `{text, sentAt}` của tin nhắn mới nhất |
+| `lastMessage` | object \| null | `{text, sentAt}` của tin nhắn mới nhất. `null` chỉ khi khách vừa đăng ký xem hội thoại của mình lúc chưa nhắn gì |
 | `unread` | integer | Số tin của phía bên kia gửi sau tin cuối cùng của người gọi (khách: tin của studio; admin: tin của khách) |
-| `updatedAt` | string | Thời điểm, bằng `lastMessage.sentAt` |
+| `updatedAt` | string | Thời điểm, bằng `lastMessage.sentAt`; chưa có tin nhắn thì là lúc tạo tài khoản |
 
 ## Đối tượng `message`
 
@@ -718,3 +718,4 @@ Content-Type: application/json
 - 26/11/2026 — Tạo file. Chưa có front-end nào gọi tới.
 - 19/12/2026 — PA#4 (Duy): "hôm nay" là ngày của `APP_NOW`, thời điểm bản ghi mới là giờ thật. R1: `409` trùng lịch của đề xuất kể đủ người/phòng bận và thêm giờ trống gần nhất (sửa luôn câu ví dụ, trước đây thiếu Tuấn). S4: ví dụ `customer2` đọc hội thoại của Linh (`403`) và chỉ thấy hội thoại của mình. S1: ví dụ `status=' OR '1'='1` → `400`. File chạy một mình trên seed mới như trước (seed là đầu câu chuyện).
 - 27/12/2026 — PA#6 (Duy): khách đã chốt lịch hoặc hoàn thành gửi yêu cầu mới thì hội thoại mở lại `"Đang tư vấn"`; trước đó khách thấy "Đã gửi yêu cầu" nhưng admin không gửi được đề xuất. `proposal` thêm `bookingId`, để màn hội thoại biết đề xuất nào đã có booking.
+- 28/12/2026 — PA#6 (Duy): khách tự đăng ký có sẵn một hội thoại trống, nên `lastMessage` có thể là `null` trong danh sách của chính khách đó. Danh sách của admin không đổi.

@@ -1,4 +1,4 @@
-# Auth — đăng nhập và người dùng hiện tại
+# Auth — đăng nhập, đăng ký và người dùng hiện tại
 
 Bước G2. Dạng lỗi chung và mã trạng thái: xem [README.md](README.md).
 
@@ -161,6 +161,82 @@ Content-Type: application/json
 
 ---
 
+## `POST /api/auth/register`
+
+Khách tự tạo tài khoản, nhận token và user như đăng nhập nên không phải đăng nhập lại (PA#6).
+
+- **Vai trò:** public (không cần token).
+- **Vai trò của tài khoản mới luôn là `customer`.** Field `role` (hay field lạ khác) trong body bị bỏ qua. Tài khoản admin chỉ do superadmin tạo ([10-admin.md](10-admin.md)).
+- **E-mail** so sánh không phân biệt hoa thường, sau khi bỏ khoảng trắng hai đầu; lưu ở dạng chữ thường. Mật khẩu chỉ lưu dạng băm (bcryptjs), không bao giờ được trả về.
+- **Hội thoại:** cùng lúc đó khách có sẵn một hội thoại trống với studio, để nhắn tin được ngay ([03-conversations.md](03-conversations.md)). Admin thấy hội thoại này khi khách gửi tin đầu tiên.
+- **Mock (PA#3):** không có endpoint này.
+
+**Body** (`application/json`)
+
+| Field | Kiểu | Bắt buộc | Giới hạn |
+|---|---|---|---|
+| `name` | string | có | 2–100 ký tự, sau khi bỏ khoảng trắng hai đầu |
+| `email` | string | có | 3–254 ký tự, có dạng `tên@miền`, chưa được tài khoản nào dùng |
+| `password` | string | có | 8–128 ký tự |
+
+**201 Created**: `{"token": string, "user": user}`
+
+**Lỗi**
+- `400 VALIDATION`: mỗi field sai một thông báo trong `fields`.
+- `409 CONFLICT`: e-mail đã được dùng.
+
+### Ví dụ: body sai
+
+```http
+POST /api/auth/register
+Content-Type: application/json
+
+{"name": "A", "email": "an-gradstudio", "password": "123"}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"name": "Họ tên từ 2 đến 100 ký tự.", "email": "E-mail chưa đúng dạng.", "password": "Mật khẩu từ 8 đến 128 ký tự."}}}
+```
+
+### Ví dụ: An đăng ký, body gửi kèm role admin
+
+`role` trong body bị bỏ qua: tài khoản mới là `customer`.
+
+```http
+POST /api/auth/register
+Content-Type: application/json
+
+{"name": "Nguyễn Văn An", "email": "an@gradstudio.test", "password": "an-demo-2026", "role": "admin"}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"token": "…", "user": {"id": "…", "name": "Nguyễn Văn An", "role": "customer"}}
+```
+
+### Ví dụ: e-mail đã có người dùng
+
+```http
+POST /api/auth/register
+Content-Type: application/json
+
+{"name": "Linh 2", "email": "LINH@gradstudio.test", "password": "linh-demo-2026"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "E-mail linh@gradstudio.test đã được dùng."}}
+```
+
+---
+
 ## `GET /api/auth/me`
 
 Trả về user của token đang gửi. Front-end gọi khi mở app có sẵn token, để kiểm tra token còn dùng được.
@@ -232,3 +308,4 @@ Content-Type: application/json
 
 - 26/11/2026 — Tạo file. Chưa có front-end nào gọi tới.
 - 19/12/2026 — PA#4 (Duy): token là JWT thật (HS256, `exp` 8 giờ, vai trò trong token), mật khẩu băm bằng bcryptjs, e-mail không có và sai mật khẩu cùng một câu trả lời, field lạ bị bỏ qua. Thêm tài khoản `customer2` (Hồ Gia Bảo) và `staff3` (Hà) cho các ví dụ S4. Thêm ví dụ e-mail không có, chuỗi SQL ở đăng nhập (S1), body không phải JSON (`400`). Các token bị từ chối (sai chữ ký, `alg: none`, hết hạn, sửa payload) được chứng minh bằng test vì ví dụ không ký được token.
+- 28/12/2026 — PA#6 (Duy): thêm `POST /api/auth/register` để khách tự tạo tài khoản; trước đó chỉ có tài khoản demo. Mock PA#3 giữ nguyên, không có endpoint này.

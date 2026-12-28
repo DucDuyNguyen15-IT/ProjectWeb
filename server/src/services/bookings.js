@@ -3,7 +3,7 @@
 import { notFound } from '../middleware/errors.js';
 import { isId } from '../middleware/check.js';
 import { nextId } from '../db/pool.js';
-import { paymentStatus } from './money.js';
+import { paymentStatus, pricing } from './money.js';
 import { resources } from './schedule.js';
 import { vnIso } from './time.js';
 
@@ -18,6 +18,39 @@ const SELECT = `SELECT b.*, (SELECT coalesce(sum(p.amount), 0)::int FROM payment
     ($2 = 'admin' OR ($2 = 'customer' AND b.customer_id = $1)
       OR ($2 = 'staff' AND ($1 = b.makeup->>'staffId' OR $1 = b.shoot->>'staffId'))) AS can_view
   FROM bookings b JOIN users u ON u.id = b.customer_id JOIN packages p ON p.id = b.package_id JOIN services s ON s.id = p.service_id`;
+
+// A new booking waiting for its 30% (R3: the money comes from the package row). slot: ids only (pickSlot). Returns its id.
+export async function insertBooking(db, b) {
+  const { pkg, slot } = b;
+  const m = pricing(pkg.price, b.quantity);
+  const id = `GS-${await nextId(db, 'GS')}`;
+  await db.query(
+    `INSERT INTO bookings (id, status, customer_id, conversation_id, proposal_id, package_id, shoot_type, quantity, date,
+      makeup, shoot, extras, price, deposit, remaining, paid_amount, note, created_at,
+      package_name, duration_minutes, edited_photos) VALUES ($1,'Chờ cọc 30%',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,0,$15,now(),$16,$17,$18)`,
+    [
+      id,
+      b.customerId,
+      b.conversationId,
+      b.proposalId,
+      pkg.id,
+      b.shootType,
+      b.quantity,
+      slot.date,
+      slot.makeup && JSON.stringify(slot.makeup),
+      JSON.stringify(slot.shoot),
+      JSON.stringify(b.extras),
+      m.price,
+      m.deposit,
+      m.remaining,
+      b.note,
+      pkg.name,
+      pkg.duration_minutes,
+      pkg.edited_photos,
+    ],
+  );
+  return id;
+}
 
 // One booking row (404 when missing). forUpdate locks it for the rest of the caller's transaction.
 export async function loadBooking(db, id, user, { forUpdate = false } = {}) {

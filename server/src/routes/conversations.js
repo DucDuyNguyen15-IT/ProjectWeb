@@ -14,7 +14,9 @@ import {
   suggestionText,
   namedSlot,
   lockSchedule,
+  placeRequest,
 } from '../services/schedule.js';
+import { insertBooking, loadBooking, publicBooking } from '../services/bookings.js';
 
 const r = Router();
 const STATUSES = ['Chưa trả lời', 'Đang tư vấn', 'Đã chốt lịch', 'Hoàn thành'];
@@ -82,6 +84,67 @@ async function addMessage(
   };
 }
 
+// Stores a proposal and the message that shows it in the chat. named: a slot with staff and room names.
+async function propose(db, convId, user, named, date, status) {
+  const id = `p-${await nextId(db, 'p')}`;
+  const createdAt = new Date();
+  await db.query(
+    'INSERT INTO proposals (id, conversation_id, date, makeup, shoot, status, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+    [id, convId, date, named.makeup && JSON.stringify(named.makeup), JSON.stringify(named.shoot), status, createdAt],
+  );
+  const parts = [
+    named.makeup && `makeup ${named.makeup.start}–${named.makeup.end} với ${named.makeup.staffName}`,
+    `chụp ${named.shoot.start}–${named.shoot.end} với ${named.shoot.staffName} ở ${named.shoot.roomName}`,
+  ].filter(Boolean);
+  const title = status === 'Đã đồng ý' ? 'Studio xác nhận lịch' : 'Đề xuất lịch';
+  const message = await addMessage(db, convId, user, {
+    type: 'proposal',
+    text: `${title} ${viDate(date)}: ${parts.join(', ')}.`,
+    proposalId: id,
+    sentAt: createdAt,
+  });
+  return {
+    proposal: toProposal({ id, date, makeup: named.makeup, shoot: named.shoot, status, created_at: createdAt }),
+    message,
+  };
+}
+
+// The newest request still waiting for the studio (03, pending-request), with staff and a room for the time it asks for.
+async function pendingRequest(db, c) {
+  if (c.status === 'Đã chốt lịch' || c.status === 'Hoàn thành') return null;
+  const {
+    rows: [m],
+  } = await db.query(
+    "SELECT id, type, request_details AS d FROM messages WHERE conversation_id = $1 AND type IN ('request', 'proposal') ORDER BY seq DESC LIMIT 1",
+    [c.id],
+  );
+  if (m?.type !== 'request') return null;
+  const { d } = m;
+  const {
+    rows: [service],
+  } = await db.query('SELECT name, price_unit FROM services WHERE id = $1', [d.serviceId]);
+  const {
+    rows: [pkg],
+  } = await db.query('SELECT * FROM packages WHERE id = $1', [d.packageId]);
+  const { rows: extras } = await db.query(
+    'SELECT id, name, duration_minutes FROM extras WHERE id = ANY($1) ORDER BY sort',
+    [d.extraIds],
+  );
+  // An extra that takes time (makeup) comes before the shoot, as in GET /api/availability.
+  const makeupMinutes = extras.reduce((sum, x) => sum + x.duration_minutes, 0);
+  const { available, slot } = pkg
+    ? await placeRequest(db, {
+        date: d.preferredDate,
+        time: d.preferredTime,
+        makeupMinutes,
+        shootMinutes: pkg.duration_minutes,
+      })
+    : { available: false, slot: null };
+  const when = `${d.preferredTime} ngày ${viDate(d.preferredDate)}`;
+  const reason = available ? null : pkg ? `${when} không còn đủ thợ và phòng trống.` : 'Khách chưa chọn gói chụp.';
+  return { messageId: m.id, details: d, service, pkg, extras, available, reason, slot };
+}
+
 r.get('/conversations', async (req, res) => {
   const user = need(req, ['customer', 'admin']);
   const { status } = req.query;
@@ -144,6 +207,21 @@ r.get('/conversations/:id', async (req, res) => {
       topic: c.topic,
       messages: msgs.map(toMessage),
       proposals: props.map(toProposal),
+    },
+  });
+});
+
+r.get('/conversations/:id/pending-request', async (req, res) => {
+  need(req, ['admin'], 'Chỉ admin mới xem được yêu cầu đang chờ.');
+  const p = await pendingRequest(pool, await findConversation(pool, req, req.params.id));
+  res.json({
+    pending: p && {
+      messageId: p.messageId,
+      package: p.pkg ? { id: p.pkg.id, name: p.pkg.name, price: p.pkg.price } : null,
+      priceUnit: p.service.price_unit,
+      available: p.available,
+      reason: p.reason,
+      slot: p.slot,
     },
   });
 });
@@ -223,6 +301,57 @@ r.post('/conversations/:id/requests', async (req, res) => {
   res.status(201).json({ message });
 });
 
+// The customer chose this time, so the proposal is stored as agreed (R2) and the booking waits for its 30% (R4).
+r.post('/conversations/:id/requests/:messageId/confirm', async (req, res) => {
+  const user = need(req, ['admin'], 'Chỉ admin mới xác nhận được yêu cầu đặt lịch.');
+  const out = await tx(async (db) => {
+    const c = await findConversation(db, req, req.params.id, undefined, 'FOR UPDATE OF c');
+    const { messageId } = req.params;
+    const found =
+      isId(messageId) &&
+      (
+        await db.query("SELECT 1 FROM messages WHERE id = $1 AND conversation_id = $2 AND type = 'request'", [
+          messageId,
+          c.id,
+        ])
+      ).rowCount;
+    if (!found) throw notFound('Không tìm thấy yêu cầu đặt lịch này.');
+    await lockSchedule(db);
+    const p = await pendingRequest(db, c);
+    if (p?.messageId !== messageId) throw conflict('Yêu cầu này không còn chờ xác nhận.');
+    const perPerson = p.service.price_unit === 'người';
+    const quantity = req.body.quantity ?? (perPerson ? null : 1);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 200)
+      throwIfInvalid({ quantity: perPerson ? 'Nhập số người từ 1 đến 200.' : 'Số lượng từ 1 đến 200.' });
+    if (!p.available) throw conflict(p.reason);
+
+    await db.query(
+      "UPDATE proposals SET status = 'Đã từ chối' WHERE conversation_id = $1 AND status = 'Chờ khách trả lời'",
+      [c.id],
+    );
+    const { proposal, message } = await propose(db, c.id, user, p.slot, p.slot.date, 'Đã đồng ý');
+    await db.query("UPDATE conversations SET status = 'Đã chốt lịch' WHERE id = $1", [c.id]);
+    const bookingId = await insertBooking(db, {
+      customerId: c.customer_id,
+      conversationId: c.id,
+      proposalId: proposal.id,
+      pkg: p.pkg,
+      shootType: p.service.name,
+      quantity,
+      slot: pickSlot(p.slot),
+      extras: p.extras.map(({ id, name }) => ({ id, name })),
+      note: p.details.note,
+    });
+    return {
+      proposal: { ...proposal, bookingId },
+      message,
+      booking: await publicBooking(db, await loadBooking(db, bookingId, user)),
+    };
+  });
+  conversationChanged(req.params.id);
+  res.status(201).json(out);
+});
+
 r.post('/conversations/:id/proposals', async (req, res) => {
   const user = need(req, ['admin'], 'Chỉ admin mới gửi được đề xuất lịch.');
   const out = await tx(async (db) => {
@@ -238,35 +367,7 @@ r.post('/conversations/:id/proposals', async (req, res) => {
       const who = result.clashes.map((x) => `${x.resourceName} đã có lịch ${x.busyStart}–${x.busyEnd}`).join(', ');
       throw conflict(`Trùng lịch: ${who} ngày ${viDate(slot.date)}. ${suggestionText(result)}`);
     }
-    const named = await namedSlot(db, slot);
-    const id = `p-${await nextId(db, 'p')}`;
-    const createdAt = new Date();
-    await db.query(
-      'INSERT INTO proposals (id, conversation_id, date, makeup, shoot, status, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7)',
-      [
-        id,
-        c.id,
-        slot.date,
-        named.makeup && JSON.stringify(named.makeup),
-        JSON.stringify(named.shoot),
-        'Chờ khách trả lời',
-        createdAt,
-      ],
-    );
-    const parts = [
-      named.makeup && `makeup ${named.makeup.start}–${named.makeup.end} với ${named.makeup.staffName}`,
-      `chụp ${named.shoot.start}–${named.shoot.end} với ${named.shoot.staffName} ở ${named.shoot.roomName}`,
-    ].filter(Boolean);
-    const message = await addMessage(db, c.id, user, {
-      type: 'proposal',
-      text: `Đề xuất lịch ${viDate(slot.date)}: ${parts.join(', ')}.`,
-      proposalId: id,
-      sentAt: createdAt,
-    });
-    return {
-      proposal: toProposal({ id, date: slot.date, ...named, status: 'Chờ khách trả lời', created_at: createdAt }),
-      message,
-    };
+    return propose(db, c.id, user, await namedSlot(db, slot), slot.date, 'Chờ khách trả lời');
   });
   conversationChanged(req.params.id);
   res.status(201).json(out);

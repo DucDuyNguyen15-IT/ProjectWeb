@@ -1,15 +1,16 @@
 // 05-bookings.md. Check order: 401 → 403 (role) → 404 (path id) → 403 (not the caller's) → 400 → 404 (body ids) → 409.
 import { Router } from 'express';
-import { pool, tx, nextId } from '../db/pool.js';
+import { pool, tx } from '../db/pool.js';
 import { need } from '../middleware/auth.js';
 import { forbidden, notFound, conflict, throwIfInvalid } from '../middleware/errors.js';
 import { isString, nonEmpty } from '../middleware/check.js';
 import { conversationChanged } from '../realtime.js';
-import { pricing, vnd } from '../services/money.js';
+import { vnd } from '../services/money.js';
 import { resources, validateSlot, pickSlot, checkSlot, suggestionText, lockSchedule } from '../services/schedule.js';
 import { viDate } from '../services/time.js';
 import {
   BOOKING_STATUSES,
+  insertBooking,
   loadBooking,
   listBookings,
   publicBooking,
@@ -74,34 +75,17 @@ r.post('/bookings', async (req, res) => {
     if (existing) throw conflict(`Đề xuất này đã có booking ${existing.id}.`);
 
     const slot = pickSlot({ date: p.date, makeup: p.makeup, shoot: p.shoot });
-    const m = pricing(pkg.price, quantity);
-    const extras = extraIds.map((id) => ({ id, name: allExtras.find((x) => x.id === id).name }));
-    const id = `GS-${await nextId(db, 'GS')}`;
-    await db.query(
-      `INSERT INTO bookings (id, status, customer_id, conversation_id, proposal_id, package_id, shoot_type, quantity, date,
-        makeup, shoot, extras, price, deposit, remaining, paid_amount, note, created_at,
-        package_name, duration_minutes, edited_photos) VALUES ($1,'Chờ cọc 30%',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,0,$15,now(),$16,$17,$18)`,
-      [
-        id,
-        c.customer_id,
-        c.id,
-        p.id,
-        pkg.id,
-        shootType,
-        quantity,
-        slot.date,
-        slot.makeup && JSON.stringify(slot.makeup),
-        JSON.stringify(slot.shoot),
-        JSON.stringify(extras),
-        m.price,
-        m.deposit,
-        m.remaining,
-        note,
-        pkg.name,
-        pkg.duration_minutes,
-        pkg.edited_photos,
-      ],
-    );
+    const id = await insertBooking(db, {
+      customerId: c.customer_id,
+      conversationId: c.id,
+      proposalId: p.id,
+      pkg,
+      shootType,
+      quantity,
+      slot,
+      extras: extraIds.map((x) => ({ id: x, name: allExtras.find((y) => y.id === x).name })),
+      note,
+    });
     return publicBooking(db, await loadBooking(db, id, req.user));
   });
   conversationChanged(booking.conversationId); // the chat card now links to the booking

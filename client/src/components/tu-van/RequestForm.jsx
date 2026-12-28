@@ -5,6 +5,7 @@ import { useRequest } from '../../auth/AuthContext.jsx'
 import { CheckField, FieldError } from '../Field.jsx'
 import { ActionButton, CARD, SELECT, TEXTAREA } from '../ui.jsx'
 import { Done } from '../booking/shared.jsx'
+import { Estimate } from './Estimate.jsx'
 import { FreeTimes } from './FreeTimes.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../DataState.jsx'
 import { useFormErrors } from '../useFormErrors.js'
@@ -52,7 +53,7 @@ export function RequestForm({ conversationId, onSent, secondary = false }) {
   const extras = useApi('/api/extras')
   const request = useRequest()
   const [params, setParams] = useSearchParams()
-  const goi = params.get('goi') // từ nút "Tư vấn gói này" ở trang chủ
+  const goi = params.get('goi') // từ nút "Đặt gói này" ở trang chủ
   const asked = services.data?.services.flatMap((s) => s.packages.map((p) => [s.id, p.id])).find(([, id]) => id === goi)
   // serviceId null = khách chưa đụng tới dịch vụ và gói: điền theo gói đã bấm (mã lạ thì để trống).
   const [typed, setValues] = useState({ ...EMPTY, serviceId: null })
@@ -115,6 +116,9 @@ export function RequestForm({ conversationId, onSent, secondary = false }) {
     )
   else if (services.data.services.length === 0) body = <EmptyState>Studio chưa có dịch vụ nào để đặt lịch.</EmptyState>
   else {
+    const service = services.data.services.find((s) => s.id === values.serviceId)
+    const pkg = service?.packages.find((p) => p.id === values.packageId)
+    const chosen = extras.data.extras.filter((x) => values.extraIds.includes(x.id))
     body = (
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
         {formError && (
@@ -144,6 +148,7 @@ export function RequestForm({ conversationId, onSent, secondary = false }) {
             </optgroup>
           ))}
         </Select>
+        {pkg && <p className="break-words whitespace-pre-line text-muted">{pkg.description}</p>}
         <fieldset className="flex flex-col" aria-describedby={errors.extraIds ? 'extraIds-error' : undefined}>
           <legend className="font-semibold">Dịch vụ thêm (chưa gồm trong giá gói)</legend>
           {extras.data.extras.length === 0 ? (
@@ -161,9 +166,11 @@ export function RequestForm({ conversationId, onSent, secondary = false }) {
           )}
           <FieldError id="extraIds" error={errors.extraIds} />
         </fieldset>
-        {values.packageId ? (
+        {pkg ? (
           <FreeTimes
-            packageId={values.packageId}
+            packageId={pkg.id}
+            shootMinutes={pkg.durationMinutes}
+            makeupMinutes={chosen.reduce((sum, x) => sum + x.durationMinutes, 0)}
             extraIds={values.extraIds}
             date={values.preferredDate}
             time={values.preferredTime}
@@ -190,6 +197,7 @@ export function RequestForm({ conversationId, onSent, secondary = false }) {
           />
           <FieldError id="note" error={errors.note} />
         </div>
+        {pkg && <Estimate pkg={pkg} priceUnit={service.priceUnit} extras={chosen} />}
         <ActionButton type="submit" variant={secondary ? 'outline' : 'primary'} busy={submitting} full>
           {submitting ? 'Đang gửi…' : 'Gửi yêu cầu'}
         </ActionButton>

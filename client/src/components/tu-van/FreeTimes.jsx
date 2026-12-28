@@ -8,6 +8,11 @@ const dayName = (date) => DAY_NAMES[new Date(`${date}T00:00:00Z`).getUTCDay()]
 const dayMonth = (date) => `${date.slice(8)}/${date.slice(5, 7)}`
 const addDays = (date, n) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10)
 
+const plus = (time, minutes) => {
+  const total = Number(time.slice(0, 2)) * 60 + Number(time.slice(3)) + minutes
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+}
+
 const PARTS = [
   ['Sáng', (t) => t < '12:00'],
   ['Chiều', (t) => t >= '12:00' && t < '17:00'],
@@ -21,14 +26,26 @@ const choice = (on) =>
 
 /**
  * Giờ studio còn trống cho gói đang chọn (GET /api/availability), 7 ngày một lần.
+ * Giờ bấm là giờ bắt đầu: có makeup thì makeup trước rồi mới chụp (04-schedule.md).
  * Đây là cách duy nhất để chọn ngày và giờ trong form yêu cầu.
  */
-export function FreeTimes({ packageId, extraIds, date, time, error: fieldError, onDate, onTime }) {
+export function FreeTimes({
+  packageId,
+  extraIds,
+  makeupMinutes,
+  shootMinutes,
+  date,
+  time,
+  error: fieldError,
+  onDate,
+  onTime,
+}) {
   const [froms, setFroms] = useState([null]) // ngày đầu của các trang đã mở; null = hôm nay, do server quyết định
   const query = new URLSearchParams({ packageId, extraIds: extraIds.join(',') })
   if (froms.at(-1)) query.set('from', froms.at(-1))
   const { data, error, loading, reload } = useApi(`/api/availability?${query}`)
   const day = data?.days.find((d) => d.date === date)
+  const shootAt = time && plus(time, makeupMinutes)
 
   return (
     <div
@@ -40,8 +57,9 @@ export function FreeTimes({ packageId, extraIds, date, time, error: fieldError, 
       className="flex flex-col gap-3 rounded-2xl bg-cream p-4"
     >
       <h3 id="gio-trong" className="text-lg">
-        Chọn ngày và giờ chụp
+        Chọn ngày và giờ bắt đầu
       </h3>
+      {makeupMinutes > 0 && <p>Bạn makeup {makeupMinutes} phút trước, rồi chụp ngay sau đó.</p>}
       {loading ? (
         <LoadingState shape="lines" label="Đang tìm giờ trống…" />
       ) : error ? (
@@ -124,7 +142,11 @@ export function FreeTimes({ packageId, extraIds, date, time, error: fieldError, 
         </>
       )}
       <p aria-live="polite" className="font-semibold">
-        {date && time && `Bạn chọn: ${dayName(date)} ${dayMonth(date)}/${date.slice(0, 4)} lúc ${time}`}
+        {date &&
+          time &&
+          `Bạn chọn ${dayName(date)} ${dayMonth(date)}/${date.slice(0, 4)}: ${
+            makeupMinutes > 0 ? `makeup ${time}–${shootAt}, ` : ''
+          }chụp ${shootAt}–${plus(shootAt, shootMinutes)}.`}
       </p>
       <FieldError id="preferredTime" error={fieldError} />
     </div>

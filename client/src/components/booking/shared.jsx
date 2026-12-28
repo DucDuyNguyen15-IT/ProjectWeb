@@ -45,12 +45,22 @@ export function dayText(ymd) {
 }
 
 /** Bảng giá của booking: giá, cọc 30%, còn lại 70%, đã trả. R3: giá không gồm dịch vụ thêm, nên nói rõ. */
-export function PriceList({ booking }) {
+/** extraPrices: GET /api/extras, để ghi tiền dịch vụ thêm trả tại studio; chưa tải được thì chỉ ghi tên.
+ *  Booking nhiều người: chưa rõ bao nhiêu người dùng dịch vụ thêm nên không cộng tổng. */
+export function PriceList({ booking, extraPrices = [] }) {
+  const extras = booking.extras.map((x) => extraPrices.find((e) => e.id === x.id)).filter(Boolean)
+  const priced = extras.length > 0 && extras.length === booking.extras.length && booking.quantity === 1
   const rows = [
-    ['Giá', formatMoney(booking.price)],
+    ['Giá gói', formatMoney(booking.price)],
     ['Cọc 30%', formatMoney(booking.deposit)],
     ['Còn lại 70%', formatMoney(booking.remaining)],
     ['Đã trả', formatMoney(booking.paidAmount)],
+    ...(priced
+      ? [
+          ...extras.map((x) => [`${x.name}, trả tại studio`, formatMoney(x.price)]),
+          ['Tổng cả buổi', formatMoney(extras.reduce((sum, x) => sum + x.price, booking.price))],
+        ]
+      : []),
   ]
   return (
     <div className="flex flex-col gap-2">
@@ -62,8 +72,10 @@ export function PriceList({ booking }) {
           </div>
         ))}
       </dl>
-      {booking.extras.length > 0 && (
-        <p className="text-muted">Chưa gồm dịch vụ thêm: {booking.extras.map((x) => x.name).join(', ')}.</p>
+      {booking.extras.length > 0 && !priced && (
+        <p className="text-muted">
+          Chưa gồm dịch vụ thêm, trả tại studio: {booking.extras.map((x) => x.name).join(', ')}.
+        </p>
       )}
     </div>
   )

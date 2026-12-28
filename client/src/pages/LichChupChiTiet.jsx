@@ -67,6 +67,7 @@ function NextAction({ booking: b, gallery }) {
 
 /** Giá, đã trả và còn phải trả. Nút trả tiền nằm ở NextAction. */
 function PaymentCard({ booking: b, gallery }) {
+  const extras = useApi(b.extras.length ? '/api/extras' : null)
   const owed = b.price - b.paidAmount
   return (
     <section aria-labelledby="thanh-toan" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
@@ -76,7 +77,7 @@ function PaymentCard({ booking: b, gallery }) {
         </h2>
         <StatusChip>{b.paymentStatus}</StatusChip>
       </div>
-      <PriceList booking={b} />
+      <PriceList booking={b} extraPrices={extras.data?.extras} />
       {b.status === 'Đã đặt lịch' && owed > 0 && (
         <p>
           Còn phải trả <strong>{formatMoney(owed)}</strong>

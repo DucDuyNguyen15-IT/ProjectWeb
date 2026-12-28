@@ -217,6 +217,7 @@ function CancelForm({ booking, onSaved }) {
 export default function AdminBookingChiTiet() {
   const { id } = useParams()
   const { data, error, loading, reload, setData } = useApi(`/api/bookings/${encodeURIComponent(id)}`)
+  const extras = useApi(data?.booking.extras.length ? '/api/extras' : null)
   const [done, setDone] = useState(null)
   const [saves, setSaves] = useState(0) // đổi key của Done: lưu hai lần cùng một câu vẫn cuộn tới
   const b = data?.booking
@@ -271,7 +272,7 @@ export default function AdminBookingChiTiet() {
             </div>
             <div className="flex flex-col gap-4">
               <PaidBar booking={b} />
-              <PriceList booking={b} />
+              <PriceList booking={b} extraPrices={extras.data?.extras} />
               <HeldNotice booking={b} admin />
             </div>
           </section>

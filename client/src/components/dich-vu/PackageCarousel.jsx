@@ -1,11 +1,11 @@
-import { useAuth } from '../../auth/AuthContext.jsx'
-import { canBook } from '../../auth/roles.js'
-import { ButtonLink, CARD, Eyebrow } from '../ui.jsx'
+import { useState } from 'react'
+import { CARD, Eyebrow } from '../ui.jsx'
 import { PACKAGE_PHOTOS } from '../packagePhotos.js'
+import PackageDetails, { BookPackage } from './PackageDetails.jsx'
 import { formatPrice } from './price.js'
 
 /** Một lượt đủ các gói. copy: bản lặp để vòng chạy liền mạch, ẩn với trình đọc màn hình và phím Tab. */
-function PackageRow({ packages, bookable, copy = false }) {
+function PackageRow({ packages, onOpen, copy = false }) {
   return (
     <ul
       aria-hidden={copy || undefined}
@@ -40,18 +40,17 @@ function PackageRow({ packages, bookable, copy = false }) {
                 <li key={x}>{x}</li>
               ))}
             </ul>
-            {bookable && (
-              <ButtonLink
-                to={`/tu-van?goi=${encodeURIComponent(p.id)}`}
-                variant="outline"
-                className="mt-auto self-start"
+            <div className="mt-auto flex flex-wrap gap-2">
+              <BookPackage pkg={p} variant="outline" tabIndex={copy ? -1 : undefined} />
+              <button
+                type="button"
+                onClick={() => onOpen(p)}
                 tabIndex={copy ? -1 : undefined}
+                className="min-h-11 px-2 text-brand underline underline-offset-4"
               >
-                <span>
-                  Tư vấn gói này<span className="sr-only">: {p.name}</span>
-                </span>
-              </ButtonLink>
-            )}
+                Xem chi tiết<span className="sr-only">: {p.name}</span>
+              </button>
+            </div>
           </div>
         </li>
       ))}
@@ -65,25 +64,27 @@ function PackageRow({ packages, bookable, copy = false }) {
  * Bản lặp đứng trước bản thật: bản thật luôn nằm từ mép trái trở đi nên trình duyệt cuộn tới được khi Tab.
  */
 export default function PackageCarousel({ packages }) {
-  const { user } = useAuth()
-  const bookable = canBook(user)
+  const [open, setOpen] = useState(null)
   return (
-    <div
-      className="group -mx-4 overflow-x-auto px-4 pb-8 md:mx-0 md:overflow-hidden md:px-0"
-      // Tab tới thẻ đang khuất một phần thì cuộn cho thấy cả thẻ; rời đi thì trả về chỗ cũ.
-      // Chỉ khi dùng bàn phím: bấm chuột mà thẻ trượt đi thì mất cú bấm.
-      onFocus={(e) => {
-        if (e.target.matches(':focus-visible'))
-          e.target.closest('li').scrollIntoView({ block: 'nearest', inline: 'nearest' })
-      }}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.scrollLeft = 0
-      }}
-    >
-      <div className="flex w-max group-focus-within:paused group-hover:paused group-active:paused md:animate-marquee md:motion-reduce:w-full md:motion-reduce:animate-none">
-        <PackageRow packages={packages} bookable={bookable} copy />
-        <PackageRow packages={packages} bookable={bookable} />
+    <>
+      <div
+        className="group -mx-4 overflow-x-auto px-4 pb-8 md:mx-0 md:overflow-hidden md:px-0"
+        // Tab tới thẻ đang khuất một phần thì cuộn cho thấy cả thẻ; rời đi thì trả về chỗ cũ.
+        // Chỉ khi dùng bàn phím: bấm chuột mà thẻ trượt đi thì mất cú bấm.
+        onFocus={(e) => {
+          if (e.target.matches(':focus-visible'))
+            e.target.closest('li').scrollIntoView({ block: 'nearest', inline: 'nearest' })
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.scrollLeft = 0
+        }}
+      >
+        <div className="flex w-max group-focus-within:paused group-hover:paused group-active:paused md:animate-marquee md:motion-reduce:w-full md:motion-reduce:animate-none">
+          <PackageRow packages={packages} onOpen={setOpen} copy />
+          <PackageRow packages={packages} onOpen={setOpen} />
+        </div>
       </div>
-    </div>
+      {open && <PackageDetails pkg={open} onClose={() => setOpen(null)} />}
+    </>
   )
 }

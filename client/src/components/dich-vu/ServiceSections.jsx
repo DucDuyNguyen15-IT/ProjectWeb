@@ -21,7 +21,7 @@ export function PackageList() {
   const services = useApi('/api/services')
   const extras = useApi('/api/extras')
   return (
-    <Section id="goi-chup" title="Gói chụp" intro="Giá tham khảo.">
+    <Section id="goi-chup" title="Gói chụp" intro="Dịch vụ thêm tính riêng.">
       <DataBlock state={services} list="services" shape="cards3" empty="Studio chưa có dịch vụ nào.">
         {(items) => {
           const packages = items.flatMap((service) => service.packages.map((p) => ({ ...p, service })))

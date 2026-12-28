@@ -33,7 +33,7 @@ Mọi route dạng `/#/…` (HashRouter). Route bảo vệ: chưa đăng nhập 
 
 | Route | Vai trò | Bước | Màn hình | Endpoint |
 |---|---|---|---|---|
-| `/#/` | mọi người | G1 | Trang chủ: gói chụp, dịch vụ thêm, ảnh mẫu, đánh giá; nút **Đặt lịch** và **Tư vấn gói này** cho khách | `GET /api/services`, `/api/extras`, `/api/samples`, `/api/reviews` |
+| `/#/` | mọi người | G1 | Trang chủ: gói chụp, dịch vụ thêm, ảnh mẫu, đánh giá; **Xem chi tiết** mở mô tả gói; nút **Đặt lịch** và **Đặt gói này** cho khách (chưa có tài khoản thì tới Đăng ký rồi quay lại đúng gói) | `GET /api/services`, `/api/extras`, `/api/samples`, `/api/reviews` |
 | `/#/dang-nhap` | khách vãng lai | G2 | Đăng nhập; đã đăng nhập thì chuyển về trang đang mở hoặc trang chủ của vai trò | `POST /api/auth/login` |
 | `/#/dang-ky` | khách vãng lai | G2 | Đăng ký tài khoản khách hàng, cùng thẻ hai cột với đăng nhập, hai cột trượt đổi chỗ; server bật xác minh thì có thêm bước nhập mã 6 số gửi về e-mail; tạo xong thì đăng nhập luôn | `POST /api/auth/register/code`, `POST /api/auth/register` |
 | `/#/quen-mat-khau` | khách vãng lai | G2 | Quên mật khẩu: nhận mã 6 số qua e-mail, đặt mật khẩu mới rồi đăng nhập luôn | `POST /api/auth/password/code`, `POST /api/auth/password/reset` |

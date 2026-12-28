@@ -6,7 +6,7 @@ import { ActionButton, ButtonLink, Eyebrow, CONTAINER } from '../ui.jsx'
 export const POINTS = ['Tư vấn trực tuyến', 'Không lo trùng lịch', 'Chọn ảnh trong tài khoản']
 
 /**
- * Hero trang chủ (G1). Đặt lịch mở /tu-van (G3); khách chưa đăng nhập qua /dang-nhap rồi quay lại.
+ * Hero trang chủ (G1). Đặt lịch mở /tu-van (G3); khách chưa đăng nhập qua /dang-ky rồi quay lại.
  * Ảnh phủ kín khung, kể cả sau header (header của trang chủ nằm đè lên, xem DichVu.jsx).
  * Nút cuộn trong trang là <button>, không dùng href="#…" vì HashRouter coi đó là một route.
  */
@@ -37,7 +37,11 @@ export default function Hero({ onSeePackages }) {
           <p className="max-w-xl text-sand">Kỷ yếu lớp, tốt nghiệp, chân dung CV.</p>
           <div className="flex flex-wrap gap-3">
             {canBook(user) && (
-              <ButtonLink to="/tu-van" variant="gold">
+              <ButtonLink
+                to={user ? '/tu-van' : '/dang-ky'}
+                state={user ? undefined : { from: { pathname: '/tu-van', search: '' } }}
+                variant="gold"
+              >
                 Đặt lịch
               </ButtonLink>
             )}

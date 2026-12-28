@@ -6,6 +6,7 @@ import { Fold, PasswordField, TextField } from '../components/Field.jsx'
 import { useFormErrors } from '../components/useFormErrors.js'
 import { ActionButton, CARD } from '../components/ui.jsx'
 import { POINTS } from '../components/dich-vu/Hero.jsx'
+import { useApi } from '../api/useApi.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { ROLE_HOME } from '../auth/roles.js'
 
@@ -116,11 +117,15 @@ export default function DangNhap() {
   const signUpForm = useFormErrors(values, validateSignUp)
   const { errors, formError, submitting, submit } = signUp ? signUpForm : signInForm
 
+  // Tới từ nút đặt lịch: nói rõ vì sao cần tài khoản, kèm tên gói vừa bấm (tải chưa xong hay lỗi thì nói chung).
+  const from = location.state?.from
+  const booking = from?.pathname === '/tu-van'
+  const goi = booking && new URLSearchParams(from.search).get('goi')
+  const services = useApi(goi ? '/api/services' : null)
+  const wanted = services.data?.services.flatMap((s) => s.packages).find((p) => p.id === goi)
+
   // Đã đăng nhập (kể cả ngay sau khi gửi form xong): về trang đang mở dở, hoặc trang chủ của vai trò.
-  if (user) {
-    const from = location.state?.from
-    return <Navigate to={from ? `${from.pathname}${from.search}` : ROLE_HOME[user.role]} replace />
-  }
+  if (user) return <Navigate to={from ? `${from.pathname}${from.search}` : ROLE_HOME[user.role]} replace />
 
   const email = values.email.trim()
   // 409 e-mail trùng → hiện dưới ô E-mail; sửa e-mail rồi thì câu lỗi về e-mail cũ không còn đúng nữa.
@@ -155,6 +160,12 @@ export default function DangNhap() {
             className={`flex min-w-0 flex-col justify-center gap-6 p-6 md:p-8 xl:p-12 ${SLIDE} ${signUp ? 'md:-translate-x-full' : ''}`}
           >
             <h1 className="text-3xl">{title}</h1>
+            {booking && !enteringCode && !expired && (
+              <p className="break-words">
+                {signUp ? 'Tạo tài khoản' : 'Đăng nhập'} để đặt {wanted ? <strong>{wanted.name}</strong> : 'lịch chụp'}{' '}
+                và nhắn với studio.
+              </p>
+            )}
             {enteringCode ? (
               <CodeStep account={account} token={codeToken} onBack={() => setCodeToken(null)} />
             ) : (

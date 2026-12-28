@@ -21,6 +21,8 @@ function validate(v) {
   const e = {}
   const name = v.name.trim()
   if (name.length < 2 || name.length > 100) e.name = 'Tên gói từ 2 đến 100 ký tự.'
+  const description = v.description.trim()
+  if (description.length < 10 || description.length > 600) e.description = 'Mô tả gói từ 10 đến 600 ký tự.'
   if (!whole(v.price, 20000, 10000000)) e.price = 'Giá từ 20.000đ đến 10.000.000đ, chỉ nhập số.'
   if (!whole(v.durationMinutes, 30, 600)) e.durationMinutes = 'Thời lượng từ 30 đến 600 phút.'
   if (!whole(v.editedPhotos, 1, 200)) e.editedPhotos = 'Số ảnh chỉnh sửa từ 1 đến 200.'
@@ -34,6 +36,7 @@ function PackageForm({ pkg, unit, onSaved, onCancel }) {
   const send = useRequest()
   const [values, setValues] = useState({
     name: pkg.name,
+    description: pkg.description,
     price: String(pkg.price),
     durationMinutes: String(pkg.durationMinutes),
     editedPhotos: String(pkg.editedPhotos),
@@ -51,6 +54,7 @@ function PackageForm({ pkg, unit, onSaved, onCancel }) {
         method: 'PATCH',
         body: {
           name: values.name.trim(),
+          description: values.description.trim(),
           price: Number(values.price),
           durationMinutes: Number(values.durationMinutes),
           editedPhotos: Number(values.editedPhotos),
@@ -89,6 +93,22 @@ function PackageForm({ pkg, unit, onSaved, onCancel }) {
           onChange={set('editedPhotos')}
           error={errors.editedPhotos}
         />
+      </div>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="description" className="font-semibold">
+          Mô tả buổi chụp (khách đọc trước khi đặt)
+        </label>
+        <textarea
+          id="description"
+          name="description"
+          rows={4}
+          className={TEXTAREA}
+          aria-describedby={errors.description ? 'description-error' : undefined}
+          aria-invalid={errors.description ? true : undefined}
+          value={values.description}
+          onChange={set('description')}
+        />
+        <FieldError id="description" error={errors.description} />
       </div>
       <div className="flex flex-col gap-2">
         <label htmlFor="includes" className="font-semibold">
@@ -130,6 +150,7 @@ function PackageView({ pkg, unit, onEdit }) {
           </strong>{' '}
           · {pkg.durationMinutes} phút · {pkg.editedPhotos} ảnh chỉnh sửa
         </p>
+        <p className="break-words whitespace-pre-line">{pkg.description}</p>
         <p className="break-words text-muted">{pkg.includes.join(' · ')}</p>
       </div>
       <ActionButton onClick={onEdit} className="flex-none self-start">

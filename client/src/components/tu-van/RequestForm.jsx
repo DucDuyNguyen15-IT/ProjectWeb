@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useApi } from '../../api/useApi.js'
 import { useRequest } from '../../auth/AuthContext.jsx'
 import { CheckField, FieldError, TextField } from '../Field.jsx'
-import { ActionButton, CARD, INPUT } from '../ui.jsx'
+import { ActionButton, CARD, INVALID, SELECT } from '../ui.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../DataState.jsx'
 import { useFormErrors } from '../useFormErrors.js'
 import { scrollToId } from '../../utils/scroll.js'
@@ -32,7 +33,7 @@ function Select({ id, label, error, children, ...select }) {
       <select
         id={id}
         name={id}
-        className={INPUT}
+        className={SELECT}
         aria-describedby={error ? `${id}-error` : undefined}
         aria-invalid={error ? true : undefined}
         {...select}
@@ -44,27 +45,24 @@ function Select({ id, label, error, children, ...select }) {
   )
 }
 
-/** Form yêu cầu đặt lịch (G3). Dịch vụ, gói, dịch vụ thêm lấy từ 02-catalog.
- *  initialPackageId (từ /tu-van?goi=…): chọn sẵn gói đó một lần khi danh sách tải xong; id lạ thì để trống. */
-export function RequestForm({ conversationId, onSent, initialPackageId = null }) {
+/** Form yêu cầu đặt lịch (G3). Dịch vụ, gói, dịch vụ thêm lấy từ 02-catalog. */
+export function RequestForm({ conversationId, onSent }) {
   const services = useApi('/api/services')
   const extras = useApi('/api/extras')
   const request = useRequest()
-  const [values, setValues] = useState(EMPTY)
-  const [sent, setSent] = useState(false)
-  const [prefill, setPrefill] = useState(initialPackageId ? 'waiting' : 'none')
-  const { errors, formError, submitting, submit } = useFormErrors(values, validate)
-
-  if (prefill === 'waiting' && services.data && extras.data) {
-    const service = services.data.services.find((s) => s.packages.some((p) => p.id === initialPackageId))
-    setPrefill(service ? 'filled' : 'none')
-    if (service) setValues((v) => ({ ...v, serviceId: service.id, packageId: initialPackageId }))
-  }
+  const [params] = useSearchParams()
+  const goi = params.get('goi') // từ nút "Tư vấn gói này" ở trang chủ
+  const asked = services.data?.services.flatMap((s) => s.packages.map((p) => [s.id, p.id])).find(([, id]) => id === goi)
+  // serviceId null = khách chưa đụng tới dịch vụ và gói: điền theo gói đã bấm (mã lạ thì để trống).
+  const [typed, setValues] = useState({ ...EMPTY, serviceId: null })
+  const [askedService = '', askedPackage = ''] = asked ?? []
+  const values = typed.serviceId === null ? { ...typed, serviceId: askedService, packageId: askedPackage } : typed
+  const ready = Boolean(asked && extras.data)
   useEffect(() => {
-    if (prefill !== 'filled') return
-    scrollToId('yeu-cau')
-    document.getElementById('yeu-cau')?.focus({ preventScroll: true })
-  }, [prefill])
+    if (ready) scrollToId('yeu-cau')
+  }, [ready])
+  const [sent, setSent] = useState(false)
+  const { errors, formError, submitting, submit } = useFormErrors(values, validate)
 
   const set = (field) => (e) => setValues((v) => ({ ...v, [field]: e.target.value }))
   const toggleExtra = (id) => (e) =>
@@ -94,7 +92,7 @@ export function RequestForm({ conversationId, onSent, initialPackageId = null })
   }
 
   let body
-  if (services.loading || extras.loading) body = <LoadingState label="Đang tải dịch vụ…" />
+  if (services.loading || extras.loading) body = <LoadingState shape="form" label="Đang tải dịch vụ…" />
   else if (services.error || extras.error)
     body = (
       <ErrorState
@@ -138,7 +136,7 @@ export function RequestForm({ conversationId, onSent, initialPackageId = null })
           id="packageId"
           label="Gói (không bắt buộc)"
           value={values.packageId}
-          onChange={set('packageId')}
+          onChange={(e) => setValues((v) => ({ ...v, serviceId: values.serviceId, packageId: e.target.value }))}
           error={errors.packageId}
         >
           <option value="">Chưa chọn gói</option>
@@ -169,7 +167,7 @@ export function RequestForm({ conversationId, onSent, initialPackageId = null })
           />
         </div>
         <fieldset className="flex flex-col gap-1" aria-describedby={errors.extraIds ? 'extraIds-error' : undefined}>
-          <legend className="font-semibold">Dịch vụ thêm</legend>
+          <legend className="font-semibold">Dịch vụ thêm (tính riêng, chưa gồm trong giá gói)</legend>
           {extras.data.extras.length === 0 ? (
             <p className="text-muted">Hiện không có dịch vụ thêm.</p>
           ) : (
@@ -193,7 +191,7 @@ export function RequestForm({ conversationId, onSent, initialPackageId = null })
             id="note"
             name="note"
             rows={3}
-            className="w-full rounded-2xl border border-line-strong bg-paper px-4 py-3 text-ink"
+            className={`w-full rounded-2xl border border-line-strong bg-paper px-4 py-3 text-ink ${INVALID}`}
             aria-describedby={errors.note ? 'note-error' : undefined}
             aria-invalid={errors.note ? true : undefined}
             value={values.note}
@@ -201,7 +199,7 @@ export function RequestForm({ conversationId, onSent, initialPackageId = null })
           />
           <FieldError id="note" error={errors.note} />
         </div>
-        <ActionButton type="submit" variant="primary" disabled={submitting} full>
+        <ActionButton type="submit" variant="primary" busy={submitting} full>
           {submitting ? 'Đang gửi…' : 'Gửi yêu cầu đặt lịch'}
         </ActionButton>
       </form>
@@ -210,7 +208,7 @@ export function RequestForm({ conversationId, onSent, initialPackageId = null })
 
   return (
     <section aria-labelledby="yeu-cau" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
-      <h2 id="yeu-cau" tabIndex={-1} className="scroll-mt-4 text-2xl">
+      <h2 id="yeu-cau" className="scroll-mt-4 text-2xl">
         Gửi yêu cầu đặt lịch
       </h2>
       {body}

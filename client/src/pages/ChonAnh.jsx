@@ -7,25 +7,33 @@ import { EmptyState, ErrorState, LoadingState } from '../components/DataState.js
 import { FieldError } from '../components/Field.jsx'
 import { ActionButton, CARD } from '../components/ui.jsx'
 import { BackLink, Done, FormError, StatusChip, formatMoney } from '../components/booking/shared.jsx'
+import { BookingSteps } from '../components/booking/BookingSteps.jsx'
+import { PhotoViewer } from '../components/booking/PhotoViewer.jsx'
 import { usePayment } from '../components/booking/usePayment.js'
-import PhotoViewer from '../components/booking/PhotoViewer.jsx'
 import { AuthImage } from '../components/AuthImage.jsx'
 
 /** Lưới ảnh chọn được: mỗi ảnh là <label> bọc ảnh + checkbox thật + chữ "Đã chọn" (không chỉ bằng viền). */
-function PhotoPicker({ gallery, picked, toggle, onView }) {
+function PhotoPicker({ gallery, picked, toggle }) {
   const locked = gallery.selectionLocked
+  const [open, setOpen] = useState(null)
+
+  // Đóng thì focus về nút của ảnh đang xem.
+  function close() {
+    document.getElementById(`xem-${open}`)?.focus()
+    setOpen(null)
+  }
+
   return (
     <fieldset className="min-w-0">
       <legend className="pb-3 font-semibold">Ảnh preview ({gallery.photos.length} ảnh)</legend>
-      <ul className="grid grid-cols-2 gap-4 md:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
         {gallery.photos.map((p, i) => {
           const on = picked.has(p.id)
           return (
-            <li
-              key={p.id}
-              className={`flex flex-col rounded-2xl border-2 p-2 ${on ? 'border-brand bg-brand-soft' : 'border-line bg-paper'}`}
-            >
-              <label className={`flex flex-col gap-2 ${locked ? '' : 'cursor-pointer'}`}>
+            <li key={p.id} className="flex flex-col">
+              <label
+                className={`press flex flex-1 cursor-pointer flex-col gap-2 rounded-2xl border-2 p-2 ${on ? 'border-brand bg-brand-soft' : 'border-line bg-paper'}`}
+              >
                 <AuthImage
                   src={p.url}
                   alt={`Ảnh preview ${p.name}`}
@@ -35,7 +43,7 @@ function PhotoPicker({ gallery, picked, toggle, onView }) {
                 <span className="flex min-h-11 items-center gap-2">
                   <input
                     type="checkbox"
-                    className="size-5 accent-brand"
+                    className={`size-5 flex-none accent-brand ${on ? 'pop' : ''}`}
                     checked={on}
                     disabled={locked}
                     onChange={() => toggle(p.id)}
@@ -47,15 +55,27 @@ function PhotoPicker({ gallery, picked, toggle, onView }) {
               </label>
               <button
                 type="button"
-                onClick={() => onView(i)}
-                className="min-h-11 self-start text-sm font-semibold text-brand underline underline-offset-4"
+                id={`xem-${i}`}
+                aria-label={`Xem lớn ${p.name}`}
+                onClick={() => setOpen(i)}
+                className="min-h-11 self-center px-2 font-semibold text-brand underline underline-offset-4"
               >
-                Xem lớn<span className="sr-only"> {p.name}</span>
+                Xem lớn
               </button>
             </li>
           )
         })}
       </ul>
+      {open !== null && (
+        <PhotoViewer
+          gallery={gallery}
+          index={open}
+          setIndex={setOpen}
+          picked={picked}
+          toggle={toggle}
+          onClose={close}
+        />
+      )}
     </fieldset>
   )
 }
@@ -68,7 +88,7 @@ function Finish({ booking, selectedCount, onReceived }) {
   const [error, setError] = useState(null)
   const owed = booking.price - booking.paidAmount
   const reasons = []
-  if (!booking.finalLink) reasons.push('Studio chưa gửi link file ảnh.')
+  if (!booking.finalLinkReady) reasons.push('Studio chưa gửi link file ảnh.')
   if (owed > 0) reasons.push(`Còn ${formatMoney(owed)} chưa thanh toán.`)
 
   async function receive() {
@@ -106,19 +126,22 @@ function Finish({ booking, selectedCount, onReceived }) {
         <p>Booking đang ở trạng thái {booking.status}, chưa nhận ảnh được.</p>
       ) : (
         <>
-          {owed > 0 && (
-            <ActionButton variant="primary" onClick={() => pay('remaining')} disabled={paying}>
+          {owed > 0 && selectedCount > 0 && (
+            <ActionButton variant="primary" onClick={() => pay('remaining')} busy={paying}>
               {paying ? 'Đang chuyển tới trang thanh toán…' : `Thanh toán phần còn lại · ${formatMoney(owed)}`}
             </ActionButton>
           )}
-          {owed > 0 && selectedCount === 0 && <p className="text-muted">Chọn ảnh trước khi thanh toán phần còn lại.</p>}
+          {owed > 0 && selectedCount === 0 && (
+            <p className="text-muted">Còn lại {formatMoney(owed)}, trả sau khi chụp và chọn ảnh.</p>
+          )}
           {/* 409 của server (buổi chụp chưa xong, chưa chọn ảnh — R6) hiện nguyên văn cạnh nút. */}
           <FormError>{payError}</FormError>
-          {booking.finalLink && <p className="break-all">Link file: {booking.finalLink}</p>}
+          {booking.finalLinkReady && <p>File ảnh đã sẵn sàng. Bạn nhận link sau khi trả đủ và bấm Nhận ảnh.</p>}
           <ActionButton
             variant={owed > 0 ? 'outline' : 'primary'}
             onClick={receive}
-            disabled={reasons.length > 0 || receiving}
+            busy={receiving}
+            disabled={reasons.length > 0}
             aria-describedby={reasons.length ? 'ly-do-nhan-anh' : undefined}
           >
             {receiving ? 'Đang xác nhận…' : 'Nhận ảnh'}
@@ -142,7 +165,6 @@ export default function ChonAnh() {
   const booking = useApi(`/api/bookings/${encodeURIComponent(id)}`)
   const gallery = useApi(`/api/bookings/${encodeURIComponent(id)}/gallery`)
   const [choice, setChoice] = useState(null) // null = đúng như lựa chọn đã lưu trên server
-  const [viewing, setViewing] = useState(null) // vị trí ảnh đang xem lớn
   const [tried, setTried] = useState(false)
   const [saving, setSaving] = useState(false)
   const [serverError, setServerError] = useState(null)
@@ -151,6 +173,7 @@ export default function ChonAnh() {
   const b = booking.data?.booking
 
   const picked = choice ?? new Set(g ? g.photos.filter((p) => p.selected).map((p) => p.id) : [])
+  const unsaved = g && g.photos.some((p) => p.selected !== picked.has(p.id))
   const localError =
     g && picked.size === 0
       ? 'Chọn ít nhất 1 ảnh.'
@@ -201,13 +224,14 @@ export default function ChonAnh() {
     <SimplePage title={`Chọn ảnh · ${id}`}>
       <BackLink to={`/lich-chup/${encodeURIComponent(id)}`}>Booking {id}</BackLink>
       <Done>{done}</Done>
+      {b && g && b.status !== 'Đã hủy' && <BookingSteps booking={b} gallery={g} />}
       <div className="grid gap-6 xl:grid-cols-4">
         <section aria-labelledby="chon-anh" className="flex min-w-0 flex-col gap-4 xl:col-span-3">
           <h2 id="chon-anh" className="text-2xl">
             Ảnh preview
           </h2>
           {gallery.loading ? (
-            <LoadingState label="Đang tải ảnh…" />
+            <LoadingState shape="photos" label="Đang tải ảnh…" />
           ) : gallery.error ? (
             <ErrorState error={gallery.error} onRetry={gallery.reload} />
           ) : g.photos.length === 0 ? (
@@ -219,46 +243,39 @@ export default function ChonAnh() {
                   ? 'Lựa chọn đã khóa vì booking đã kết thúc.'
                   : `Gói của bạn cho chọn tối đa ${g.maxSelect} ảnh để chỉnh.`}
               </p>
-              <PhotoPicker gallery={g} picked={picked} toggle={toggle} onView={setViewing} />
-              {/* Dính đáy màn hình trong lúc cuộn lưới ảnh: luôn thấy đã chọn bao nhiêu và nút Lưu. */}
-              <div
-                className={`${CARD} sticky bottom-0 z-10 flex flex-col gap-2 border border-line p-3 md:bottom-4 md:p-4`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p aria-live="polite">
-                    <strong>
-                      Đã chọn {picked.size}/{g.maxSelect} ảnh
-                    </strong>
-                    {choice && <span className="text-muted"> · Chưa lưu</span>}
+              <PhotoPicker gallery={g} picked={picked} toggle={toggle} />
+              <div className="sticky bottom-0 flex flex-col gap-2 border-t border-line bg-cream py-3">
+                <FieldError id="photoIds" error={error} />
+                <div className="flex items-center justify-between gap-2">
+                  <p aria-live="polite" className="font-semibold">
+                    Đã chọn {picked.size}/{g.maxSelect} ảnh{unsaved && ' · chưa lưu'}
                   </p>
                   {!g.selectionLocked && (
                     <ActionButton
                       type="submit"
-                      disabled={saving}
+                      variant={unsaved ? 'primary' : 'outline'}
+                      className="flex-none"
+                      busy={saving}
                       aria-describedby={error ? 'photoIds-error' : undefined}
                     >
                       {saving ? 'Đang lưu…' : 'Lưu ảnh đã chọn'}
                     </ActionButton>
                   )}
                 </div>
-                <FieldError id="photoIds" error={error} />
               </div>
             </form>
           )}
         </section>
         <div className="flex flex-col gap-4">
           {booking.loading ? (
-            <LoadingState label="Đang tải booking…" />
+            <LoadingState shape="card" label="Đang tải booking…" />
           ) : booking.error ? (
             <ErrorState error={booking.error} onRetry={booking.reload} />
           ) : (
-            <Finish booking={b} selectedCount={g?.selectedCount} onReceived={onReceived} />
+            <Finish key={g?.selectedCount} booking={b} selectedCount={g?.selectedCount} onReceived={onReceived} />
           )}
         </div>
       </div>
-      {viewing !== null && (
-        <PhotoViewer gallery={g} index={viewing} setIndex={setViewing} picked={picked} toggle={toggle} />
-      )}
     </SimplePage>
   )
 }

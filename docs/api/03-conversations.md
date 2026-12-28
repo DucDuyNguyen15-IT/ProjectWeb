@@ -2,7 +2,7 @@
 
 Bước G3–G6. Dạng lỗi chung và mã trạng thái: xem [README.md](README.md). Tên token trong ví dụ (`linh`, `thao`…): xem [01-auth.md](01-auth.md).
 
-Mỗi khách có **đúng một** hội thoại với studio. Yêu cầu đặt lịch (G3) là một tin nhắn đặc biệt (`type: "request"`) trong hội thoại đó. Đề xuất lịch của admin (G5) cũng hiện thành một tin nhắn (`type: "proposal"`). Booking được tạo sau, ở [05-bookings.md](05-bookings.md), từ đề xuất khách đã đồng ý.
+Mỗi khách có **đúng một** hội thoại với studio, tạo cùng lúc với tài khoản ([01-auth.md](01-auth.md)). Hội thoại chưa có tin nhắn thì chỉ khách đó thấy trong danh sách, admin chưa thấy. Yêu cầu đặt lịch (G3) là một tin nhắn đặc biệt (`type: "request"`) trong hội thoại đó. Đề xuất lịch của admin (G5) cũng hiện thành một tin nhắn (`type: "proposal"`). Booking được tạo sau, ở [05-bookings.md](05-bookings.md), từ đề xuất khách đã đồng ý.
 
 ## Quy tắc chung
 
@@ -14,7 +14,17 @@ Mỗi khách có **đúng một** hội thoại với studio. Yêu cầu đặt 
   - Admin gửi tin nhắn vào hội thoại `"Chưa trả lời"` → `"Đang tư vấn"`.
   - Khách đồng ý đề xuất → `"Đã chốt lịch"`.
   - `"Hoàn thành"` do luồng booking đặt (không thuộc file này).
+  - Khách gửi **yêu cầu đặt lịch** vào hội thoại `"Đã chốt lịch"` hoặc `"Hoàn thành"` → `"Đang tư vấn"`, để studio đề xuất được buổi chụp tiếp theo. Booking và đề xuất cũ giữ nguyên.
 - **Đề xuất không giữ lịch.** Chỉ booking (05) mới chiếm lịch của nhân viên và phòng. Vì vậy đề xuất đã được đồng ý vẫn chưa làm `POST /api/schedule/check` (04) báo trùng.
+
+## Cập nhật trực tiếp: WebSocket `/api/ws` (PA#6)
+
+Báo cho màn chat biết một hội thoại vừa đổi để tự tải lại. WebSocket **chỉ báo id**; gửi tin và đọc nội dung vẫn qua các endpoint HTTP bên dưới, nên quyền xem chỉ kiểm ở một chỗ.
+
+1. Client mở kết nối rồi gửi ngay, trong 5 giây: `{"type": "auth", "token": "…"}`. Token không nằm trong URL để khỏi lọt vào log.
+2. Token đúng, vai trò `customer` hoặc `admin`: server trả `{"type": "ready", "recent": false}`. `recent` là `true` khi có hội thoại đổi trong 10 giây vừa qua: client nên tải lại vì có thể đã lỡ thay đổi trước lúc nối xong.
+3. Mỗi khi hội thoại đổi **và đã lưu xong**, server gửi `{"type": "conversation.changed", "conversationId": "c-linh"}`. Khách chỉ nhận của hội thoại mình; admin nhận của mọi hội thoại. Thay đổi gồm: tin nhắn, yêu cầu, đề xuất, câu trả lời đề xuất, tạo booking, nhận ảnh. Request bị lỗi thì không báo.
+4. Server đóng với mã `4401` khi token sai, quá 5 giây chưa gửi token, hoặc token hết hạn; mã `4403` khi vai trò khác. Mất kết nối vì lý do khác: client tự nối lại và tải lại hội thoại.
 
 ## Dữ liệu khởi đầu của mock
 
@@ -44,9 +54,9 @@ Nhân viên và phòng dùng trong đề xuất:
 | `id` | string | `c-linh`… |
 | `customer` | object | `{id, name}` của khách |
 | `status` | string | `"Chưa trả lời"` · `"Đang tư vấn"` · `"Đã chốt lịch"` · `"Hoàn thành"` |
-| `lastMessage` | object | `{text, sentAt}` của tin nhắn mới nhất |
+| `lastMessage` | object \| null | `{text, sentAt}` của tin nhắn mới nhất. `null` chỉ khi khách vừa đăng ký xem hội thoại của mình lúc chưa nhắn gì |
 | `unread` | integer | Số tin của phía bên kia gửi sau tin cuối cùng của người gọi (khách: tin của studio; admin: tin của khách) |
-| `updatedAt` | string | Thời điểm, bằng `lastMessage.sentAt` |
+| `updatedAt` | string | Thời điểm, bằng `lastMessage.sentAt`; chưa có tin nhắn thì là lúc tạo tài khoản |
 
 ## Đối tượng `message`
 
@@ -72,6 +82,7 @@ Mọi tin nhắn có cùng các field. Field không dùng tới thì là `null`.
 | `shoot` | object | `{start, end, staffId, staffName, roomId, roomName}` |
 | `status` | string | `"Chờ khách trả lời"` · `"Đã đồng ý"` · `"Đã từ chối"` |
 | `createdAt` | string | Thời điểm |
+| `bookingId` | string \| null | Booking đã tạo từ đề xuất này ([05-bookings.md](05-bookings.md)), `null` khi chưa có |
 
 ---
 
@@ -345,7 +356,7 @@ Content-Type: application/json
 
 ## `POST /api/conversations/:id/requests`
 
-Khách gửi yêu cầu đặt lịch (G3). Yêu cầu hiện trong chat thành một tin nhắn `type: "request"`, có `requestDetails`. Không đổi trạng thái hội thoại.
+Khách gửi yêu cầu đặt lịch (G3). Yêu cầu hiện trong chat thành một tin nhắn `type: "request"`, có `requestDetails`. Hội thoại `"Đã chốt lịch"` hoặc `"Hoàn thành"` được mở lại thành `"Đang tư vấn"`; trạng thái khác giữ nguyên.
 
 - **Vai trò:** customer (chỉ hội thoại của mình).
 
@@ -533,7 +544,7 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"proposal": {"id": "p-1", "date": "2026-10-24", "makeup": {"start": "15:00", "end": "16:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "16:00", "end": "18:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Chờ khách trả lời", "createdAt": "2026-10-21T09:15:00+07:00"},
+{"proposal": {"id": "p-1", "date": "2026-10-24", "makeup": {"start": "15:00", "end": "16:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "16:00", "end": "18:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Chờ khách trả lời", "createdAt": "2026-10-21T09:15:00+07:00", "bookingId": null},
  "message": {"id": "m-6", "type": "proposal", "sender": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Đề xuất lịch 24/10/2026: makeup 15:00–16:00 với Mai, chụp 16:00–18:00 với Tuấn ở Phòng B.", "sentAt": "2026-10-21T09:15:00+07:00", "requestDetails": null, "proposalId": "p-1"}}
 ```
 
@@ -577,7 +588,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"proposal": {"id": "p-1", "date": "2026-10-24", "makeup": {"start": "15:00", "end": "16:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "16:00", "end": "18:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Đã từ chối", "createdAt": "2026-10-21T09:15:00+07:00"},
+{"proposal": {"id": "p-1", "date": "2026-10-24", "makeup": {"start": "15:00", "end": "16:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "16:00", "end": "18:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Đã từ chối", "createdAt": "2026-10-21T09:15:00+07:00", "bookingId": null},
  "conversation": {"id": "c-linh", "status": "Đang tư vấn"}}
 ```
 
@@ -595,7 +606,7 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"proposal": {"id": "p-2", "date": "2026-10-24", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Chờ khách trả lời", "createdAt": "2026-10-21T09:30:00+07:00"},
+{"proposal": {"id": "p-2", "date": "2026-10-24", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Chờ khách trả lời", "createdAt": "2026-10-21T09:30:00+07:00", "bookingId": null},
  "message": {"id": "m-7", "type": "proposal", "sender": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Đề xuất lịch 24/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn ở Phòng B.", "sentAt": "2026-10-21T09:30:00+07:00", "requestDetails": null, "proposalId": "p-2"}}
 ```
 
@@ -613,7 +624,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"proposal": {"id": "p-2", "date": "2026-10-24", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Đã đồng ý", "createdAt": "2026-10-21T09:30:00+07:00"},
+{"proposal": {"id": "p-2", "date": "2026-10-24", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Đã đồng ý", "createdAt": "2026-10-21T09:30:00+07:00", "bookingId": null},
  "conversation": {"id": "c-linh", "status": "Đã chốt lịch"}}
 ```
 
@@ -696,8 +707,8 @@ Content-Type: application/json
     {"id": "m-7", "type": "proposal", "sender": {"id": "u-thao", "name": "Thảo", "role": "admin"}, "text": "Đề xuất lịch 24/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn ở Phòng B.", "sentAt": "2026-10-21T09:30:00+07:00", "requestDetails": null, "proposalId": "p-2"}
   ],
   "proposals": [
-    {"id": "p-1", "date": "2026-10-24", "makeup": {"start": "15:00", "end": "16:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "16:00", "end": "18:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Đã từ chối", "createdAt": "2026-10-21T09:15:00+07:00"},
-    {"id": "p-2", "date": "2026-10-24", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Đã đồng ý", "createdAt": "2026-10-21T09:30:00+07:00"}
+    {"id": "p-1", "date": "2026-10-24", "makeup": {"start": "15:00", "end": "16:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "16:00", "end": "18:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Đã từ chối", "createdAt": "2026-10-21T09:15:00+07:00", "bookingId": null},
+    {"id": "p-2", "date": "2026-10-24", "makeup": {"start": "13:00", "end": "14:00", "staffId": "u-mai", "staffName": "Mai"}, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "roomName": "Phòng B"}, "status": "Đã đồng ý", "createdAt": "2026-10-21T09:30:00+07:00", "bookingId": null}
   ]
 }}
 ```
@@ -706,3 +717,5 @@ Content-Type: application/json
 
 - 26/11/2026 — Tạo file. Chưa có front-end nào gọi tới.
 - 19/12/2026 — PA#4 (Duy): "hôm nay" là ngày của `APP_NOW`, thời điểm bản ghi mới là giờ thật. R1: `409` trùng lịch của đề xuất kể đủ người/phòng bận và thêm giờ trống gần nhất (sửa luôn câu ví dụ, trước đây thiếu Tuấn). S4: ví dụ `customer2` đọc hội thoại của Linh (`403`) và chỉ thấy hội thoại của mình. S1: ví dụ `status=' OR '1'='1` → `400`. File chạy một mình trên seed mới như trước (seed là đầu câu chuyện).
+- 27/12/2026 — PA#6 (Duy): khách đã chốt lịch hoặc hoàn thành gửi yêu cầu mới thì hội thoại mở lại `"Đang tư vấn"`; trước đó khách thấy "Đã gửi yêu cầu" nhưng admin không gửi được đề xuất. `proposal` thêm `bookingId`, để màn hội thoại biết đề xuất nào đã có booking.
+- 28/12/2026 — PA#6 (Duy): khách tự đăng ký có sẵn một hội thoại trống, nên `lastMessage` có thể là `null` trong danh sách của chính khách đó. Danh sách của admin không đổi.

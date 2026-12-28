@@ -371,6 +371,8 @@ More examples are in [08-jobs.md](docs/api/08-jobs.md): a file 1 byte over 5 MB,
 
 ## 7. Sign-in
 
+`POST /api/auth/register` lets a customer make an account. The role is always `customer` whatever the body says, the password is stored as a bcrypt hash, and the answer is the same as a sign-in. The e-mail address is not verified (`server/test/register.test.js`).
+
 `POST /api/auth/login` returns a JWT: HS256, signed with `JWT_SECRET`, expiring after 8 hours, carrying the user id and role. Every request checks it with `jwt.verify(..., {algorithms: ['HS256']})`, and the role comes only from the token.
 
 The front end keeps the token in **`localStorage`** (one key, read through `useAuth()`), and sign-out removes it. We chose it for these reasons:
@@ -406,7 +408,7 @@ The product owner's post that we rely on: https://www.facebook.com/share/p/1LcQB
 
 - **"Shoot done" (R6):** the booking's photo job is *Đã xong*. Paying the remaining 70% also needs a photo choice that is not empty. See [06-payments.md](docs/api/06-payments.md) `## Changes`.
 - **What a clash 409 says (R1/R7):** the clashing people or rooms and their times, plus "Giờ trống gần nhất: …" taken from the same suggestions as `POST /api/schedule/check`.
-- **Booking taken meanwhile (R4):** the payment becomes *Thất bại* with the reason, and the booking stays *Chờ cọc 30%*. There is no automatic refund.
+- **Booking taken meanwhile (R4):** the payment becomes *Thất bại* with the reason, and the booking stays *Chờ cọc 30%*. The money received shows as `heldAmount` to the customer and the admin, a second deposit is refused, and moving the booking to a free time uses the held deposit. There is no automatic refund.
 - **Which jobs a deposit creates:** the makeup and photo jobs. The edit job is assigned by the studio after the shoot ([08-jobs.md](docs/api/08-jobs.md)).
 - **Timestamps:** new records get the real time. "Today" for date checks and due reminders is `APP_NOW`.
 

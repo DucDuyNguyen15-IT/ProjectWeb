@@ -13,3 +13,7 @@ export const STATUS_TONE = {
   'Đã đồng ý': 'success',
   'Đã từ chối': 'danger',
 }
+
+/** Thêm tin vừa gửi vào hội thoại; bản cập nhật trực tiếp có thể đã mang tin đó tới trước. */
+export const withMessage = (c, message) =>
+  c.messages.some((m) => m.id === message.id) ? c.messages : [...c.messages, message]

@@ -5,8 +5,7 @@ import { CheckField, TextField } from '../Field.jsx'
 import { useFormErrors } from '../useFormErrors.js'
 import { ActionButton, CARD } from '../ui.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../DataState.jsx'
-import DaySchedule from './DaySchedule.jsx'
-import { OptionField, slotText } from './admin.jsx'
+import { OptionField, formatDate, slotText } from './admin.jsx'
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 const DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -60,6 +59,58 @@ function initialValues(request) {
     shootStaff: '',
     shootRoom: '',
   }
+}
+
+/** Lịch bận của nhân viên và phòng trong ngày đang chọn (GET /api/schedule). */
+export function DaySchedule({ date }) {
+  const { data, error, loading, reload } = useApi(DATE.test(date) ? `/api/schedule?date=${date}` : null)
+  if (!DATE.test(date)) return <p className="text-muted">Chọn ngày để xem lịch bận của nhân viên và phòng.</p>
+  if (loading) return <LoadingState shape="lines" label="Đang tải lịch bận…" />
+  if (error) return <ErrorState error={error} onRetry={reload} />
+  if (data.rows.length === 0) return <EmptyState>Chưa có nhân viên hay phòng nào trong lịch.</EmptyState>
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-left">
+        <caption className="pb-2 text-left font-semibold">Lịch bận ngày {formatDate(data.date)}</caption>
+        <thead>
+          <tr className="border-b border-line">
+            <th scope="col" className="py-2 pr-4">
+              Nhân viên / phòng
+            </th>
+            <th scope="col" className="py-2">
+              Lịch đã có
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.rows.map((r) => (
+            <tr key={r.resourceId} className="border-b border-line align-top">
+              <th scope="row" className="py-2 pr-4 font-normal">
+                {r.resourceName}
+              </th>
+              <td className="py-2">
+                {r.busy.length === 0 ? (
+                  'Rảnh cả ngày'
+                ) : (
+                  <ul className="flex flex-col gap-1">
+                    {r.busy.map((b) => (
+                      <li key={b.start}>
+                        Bận{' '}
+                        <span className="whitespace-nowrap">
+                          {b.start}–{b.end}
+                        </span>
+                        : {b.label}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
 }
 
 const toOptions = (list) => list.map((x) => ({ value: x.id, label: x.name }))
@@ -173,7 +224,9 @@ export function CheckResult({ check, onUse }) {
                 <span>
                   <strong>{s.label}:</strong> {slotText(s)}
                 </span>
-                <ActionButton onClick={() => onUse(s)}>Dùng giờ này</ActionButton>
+                <ActionButton onClick={() => onUse(s)} className="flex-none">
+                  Dùng giờ này
+                </ActionButton>
               </li>
             ))}
           </ul>
@@ -248,7 +301,7 @@ export default function ProposalForm({ conversationId, latestRequest, onProposed
         Đề xuất lịch
       </h2>
       {resources.loading ? (
-        <LoadingState label="Đang tải nhân viên và phòng…" />
+        <LoadingState shape="form" label="Đang tải nhân viên và phòng…" />
       ) : resources.error ? (
         <ErrorState error={resources.error} onRetry={resources.reload} />
       ) : staff.length === 0 && resources.data.rooms.length === 0 ? (
@@ -276,13 +329,13 @@ export default function ProposalForm({ conversationId, latestRequest, onProposed
             <ActionButton onClick={runCheck} disabled={submitting}>
               Kiểm tra trùng
             </ActionButton>
-            <ActionButton type="submit" variant="primary" disabled={submitting}>
+            <ActionButton type="submit" variant="primary" busy={submitting}>
               {submitting ? 'Đang gửi…' : 'Gửi đề xuất cho khách'}
             </ActionButton>
           </div>
         </form>
       )}
-      <DaySchedule values={values} />
+      <DaySchedule date={values.date} />
     </section>
   )
 }

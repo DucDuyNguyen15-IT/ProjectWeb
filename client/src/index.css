@@ -7,7 +7,7 @@
 */
 @theme {
   /* Font: system font, không tải từ ngoài */
-  --font-serif: Georgia, 'Noto Serif', 'Times New Roman', serif;
+  --font-serif: 'Noto Serif', 'Palatino Linotype', 'Times New Roman', serif;
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
 
   /* Nền */
@@ -63,11 +63,209 @@
   animation-play-state: paused;
 }
 
+/* Hiệu ứng. Người bật "giảm chuyển động" chỉ còn đổi màu. */
+@layer components {
+  .press {
+    transition:
+      background-color 150ms,
+      border-color 150ms,
+      color 150ms,
+      box-shadow 150ms,
+      translate 150ms,
+      scale 100ms;
+  }
+  .spinner {
+    border-right-color: transparent;
+  }
+  /* Phần form gấp / mở (Field.jsx Fold). Lề 4px chừa chỗ cho viền focus khỏi bị cắt. */
+  .fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-inline: -4px;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .fold[data-open='true'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+  }
+  .fold > div {
+    min-height: 0;
+    overflow: hidden;
+    padding-inline: 4px;
+  }
+  /* Dải lụa lúc chờ (Loading.jsx SilkBar): hai dải màu, hai vệt sáng mảnh. */
+  .silk {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgb(43 33 24 / 0.2);
+  }
+  .silk i {
+    position: absolute;
+    inset: 0 0 0 -48%;
+    width: 48%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, transparent, var(--color-brand) 48%, var(--color-gold) 86%, var(--color-paper));
+    transform: translateX(140%);
+  }
+  .silk i:nth-child(2) {
+    background: linear-gradient(90deg, transparent, var(--color-gold-light), var(--color-brand));
+    transform: translateX(76%);
+  }
+  .silk i:nth-child(n + 3) {
+    top: 9%;
+    height: 45%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+  }
+  .silk i:last-child {
+    top: 55%;
+    height: 40%;
+  }
+  /* Khung xương: vệt sáng lướt qua. */
+  .bone {
+    background-color: var(--color-line);
+    background-image: linear-gradient(100deg, transparent 30%, rgb(255 253 249 / 0.7) 50%, transparent 70%);
+    background-position: 150% 0;
+    background-repeat: no-repeat;
+    background-size: 200% 100%;
+  }
+  /* Mũi tên của ô chọn, nút mở lịch và nút mở giờ. Màu trong ảnh SVG không đọc được token: 8a5e25 = brand, fff = on-brand. */
+  .select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a5e25' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 1rem center;
+    background-repeat: no-repeat;
+    background-size: 1.25rem;
+  }
+  input::-webkit-calendar-picker-indicator {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-right: -0.5rem;
+    padding: 0.375rem;
+    border-radius: 9999px;
+    background-color: var(--color-brand-soft);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 1.25rem;
+    cursor: pointer;
+    transition: background-color 150ms;
+  }
+  input[type='date']::-webkit-calendar-picker-indicator {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a5e25' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 2.5V7M16 2.5V7'/%3E%3C/svg%3E");
+  }
+  input[type='time']::-webkit-calendar-picker-indicator {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a5e25' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E");
+  }
+  input:hover::-webkit-calendar-picker-indicator {
+    background-color: var(--color-brand);
+  }
+  input[type='date']:hover::-webkit-calendar-picker-indicator {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 2.5V7M16 2.5V7'/%3E%3C/svg%3E");
+  }
+  input[type='time']:hover::-webkit-calendar-picker-indicator {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E");
+  }
+  dialog::backdrop {
+    background-color: rgb(43 33 24 / 0.7);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .press:hover:not(:disabled) {
+    translate: 0 -1px;
+    box-shadow: var(--shadow-card);
+  }
+  .press:active:not(:disabled) {
+    translate: 0 1px;
+    scale: 0.97;
+    box-shadow: none;
+  }
+  .fold {
+    transition:
+      grid-template-rows 300ms ease-out,
+      opacity 300ms ease-out,
+      visibility 300ms;
+  }
+  /* Dữ liệu tới trong 150ms thì không kịp hiện khung chờ, trang khỏi nháy. */
+  .loading {
+    animation: appear 200ms ease-out 150ms backwards;
+  }
+  .silk i {
+    animation: silk 2.7s cubic-bezier(0.47, 0, 0.53, 1) infinite;
+  }
+  .silk i:nth-child(2) {
+    animation-delay: -1.35s;
+  }
+  .silk i:nth-child(3) {
+    animation-delay: -0.15s;
+  }
+  .silk i:last-child {
+    animation-delay: -1.2s;
+  }
+  .bone {
+    animation: bone 1.6s ease-in-out infinite;
+  }
+  .spinner {
+    animation: spin 700ms linear infinite;
+  }
+  /* Trang mới, thông báo, tin nhắn, hộp xem ảnh: hiện dần. Dấu tích: nảy nhẹ. */
+  .appear,
+  dialog[open] {
+    animation: appear 200ms ease-out;
+  }
+  .pop {
+    animation: pop 250ms ease-out;
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes silk {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(310%);
+  }
+}
+@keyframes bone {
+  to {
+    background-position: -50% 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes pop {
+  from {
+    scale: 0.6;
+  }
+  60% {
+    scale: 1.15;
+  }
+}
+
 @layer base {
-  @font-face {
-    font-family: 'Georgia';
-    src: local('Palatino Linotype'), local('Times New Roman');
-    unicode-range: U+1ED0-1ED9;
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    transition:
+      color 150ms,
+      background-color 150ms,
+      border-color 150ms;
+  }
+  a.underline:hover,
+  button.underline:hover {
+    text-decoration-thickness: 2px;
   }
   html {
     background-color: var(--color-cream);
@@ -78,6 +276,10 @@
   h2,
   h3 {
     font-family: var(--font-serif);
+  }
+  /* h1 nhận focus khi sang màn mới (App.jsx), không phải ô bấm được. */
+  h1:focus {
+    outline: none;
   }
   :focus-visible {
     outline: 2px solid var(--color-brand);

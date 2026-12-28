@@ -4,6 +4,7 @@ import { query, pool, tx, nextId } from '../db/pool.js';
 import { need } from '../middleware/auth.js';
 import { forbidden, notFound, conflict, throwIfInvalid } from '../middleware/errors.js';
 import { isString, isId, isRealDate, isTime, toMinutes } from '../middleware/check.js';
+import { conversationChanged } from '../realtime.js';
 import { vnIso, viDate, today } from '../services/time.js';
 import {
   resources,
@@ -40,6 +41,7 @@ const toProposal = (p) => ({
   shoot: p.shoot,
   status: p.status,
   createdAt: vnIso(p.created_at),
+  bookingId: p.booking_id ?? null,
 });
 
 // 404 for an unknown id, then 403 when a customer opens someone else's conversation.
@@ -91,7 +93,7 @@ r.get('/conversations', async (req, res) => {
     );
   const own = user.role === 'customer' ? user.id : null;
   const { rows: convs } = await query(
-    `SELECT c.id, c.customer_id, c.status, u.name AS customer_name FROM conversations c JOIN users u ON u.id = c.customer_id
+    `SELECT c.id, c.customer_id, c.status, u.name AS customer_name, u.created_at FROM conversations c JOIN users u ON u.id = c.customer_id
      WHERE ($1::text IS NULL OR c.customer_id = $1) AND ($2::text IS NULL OR c.status = $2)`,
     [own, status ?? null],
   );
@@ -104,19 +106,19 @@ r.get('/conversations', async (req, res) => {
     .flatMap((c) => {
       const list = msgs.filter((m) => m.conversation_id === c.id);
       const last = list.at(-1);
-      if (!last) return [];
+      if (!last && !own) return []; // the studio sees a conversation from its first message on
       let unread = 0;
       for (const m of list) unread = mine(m) ? 0 : unread + 1;
-      const sentAt = vnIso(last.sent_at);
+      const at = last?.sent_at ?? c.created_at;
       return [
         {
           id: c.id,
           customer: { id: c.customer_id, name: c.customer_name },
           status: c.status,
-          lastMessage: { text: last.text, sentAt },
+          lastMessage: last ? { text: last.text, sentAt: vnIso(at) } : null,
           unread,
-          updatedAt: sentAt,
-          at: last.sent_at,
+          updatedAt: vnIso(at),
+          at,
         },
       ];
     })
@@ -130,7 +132,8 @@ r.get('/conversations/:id', async (req, res) => {
   const c = await findConversation(pool, req, req.params.id);
   const { rows: msgs } = await query(`${MSG_SQL} WHERE m.conversation_id = $1 ORDER BY m.seq`, [c.id]);
   const { rows: props } = await query(
-    'SELECT * FROM proposals WHERE conversation_id = $1 ORDER BY created_at, length(id), id',
+    `SELECT p.*, b.id AS booking_id FROM proposals p LEFT JOIN bookings b ON b.proposal_id = p.id
+     WHERE p.conversation_id = $1 ORDER BY p.created_at, length(p.id), p.id`,
     [c.id],
   );
   res.json({
@@ -162,6 +165,7 @@ r.post('/conversations/:id/messages', async (req, res) => {
       await db.query("UPDATE conversations SET status = 'Đang tư vấn' WHERE id = $1", [c.id]);
     return addMessage(db, c.id, user, { text });
   });
+  conversationChanged(req.params.id);
   res.status(201).json({ message });
 });
 
@@ -209,8 +213,13 @@ r.post('/conversations/:id/requests', async (req, res) => {
       extraIds,
       note,
     };
+    await db.query(
+      "UPDATE conversations SET status = 'Đang tư vấn' WHERE id = $1 AND status IN ('Đã chốt lịch', 'Hoàn thành')",
+      [c.id],
+    );
     return addMessage(db, c.id, user, { type: 'request', text, requestDetails });
   });
+  conversationChanged(req.params.id);
   res.status(201).json({ message });
 });
 
@@ -259,6 +268,7 @@ r.post('/conversations/:id/proposals', async (req, res) => {
       message,
     };
   });
+  conversationChanged(req.params.id);
   res.status(201).json(out);
 });
 
@@ -294,6 +304,7 @@ r.post('/conversations/:id/proposals/:proposalId/answer', async (req, res) => {
     }
     return { proposal: toProposal(p), conversation: { id: c.id, status: c.status } };
   });
+  conversationChanged(req.params.id);
   res.json(out);
 });
 

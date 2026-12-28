@@ -3,7 +3,7 @@ import { useApi } from '../../api/useApi.js'
 import { useRequest } from '../../auth/AuthContext.jsx'
 import { CheckField, TextField } from '../Field.jsx'
 import { useFormErrors } from '../useFormErrors.js'
-import { ActionButton, ButtonLink, CARD, Chip } from '../ui.jsx'
+import { ActionButton, ButtonLink, CARD, Chip, INVALID } from '../ui.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../DataState.jsx'
 import { OptionField, STATUS_TONE, formatMoney, slotText } from './admin.jsx'
 
@@ -21,11 +21,11 @@ function validate(v) {
 }
 
 /** Form đủ trường, chỉ hiện khi khách đã đồng ý một đề xuất. */
-function BookingFields({ conversationId, proposal, latestRequest, onCreated }) {
+function BookingFields({ conversationId, proposal, request, onCreated }) {
   const send = useRequest()
   const services = useApi('/api/services')
   const extras = useApi('/api/extras')
-  const d = latestRequest?.requestDetails
+  const d = request?.requestDetails
   const [values, setValues] = useState({
     packageId: d?.packageId ?? '',
     shootType: '',
@@ -58,11 +58,11 @@ function BookingFields({ conversationId, proposal, latestRequest, onCreated }) {
     if (ok) onCreated(answer.booking)
   }
 
-  if (services.loading || extras.loading) return <LoadingState label="Đang tải gói và dịch vụ thêm…" />
+  if (services.loading || extras.loading) return <LoadingState shape="form" label="Đang tải gói và dịch vụ thêm…" />
   if (services.error) return <ErrorState error={services.error} onRetry={services.reload} />
   if (extras.error) return <ErrorState error={extras.error} onRetry={extras.reload} />
   const packages = services.data.services.flatMap((s) =>
-    s.packages.map((p) => ({ value: p.id, label: `${s.name} · ${p.name} · ${formatMoney(p.price)}/${s.priceUnit}` })),
+    s.packages.map((p) => ({ value: p.id, label: `${p.name} · ${formatMoney(p.price)}/${s.priceUnit}` })),
   )
   if (packages.length === 0) return <EmptyState>Chưa có gói chụp nào để tạo booking.</EmptyState>
 
@@ -123,7 +123,7 @@ function BookingFields({ conversationId, proposal, latestRequest, onCreated }) {
           name="note"
           rows={3}
           maxLength={500}
-          className="w-full rounded-2xl border border-line-strong bg-paper px-4 py-2 text-ink"
+          className={`w-full rounded-2xl border border-line-strong bg-paper px-4 py-2 text-ink ${INVALID}`}
           aria-invalid={errors.note ? true : undefined}
           aria-describedby={errors.note ? 'note-error' : undefined}
           value={values.note}
@@ -135,19 +135,30 @@ function BookingFields({ conversationId, proposal, latestRequest, onCreated }) {
           </p>
         )}
       </div>
-      <ActionButton type="submit" variant="primary" disabled={submitting}>
+      <ActionButton type="submit" variant="primary" busy={submitting}>
         {submitting ? 'Đang tạo…' : 'Tạo booking'}
       </ActionButton>
     </form>
   )
 }
 
+/** Yêu cầu của khách mà đề xuất này trả lời: yêu cầu gần nhất đứng trước tin đề xuất. */
+const requestOf = (proposal, messages) =>
+  messages
+    .slice(
+      0,
+      messages.findIndex((m) => m.proposalId === proposal.id),
+    )
+    .findLast((m) => m.type === 'request')
+
 /**
  * G6: tạo booking từ đề xuất khách đã đồng ý. Trước đó nút bị khóa, lý do hiện ngay cạnh nút.
  */
-export default function CreateBookingForm({ conversationId, proposals, latestRequest }) {
-  const [booking, setBooking] = useState(null)
-  const agreed = proposals.find((p) => p.status === 'Đã đồng ý')
+export default function CreateBookingForm({ conversationId, proposals, messages, onBooked }) {
+  const [created, setBooking] = useState(null)
+  const agreed = proposals.findLast((p) => p.status === 'Đã đồng ý' && !p.bookingId)
+  const booking = agreed ? null : created // khách đồng ý buổi tiếp theo thì hiện form mới
+  const booked = proposals.filter((p) => p.bookingId)
   const waiting = proposals.some((p) => p.status === 'Chờ khách trả lời')
 
   return (
@@ -155,6 +166,15 @@ export default function CreateBookingForm({ conversationId, proposals, latestReq
       <h2 id="tao-booking" className="text-2xl">
         Tạo booking
       </h2>
+      {!booking &&
+        booked.map((p) => (
+          <p key={p.id} className="flex flex-wrap items-center gap-2">
+            Đã có booking cho lịch {slotText(p)}.
+            <ButtonLink to={`/admin/booking/${encodeURIComponent(p.bookingId)}`} variant="outline">
+              Quản lý booking {p.bookingId}
+            </ButtonLink>
+          </p>
+        ))}
       {booking ? (
         <div role="status" className="flex flex-col gap-2">
           <p className="flex flex-wrap items-center gap-2">
@@ -178,13 +198,17 @@ export default function CreateBookingForm({ conversationId, proposals, latestReq
         <>
           <p>Khách đã đồng ý: {slotText(agreed)}.</p>
           <BookingFields
+            key={agreed.id}
             conversationId={conversationId}
             proposal={agreed}
-            latestRequest={latestRequest}
-            onCreated={setBooking}
+            request={requestOf(agreed, messages)}
+            onCreated={(b) => {
+              setBooking(b)
+              onBooked(b)
+            }}
           />
         </>
-      ) : (
+      ) : booked.length > 0 && !waiting ? null : (
         <div className="flex flex-col gap-2">
           <p id="ly-do-khoa">
             {waiting

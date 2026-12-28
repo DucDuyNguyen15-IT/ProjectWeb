@@ -10,7 +10,7 @@ Mọi endpoint bắt đầu bằng `/api`. Front-end chỉ gọi đường dẫn
 
 ## Ai đang gọi
 
-- `POST /api/auth/login` trả về `token` và `user` (`id`, `name`, `role`).
+- `POST /api/auth/login` và `POST /api/auth/register` trả về `token` và `user` (`id`, `name`, `role`).
 - Các request sau đó gửi header:
 
   ```text
@@ -85,6 +85,7 @@ Các file 05–10 do người phụ trách (xem `docs/PHAN-CONG.md`) viết chi 
 | Method | Path | Vai trò | Bước | File |
 |---|---|---|---|---|
 | `POST` | `/api/auth/login` | public | G2 | [01-auth.md](01-auth.md) |
+| `POST` | `/api/auth/register` | public | G2 | [01-auth.md](01-auth.md) |
 | `GET` | `/api/auth/me` | customer, admin, staff, superadmin | G2 | [01-auth.md](01-auth.md) |
 | `GET` | `/api/services` | public | G1 | [02-catalog.md](02-catalog.md) |
 | `GET` | `/api/extras` | public | G1, G3 | [02-catalog.md](02-catalog.md) |
@@ -143,3 +144,4 @@ Khi vừa khởi động (mock) hoặc vừa `npm run seed` (server), dữ liệ
 - 10/12/2026 — Bảng endpoint: thay `POST /api/payments/:id/simulate` bằng `POST /api/payments/vnpay-return` (PA#4, thanh toán qua VNPay sandbox, xem `## Changes` của [06-payments.md](06-payments.md)). Mục *Thanh toán thử* ở trên chưa sửa: chờ người phụ trách README.
 - 10/12/2026 — Bảng endpoint: `GET /api/files/previews/:file` đổi vai trò từ `public` sang customer, admin, staff (PA#4, S4: ảnh preview cần token; xem `## Changes` của [11-files.md](11-files.md)). Câu *Ảnh* ở mục Quy ước dữ liệu chưa sửa: chờ người phụ trách README.
 - 19/12/2026 — PA#4 (Duy): cập nhật README cho server Express. Token là JWT (HS256, `exp` 8 giờ, vai trò trong token); thêm `customer2`, `staff3` vào danh sách token; "hôm nay" lấy từ `APP_NOW`; mục *Thanh toán thử* viết lại theo VNPay sandbox (bỏ `simulate`); `400` cho body không phải JSON; field lạ bị bỏ qua; đường dẫn lạ `404`; mỗi file chạy một mình trên seed mới. Không đổi endpoint nào.
+- 28/12/2026 — PA#6 (Duy): thêm `POST /api/auth/register` vào bảng endpoint (xem `## Changes` của [01-auth.md](01-auth.md)).

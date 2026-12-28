@@ -33,8 +33,9 @@ Mọi route dạng `/#/…` (HashRouter). Route bảo vệ: chưa đăng nhập 
 
 | Route | Vai trò | Bước | Màn hình | Endpoint |
 |---|---|---|---|---|
-| `/#/` | mọi người | G1 | Trang chủ: gói chụp, dịch vụ thêm, ảnh mẫu, đánh giá; nút **Đặt lịch** và **Đặt gói này** cho khách | `GET /api/services`, `/api/extras`, `/api/samples`, `/api/reviews` |
+| `/#/` | mọi người | G1 | Trang chủ: gói chụp, dịch vụ thêm, ảnh mẫu, đánh giá; nút **Đặt lịch** và **Tư vấn gói này** cho khách | `GET /api/services`, `/api/extras`, `/api/samples`, `/api/reviews` |
 | `/#/dang-nhap` | khách vãng lai | G2 | Đăng nhập; đã đăng nhập thì chuyển về trang đang mở hoặc trang chủ của vai trò | `POST /api/auth/login` |
+| `/#/dang-ky` | khách vãng lai | G2 | Đăng ký tài khoản khách hàng, cùng thẻ hai cột với đăng nhập, hai cột trượt đổi chỗ; tạo xong thì đăng nhập luôn | `POST /api/auth/register` |
 | `/#/tai-khoan` | customer | G2 | Trang chủ của khách | (user từ `GET /api/auth/me`) |
 | `/#/tu-van` | customer | G3, G6 | Chat với studio, gửi yêu cầu đặt lịch (`?goi=<id gói>` chọn sẵn gói đó), đồng ý / từ chối đề xuất | `GET /api/conversations(/:id)`, `POST …/messages`, `POST …/requests`, `POST …/proposals/:proposalId/answer`, `GET /api/services`, `/api/extras` |
 | `/#/admin/hoi-thoai` | admin | G4 | Danh sách hội thoại, lọc theo trạng thái (`?trang-thai=`) | `GET /api/conversations?status=` |
@@ -62,7 +63,7 @@ Bài trả lời của product owner trên nhóm Facebook mà nhóm dựa vào: 
 - Đăng xuất về `/`. Đăng nhập vai trò khác sau đó không bị đưa về trang của người trước.
 - Form đề xuất lịch (G5) điền sẵn ngày và giờ từ yêu cầu đặt lịch mới nhất của khách; admin vẫn phải bấm "Kiểm tra trùng" hoặc gửi để server kiểm tra.
 - Điều kiện "ngày từ hôm nay trở đi" chỉ kiểm tra ở server, vì "hôm nay" của mock cố định là 21/10/2026.
-- Admin không tự nhận tin khi khách trả lời đề xuất: có nút "Xem khách đã trả lời chưa" để tải lại (PA#3 không có realtime).
+- Chat cập nhật trực tiếp qua WebSocket `/api/ws` (PA#6): `useLive` nghe id hội thoại vừa đổi rồi `refresh()` tải lại ngầm. Đây là lần tải lại vì có thay đổi, không phải hỏi lặp theo giờ.
 - Đề xuất không giữ lịch; mọi câu chữ nói lịch chỉ được giữ khi đặt cọc 30% thành công.
 - Thanh toán (G7, G9): app chuyển sang `redirectUrl` của API và cổng thử quay về `returnUrl` (`/#/thanh-toan/ket-qua?paymentId=…`), giống cổng thật; PA#4 chỉ đổi đích. Thất bại thì có nút Thanh toán lại (tạo giao dịch mới).
 - Hủy booking (G10) bắt buộc nhập lý do thay cho hộp xác nhận; form hủy tách riêng, đặt cuối trang.
@@ -80,7 +81,7 @@ Bài trả lời của product owner trên nhóm Facebook mà nhóm dựa vào: 
 Kiểm tra ngày 02/12/2026 trên bản build (`npx vite preview`) với mock vừa khởi động: đi hết G1–G11 bằng link và nút của app với 5 tài khoản demo; mở thẳng 18 route ở 360 / 768 / 1280; chạy mock ở `slow`, `error`, `empty`; W3C 0 lỗi (`checks/`); `contract-check` 132/132. Mọi bước G1–G11 đều chạy. Những phần còn thiếu hoặc làm đơn giản hơn bản thật:
 
 - **Giờ mở cửa (G11) chỉ được lưu.** Kiểm tra trùng lịch vẫn dùng 08:00–20:00. Màn Cài đặt ghi rõ điều này.
-- **Không có realtime.** Admin không tự nhận tin khi khách trả lời đề xuất, phải bấm "Xem khách đã trả lời chưa" (mục 5).
+- **Không có realtime** ở PA#3; chat có từ PA#6 (mục 5). Các màn khác vẫn phải tải lại trang.
 - **Ảnh:** với server Express, trang chủ dùng ảnh thật có giấy phép (nguồn: `PROTOTYPE.md` mục 7). Với mock của PA#3, ảnh mẫu vẫn là hình minh họa SVG; mock chưa có đường dẫn `.jpg` của `docs/api/11-files.md`. Ảnh preview nhân viên tải lên được mock ghi nhận theo tên file, nội dung file bị bỏ qua (rubric cho phép).
 - **E-mail nhắc lịch chưa gửi thật.** Trạng thái e-mail (`Chờ gửi`, `Đã gửi`) do API trả về; e-mail thật gửi ở PA#4.
 - **Thanh toán đi qua cổng thử của mock** (`/#/thanh-toan-thu/:paymentId`). Cổng sandbox thật thay vào ở PA#4.

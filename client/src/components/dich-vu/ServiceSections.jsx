@@ -1,37 +1,87 @@
 import Section from '../Section.jsx'
-import { Avatar, CARD } from '../ui.jsx'
-import PackageCarousel from './PackageCarousel.jsx'
-import { formatPrice } from './price.js'
+import { useAuth } from '../../auth/AuthContext.jsx'
+import { canBook } from '../../auth/roles.js'
+import { Avatar, ButtonLink, Eyebrow, CARD } from '../ui.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../DataState.jsx'
 import { useApi } from '../../api/useApi.js'
+import { formatPrice } from './price.js'
 
 // Mọi dữ liệu catalog lấy từ docs/api/02-catalog.md (public, không cần token).
 
 /** Hiện đúng một trong 3 trạng thái, hoặc children(data) khi có dữ liệu. */
-function DataBlock({ state, list, empty, children }) {
-  if (state.loading) return <LoadingState />
+function DataBlock({ state, list, empty, shape, children }) {
+  if (state.loading) return <LoadingState shape={shape} />
   if (state.error) return <ErrorState error={state.error} onRetry={state.reload} />
   const items = state.data?.[list] ?? []
   if (items.length === 0) return <EmptyState>{empty}</EmptyState>
   return children(items)
 }
 
-/** Mọi gói của mọi dịch vụ trên một băng chuyền, rồi dịch vụ thêm. */
+/** Mỗi dịch vụ một thẻ kèm các gói, rồi dịch vụ thêm. */
 export function PackageList() {
   const services = useApi('/api/services')
   const extras = useApi('/api/extras')
+  const { user } = useAuth()
+  const canAsk = canBook(user) // khách vãng lai đăng nhập xong vẫn về đúng gói
   return (
     <Section id="goi-chup" title="Gói chụp" intro="Giá tham khảo. Studio báo giá chính xác trong chat.">
-      <DataBlock state={services} list="services" empty="Studio chưa có dịch vụ nào.">
-        {(items) => {
-          const packages = items.flatMap((service) => service.packages.map((p) => ({ ...p, service })))
-          if (packages.length === 0) return <EmptyState>Studio chưa có gói nào.</EmptyState>
-          return <PackageCarousel packages={packages} />
-        }}
+      <DataBlock state={services} list="services" shape="cards3" empty="Studio chưa có dịch vụ nào.">
+        {(items) => (
+          <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {items.map((s) => (
+              <li key={s.id} className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
+                <Eyebrow>{s.name}</Eyebrow>
+                <p className="text-muted">{s.description}</p>
+                <p>
+                  <span className="text-muted">Từ </span>
+                  <strong className="text-brand">
+                    {formatPrice(s.fromPrice)}/{s.priceUnit}
+                  </strong>
+                </p>
+                {s.packages.length === 0 ? (
+                  <EmptyState>Dịch vụ này chưa có gói.</EmptyState>
+                ) : (
+                  <ul className="flex flex-col gap-4">
+                    {s.packages.map((p) => (
+                      <li key={p.id} className="flex flex-col gap-2 border-t border-line pt-4">
+                        <h3 className="text-lg break-words xl:text-xl">{p.name}</h3>
+                        <p>
+                          <strong className="text-brand">
+                            {formatPrice(p.price)}/{s.priceUnit}
+                          </strong>
+                          <span className="text-muted">
+                            {' '}
+                            · {p.durationMinutes} phút · {p.editedPhotos} ảnh chỉnh sửa
+                          </span>
+                        </p>
+                        <ul className="flex list-disc flex-col gap-1 pl-6 text-muted">
+                          {p.includes.map((x) => (
+                            <li key={x}>{x}</li>
+                          ))}
+                        </ul>
+                        {canAsk && (
+                          <ButtonLink
+                            to={`/tu-van?goi=${encodeURIComponent(p.id)}`}
+                            variant="outline"
+                            className="md:self-start"
+                          >
+                            <span>
+                              Tư vấn gói này<span className="sr-only">: {p.name}</span>
+                            </span>
+                          </ButtonLink>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </DataBlock>
 
       <h3 className="text-xl">Dịch vụ thêm</h3>
-      <DataBlock state={extras} list="extras" empty="Chưa có dịch vụ thêm.">
+      <DataBlock state={extras} list="extras" shape="cards2" empty="Chưa có dịch vụ thêm.">
         {(items) => (
           <ul className="grid gap-4 md:grid-cols-2">
             {items.map((x) => (
@@ -53,7 +103,7 @@ export function Gallery() {
   const samples = useApi('/api/samples')
   return (
     <Section id="anh-mau" title="Ảnh mẫu" intro="Phong cách ảnh bạn có thể chọn." tone="bg-paper">
-      <DataBlock state={samples} list="samples" empty="Chưa có ảnh mẫu.">
+      <DataBlock state={samples} list="samples" shape="photos" empty="Chưa có ảnh mẫu.">
         {(items) => (
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4 xl:gap-6">
             {items.map((g, i) => (
@@ -115,7 +165,7 @@ export function Reviews() {
   const reviews = useApi('/api/reviews')
   return (
     <Section id="danh-gia" title="Khách nói gì" tone="bg-sand-soft">
-      <DataBlock state={reviews} list="reviews" empty="Chưa có đánh giá nào.">
+      <DataBlock state={reviews} list="reviews" shape="cards3" empty="Chưa có đánh giá nào.">
         {(items) => (
           <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {items.map((r) => (

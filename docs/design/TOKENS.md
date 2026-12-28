@@ -86,7 +86,7 @@ Ngoài chữ: viền ô nhập `line-strong` đạt 3.00–3.59:1 trên các n�
 | Chữ thân | `text-base` 16px / 24px | như 360 | sans |
 | Meta, giờ, eyebrow | `text-sm` 14px (chỉ cho các vai trò này) | như 360 | sans |
 
-Font: `font-serif` = Georgia, "Noto Serif", "Times New Roman", serif · `font-sans` = system-ui … Arial, sans-serif. Không tải font ngoài.
+Font: `font-serif` = "Noto Serif", "Palatino Linotype", "Times New Roman", serif (Georgia thiếu chữ ố ồ ổ ỗ ộ nên không dùng) · `font-sans` = system-ui … Arial, sans-serif. Không tải font ngoài.
 
 ## Spacing, bo góc, đổ bóng
 
@@ -105,6 +105,7 @@ Font: `font-serif` = Georgia, "Noto Serif", "Times New Roman", serif · `font-sa
 | Ô nhập | `w-full min-h-11 px-4 rounded-full border border-line-strong bg-sand-soft text-ink` + `<label>` phía trên |
 | Nhãn trạng thái | `inline-flex items-center px-3 py-1 rounded-full text-sm` + cặp màu ở bảng tương phản |
 | Thẻ | `rounded-2xl bg-paper shadow-card p-4 md:p-6` |
+| Hiệu ứng nút | `press` (index.css): rê chuột nhấc 1px, bấm lún và thu 0.97; đang gửi có vòng xoay (`busy`). Trang mới, thông báo, tin nhắn hiện dần 200ms (`appear`). Bật "giảm chuyển động" thì chỉ đổi màu |
 
 ## Bề rộng trang (thêm 09/11/2026)
 

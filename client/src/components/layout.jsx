@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { ROLE_HOME, ROLE_LABEL, ROLE_LINKS } from '../auth/roles.js'
 import { Avatar, CONTAINER } from './ui.jsx'
@@ -17,15 +17,16 @@ function Logo({ to, tone }) {
 
 function navLinkClass(active, tone, idle) {
   return `inline-flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-1 ${
-    active ? `border-gold font-semibold ${tone}` : `border-transparent ${idle}`
+    active ? `border-gold font-semibold ${tone}` : `border-transparent hover:border-line-strong ${idle}`
   }`
 }
 
 /** Header dùng chung, đọc useAuth(): khách vãng lai → Dịch vụ + Đăng nhập; đã đăng nhập → link
- *  của vai trò (ROLE_LINKS), tên, vai trò và nút Đăng xuất. 360: 2 hàng; từ 768: 1 hàng. Tên dài bị cắt gọn; tên vai trò chỉ hiện từ 1280. */
+ *  của vai trò (ROLE_LINKS), tên và nút Đăng xuất. 360: 2 hàng; từ 768: 1 hàng; từ 1280 có thêm avatar và vai trò. */
 export function SiteHeader({ dark = false }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const tone = dark ? 'text-paper' : 'text-ink'
   const idle = dark ? 'text-sand' : 'text-muted'
   const links = ROLE_LINKS[user?.role ?? 'guest']
@@ -43,18 +44,22 @@ export function SiteHeader({ dark = false }) {
         <div className="flex items-center justify-between gap-3 md:contents">
           <Logo to={user ? ROLE_HOME[user.role] : '/'} tone={tone} />
           {user ? (
-            <div className={`flex min-w-0 items-center gap-3 md:order-last ${tone}`}>
+            <div className={`flex min-w-0 items-center gap-2 md:order-last xl:gap-3 ${tone}`}>
               <p className="flex min-w-0 items-center gap-2">
-                <Avatar size="sm">{user.name.charAt(0)}</Avatar>
+                <span className="hidden xl:inline-flex">
+                  <Avatar size="sm">{user.name.charAt(0)}</Avatar>
+                </span>
                 <span className="flex min-w-0 flex-col">
-                  <strong className="truncate">{user.name}</strong>
-                  <span className={`hidden truncate text-sm xl:block ${idle}`}>{ROLE_LABEL[user.role]}</span>
+                  <strong className="truncate" title={user.name}>
+                    {user.name}
+                  </strong>
+                  <span className={`hidden text-sm xl:block ${idle}`}>{ROLE_LABEL[user.role]}</span>
                 </span>
               </p>
               <button
                 type="button"
                 onClick={signOut}
-                className={`inline-flex min-h-11 flex-none items-center whitespace-nowrap px-2 font-semibold underline ${tone}`}
+                className={`inline-flex min-h-11 items-center whitespace-nowrap px-2 font-semibold underline ${tone}`}
               >
                 Đăng xuất
               </button>
@@ -68,19 +73,18 @@ export function SiteHeader({ dark = false }) {
             </Link>
           )}
         </div>
-        <nav aria-label="Điều hướng chính">
-          <ul className="flex gap-4 xl:gap-8">
+        <nav aria-label="Điều hướng chính" className="md:flex-none">
+          <ul className="flex flex-wrap gap-x-2 gap-y-1 md:gap-x-4 xl:gap-x-8">
             {links.map((l) => (
               <li key={l.to}>
-                <NavLink to={l.to} end={l.end} className={({ isActive }) => navLinkClass(isActive, tone, idle)}>
-                  {l.short ? (
-                    <>
-                      <span className="xl:hidden">{l.short}</span>
-                      <span className="hidden xl:inline">{l.label}</span>
-                    </>
-                  ) : (
-                    l.label
-                  )}
+                <NavLink
+                  to={l.to}
+                  end={l.end}
+                  className={({ isActive }) =>
+                    navLinkClass(isActive || (l.also && pathname.startsWith(l.also)), tone, idle)
+                  }
+                >
+                  {l.label}
                 </NavLink>
               </li>
             ))}
@@ -128,7 +132,7 @@ export function PageShell({ title, header = <SiteHeader />, children }) {
   return (
     <div className="flex min-h-screen flex-col bg-cream text-ink">
       {header}
-      <main className="flex flex-1 flex-col">{children}</main>
+      <main className="appear flex flex-1 flex-col">{children}</main>
       <SiteFooter />
     </div>
   )
@@ -139,7 +143,7 @@ export function SimplePage({ title, children }) {
   return (
     <PageShell title={title}>
       <div className={`${CONTAINER} flex flex-col gap-6 py-8 md:py-12`}>
-        <h1 className="font-serif text-3xl">{title}</h1>
+        <h1 className="text-3xl xl:text-5xl">{title}</h1>
         {children}
       </div>
     </PageShell>

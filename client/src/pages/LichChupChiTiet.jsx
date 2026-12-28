@@ -6,24 +6,26 @@ import { ActionButton, ButtonLink, CARD } from '../components/ui.jsx'
 import {
   BackLink,
   FormError,
+  HeldNotice,
   PriceList,
   SlotList,
   StatusChip,
   dayText,
   formatMoney,
 } from '../components/booking/shared.jsx'
-import { BookingSteps, nextStep } from '../components/booking/BookingSteps.jsx'
-import { PACKAGE_PHOTOS } from '../components/packagePhotos.js'
+import { BookingSteps } from '../components/booking/BookingSteps.jsx'
 import { usePayment } from '../components/booking/usePayment.js'
 
-/** Thẻ thanh toán: nút cọc 30% (Chờ cọc) hoặc phần còn lại (Đã đặt lịch, chưa trả đủ). */
-function PaymentCard({ booking }) {
+/** Thẻ thanh toán: nút cọc 30% (Chờ cọc) hoặc phần còn lại (đã chọn ảnh, R6). Có nút trả tiền thì đứng đầu ở 360. */
+function PaymentCard({ booking, selectedCount }) {
   const { pay, paying, error } = usePayment(booking.id)
   const waitingDeposit = booking.status === 'Chờ cọc 30%'
   const owesRest = booking.status === 'Đã đặt lịch' && booking.paidAmount < booking.price
+  const canPayRest = owesRest && selectedCount > 0
+  const first = waitingDeposit || canPayRest ? 'order-first md:order-none' : ''
 
   return (
-    <section aria-labelledby="thanh-toan" className={`${CARD} flex flex-col gap-4 self-start p-4 md:p-6`}>
+    <section aria-labelledby="thanh-toan" className={`${CARD} ${first} flex flex-col gap-4 md:self-start p-4 md:p-6`}>
       <h2 id="thanh-toan" className="text-2xl">
         Thanh toán
       </h2>
@@ -31,22 +33,26 @@ function PaymentCard({ booking }) {
       <p>
         Trạng thái thanh toán: <StatusChip>{booking.paymentStatus}</StatusChip>
       </p>
-      {waitingDeposit && (
+      <HeldNotice booking={booking} />
+      {waitingDeposit && !booking.heldAmount && (
         <>
-          <ActionButton variant="primary" full onClick={() => pay('deposit')} disabled={paying}>
+          <ActionButton variant="primary" full onClick={() => pay('deposit')} busy={paying}>
             {paying ? 'Đang chuyển tới trang thanh toán…' : `Thanh toán cọc 30% · ${formatMoney(booking.deposit)}`}
           </ActionButton>
-          <p className="text-muted">Lịch chỉ được giữ sau khi cọc thành công.</p>
+          <p className="text-muted">Bạn sẽ sang trang VNPay để thanh toán. Lịch chỉ được giữ sau khi cọc thành công.</p>
         </>
       )}
-      {owesRest && (
+      {owesRest && !canPayRest && (
+        <p>Còn lại {formatMoney(booking.price - booking.paidAmount)}, trả sau khi chụp và chọn ảnh.</p>
+      )}
+      {canPayRest && (
         <>
-          <ActionButton variant="primary" full onClick={() => pay('remaining')} disabled={paying}>
+          <ActionButton variant="primary" full onClick={() => pay('remaining')} busy={paying}>
             {paying
               ? 'Đang chuyển tới trang thanh toán…'
               : `Thanh toán phần còn lại · ${formatMoney(booking.price - booking.paidAmount)}`}
           </ActionButton>
-          <p className="text-muted">Trả đủ phần còn lại để nhận file ảnh sau khi chọn ảnh.</p>
+          <p className="text-muted">Bạn sẽ sang trang VNPay để thanh toán. Trả đủ thì nhận được file ảnh.</p>
         </>
       )}
       {booking.status === 'Đã hủy' && <p>Booking đã hủy: {booking.cancelReason}</p>}
@@ -60,31 +66,33 @@ export default function LichChupChiTiet() {
   const { id } = useParams()
   const { data, error, loading, reload } = useApi(`/api/bookings/${encodeURIComponent(id)}`)
   const b = data?.booking
+  const cancelled = b?.status === 'Đã hủy'
+  const gallery = useApi(b && !cancelled ? `/api/bookings/${encodeURIComponent(id)}/gallery` : null)
+  const g = gallery.data?.gallery
 
   return (
     <SimplePage title={`Booking ${id}`}>
       <BackLink to="/lich-chup">Lịch chụp của tôi</BackLink>
       {loading ? (
-        <LoadingState label="Đang tải booking…" />
+        <LoadingState shape="booking" label="Đang tải booking…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : (
         <>
-          <BookingSteps booking={b} />
+          {cancelled ? null : gallery.error ? (
+            <ErrorState error={gallery.error} onRetry={gallery.reload} />
+          ) : g ? (
+            <BookingSteps booking={b} gallery={g} />
+          ) : (
+            <LoadingState shape="card" label="Đang tải tiến trình…" />
+          )}
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             <div className="flex flex-col gap-6 xl:col-span-2">
-              {PACKAGE_PHOTOS[b.package.id] && (
-                <img
-                  src={PACKAGE_PHOTOS[b.package.id]}
-                  alt=""
-                  width="1200"
-                  height="800"
-                  className="h-48 w-full rounded-2xl object-cover xl:h-64"
-                />
-              )}
               <p className="flex flex-wrap items-center gap-2">
                 <StatusChip>{b.status}</StatusChip>
-                {nextStep(b) && <span>{nextStep(b)}</span>}
+                {b.status === 'Chờ cọc 30%' && (
+                  <span>{b.heldAmount ? 'Chờ studio đổi giờ.' : 'Đã thống nhất lịch, chờ cọc 30% để giữ lịch.'}</span>
+                )}
               </p>
               <section aria-labelledby="ngay-chup" className="flex flex-col gap-3">
                 <h2 id="ngay-chup" className="text-2xl">
@@ -115,7 +123,11 @@ export default function LichChupChiTiet() {
                   <h2 id="anh" className="text-2xl">
                     Ảnh
                   </h2>
-                  <p>Sau buổi chụp, studio tải ảnh preview để bạn chọn ảnh muốn chỉnh.</p>
+                  <p>
+                    {g?.photos.length
+                      ? `Có ${g.photos.length} ảnh preview, bạn đã chọn ${g.selectedCount}/${g.maxSelect}.`
+                      : 'Sau buổi chụp, studio tải ảnh preview để bạn chọn ảnh muốn chỉnh.'}
+                  </p>
                   <ButtonLink
                     to={`/lich-chup/${encodeURIComponent(b.id)}/anh`}
                     variant="outline"
@@ -126,7 +138,7 @@ export default function LichChupChiTiet() {
                 </section>
               )}
             </div>
-            <PaymentCard booking={b} />
+            <PaymentCard booking={b} selectedCount={g?.selectedCount ?? 0} />
           </div>
         </>
       )}

@@ -14,20 +14,20 @@ export const ROLE_LABEL = {
 }
 
 // Link trên header theo vai trò. Chỉ ghi màn đã có trong App.jsx; mỗi bước thêm màn của mình vào đây.
-// short: nhãn ngắn dưới 1280, để các link của khách nằm gọn một hàng.
+// also: màn con không nằm dưới `to` nhưng vẫn sáng mục này.
 export const ROLE_LINKS = {
   guest: [{ to: '/', label: 'Dịch vụ', end: true }],
   customer: [
     { to: '/', label: 'Dịch vụ', end: true },
-    { to: '/tu-van', label: 'Chat với studio', short: 'Chat' },
-    { to: '/lich-chup', label: 'Lịch chụp' },
+    { to: '/tu-van', label: 'Tư vấn' },
+    { to: '/lich-chup', label: 'Lịch chụp', also: '/thanh-toan/' },
     { to: '/tai-khoan', label: 'Tài khoản' },
   ],
   admin: [
     { to: '/admin/hoi-thoai', label: 'Hội thoại' },
     { to: '/admin/booking', label: 'Booking' },
   ],
-  staff: [{ to: '/nhan-vien/viec', label: 'Việc của tôi' }],
+  staff: [{ to: '/nhan-vien/viec', label: 'Việc của tôi', also: '/nhan-vien/booking/' }],
   superadmin: [
     { to: '/superadmin/admin', label: 'Tài khoản admin' },
     { to: '/superadmin/cai-dat', label: 'Cài đặt' },

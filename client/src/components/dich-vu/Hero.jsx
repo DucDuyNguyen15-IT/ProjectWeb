@@ -3,7 +3,7 @@ import { useAuth } from '../../auth/AuthContext.jsx'
 import { canBook } from '../../auth/roles.js'
 import { ActionButton, ButtonLink, Eyebrow, CONTAINER } from '../ui.jsx'
 
-const POINTS = ['Tư vấn trực tiếp trên web', 'Không lo trùng lịch', 'Chọn ảnh ngay trong tài khoản']
+export const POINTS = ['Tư vấn trực tiếp trên web', 'Không lo trùng lịch', 'Chọn ảnh ngay trong tài khoản']
 
 /**
  * Hero trang chủ (G1). Đặt lịch mở /tu-van (G3); khách chưa đăng nhập qua /dang-nhap rồi quay lại.

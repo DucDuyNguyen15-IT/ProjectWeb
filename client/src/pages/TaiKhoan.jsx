@@ -1,20 +1,50 @@
-import { Link } from 'react-router'
-import lichChup from '../assets/img/tot-nghiep.jpg'
-import goiChup from '../assets/img/ky-yeu.jpg'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { useApi } from '../api/useApi.js'
 import { SimplePage } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
-import { CARD } from '../components/ui.jsx'
+import { ButtonLink, CARD } from '../components/ui.jsx'
+import { nextStep } from '../components/booking/steps.js'
 import { StatusChip, dayText } from '../components/booking/shared.jsx'
 import { formatDateTime } from '../components/hoi-thoai/admin.jsx'
 
-const SHORTCUTS = [
-  { to: '/lich-chup', photo: lichChup, title: 'Lịch chụp của tôi', text: 'Xem lịch, thanh toán và chọn ảnh.' },
-  { to: '/', photo: goiChup, title: 'Gói chụp', text: 'Xem các gói và đặt lịch với studio.' },
-]
-
 const CHANNEL = { email: 'E-mail', account: 'Trong tài khoản' }
+
+/** Việc tiếp theo của từng booking chưa xong (GET /api/bookings). */
+function NextSteps() {
+  const { data, error, loading, reload } = useApi('/api/bookings')
+  const todo = data?.bookings.map((b) => ({ b, next: nextStep(b) })).filter((x) => x.next) ?? []
+  return (
+    <section aria-labelledby="viec-tiep" className="flex flex-col gap-4">
+      <h2 id="viec-tiep" className="text-2xl">
+        Việc cần làm tiếp
+      </h2>
+      {loading ? (
+        <LoadingState shape="cards2" label="Đang tải lịch chụp…" />
+      ) : error ? (
+        <ErrorState error={error} onRetry={reload} />
+      ) : todo.length === 0 ? (
+        <EmptyState>Bạn chưa có việc nào cần làm. Chat với studio để đặt buổi chụp mới.</EmptyState>
+      ) : (
+        <ul className="grid gap-4 md:grid-cols-2">
+          {todo.map(({ b, next }) => (
+            <li key={b.id} className={`${CARD} flex flex-col gap-3 p-4 md:p-6`}>
+              <p className="break-words text-muted">
+                {b.id} · {b.shootType} · {dayText(b.date)}
+              </p>
+              <p className="font-semibold">{next.text}</p>
+              <ButtonLink to={next.to} variant="outline" className="mt-auto self-start">
+                <span>
+                  {next.label}
+                  <span className="sr-only"> {b.id}</span>
+                </span>
+              </ButtonLink>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
 
 /** G7: nhắc lịch của khách (GET /api/reminders), tạo khi cọc 30% thành công. */
 function Reminders() {
@@ -25,7 +55,7 @@ function Reminders() {
         Nhắc lịch
       </h2>
       {loading ? (
-        <LoadingState label="Đang tải nhắc lịch…" />
+        <LoadingState shape="cards2" label="Đang tải nhắc lịch…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : data.reminders.length === 0 ? (
@@ -58,19 +88,24 @@ export default function TaiKhoan() {
   return (
     <SimplePage title="Tài khoản của tôi">
       <p className="text-lg">Chào {user.name}</p>
-      <ul className="grid gap-4 md:grid-cols-2">
-        {SHORTCUTS.map((x) => (
-          <li key={x.to}>
-            <Link to={x.to} className={`${CARD} flex h-full flex-col overflow-hidden hover:bg-sand`}>
-              <img src={x.photo} alt="" width="1200" height="800" className="h-48 w-full object-cover" />
-              <span className="flex flex-col gap-1 p-4 md:p-6">
-                <span className="font-serif text-xl">{x.title}</span>
-                <span className="text-muted">{x.text}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
+      <ul className="flex flex-col gap-3 md:flex-row md:flex-wrap">
+        <li>
+          <ButtonLink to="/" variant="outline">
+            Xem gói chụp
+          </ButtonLink>
+        </li>
+        <li>
+          <ButtonLink to="/tu-van" variant="outline">
+            Chat với studio
+          </ButtonLink>
+        </li>
+        <li>
+          <ButtonLink to="/lich-chup" variant="outline">
+            Lịch chụp của tôi
+          </ButtonLink>
+        </li>
       </ul>
+      <NextSteps />
       <Reminders />
     </SimplePage>
   )

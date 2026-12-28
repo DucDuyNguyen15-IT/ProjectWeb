@@ -26,7 +26,7 @@ function validate(v) {
   return e
 }
 
-function SettingsForm({ settings, onSaved }) {
+function SettingsForm({ settings, onSubmitting, onSaved }) {
   const send = useRequest()
   const [values, setValues] = useState({
     open: settings.openingHours.open,
@@ -38,6 +38,7 @@ function SettingsForm({ settings, onSaved }) {
 
   async function onSubmit(e) {
     e.preventDefault()
+    onSubmitting()
     let answer
     const ok = await submit(async () => {
       answer = await send('/api/settings', {
@@ -85,7 +86,7 @@ function SettingsForm({ settings, onSaved }) {
         error={errors.reminderHoursBefore}
       />
       <FormError>{formError}</FormError>
-      <ActionButton type="submit" variant="primary" disabled={submitting} className="self-start">
+      <ActionButton type="submit" variant="primary" busy={submitting} className="self-start">
         {submitting ? 'Đang lưu…' : 'Lưu cài đặt'}
       </ActionButton>
     </form>
@@ -105,7 +106,7 @@ export default function SuperadminCaiDat() {
   return (
     <PhotoPage eyebrow="Superadmin" photo={photo} title="Cài đặt hệ thống">
       {loading ? (
-        <LoadingState label="Đang tải cài đặt…" />
+        <LoadingState shape="form" label="Đang tải cài đặt…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : (
@@ -114,7 +115,7 @@ export default function SuperadminCaiDat() {
             Cập nhật lần cuối: {data.settings.updatedAt ? formatDateTime(data.settings.updatedAt) : 'chưa đổi lần nào'}
           </p>
           <Done>{done}</Done>
-          <SettingsForm settings={data.settings} onSaved={onSaved} />
+          <SettingsForm settings={data.settings} onSubmitting={() => setDone(null)} onSaved={onSaved} />
         </>
       )}
     </PhotoPage>

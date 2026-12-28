@@ -10,6 +10,7 @@ import { viDate, vnIso } from '../services/time.js';
 import { loadBooking, bookingPayment, onDepositPaid } from '../services/bookings.js';
 import { planReminders } from '../services/reminders.js';
 import { payUrl, verify } from '../services/vnpay.js';
+import { vnd } from '../services/money.js';
 
 const r = Router();
 
@@ -51,6 +52,10 @@ r.post('/bookings/:id/payments', async (req, res) => {
           : `Booking ${b.id} đã ${b.status === 'Đã hủy' ? 'hủy' : 'hoàn thành'}, không thanh toán được.`,
       );
     }
+    if (type === 'deposit' && b.held_amount > 0)
+      throw conflict(
+        `Studio đã nhận ${vnd(b.held_amount)} của booking ${b.id} và sẽ đổi sang giờ còn trống. Bạn không cần trả cọc lần nữa.`,
+      );
     if (type === 'remaining') {
       if (b.status === 'Chờ cọc 30%') throw conflict(`Booking ${b.id} chưa cọc 30%, chưa trả được phần còn lại.`);
       if (b.status !== 'Đã đặt lịch')
@@ -165,7 +170,7 @@ r.post('/payments/vnpay-return', async (req, res) => {
         const slot = { date: b.date, makeup: b.makeup, shoot: b.shoot };
         const result = await checkSlot(db, slot, b.id); // R4: someone may have deposited on these people or room meanwhile
         if (!result.available) {
-          failure = `Lịch không còn trống: ${result.clashes.map((x) => `${x.resourceName} đã có lịch ${x.busyStart}–${x.busyEnd}`).join(', ')} ngày ${viDate(b.date)}. ${keep} Studio sẽ liên hệ để đổi giờ.`;
+          failure = `Lịch không còn trống: ${result.clashes.map((x) => `${x.resourceName} đã có lịch ${x.busyStart}–${x.busyEnd}`).join(', ')} ngày ${viDate(b.date)}. ${keep} Studio sẽ liên hệ để đổi giờ, bạn không cần trả cọc lần nữa.`;
         } else {
           await db.query("UPDATE bookings SET status = 'Đã đặt lịch', paid_amount = paid_amount + $2 WHERE id = $1", [
             b.id,
@@ -181,6 +186,7 @@ r.post('/payments/vnpay-return', async (req, res) => {
       await db.query('UPDATE bookings SET paid_amount = price WHERE id = $1', [b.id]);
     }
 
+    if (failure && key.startsWith('00:00:')) failure += ` Studio đã nhận ${vnd(p.amount)} của bạn.`;
     const {
       rows: [done],
     } = await db.query(

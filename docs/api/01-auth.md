@@ -22,6 +22,20 @@ Tài khoản demo (e-mail, mật khẩu, tên dùng trong ví dụ) nằm trong 
 | `name` | string | Tên hiển thị |
 | `role` | string | `customer` · `admin` · `staff` · `superadmin` |
 
+## Cookie phiên (PA#6)
+
+Đăng nhập, đăng ký, đổi và đặt lại mật khẩu thành công đều trả thêm header:
+
+```text
+Set-Cookie: gradstudio_session=<token>; Max-Age=28800; Path=/api; HttpOnly; SameSite=Strict
+```
+
+- `HttpOnly`: JavaScript của trang không đọc được token. Front-end **không** lưu và không dùng `token` trong body; field đó dành cho công cụ gọi API bằng `Authorization: Bearer`.
+- `Secure` được thêm khi người dùng mở trang bằng HTTPS.
+- **Chống CSRF:** với method khác `GET`/`HEAD`, server chỉ nhận cookie khi header `Origin` trùng với địa chỉ của trang. `Origin` thiếu hoặc khác thì coi như không có cookie (`401`).
+- Request có `Authorization` thì chỉ xét header đó, bỏ qua cookie.
+- Cookie không phân biệt cổng: `localhost:5173` và `localhost:5174` chung một phiên.
+
 ---
 
 ## `POST /api/auth/login`
@@ -39,7 +53,7 @@ Tài khoản demo (e-mail, mật khẩu, tên dùng trong ví dụ) nằm trong 
 | `email` | string | có | 3–254 ký tự, có `@` |
 | `password` | string | có | 1–128 ký tự |
 
-**200 OK**: `{"token": string, "user": user}`
+**200 OK**: `{"token": string, "user": user}`, kèm [cookie phiên](#cookie-phiên-pa6)
 
 **Lỗi**
 - `400 VALIDATION`: thiếu hoặc sai dạng `email` / `password`, mỗi field một thông báo trong `fields`.
@@ -162,6 +176,35 @@ Content-Type: application/json
 
 ---
 
+## `POST /api/auth/logout`
+
+Xóa cookie phiên. Front-end không tự xóa được cookie `HttpOnly` (PA#6).
+
+- **Vai trò:** public (không cần token): phiên đã hết hạn vẫn đăng xuất được.
+- **Mock (PA#3):** không có endpoint này.
+- Không thu hồi token: token đã chép ra ngoài còn dùng được tới khi hết hạn 8 giờ hoặc tới khi đổi mật khẩu.
+
+**Body:** không có.
+
+**200 OK**: `{"ok": true}`, kèm `Set-Cookie` làm cookie hết hạn.
+
+**Lỗi**: `403 FORBIDDEN` khi có header `Origin` khác với địa chỉ của trang.
+
+### Ví dụ: đăng xuất
+
+```http
+POST /api/auth/logout
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"ok": true}
+```
+
+---
+
 ## `POST /api/auth/register/code`
 
 Gửi mã 6 số tới e-mail muốn đăng ký, để biết khách mở được hộp thư đó. Front-end gọi trước `POST /api/auth/register` (PA#6).
@@ -240,7 +283,7 @@ Khách tự tạo tài khoản, nhận token và user như đăng nhập nên kh
 
 Server không bật xác minh thì bỏ qua hai field cuối.
 
-**201 Created**: `{"token": string, "user": user}`
+**201 Created**: `{"token": string, "user": user}`, kèm [cookie phiên](#cookie-phiên-pa6)
 
 **Lỗi**
 - `400 VALIDATION`: mỗi field sai một thông báo trong `fields`. Mã thiếu, sai, hết hạn, hoặc `verificationToken` không phải của e-mail này: thông báo ở `fields.code`, không tạo tài khoản.
@@ -443,7 +486,7 @@ Người đang đăng nhập đổi mật khẩu. Mọi token cũ của tài kho
 | `currentPassword` | string | có | Mật khẩu đang dùng |
 | `password` | string | có | 8–128 ký tự, khác mật khẩu đang dùng |
 
-**200 OK**: `{"token": string, "user": user}`
+**200 OK**: `{"token": string, "user": user}`, kèm [cookie phiên](#cookie-phiên-pa6)
 
 **Lỗi**
 - `400 VALIDATION`: `fields.currentPassword` (thiếu hoặc không đúng), `fields.password`.
@@ -515,7 +558,7 @@ Content-Type: application/json
 | `code` | string | có | 6 chữ số trong e-mail |
 | `password` | string | có | 8–128 ký tự |
 
-**200 OK**: `{"token": string, "user": user}`
+**200 OK**: `{"token": string, "user": user}`, kèm [cookie phiên](#cookie-phiên-pa6)
 
 **Lỗi**
 - `400 VALIDATION`: `fields.email`, `fields.password`; mã thiếu, sai, hết hạn hoặc không phải của e-mail này ở `fields.code`.
@@ -546,3 +589,4 @@ Content-Type: application/json
 - 28/12/2026 — PA#6 (Dự): thêm `POST /api/auth/register/code` và hai field `verificationToken`, `code` của `POST /api/auth/register`, vì trước đó ai cũng đăng ký được bằng e-mail của người khác. Server không bật xác minh thì đăng ký như cũ.
 - 28/12/2026 — PA#6 (Dự): thêm `GET` và `PATCH /api/auth/profile` (số điện thoại), `POST /api/auth/password` (đổi mật khẩu), `POST /api/auth/password/code` và `/reset` (quên mật khẩu); đăng nhập sai 5 lần trong 15 phút nhận `429`; token có thêm `v` để đổi mật khẩu thì token cũ hết dùng được.
 - 28/12/2026 — PA#6 (Duy): xin mã qua e-mail tối đa 20 lần trong 24 giờ từ một địa chỉ mạng (`429`), vì một người có thể dùng hết lượt gửi thư trong ngày của cả studio; ghi rõ địa chỉ mạng ở đăng nhập là của người gọi, vì sau proxy mọi người chung một địa chỉ nên ai cũng khóa được tài khoản của người khác.
+- 28/12/2026 — PA#6 (Dự): đăng nhập, đăng ký, đổi và đặt lại mật khẩu trả thêm cookie `HttpOnly`; thêm `POST /api/auth/logout`. Trước đó front-end giữ token trong `localStorage`, nơi mã độc chèn vào trang đọc được. Body và `Authorization: Bearer` giữ nguyên.

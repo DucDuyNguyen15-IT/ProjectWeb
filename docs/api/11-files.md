@@ -59,7 +59,7 @@ Content-Type: application/json
 
 Ảnh preview của một booking (G8, G9). `:file` là id ảnh, ví dụ `ph-1`, đúng như `photo.url` của [08-jobs.md](08-jobs.md).
 
-Ảnh preview **cần token** (S4). Thẻ `<img>` không gửi được header `Authorization`, nên front-end tải ảnh bằng `fetch` qua `src/api/` (có `Authorization: Bearer`), rồi hiện từ blob (`URL.createObjectURL`). Không dùng URL có chữ ký hay token trên URL.
+Ảnh preview **cần token** (S4). Front-end tải ảnh bằng `fetch` qua `src/api/` (cookie phiên tự đi kèm) để biết khi nào phiên hết hạn và cho **Thử lại**, rồi hiện từ blob (`URL.createObjectURL`). Không dùng URL có chữ ký hay token trên URL.
 
 - **Vai trò:** customer (chỉ ảnh của booking của mình), admin, staff (chỉ ảnh của booking mình được giao một việc).
 - **Path:** `file` (string, bắt buộc) — `ph-<số>`, tối đa 30 ký tự.
@@ -188,3 +188,4 @@ Content-Type: application/json
   - `:file` đổi từ `ph-1.svg` thành `ph-1`; ảnh preview là JPEG/PNG/WebP, `Content-Type` theo loại đã nhận diện khi tải lên; thêm `X-Content-Type-Options: nosniff` và `Cache-Control: private, no-store`. `:file` chỉ nhận đúng dạng id, chặn `../`.
   - Thêm mục *Trạng thái seed mà các ví dụ dùng*, bỏ dòng `MOCK_MODE`. Ảnh mẫu giữ public SVG.
 - 25/12/2026 — `GET /api/files/samples/:file` nhận thêm `smp-<số>.jpg` và trả `image/jpeg`; `.svg` giữ nguyên. Lý do: xem `## Changes` của [02-catalog.md](02-catalog.md).
+- 28/12/2026 — PA#6 (Dự): front-end tải ảnh bằng cookie phiên thay cho `Authorization: Bearer` (01). Quyền xem không đổi.

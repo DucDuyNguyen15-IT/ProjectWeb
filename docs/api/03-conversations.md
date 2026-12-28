@@ -12,7 +12,7 @@ Mỗi khách có **đúng một** hội thoại với studio, tạo cùng lúc v
 - **Giờ mở cửa:** 08:00–20:00. Mọi giờ (`HH:mm`) trong yêu cầu và đề xuất phải nằm trong khoảng này.
 - **Trạng thái hội thoại** chỉ đổi ở các chỗ sau trong file này:
   - Admin gửi tin nhắn vào hội thoại `"Chưa trả lời"` → `"Đang tư vấn"`.
-  - Khách đồng ý đề xuất → `"Đã chốt lịch"`.
+  - Khách đồng ý đề xuất, hoặc admin xác nhận đúng giờ khách đã yêu cầu → `"Đã chốt lịch"`.
   - `"Hoàn thành"` do luồng booking đặt (không thuộc file này).
   - Khách gửi **yêu cầu đặt lịch** vào hội thoại `"Đã chốt lịch"` hoặc `"Hoàn thành"` → `"Đang tư vấn"`, để studio đề xuất được buổi chụp tiếp theo. Booking và đề xuất cũ giữ nguyên.
 - **Đề xuất không giữ lịch.** Chỉ booking (05) mới chiếm lịch của nhân viên và phòng. Vì vậy đề xuất đã được đồng ý vẫn chưa làm `POST /api/schedule/check` (04) báo trùng.
@@ -713,9 +713,106 @@ Content-Type: application/json
 }}
 ```
 
+## `GET /api/conversations/:id/pending-request`
+
+Yêu cầu đặt lịch mới nhất đang chờ studio, kèm thợ và phòng server đã xếp cho giờ khách chọn. Quản lý không phải tự điền và kiểm tra lại (PA#6).
+
+- **Vai trò:** admin.
+- **Đang chờ** nghĩa là: tin `request` mới nhất, sau nó chưa có tin `proposal` nào, và hội thoại chưa `"Đã chốt lịch"` / `"Hoàn thành"`.
+- **Cách xếp:** cùng luật với `GET /api/availability` ([04-schedule.md](04-schedule.md)).
+- **Mock (PA#3):** không có endpoint này và endpoint bên dưới.
+
+**200 OK**: `{"pending": pending | null}`
+
+| Field | Kiểu | Ghi chú |
+|---|---|---|
+| `messageId` | string | Id của tin `request` |
+| `package` | object \| null | `{id, name, price}`; `null` khi khách chưa chọn gói |
+| `priceUnit` | string | `"người"` · `"gói"` |
+| `available` | boolean | Giờ khách chọn còn đủ thợ và phòng không |
+| `reason` | string \| null | Vì sao chưa xác nhận được; `null` khi `available` |
+| `slot` | object \| null | `{date, makeup, shoot}` như `proposal`. `available` thì là giờ khách chọn; không thì là giờ trống gần nhất cùng ngày, hết giờ thì `null` |
+
+**Lỗi**: `401`, `403` khi không phải admin, `404` khi không có hội thoại.
+
+### Ví dụ: Linh đã chốt lịch, không còn yêu cầu nào chờ
+
+```http
+GET /api/conversations/c-linh/pending-request
+Authorization: Bearer {{token:thao}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"pending": null}
+```
+
+---
+
+## `POST /api/conversations/:id/requests/:messageId/confirm`
+
+Admin xác nhận đúng ngày giờ khách đã yêu cầu. Một bước thay cho đề xuất, đồng ý và tạo booking (PA#6).
+
+- **Vai trò:** admin.
+- **Sự đồng ý của khách (R2):** khách tự chọn ngày giờ này, nên server lưu một đề xuất đã `"Đã đồng ý"` rồi tạo booking từ đề xuất đó. Giờ khác giờ khách chọn thì phải qua `POST …/proposals` để khách trả lời.
+- **R1:** server xếp thợ, phòng và kiểm tra trùng lại trong cùng transaction.
+- **R3, R4:** giá, cọc do server tính; booking ở `"Chờ cọc 30%"` và chưa giữ lịch cho tới khi cọc thành công.
+- Loại buổi chụp của booking là tên dịch vụ; dịch vụ thêm và ghi chú lấy từ yêu cầu. Đề xuất cũ còn chờ trả lời trong hội thoại chuyển `"Đã từ chối"`.
+
+**Body** (`application/json`)
+
+| Field | Kiểu | Bắt buộc | Giới hạn |
+|---|---|---|---|
+| `quantity` | integer | khi gói tính theo người | 1–200. Gói tính theo gói thì mặc định `1` |
+
+**201 Created**: `{"proposal": proposal, "message": message, "booking": booking}`; `booking` như [05-bookings.md](05-bookings.md).
+
+**Lỗi**
+- `400 VALIDATION`: `fields.quantity`.
+- `401 UNAUTHENTICATED`, `403 FORBIDDEN`: thiếu token, hoặc không phải admin.
+- `404 NOT_FOUND`: không có hội thoại hoặc không có yêu cầu này trong hội thoại.
+- `409 CONFLICT`: yêu cầu không còn chờ; khách chưa chọn gói; giờ đã qua hoặc không còn trống.
+
+### Ví dụ: Linh tự xác nhận yêu cầu của mình
+
+```http
+POST /api/conversations/c-linh/requests/m-1/confirm
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": {"code": "FORBIDDEN", "message": "Chỉ admin mới xác nhận được yêu cầu đặt lịch."}}
+```
+
+### Ví dụ: tin nhắn này không phải yêu cầu đặt lịch
+
+```http
+POST /api/conversations/c-linh/requests/m-1/confirm
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy yêu cầu đặt lịch này."}}
+```
+
 ## Changes
 
 - 26/11/2026 — Tạo file. Chưa có front-end nào gọi tới.
 - 19/12/2026 — PA#4 (Duy): "hôm nay" là ngày của `APP_NOW`, thời điểm bản ghi mới là giờ thật. R1: `409` trùng lịch của đề xuất kể đủ người/phòng bận và thêm giờ trống gần nhất (sửa luôn câu ví dụ, trước đây thiếu Tuấn). S4: ví dụ `customer2` đọc hội thoại của Linh (`403`) và chỉ thấy hội thoại của mình. S1: ví dụ `status=' OR '1'='1` → `400`. File chạy một mình trên seed mới như trước (seed là đầu câu chuyện).
 - 27/12/2026 — PA#6 (Duy): khách đã chốt lịch hoặc hoàn thành gửi yêu cầu mới thì hội thoại mở lại `"Đang tư vấn"`; trước đó khách thấy "Đã gửi yêu cầu" nhưng admin không gửi được đề xuất. `proposal` thêm `bookingId`, để màn hội thoại biết đề xuất nào đã có booking.
 - 28/12/2026 — PA#6 (Duy): khách tự đăng ký có sẵn một hội thoại trống, nên `lastMessage` có thể là `null` trong danh sách của chính khách đó. Danh sách của admin không đổi.
+- 28/12/2026 — PA#6 (Dự): thêm `GET …/pending-request` và `POST …/requests/:messageId/confirm`, vì khách đã chọn giờ trống mà quản lý vẫn phải tự điền thợ, phòng, kiểm tra lại và chờ khách đồng ý lần nữa. Luồng đề xuất cũ giữ nguyên.

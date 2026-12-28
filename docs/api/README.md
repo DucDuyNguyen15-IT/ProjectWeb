@@ -103,6 +103,8 @@ Các file 05–10 do người phụ trách (xem `docs/PHAN-CONG.md`) viết chi 
 | `GET` | `/api/conversations/:id` | customer, admin | G3–G6 | [03-conversations.md](03-conversations.md) |
 | `POST` | `/api/conversations/:id/messages` | customer, admin | G3, G4 | [03-conversations.md](03-conversations.md) |
 | `POST` | `/api/conversations/:id/requests` | customer | G3 | [03-conversations.md](03-conversations.md) |
+| `GET` | `/api/conversations/:id/pending-request` | admin | G5 | [03-conversations.md](03-conversations.md) |
+| `POST` | `/api/conversations/:id/requests/:messageId/confirm` | admin | G5, G6 | [03-conversations.md](03-conversations.md) |
 | `POST` | `/api/conversations/:id/proposals` | admin | G5 | [03-conversations.md](03-conversations.md) |
 | `POST` | `/api/conversations/:id/proposals/:proposalId/answer` | customer | G6 | [03-conversations.md](03-conversations.md) |
 | `GET` | `/api/resources` | admin | G5, G10 | [04-schedule.md](04-schedule.md) |
@@ -158,3 +160,4 @@ Khi vừa khởi động (mock) hoặc vừa `npm run seed` (server), dữ liệ
 - 28/12/2026 — PA#6 (Dự): thêm `POST /api/auth/register/code` vào bảng endpoint (xem `## Changes` của [01-auth.md](01-auth.md)).
 - 28/12/2026 — PA#6 (Dự): thêm `GET /api/availability` vào bảng endpoint (xem `## Changes` của [04-schedule.md](04-schedule.md)).
 - 28/12/2026 — PA#6 (Dự): thêm mã `429 TOO_MANY_REQUESTS` và 7 dòng vào bảng endpoint: hồ sơ, đổi và quên mật khẩu, sửa gói, lịch tuần (xem `## Changes` của 01, 02, 04, 05).
+- 28/12/2026 — PA#6 (Dự): thêm hai dòng xác nhận yêu cầu đặt lịch vào bảng endpoint (xem `## Changes` của [03-conversations.md](03-conversations.md)).

@@ -26,6 +26,8 @@ export const ROLE_LINKS = {
   admin: [
     { to: '/admin/hoi-thoai', label: 'Hội thoại' },
     { to: '/admin/booking', label: 'Booking' },
+    { to: '/admin/lich', label: 'Lịch tuần' },
+    { to: '/admin/goi', label: 'Gói và giá' },
   ],
   staff: [{ to: '/nhan-vien/viec', label: 'Việc của tôi', also: '/nhan-vien/booking/' }],
   superadmin: [

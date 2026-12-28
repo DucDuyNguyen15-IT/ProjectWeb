@@ -45,17 +45,19 @@ export function SiteHeader({ dark = false }) {
           <Logo to={user ? ROLE_HOME[user.role] : '/'} tone={tone} />
           {user ? (
             <div className={`flex min-w-0 items-center gap-2 md:order-last xl:gap-3 ${tone}`}>
-              <p className="flex min-w-0 items-center gap-2">
+              <Link
+                to="/ho-so"
+                title={`Hồ sơ của ${user.name}`}
+                className="flex min-h-11 min-w-0 items-center gap-2 underline-offset-4 hover:underline"
+              >
                 <span className="hidden xl:inline-flex">
                   <Avatar size="sm">{user.name.charAt(0)}</Avatar>
                 </span>
                 <span className="flex min-w-0 flex-col">
-                  <strong className="truncate" title={user.name}>
-                    {user.name}
-                  </strong>
+                  <strong className="truncate">{user.name}</strong>
                   <span className={`hidden text-sm xl:block ${idle}`}>{ROLE_LABEL[user.role]}</span>
                 </span>
-              </p>
+              </Link>
               <button
                 type="button"
                 onClick={signOut}

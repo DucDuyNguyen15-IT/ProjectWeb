@@ -1,3 +1,7 @@
+import AdminGoi from './pages/AdminGoi.jsx'
+import AdminLich from './pages/AdminLich.jsx'
+import HoSo from './pages/HoSo.jsx'
+import QuenMatKhau from './pages/QuenMatKhau.jsx'
 import { useEffect, useRef } from 'react'
 import { Routes, Route, useLocation } from 'react-router'
 import { useAuth } from './auth/AuthContext.jsx'
@@ -66,6 +70,31 @@ export default function App() {
             <Route path="/dang-nhap" />
             <Route path="/dang-ky" />
           </Route>
+          <Route path="/quen-mat-khau" element={<QuenMatKhau />} />
+          <Route
+            path="/ho-so"
+            element={
+              <ProtectedRoute roles={['customer', 'admin', 'staff', 'superadmin']}>
+                <HoSo />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/lich"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <AdminLich />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/goi"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <AdminGoi />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/tai-khoan"
             element={

@@ -69,6 +69,20 @@ export function PriceList({ booking }) {
   )
 }
 
+/** Số điện thoại của khách cho người của studio: bấm để gọi. */
+export function CustomerPhone({ phone }) {
+  return phone ? (
+    <a
+      href={`tel:${phone}`}
+      className="inline-flex min-h-11 items-center self-start font-semibold underline underline-offset-4"
+    >
+      Gọi khách: {phone}
+    </a>
+  ) : (
+    <p>Khách chưa thêm số điện thoại.</p>
+  )
+}
+
 /** Các mốc trong ngày chụp: makeup (nếu có) rồi chụp. */
 export function SlotList({ booking }) {
   return (

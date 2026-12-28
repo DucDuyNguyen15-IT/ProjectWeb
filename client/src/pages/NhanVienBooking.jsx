@@ -7,7 +7,15 @@ import { EmptyState, ErrorState, LoadingState } from '../components/DataState.js
 import { SilkBar } from '../components/Loading.jsx'
 import { FieldError } from '../components/Field.jsx'
 import { ActionButton, CARD, INVALID } from '../components/ui.jsx'
-import { BackLink, Done, FormError, SlotList, StatusChip, dayText } from '../components/booking/shared.jsx'
+import {
+  CustomerPhone,
+  BackLink,
+  Done,
+  FormError,
+  SlotList,
+  StatusChip,
+  dayText,
+} from '../components/booking/shared.jsx'
 import { AuthImage } from '../components/AuthImage.jsx'
 
 // Giới hạn của POST /api/bookings/:id/previews (08-jobs.md).
@@ -156,6 +164,7 @@ export default function NhanVienBooking() {
           <p className="break-words">
             Khách {b.customer.name} · {dayText(b.date)}
           </p>
+          <CustomerPhone phone={b.customer.phone} />
           <SlotList booking={b} />
         </section>
       )}

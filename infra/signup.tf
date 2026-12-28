@@ -13,7 +13,7 @@ resource "aws_cognito_user_pool" "signup" {
   verification_message_template {
     default_email_option = "CONFIRM_WITH_CODE"
     email_subject        = "Mã xác minh GradStudio"
-    email_message        = "Mã xác minh e-mail của bạn tại GradStudio là {####}. Nếu bạn không đăng ký, hãy bỏ qua thư này."
+    email_message        = "Mã xác minh e-mail của bạn tại GradStudio là {####}. Nếu bạn không yêu cầu mã này, hãy bỏ qua thư."
   }
 }
 

@@ -13,6 +13,7 @@ import { useFormErrors } from '../components/useFormErrors.js'
 import { ActionButton, CARD } from '../components/ui.jsx'
 import {
   BackLink,
+  CustomerPhone,
   Done,
   FormError,
   HeldNotice,
@@ -245,6 +246,7 @@ export default function AdminBookingChiTiet() {
             <p className="flex flex-wrap gap-2">
               <StatusChip>{b.status}</StatusChip> <StatusChip>{b.paymentStatus}</StatusChip>
             </p>
+            <CustomerPhone phone={b.customer.phone} />
           </>
         )
       }

@@ -1,12 +1,14 @@
+import { useState } from 'react'
 import startPhoto from '../assets/img/tot-nghiep.jpg'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { useApi } from '../api/useApi.js'
 import { PageShell } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
+import { PhoneForm } from '../components/PhoneForm.jsx'
 import { ButtonLink, CARD, CONTAINER } from '../components/ui.jsx'
 import { PACKAGE_PHOTOS } from '../components/packagePhotos.js'
 import { conversationStep, nextStep } from '../components/booking/steps.js'
-import { dayText } from '../components/booking/shared.jsx'
+import { Done, dayText } from '../components/booking/shared.jsx'
 import { formatDateTime } from '../components/hoi-thoai/admin.jsx'
 
 /** Thẻ có ảnh: ảnh nằm trên ở 360, bên trái từ 768. */
@@ -192,6 +194,28 @@ function Reminders() {
   )
 }
 
+/** Nhắc thêm số điện thoại, chỉ khi khách chưa có số. Tải lỗi thì thôi: việc này không chặn gì, sửa được ở Hồ sơ. */
+function AskPhone() {
+  const { data, setData } = useApi('/api/auth/profile')
+  const [done, setDone] = useState(null)
+  if (done) return <Done>{done}</Done>
+  if (!data || data.profile.phone) return null
+  return (
+    <section aria-labelledby="them-so" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
+      <h2 id="them-so" className="text-xl">
+        Thêm số điện thoại
+      </h2>
+      <PhoneForm
+        phone={null}
+        onSaved={(profile) => {
+          setData({ profile })
+          if (profile.phone) setDone(`Đã lưu số ${profile.phone}.`)
+        }}
+      />
+    </section>
+  )
+}
+
 // /tai-khoan: trang chủ của khách.
 export default function TaiKhoan() {
   const { user } = useAuth()
@@ -205,6 +229,7 @@ export default function TaiKhoan() {
         <div className="grid gap-8 xl:grid-cols-3 xl:items-start">
           <div className="flex min-w-0 flex-col gap-8 xl:col-span-2">
             <NextSteps />
+            <AskPhone />
           </div>
           <Reminders />
         </div>

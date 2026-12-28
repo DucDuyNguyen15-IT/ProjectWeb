@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { PageShell } from '../components/layout.jsx'
+import { CodeField, codeError } from '../components/CodeField.jsx'
 import { Fold, PasswordField, TextField } from '../components/Field.jsx'
 import { useFormErrors } from '../components/useFormErrors.js'
 import { ActionButton, CARD } from '../components/ui.jsx'
@@ -46,7 +47,7 @@ function validateSignIn({ email, password }) {
   return errors
 }
 
-const validateCode = ({ code }) => (/^\d{6}$/.test(code.trim()) ? {} : { code: 'Nhập mã 6 số trong e-mail.' })
+const validateCode = ({ code }) => (codeError(code) ? { code: codeError(code) } : {})
 
 function validateSignUp({ name, email, password }) {
   const errors = {}
@@ -65,24 +66,11 @@ function CodeStep({ account, token, onBack }) {
   const { requestCode, register } = useAuth()
   const [values, setValues] = useState({ code: '' })
   const [verificationToken, setVerificationToken] = useState(token)
-  const [resend, setResend] = useState({ busy: false, message: null })
   const { errors, formError, submitting, submit } = useFormErrors(values, validateCode)
 
   function onSubmit(e) {
     e.preventDefault()
-    setResend({ busy: false, message: null })
     submit(() => register({ ...account, verificationToken, code: values.code.trim() }))
-  }
-
-  async function sendAgain() {
-    setResend({ busy: true, message: null })
-    try {
-      setVerificationToken(await requestCode(account.email))
-      setValues({ code: '' })
-      setResend({ busy: false, message: 'Đã gửi mã mới. Mã cũ không dùng được nữa.' })
-    } catch (e) {
-      setResend({ busy: false, message: e.message })
-    }
   }
 
   return (
@@ -92,34 +80,24 @@ function CodeStep({ account, token, onBack }) {
           {formError}
         </p>
       )}
-      <p className="break-words">
-        Mã 6 số đã gửi tới <strong>{account.email}</strong>. Không thấy thì xem cả mục thư rác.
-      </p>
-      <TextField
-        id="code"
-        label="Mã xác minh"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        maxLength={6}
-        autoFocus
+      <CodeField
+        sent={
+          <>
+            Mã 6 số đã gửi tới <strong>{account.email}</strong>.
+          </>
+        }
         value={values.code}
-        onChange={(e) => setValues({ code: e.target.value })}
+        onChange={(code) => setValues({ code })}
         error={errors.code}
+        onResend={async () => setVerificationToken(await requestCode(account.email))}
+        disabled={submitting}
       />
       <ActionButton type="submit" variant="primary" busy={submitting} full>
         {submitting ? 'Đang kiểm tra…' : 'Xác minh và tạo tài khoản'}
       </ActionButton>
-      <div className="flex flex-wrap gap-3">
-        <ActionButton onClick={sendAgain} busy={resend.busy} disabled={submitting}>
-          {resend.busy ? 'Đang gửi…' : 'Gửi lại mã'}
-        </ActionButton>
-        <ActionButton onClick={onBack} disabled={submitting}>
-          Sửa thông tin
-        </ActionButton>
-      </div>
-      <p aria-live="polite" className="text-muted">
-        {resend.message}
-      </p>
+      <ActionButton onClick={onBack} disabled={submitting} full>
+        Sửa thông tin
+      </ActionButton>
     </form>
   )
 }
@@ -225,6 +203,14 @@ export default function DangNhap() {
                     <p id="password-rule" className="pt-1 text-muted">
                       8–128 ký tự
                     </p>
+                  </Fold>
+                  <Fold open={!signUp}>
+                    <Link
+                      to="/quen-mat-khau"
+                      className="inline-flex min-h-11 items-center text-brand underline underline-offset-4"
+                    >
+                      Quên mật khẩu?
+                    </Link>
                   </Fold>
                 </div>
                 <ActionButton type="submit" variant="primary" busy={submitting} full>

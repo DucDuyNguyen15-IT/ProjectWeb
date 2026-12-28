@@ -659,3 +659,17 @@ af, neu da goi y nhu vay thi nen bo luon cai chon ngay gio thu cong nhi
 ```
 
 Việc làm theo đó: form yêu cầu đặt lịch chỉ còn chọn ngày và giờ từ danh sách giờ trống, bỏ hai ô nhập tay. Không đổi API.
+
+## PA#6 · Prompt 8 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+- Lịch tuần cho quản lý và sửa gói, giá trên web: đang chờ bạn duyệt.
+- Quên mật khẩu, đổi mật khẩu: chưa có. Có thể gửi mã qua Cognito giống lúc đăng ký.
+- Báo cho khách qua mail khi có đề xuất mới, đổi giờ, hủy hoặc ảnh đã sẵn sàng. Hiện chỉ có mail sau khi cọc và mail nhắc lịch, nên khách không mở web sẽ bỏ lỡ.
+- Số điện thoại của khách: không lưu, ngày chụp studio không gọi được.
+- Giới hạn số lần đăng nhập sai: chưa có.
+
+ bỏ phần mail hoàn tiền trước đi đã
+```
+
+(Năm gạch đầu dòng là danh sách của assistant, Dự dán lại.) Việc làm theo đó: lịch tuần; sửa gói và giá; quên và đổi mật khẩu; số điện thoại của khách; giới hạn đăng nhập sai. Chưa làm mail báo khách và hoàn tiền. Thứ tự: contract, test đỏ, code.

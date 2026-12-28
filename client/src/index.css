@@ -46,6 +46,21 @@
   /* Bề rộng tối đa của nội dung (gồm cả lề px-8): 1536px. Ở 1280px nội dung rộng 1216px,
      màn lớn hơn thì dừng ở 1536px để dòng chữ không quá dài. Dùng: max-w-page. */
   --container-page: 96rem;
+
+  /* Băng chuyền gói chụp: trôi sang phải đúng bằng một lượt gói (nửa bề rộng) rồi lặp lại. */
+  --animate-marquee: marquee 40s linear infinite;
+  @keyframes marquee {
+    from {
+      transform: translateX(-50%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+}
+
+@utility paused {
+  animation-play-state: paused;
 }
 
 @layer base {

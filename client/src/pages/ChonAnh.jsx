@@ -8,22 +8,24 @@ import { FieldError } from '../components/Field.jsx'
 import { ActionButton, CARD } from '../components/ui.jsx'
 import { BackLink, Done, FormError, StatusChip, formatMoney } from '../components/booking/shared.jsx'
 import { usePayment } from '../components/booking/usePayment.js'
+import PhotoViewer from '../components/booking/PhotoViewer.jsx'
 import { AuthImage } from '../components/AuthImage.jsx'
 
 /** Lưới ảnh chọn được: mỗi ảnh là <label> bọc ảnh + checkbox thật + chữ "Đã chọn" (không chỉ bằng viền). */
-function PhotoPicker({ gallery, picked, toggle }) {
+function PhotoPicker({ gallery, picked, toggle, onView }) {
   const locked = gallery.selectionLocked
   return (
-    <fieldset disabled={locked} className="min-w-0">
+    <fieldset className="min-w-0">
       <legend className="pb-3 font-semibold">Ảnh preview ({gallery.photos.length} ảnh)</legend>
-      <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-        {gallery.photos.map((p) => {
+      <ul className="grid grid-cols-2 gap-4 md:grid-cols-3">
+        {gallery.photos.map((p, i) => {
           const on = picked.has(p.id)
           return (
-            <li key={p.id}>
-              <label
-                className={`flex cursor-pointer flex-col gap-2 rounded-2xl border-2 p-2 ${on ? 'border-brand bg-brand-soft' : 'border-line bg-paper'}`}
-              >
+            <li
+              key={p.id}
+              className={`flex flex-col rounded-2xl border-2 p-2 ${on ? 'border-brand bg-brand-soft' : 'border-line bg-paper'}`}
+            >
+              <label className={`flex flex-col gap-2 ${locked ? '' : 'cursor-pointer'}`}>
                 <AuthImage
                   src={p.url}
                   alt={`Ảnh preview ${p.name}`}
@@ -31,12 +33,25 @@ function PhotoPicker({ gallery, picked, toggle }) {
                   className="aspect-4/3 h-auto w-full max-w-full rounded-lg bg-sand object-cover"
                 />
                 <span className="flex min-h-11 items-center gap-2">
-                  <input type="checkbox" className="size-5 accent-brand" checked={on} onChange={() => toggle(p.id)} />
+                  <input
+                    type="checkbox"
+                    className="size-5 accent-brand"
+                    checked={on}
+                    disabled={locked}
+                    onChange={() => toggle(p.id)}
+                  />
                   <span className="min-w-0 break-words text-sm">
                     {on ? <strong>Đã chọn</strong> : 'Chọn'} {p.name}
                   </span>
                 </span>
               </label>
+              <button
+                type="button"
+                onClick={() => onView(i)}
+                className="min-h-11 self-start text-sm font-semibold text-brand underline underline-offset-4"
+              >
+                Xem lớn<span className="sr-only"> {p.name}</span>
+              </button>
             </li>
           )
         })}
@@ -127,6 +142,7 @@ export default function ChonAnh() {
   const booking = useApi(`/api/bookings/${encodeURIComponent(id)}`)
   const gallery = useApi(`/api/bookings/${encodeURIComponent(id)}/gallery`)
   const [choice, setChoice] = useState(null) // null = đúng như lựa chọn đã lưu trên server
+  const [viewing, setViewing] = useState(null) // vị trí ảnh đang xem lớn
   const [tried, setTried] = useState(false)
   const [saving, setSaving] = useState(false)
   const [serverError, setServerError] = useState(null)
@@ -203,23 +219,30 @@ export default function ChonAnh() {
                   ? 'Lựa chọn đã khóa vì booking đã kết thúc.'
                   : `Gói của bạn cho chọn tối đa ${g.maxSelect} ảnh để chỉnh.`}
               </p>
-              <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-                <p aria-live="polite" className="font-semibold">
-                  Đã chọn {picked.size}/{g.maxSelect} ảnh
-                </p>
-                {!g.selectionLocked && (
-                  <ActionButton
-                    type="submit"
-                    variant="outline"
-                    disabled={saving}
-                    aria-describedby={error ? 'photoIds-error' : undefined}
-                  >
-                    {saving ? 'Đang lưu…' : 'Lưu ảnh đã chọn'}
-                  </ActionButton>
-                )}
+              <PhotoPicker gallery={g} picked={picked} toggle={toggle} onView={setViewing} />
+              {/* Dính đáy màn hình trong lúc cuộn lưới ảnh: luôn thấy đã chọn bao nhiêu và nút Lưu. */}
+              <div
+                className={`${CARD} sticky bottom-0 z-10 flex flex-col gap-2 border border-line p-3 md:bottom-4 md:p-4`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p aria-live="polite">
+                    <strong>
+                      Đã chọn {picked.size}/{g.maxSelect} ảnh
+                    </strong>
+                    {choice && <span className="text-muted"> · Chưa lưu</span>}
+                  </p>
+                  {!g.selectionLocked && (
+                    <ActionButton
+                      type="submit"
+                      disabled={saving}
+                      aria-describedby={error ? 'photoIds-error' : undefined}
+                    >
+                      {saving ? 'Đang lưu…' : 'Lưu ảnh đã chọn'}
+                    </ActionButton>
+                  )}
+                </div>
+                <FieldError id="photoIds" error={error} />
               </div>
-              <FieldError id="photoIds" error={error} />
-              <PhotoPicker gallery={g} picked={picked} toggle={toggle} />
             </form>
           )}
         </section>
@@ -233,6 +256,9 @@ export default function ChonAnh() {
           )}
         </div>
       </div>
+      {viewing !== null && (
+        <PhotoViewer gallery={g} index={viewing} setIndex={setViewing} picked={picked} toggle={toggle} />
+      )}
     </SimplePage>
   )
 }

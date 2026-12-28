@@ -12,6 +12,8 @@ const VARIANTS = {
   outline: 'border-brand text-brand hover:bg-brand-soft',
   // Nút viền trên nền tối của hero.
   light: 'border-paper text-paper hover:bg-paper/10',
+  // Nút chính trên nền tối của hero (chữ ink trên gold-light: 9:1).
+  gold: 'border-gold-light bg-gold-light text-ink hover:border-paper hover:bg-paper',
   // Nút chưa nối (Not wired yet).
   off: 'cursor-not-allowed border-dashed border-line-strong text-muted',
 }
@@ -21,9 +23,9 @@ function buttonClass(variant, full, className) {
 }
 
 /** Chuyển màn trên luồng chính: react-router <Link> render ra <a href>. */
-export function ButtonLink({ to, variant = 'primary', full = false, className = '', children }) {
+export function ButtonLink({ to, variant = 'primary', full = false, className = '', children, ...rest }) {
   return (
-    <Link to={to} className={buttonClass(variant, full, className)}>
+    <Link to={to} className={buttonClass(variant, full, className)} {...rest}>
       {children}
     </Link>
   )

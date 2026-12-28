@@ -1,10 +1,18 @@
+import { Link } from 'react-router'
+import lichChup from '../assets/img/tot-nghiep.jpg'
+import goiChup from '../assets/img/ky-yeu.jpg'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { useApi } from '../api/useApi.js'
 import { SimplePage } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
-import { ButtonLink, CARD } from '../components/ui.jsx'
+import { CARD } from '../components/ui.jsx'
 import { StatusChip, dayText } from '../components/booking/shared.jsx'
 import { formatDateTime } from '../components/hoi-thoai/admin.jsx'
+
+const SHORTCUTS = [
+  { to: '/lich-chup', photo: lichChup, title: 'Lịch chụp của tôi', text: 'Xem lịch, thanh toán và chọn ảnh.' },
+  { to: '/', photo: goiChup, title: 'Gói chụp', text: 'Xem các gói và đặt lịch với studio.' },
+]
 
 const CHANNEL = { email: 'E-mail', account: 'Trong tài khoản' }
 
@@ -50,17 +58,18 @@ export default function TaiKhoan() {
   return (
     <SimplePage title="Tài khoản của tôi">
       <p className="text-lg">Chào {user.name}</p>
-      <ul className="flex flex-col gap-3 md:flex-row md:flex-wrap">
-        <li>
-          <ButtonLink to="/" variant="outline">
-            Xem gói chụp và chat với studio
-          </ButtonLink>
-        </li>
-        <li>
-          <ButtonLink to="/lich-chup" variant="outline">
-            Lịch chụp của tôi
-          </ButtonLink>
-        </li>
+      <ul className="grid gap-4 md:grid-cols-2">
+        {SHORTCUTS.map((x) => (
+          <li key={x.to}>
+            <Link to={x.to} className={`${CARD} flex h-full flex-col overflow-hidden hover:bg-sand`}>
+              <img src={x.photo} alt="" width="1200" height="800" className="h-48 w-full object-cover" />
+              <span className="flex flex-col gap-1 p-4 md:p-6">
+                <span className="font-serif text-xl">{x.title}</span>
+                <span className="text-muted">{x.text}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
       </ul>
       <Reminders />
     </SimplePage>

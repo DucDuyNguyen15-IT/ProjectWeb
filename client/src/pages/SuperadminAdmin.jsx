@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useApi } from '../api/useApi.js'
 import { useRequest } from '../auth/AuthContext.jsx'
-import { SimplePage } from '../components/layout.jsx'
+import photo from '../assets/img/tot-nghiep-gia-dinh.jpg'
+import PhotoPage from '../components/PhotoPage.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
 import { TextField } from '../components/Field.jsx'
 import { useFormErrors } from '../components/useFormErrors.js'
@@ -94,7 +95,7 @@ export default function SuperadminAdmin() {
   }
 
   return (
-    <SimplePage title="Tài khoản admin">
+    <PhotoPage eyebrow="Superadmin" photo={photo} title="Tài khoản admin">
       <Done>{done}</Done>
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         <section aria-labelledby="ds-admin" className="flex flex-col gap-4 xl:col-span-2">
@@ -124,6 +125,6 @@ export default function SuperadminAdmin() {
         </section>
         <CreateAdminForm key={formKey} onCreated={onCreated} />
       </div>
-    </SimplePage>
+    </PhotoPage>
   )
 }

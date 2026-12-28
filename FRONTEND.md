@@ -33,10 +33,10 @@ Mọi route dạng `/#/…` (HashRouter). Route bảo vệ: chưa đăng nhập 
 
 | Route | Vai trò | Bước | Màn hình | Endpoint |
 |---|---|---|---|---|
-| `/#/` | mọi người | G1 | Trang chủ: gói chụp, dịch vụ thêm, ảnh mẫu, đánh giá; nút chat theo vai trò | `GET /api/services`, `/api/extras`, `/api/samples`, `/api/reviews` |
+| `/#/` | mọi người | G1 | Trang chủ: gói chụp, dịch vụ thêm, ảnh mẫu, đánh giá; nút **Đặt lịch** và **Đặt gói này** cho khách | `GET /api/services`, `/api/extras`, `/api/samples`, `/api/reviews` |
 | `/#/dang-nhap` | khách vãng lai | G2 | Đăng nhập; đã đăng nhập thì chuyển về trang đang mở hoặc trang chủ của vai trò | `POST /api/auth/login` |
 | `/#/tai-khoan` | customer | G2 | Trang chủ của khách | (user từ `GET /api/auth/me`) |
-| `/#/tu-van` | customer | G3, G6 | Chat với studio, gửi yêu cầu đặt lịch, đồng ý / từ chối đề xuất | `GET /api/conversations(/:id)`, `POST …/messages`, `POST …/requests`, `POST …/proposals/:proposalId/answer`, `GET /api/services`, `/api/extras` |
+| `/#/tu-van` | customer | G3, G6 | Chat với studio, gửi yêu cầu đặt lịch (`?goi=<id gói>` chọn sẵn gói đó), đồng ý / từ chối đề xuất | `GET /api/conversations(/:id)`, `POST …/messages`, `POST …/requests`, `POST …/proposals/:proposalId/answer`, `GET /api/services`, `/api/extras` |
 | `/#/admin/hoi-thoai` | admin | G4 | Danh sách hội thoại, lọc theo trạng thái (`?trang-thai=`) | `GET /api/conversations?status=` |
 | `/#/admin/hoi-thoai/c-linh` (mẫu `/#/admin/hoi-thoai/:id`) | admin | G4, G5, G6 | Trả lời khách; kiểm tra trùng + đề xuất lịch; tạo booking sau khi khách đồng ý | `GET /api/conversations/:id`, `POST …/messages`, `GET /api/resources`, `GET /api/schedule?date=`, `POST /api/schedule/check`, `POST …/proposals`, `POST /api/bookings` |
 | `/#/lich-chup` | customer | G7 | Lịch chụp của tôi: các booking, trạng thái, giá và đã trả | `GET /api/bookings` |
@@ -81,6 +81,6 @@ Kiểm tra ngày 02/12/2026 trên bản build (`npx vite preview`) với mock v�
 
 - **Giờ mở cửa (G11) chỉ được lưu.** Kiểm tra trùng lịch vẫn dùng 08:00–20:00. Màn Cài đặt ghi rõ điều này.
 - **Không có realtime.** Admin không tự nhận tin khi khách trả lời đề xuất, phải bấm "Xem khách đã trả lời chưa" (mục 5).
-- **Ảnh là hình minh họa SVG do mock trả về** (`/api/files/…`, contract ở `docs/api/11-files.md`). Ảnh preview nhân viên tải lên được mock ghi nhận theo tên file, nội dung file bị bỏ qua (rubric cho phép).
+- **Ảnh:** với server Express, trang chủ dùng ảnh thật có giấy phép (nguồn: `PROTOTYPE.md` mục 7). Với mock của PA#3, ảnh mẫu vẫn là hình minh họa SVG; mock chưa có đường dẫn `.jpg` của `docs/api/11-files.md`. Ảnh preview nhân viên tải lên được mock ghi nhận theo tên file, nội dung file bị bỏ qua (rubric cho phép).
 - **E-mail nhắc lịch chưa gửi thật.** Trạng thái e-mail (`Chờ gửi`, `Đã gửi`) do API trả về; e-mail thật gửi ở PA#4.
 - **Thanh toán đi qua cổng thử của mock** (`/#/thanh-toan-thu/:paymentId`). Cổng sandbox thật thay vào ở PA#4.

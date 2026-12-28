@@ -1,116 +1,98 @@
 import { Link, useSearchParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
-import { SimplePage } from '../components/layout.jsx'
+import photo from '../assets/img/ky-yeu.jpg'
+import PhotoPage from '../components/PhotoPage.jsx'
+import StatFilters from '../components/admin/StatFilters.jsx'
+import { DateTile, PaidBar, waitingFor } from '../components/admin/BookingBits.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
+import { ArrowRight } from '../components/Icons.jsx'
 import { CARD } from '../components/ui.jsx'
-import { BOOKING_STATUSES, StatusChip, formatDate } from '../components/booking/shared.jsx'
+import { PACKAGE_PHOTOS } from '../components/packagePhotos.js'
+import { BOOKING_STATUSES, StatusChip } from '../components/booking/shared.jsx'
 
-const detailLink = (b) => `/admin/booking/${encodeURIComponent(b.id)}`
-const LINK = 'inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4'
-const when = (b) => `${formatDate(b.date)} · ${b.makeup ? `${b.makeup.start}` : b.shoot.start}–${b.shoot.end}`
+function BookingCard({ booking: b }) {
+  return (
+    <Link
+      to={`/admin/booking/${encodeURIComponent(b.id)}`}
+      className={`${CARD} group flex flex-col overflow-hidden hover:bg-sand-soft md:flex-row`}
+    >
+      {PACKAGE_PHOTOS[b.package.id] && (
+        <span className="relative h-32 flex-none md:h-auto md:w-48">
+          <img
+            src={PACKAGE_PHOTOS[b.package.id]}
+            alt=""
+            width="1200"
+            height="800"
+            className="absolute inset-0 size-full object-cover"
+          />
+        </span>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col gap-4 p-4 md:p-6 xl:flex-row xl:items-center xl:gap-8">
+        <span className="flex min-w-0 flex-1 gap-4">
+          <DateTile date={b.date} />
+          <span className="flex min-w-0 flex-col gap-2">
+            <span className="flex flex-wrap items-center gap-2">
+              <strong className="whitespace-nowrap text-brand">{b.id}</strong>
+              <StatusChip>{b.status}</StatusChip>
+            </span>
+            <span className="font-serif text-xl break-words">{b.customer.name}</span>
+            <span className="break-words text-muted">
+              {b.package.name} · {b.makeup ? b.makeup.start : b.shoot.start}–{b.shoot.end} · {b.shoot.roomName}
+            </span>
+          </span>
+        </span>
+        <span className="flex flex-col gap-2 xl:w-72">
+          <PaidBar booking={b} />
+          <span className="flex items-center justify-between gap-3 font-semibold">
+            {waitingFor(b)}
+            <ArrowRight className="text-brand" />
+          </span>
+        </span>
+      </span>
+    </Link>
+  )
+}
 
-// G10: admin xem mọi booking kèm trạng thái thanh toán (GET /api/bookings?status=…).
-// Bộ lọc nằm trên URL (?trang-thai=…). 360/768: thẻ; 1280: bảng. Cả hai dùng chung dữ liệu của một request.
+// G10: admin xem mọi booking kèm trạng thái thanh toán (GET /api/bookings).
+// Tải đủ danh sách một lần để ô lọc nào cũng có số lượng; lọc theo URL (?trang-thai=…) ngay trên danh sách đó.
 export default function AdminBooking() {
   const [params] = useSearchParams()
   const status = params.get('trang-thai')
-  const { data, error, loading, reload } = useApi(
-    status ? `/api/bookings?status=${encodeURIComponent(status)}` : '/api/bookings',
-  )
-
-  const filters = [{ label: 'Tất cả', to: '/admin/booking', active: !status }].concat(
-    BOOKING_STATUSES.map((s) => ({
-      label: s,
-      to: `/admin/booking?trang-thai=${encodeURIComponent(s)}`,
-      active: status === s,
-    })),
-  )
+  const { data, error, loading, reload } = useApi('/api/bookings')
+  const shown = data?.bookings.filter((b) => !status || b.status === status)
 
   return (
-    <SimplePage title="Booking">
-      <nav aria-label="Lọc theo trạng thái">
-        <ul className="flex flex-wrap gap-2">
-          {filters.map((f) => (
-            <li key={f.label}>
-              <Link
-                to={f.to}
-                aria-current={f.active ? 'page' : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full border px-4 ${
-                  f.active ? 'border-ink bg-ink text-cream' : 'border-line-strong text-ink hover:bg-sand'
-                }`}
-              >
-                {f.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
+    <PhotoPage
+      title="Booking"
+      eyebrow="Quản lý studio"
+      photo={photo}
+      banner={
+        <StatFilters
+          base="/admin/booking"
+          statuses={BOOKING_STATUSES}
+          items={error ? null : data?.bookings}
+          current={status}
+        />
+      }
+    >
       {loading ? (
         <LoadingState label="Đang tải booking…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
-      ) : data.bookings.length === 0 ? (
+      ) : shown.length === 0 ? (
         <EmptyState>{status ? `Không có booking nào ở trạng thái "${status}".` : 'Chưa có booking nào.'}</EmptyState>
       ) : (
         <>
-          <ul className="grid gap-4 md:grid-cols-2 xl:hidden">
-            {data.bookings.map((b) => (
-              <li key={b.id} className={`${CARD} flex flex-col gap-2 p-4 md:p-6`}>
-                <p className="flex flex-wrap items-center gap-2">
-                  <strong>{b.id}</strong> <StatusChip>{b.status}</StatusChip> <StatusChip>{b.paymentStatus}</StatusChip>
-                </p>
-                <p className="break-words">{b.customer.name}</p>
-                <p className="break-words text-muted">
-                  {b.package.name} · {when(b)}
-                </p>
-                <Link to={detailLink(b)} className={`${LINK} self-start`}>
-                  Mở {b.id}
-                </Link>
+          <p className="text-muted">{shown.length} booking, ngày chụp muộn nhất trước</p>
+          <ul className="flex flex-col gap-4">
+            {shown.map((b) => (
+              <li key={b.id}>
+                <BookingCard booking={b} />
               </li>
             ))}
           </ul>
-          <div className="hidden overflow-x-auto xl:block">
-            <table className={`${CARD} w-full text-left`}>
-              <caption className="pb-2 text-left text-muted">
-                {data.bookings.length} booking, ngày chụp muộn nhất trước
-              </caption>
-              <thead>
-                <tr className="border-b border-line">
-                  {['Mã', 'Khách', 'Gói', 'Ngày chụp', 'Trạng thái', 'Thanh toán', 'Hành động'].map((h) => (
-                    <th key={h} scope="col" className="p-4">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {data.bookings.map((b) => (
-                  <tr key={b.id} className="border-b border-line align-top">
-                    <th scope="row" className="p-4">
-                      {b.id}
-                    </th>
-                    <td className="break-words p-4">{b.customer.name}</td>
-                    <td className="break-words p-4">{b.package.name}</td>
-                    <td className="p-4">{when(b)}</td>
-                    <td className="p-4">
-                      <StatusChip>{b.status}</StatusChip>
-                    </td>
-                    <td className="p-4">
-                      <StatusChip>{b.paymentStatus}</StatusChip>
-                    </td>
-                    <td className="p-4">
-                      <Link to={detailLink(b)} className={LINK}>
-                        Mở {b.id}
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </>
       )}
-    </SimplePage>
+    </PhotoPage>
   )
 }

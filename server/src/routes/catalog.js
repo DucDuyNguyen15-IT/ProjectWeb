@@ -62,7 +62,7 @@ r.get('/samples', async (req, res) => {
       id: s.id,
       serviceId: s.service_id,
       title: s.title,
-      imageUrl: `/api/files/samples/${s.id}.svg`,
+      imageUrl: `/api/files/samples/${s.id}.jpg`,
       alt: s.alt,
     })),
   });

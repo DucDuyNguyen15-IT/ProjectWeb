@@ -47,7 +47,7 @@ Mọi endpoint ở file này là **public**: không cần token, gửi token cũ
 | `id` | string | `smp-1`… |
 | `serviceId` | string | Id của service |
 | `title` | string | Tiêu đề ảnh |
-| `imageUrl` | string | `/api/files/samples/<id>.svg`. Hình minh họa, không phải ảnh người thật |
+| `imageUrl` | string | `/api/files/samples/<id>.jpg`. Ảnh có giấy phép, không nhận ra mặt; nguồn ở `PROTOTYPE.md` mục 7 |
 | `alt` | string | Mô tả ảnh cho trình đọc màn hình |
 
 ## Đối tượng `review`
@@ -165,7 +165,7 @@ GET /api/samples
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"samples": [{"id": "smp-1", "serviceId": "svc-ky-yeu", "title": "Kỷ yếu lớp dưới tán phượng", "imageUrl": "/api/files/samples/smp-1.svg", "alt": "Hình minh họa một lớp học đứng xếp hàng dưới cây phượng đỏ"}, …]}
+{"samples": [{"id": "smp-1", "serviceId": "svc-ky-yeu", "title": "Nhóm bạn ngày tốt nghiệp", "imageUrl": "/api/files/samples/smp-1.jpg", "alt": "Bốn tân cử nhân áo xanh khoác tay nhau, nhìn từ sau lưng, hai bạn giơ cao mũ"}, …]}
 ```
 
 ### Ví dụ: lọc theo dịch vụ Tốt nghiệp
@@ -178,7 +178,7 @@ GET /api/samples?serviceId=svc-tot-nghiep
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"samples": [{"id": "smp-3", "serviceId": "svc-tot-nghiep", "title": "Tung mũ cử nhân", "imageUrl": "/api/files/samples/smp-3.svg", "alt": "Hình minh họa tân cử nhân tung mũ trước giảng đường"}, {"id": "smp-4", "serviceId": "svc-tot-nghiep", "title": "Tốt nghiệp cùng gia đình", "imageUrl": "/api/files/samples/smp-4.svg", "alt": "Hình minh họa tân cử nhân chụp cùng bố mẹ, cầm bó hoa"}]}
+{"samples": [{"id": "smp-3", "serviceId": "svc-tot-nghiep", "title": "Tốt nghiệp giữa rừng xanh", "imageUrl": "/api/files/samples/smp-3.jpg", "alt": "Tân cử nhân đội mũ, nhìn từ sau lưng, trước con đường trong rừng cây"}, {"id": "smp-4", "serviceId": "svc-tot-nghiep", "title": "Hoa và bằng tốt nghiệp", "imageUrl": "/api/files/samples/smp-4.jpg", "alt": "Hai người đứng cạnh nhau, tay cầm bó hoa và cuộn bằng"}]}
 ```
 
 ### Ví dụ: `serviceId` không tồn tại
@@ -224,3 +224,4 @@ Content-Type: application/json
 ## Changes
 
 - 26/11/2026 — Tạo file. Chưa có front-end nào gọi tới.
+- 25/12/2026 — `imageUrl` của ảnh mẫu đổi từ `.svg` sang `.jpg`; `title` và `alt` tả đúng ảnh mới. Lý do: trang chủ dùng ảnh thật có giấy phép thay hình minh họa. Đường dẫn `.svg` cũ vẫn chạy.

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useApi } from '../api/useApi.js'
 import { useRequest } from '../auth/AuthContext.jsx'
-import { SimplePage } from '../components/layout.jsx'
+import photo from '../assets/img/ky-yeu-tron-ngay.jpg'
+import PhotoPage from '../components/PhotoPage.jsx'
 import { ErrorState, LoadingState } from '../components/DataState.jsx'
 import { TextField } from '../components/Field.jsx'
 import { useFormErrors } from '../components/useFormErrors.js'
@@ -102,7 +103,7 @@ export default function SuperadminCaiDat() {
   }
 
   return (
-    <SimplePage title="Cài đặt hệ thống">
+    <PhotoPage eyebrow="Superadmin" photo={photo} title="Cài đặt hệ thống">
       {loading ? (
         <LoadingState label="Đang tải cài đặt…" />
       ) : error ? (
@@ -116,6 +117,6 @@ export default function SuperadminCaiDat() {
           <SettingsForm settings={data.settings} onSaved={onSaved} />
         </>
       )}
-    </SimplePage>
+    </PhotoPage>
   )
 }

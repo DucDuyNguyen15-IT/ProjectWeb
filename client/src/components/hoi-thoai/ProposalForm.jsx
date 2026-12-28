@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useApi } from '../../api/useApi.js'
 import { useRequest } from '../../auth/AuthContext.jsx'
+import { FormError } from '../booking/shared.jsx'
 import { CheckField, TextField } from '../Field.jsx'
 import { useFormErrors } from '../useFormErrors.js'
 import { ActionButton, CARD } from '../ui.jsx'
@@ -263,11 +264,6 @@ export default function ProposalForm({ conversationId, latestRequest, slot, onBa
         <EmptyState>Chưa có nhân viên hay phòng nào để xếp lịch.</EmptyState>
       ) : (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-          {formError && (
-            <p role="alert" className="font-semibold text-danger">
-              {formError}
-            </p>
-          )}
           <TextField
             id="date"
             label="Ngày chụp"
@@ -279,6 +275,7 @@ export default function ProposalForm({ conversationId, latestRequest, slot, onBa
 
           <SlotFields values={values} set={set} errors={errors} staff={staff} rooms={resources.data.rooms} />
           <CheckResult check={check} onUse={applySuggestion} />
+          <FormError>{formError}</FormError>
 
           <div className="flex flex-wrap gap-3">
             <ActionButton onClick={runCheck} disabled={submitting}>

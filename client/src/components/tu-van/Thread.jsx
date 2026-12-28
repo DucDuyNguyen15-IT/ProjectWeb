@@ -1,9 +1,9 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useRequest } from '../../auth/AuthContext.jsx'
 import { ActionButton, ButtonLink, Chip } from '../ui.jsx'
-import { EmptyState } from '../DataState.jsx'
 import { dayText } from '../booking/shared.jsx'
-import { STATUS_TONE, timeOf } from './format.js'
+import { Bubble, ChatLog } from './ChatLog.jsx'
+import { STATUS_TONE } from './format.js'
 
 /** Thẻ đề xuất lịch (G6): khách Đồng ý / Từ chối khi đề xuất còn "Chờ khách trả lời". */
 function ProposalCard({ conversationId, proposal, onAnswered }) {
@@ -84,39 +84,15 @@ function ProposalCard({ conversationId, proposal, onAnswered }) {
   )
 }
 
-/**
- * Tin nhắn trong hội thoại: text, request (G3), proposal (G6). Tin của khách nằm bên phải.
- * Khung cuộn riêng (index.css .chat-log): mở ra ở tin mới nhất và đi theo tin mới, trừ khi khách đang đọc tin cũ.
- */
+/** Khung chat của khách: tin nhắn (ChatLog), đề xuất lịch hiện thành thẻ để trả lời (G6). */
 export function Thread({ conversation, onAnswered }) {
   const { messages } = conversation
-  const box = useRef(null)
-  const last = messages.at(-1)
-  const seen = useRef(null)
-  // Tin cuối lúc khách rời đáy khung; null = đang ở đáy.
-  const [leftAt, setLeftAt] = useState(null)
-  const toEnd = () => {
-    if (box.current) box.current.scrollTop = box.current.scrollHeight
-  }
-  useLayoutEffect(() => {
-    const justSent = last && last.id !== seen.current && last.sender.role === 'customer'
-    seen.current = last?.id
-    if (leftAt === null || justSent) toEnd()
-  }, [conversation, last, leftAt])
-
-  if (messages.length === 0) return <EmptyState>Nhắn cho studio để hỏi về gói chụp, giá và lịch trống.</EmptyState>
   const proposals = Object.fromEntries(conversation.proposals.map((p) => [p.id, p]))
   const pendingMessage = messages.find((m) => proposals[m.proposalId]?.status === 'Chờ khách trả lời')
 
-  function onScroll(e) {
-    const { scrollTop, scrollHeight, clientHeight } = e.currentTarget
-    const atEnd = scrollHeight - scrollTop - clientHeight < 24
-    setLeftAt((was) => (atEnd ? null : (was ?? last.id)))
-  }
-
   return (
     <div className="flex flex-col gap-3">
-      {pendingMessage && pendingMessage !== last && (
+      {pendingMessage && pendingMessage !== messages.at(-1) && (
         <ActionButton
           className="self-start"
           onClick={() => document.getElementById(pendingMessage.id).scrollIntoView({ block: 'nearest' })}
@@ -124,40 +100,16 @@ export function Thread({ conversation, onAnswered }) {
           Xem đề xuất đang chờ
         </ActionButton>
       )}
-      <div ref={box} onScroll={onScroll} role="log" aria-label="Tin nhắn" tabIndex={0} className="chat-log">
-        <ol className="flex flex-col gap-4">
-          {conversation.messages.map((m) => {
-            const mine = m.sender.role === 'customer'
-            const proposal = m.type === 'proposal' ? proposals[m.proposalId] : null
-            return (
-              <li key={m.id} id={m.id} className={`appear flex flex-col gap-1 ${mine ? 'items-end' : 'items-start'}`}>
-                <span className="text-sm text-muted">
-                  {mine ? 'Bạn' : m.sender.name} · {timeOf(m.sentAt)}
-                </span>
-                {proposal ? (
-                  <ProposalCard conversationId={conversation.id} proposal={proposal} onAnswered={onAnswered} />
-                ) : (
-                  <div
-                    className={`flex max-w-full flex-col gap-1 rounded-2xl px-4 py-3 text-ink-soft md:max-w-4/5 ${
-                      mine ? 'rounded-br-sm bg-sand' : 'rounded-bl-sm bg-brand-soft'
-                    }`}
-                  >
-                    <p className="break-words whitespace-pre-line">{m.text}</p>
-                    {m.requestDetails?.note && (
-                      <p className="break-words whitespace-pre-line">Ghi chú: {m.requestDetails.note}</p>
-                    )}
-                  </div>
-                )}
-              </li>
-            )
-          })}
-        </ol>
-      </div>
-      {leftAt !== null && leftAt !== last.id && (
-        <ActionButton className="appear self-center" onClick={toEnd}>
-          Xem tin mới
-        </ActionButton>
-      )}
+      <ChatLog conversation={conversation} empty="Nhắn cho studio để hỏi về gói chụp, giá và lịch trống.">
+        {(m, mine) => {
+          const proposal = m.type === 'proposal' && proposals[m.proposalId]
+          return proposal ? (
+            <ProposalCard conversationId={conversation.id} proposal={proposal} onAnswered={onAnswered} />
+          ) : (
+            <Bubble m={m} mine={mine} />
+          )
+        }}
+      </ChatLog>
     </div>
   )
 }

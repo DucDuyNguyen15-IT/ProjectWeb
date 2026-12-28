@@ -74,12 +74,16 @@
       translate 150ms,
       scale 100ms;
   }
-  /* Khung tin nhắn (tu-van/Thread.jsx): cuộn riêng để ô nhập luôn ở gần. 27rem = header, tiêu đề và ô nhập. */
+  /* Khung tin nhắn (tu-van/ChatLog.jsx): cuộn riêng để ô nhập luôn ở gần. 27rem = header, tiêu đề và ô nhập. */
   .chat-log {
     max-height: max(18rem, 100dvh - 27rem);
     overflow-y: auto;
     margin-right: -0.5rem;
     padding-right: 0.5rem;
+  }
+  /* Màn có banner ảnh (PhotoPage) cao hơn 5rem. */
+  .chat-log.under-banner {
+    max-height: max(18rem, 100dvh - 32rem);
   }
   .spinner {
     border-right-color: transparent;

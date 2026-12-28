@@ -38,7 +38,7 @@ Mọi route dạng `/#/…` (HashRouter). Route bảo vệ: chưa đăng nhập 
 | `/#/dang-ky` | khách vãng lai | G2 | Đăng ký tài khoản khách hàng, cùng thẻ hai cột với đăng nhập, hai cột trượt đổi chỗ; tạo xong thì đăng nhập luôn | `POST /api/auth/register` |
 | `/#/tai-khoan` | customer | G2 | Trang chủ của khách: việc cần làm, việc đang chờ studio | user từ `GET /api/auth/me`, `GET /api/bookings`, `/api/conversations(/:id)` |
 | `/#/tu-van` | customer | G3, G6 | Chat với studio, gửi yêu cầu đặt lịch (`?goi=<id gói>` chọn sẵn gói đó), đồng ý / từ chối đề xuất | `GET /api/conversations(/:id)`, `POST …/messages`, `POST …/requests`, `POST …/proposals/:proposalId/answer`, `GET /api/services`, `/api/extras` |
-| `/#/admin/hoi-thoai` | admin | G4 | Danh sách hội thoại, lọc theo trạng thái (`?trang-thai=`) | `GET /api/conversations?status=` |
+| `/#/admin/hoi-thoai` | admin | G4 | Danh sách hội thoại, lọc theo trạng thái (`?trang-thai=`), mỗi ô lọc kèm số lượng nên tải đủ danh sách một lần | `GET /api/conversations` |
 | `/#/admin/hoi-thoai/c-linh` (mẫu `/#/admin/hoi-thoai/:id`) | admin | G4, G5, G6 | Trả lời khách; kiểm tra trùng + đề xuất lịch; tạo booking sau khi khách đồng ý | `GET /api/conversations/:id`, `POST …/messages`, `GET /api/resources`, `GET /api/schedule?date=`, `POST /api/schedule/check`, `POST …/proposals`, `POST /api/bookings` |
 | `/#/lich-chup` | customer | G7 | Lịch chụp của tôi: các booking, trạng thái, giá và đã trả | `GET /api/bookings` |
 | `/#/lich-chup/GS-1023` (mẫu `/#/lich-chup/:id`) | customer | G7, G9 | Chi tiết booking: ngày giờ, giá / cọc 30% / còn lại 70%; nút thanh toán cọc hoặc phần còn lại; link chọn ảnh khi Đã đặt lịch | `GET /api/bookings/:id`, `POST /api/bookings/:id/payments` |
@@ -48,7 +48,7 @@ Mọi route dạng `/#/…` (HashRouter). Route bảo vệ: chưa đăng nhập 
 | `/#/nhan-vien/viec` | staff | G8 | Việc của tôi: khi nào, ở đâu, làm gì; đổi trạng thái việc | `GET /api/jobs`, `PATCH /api/jobs/:id` |
 | `/#/nhan-vien/booking/GS-1023` (mẫu `/#/nhan-vien/booking/:id`) | staff | G8 | Ảnh preview của booking được giao; tải ảnh (chặn sai loại, > 5 MB, > 20 file trước khi gửi) | `GET /api/bookings/:id`, `GET /api/bookings/:id/gallery`, `POST /api/bookings/:id/previews` |
 | `/#/lich-chup/GS-1023/anh` (mẫu `/#/lich-chup/:id/anh`) | customer | G9 | Chọn ảnh (tối đa `maxSelect`, đếm "Đã chọn x/30"), trả 70%, Nhận ảnh (khóa kèm lý do tới khi có link file và trả đủ) | `GET /api/bookings/:id`, `GET /api/bookings/:id/gallery`, `PUT /api/bookings/:id/selection`, `POST /api/bookings/:id/payments`, `POST /api/bookings/:id/receive` |
-| `/#/admin/booking` | admin | G10 | Mọi booking kèm trạng thái thanh toán, lọc theo trạng thái (`?trang-thai=`); thẻ ở 360/768, bảng ở 1280 | `GET /api/bookings?status=` |
+| `/#/admin/booking` | admin | G10 | Mọi booking kèm trạng thái thanh toán, lọc theo trạng thái (`?trang-thai=`), mỗi ô lọc kèm số lượng nên tải đủ danh sách một lần; dạng thẻ ở mọi độ rộng | `GET /api/bookings` |
 | `/#/admin/booking/GS-1022` (mẫu `/#/admin/booking/:id`) | admin | G10 | Đổi ngày giờ (kiểm tra trùng có `excludeBookingId`, giờ gợi ý), link file ảnh, hủy (bắt buộc lý do) | `GET /api/bookings/:id`, `GET /api/resources`, `GET /api/schedule?date=`, `POST /api/schedule/check`, `PATCH /api/bookings/:id`, `PUT …/final-link`, `POST …/cancel` |
 | `/#/superadmin/admin` | superadmin | G11 | Danh sách và tạo tài khoản admin | `GET /api/admins`, `POST /api/admins` |
 | `/#/superadmin/cai-dat` | superadmin | G11 | Giờ mở cửa, số giờ gửi nhắc lịch trước buổi chụp | `GET /api/settings`, `PUT /api/settings` |

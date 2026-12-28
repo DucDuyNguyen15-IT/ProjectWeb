@@ -2,7 +2,11 @@ import { useState } from 'react'
 import { useParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
 import { useRequest } from '../auth/AuthContext.jsx'
-import { SimplePage } from '../components/layout.jsx'
+import fallback from '../assets/img/ky-yeu.jpg'
+import PhotoPage from '../components/PhotoPage.jsx'
+import { DateTile, PaidBar, waitingFor } from '../components/admin/BookingBits.jsx'
+import { PACKAGE_PHOTOS } from '../components/packagePhotos.js'
+import DaySchedule from '../components/hoi-thoai/DaySchedule.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
 import { TextField } from '../components/Field.jsx'
 import { useFormErrors } from '../components/useFormErrors.js'
@@ -17,14 +21,7 @@ import {
   StatusChip,
   dayText,
 } from '../components/booking/shared.jsx'
-import {
-  CheckResult,
-  DaySchedule,
-  SlotFields,
-  slotBody,
-  slotValues,
-  validateSlot,
-} from '../components/hoi-thoai/ProposalForm.jsx'
+import { CheckResult, SlotFields, slotBody, slotValues, validateSlot } from '../components/hoi-thoai/ProposalForm.jsx'
 
 /** Đổi ngày giờ: kiểm tra trùng với excludeBookingId (04) rồi PATCH /api/bookings/:id (05). */
 function RescheduleForm({ booking, onSaved }) {
@@ -116,7 +113,7 @@ function RescheduleForm({ booking, onSaved }) {
           </div>
         </form>
       )}
-      <DaySchedule date={values.date} />
+      <DaySchedule values={values} />
     </section>
   )
 }
@@ -231,28 +228,47 @@ export default function AdminBookingChiTiet() {
   }
 
   return (
-    <SimplePage title={`Booking ${id}`}>
-      <BackLink to="/admin/booking">Danh sách booking</BackLink>
+    <PhotoPage
+      title={`Booking ${id}`}
+      photo={b && (PACKAGE_PHOTOS[b.package.id] ?? fallback)}
+      back={
+        <BackLink to="/admin/booking" light>
+          Danh sách booking
+        </BackLink>
+      }
+      banner={
+        b && (
+          <>
+            <p className="text-lg break-words">
+              <strong>{b.customer.name}</strong> · {b.package.name} · {b.shootType}
+            </p>
+            <p className="flex flex-wrap gap-2">
+              <StatusChip>{b.status}</StatusChip> <StatusChip>{b.paymentStatus}</StatusChip>
+            </p>
+          </>
+        )
+      }
+    >
       {loading ? (
         <LoadingState shape="booking" label="Đang tải booking…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : (
         <>
-          <section aria-labelledby="tom-tat" className={`${CARD} grid gap-4 p-4 md:grid-cols-2 md:p-6`}>
-            <div className="flex flex-col gap-3">
-              <h2 id="tom-tat" className="flex flex-wrap items-center gap-2 text-2xl">
-                Tóm tắt <StatusChip>{b.status}</StatusChip> <StatusChip>{b.paymentStatus}</StatusChip>
-              </h2>
-              <p className="break-words">
-                <strong>{b.customer.name}</strong> · {b.package.name} · {b.shootType}
-              </p>
-              <p>{dayText(b.date)}</p>
-              <SlotList booking={b} />
-              {b.finalLink && <p className="break-all">Link file: {b.finalLink}</p>}
-              {b.cancelReason && <p>Lý do hủy: {b.cancelReason}</p>}
+          <section aria-labelledby="tom-tat" className={`${CARD} grid gap-6 p-4 md:grid-cols-2 md:p-6`}>
+            <div className="flex flex-col gap-4 md:flex-row">
+              <DateTile date={b.date} />
+              <div className="flex min-w-0 flex-col gap-3">
+                <h2 id="tom-tat" className="text-2xl">
+                  {waitingFor(b)}
+                </h2>
+                <SlotList booking={b} />
+                {b.finalLink && <p className="break-all">Link file: {b.finalLink}</p>}
+                {b.cancelReason && <p className="break-words">Lý do hủy: {b.cancelReason}</p>}
+              </div>
             </div>
             <div className="flex flex-col gap-4">
+              <PaidBar booking={b} />
               <PriceList booking={b} />
               <HeldNotice booking={b} admin />
             </div>
@@ -275,6 +291,6 @@ export default function AdminBookingChiTiet() {
           )}
         </>
       )}
-    </SimplePage>
+    </PhotoPage>
   )
 }

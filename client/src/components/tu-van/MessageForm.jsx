@@ -12,8 +12,8 @@ function validate({ text }) {
   return {}
 }
 
-/** Gửi tin nhắn chữ: POST /api/conversations/:id/messages → onSent(message). */
-export function MessageForm({ conversationId, onSent }) {
+/** Gửi tin nhắn chữ, dùng cho cả khách và quản lý: POST /api/conversations/:id/messages → onSent(message). */
+export function MessageForm({ conversationId, label, onSent }) {
   const request = useRequest()
   const [text, setText] = useState('')
   const box = useRef(null)
@@ -52,7 +52,7 @@ export function MessageForm({ conversationId, onSent }) {
         </p>
       )}
       <label htmlFor="text" className="font-semibold">
-        Tin nhắn cho studio
+        {label}
       </label>
       <div className="flex items-end gap-2 md:gap-3">
         <textarea

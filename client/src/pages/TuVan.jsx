@@ -62,7 +62,7 @@ export default function TuVan() {
           </div>
           <LiveStatus online={online} />
           <Thread conversation={c} onAnswered={applyAnswer} />
-          <MessageForm conversationId={c.id} onSent={addMessage} />
+          <MessageForm conversationId={c.id} label="Tin nhắn cho studio" onSent={addMessage} />
         </section>
         <RequestForm conversationId={c.id} onSent={addRequest} secondary={Boolean(pending)} />
       </div>

@@ -91,10 +91,11 @@ export function SlotList({ booking }) {
   )
 }
 
-/** Link quay lại đứng riêng (vùng bấm 44px). */
-export function BackLink({ to, children }) {
+/** Link quay lại đứng riêng (vùng bấm 44px). light: nằm trên banner tối. */
+export function BackLink({ to, light = false, children }) {
+  const tone = light ? 'text-paper focus-visible:outline-gold-light' : 'text-brand'
   return (
-    <Link to={to} className="inline-flex min-h-11 items-center self-start text-brand underline underline-offset-4">
+    <Link to={to} className={`inline-flex min-h-11 items-center self-start underline underline-offset-4 ${tone}`}>
       ← {children}
     </Link>
   )

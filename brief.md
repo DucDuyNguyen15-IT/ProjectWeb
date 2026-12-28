@@ -603,3 +603,12 @@ Việc làm theo đó, assistant tự làm trong phiên chính:
 - Khách vẫn xem ảnh qua `GET /api/files/previews/:file`, server kiểm tra quyền trước khi lấy ảnh. Không dùng URL có chữ ký. Contract, client, seed và test cũ không đổi.
 - Test đỏ trước, không gọi AWS thật trong test. Khóa AWS chỉ nằm trong `server/.env`.
 - Hạ tầng viết bằng Terraform trong `infra/`.
+
+## PA#6 · Prompt 4 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+E-mail sau khi cọc (Task 6), cùng các lời của Dự ở Prompt 3. Bản đầu có một bảng DynamoDB để chống gửi trùng; sau câu hỏi của Dự, assistant bỏ bảng và dùng hàng đợi FIFO. Việc làm theo đó, assistant tự làm trong phiên chính:
+
+- Cọc 30% thành công thì khách nhận một e-mail. Server gửi tin vào SQS FIFO **sau khi** transaction đã commit; Lambda đọc hàng đợi và gửi qua SES; lỗi 3 lần thì tin vào hàng đợi lỗi.
+- Gửi mail lỗi không được làm hỏng hay làm chậm thanh toán. VNPay trả kết quả hai lần chỉ có một e-mail. Thanh toán thất bại và khoản 70% không gửi mail này.
+- Không có `MAIL_QUEUE_URL` thì gửi qua SMTP như nhắc lịch, để demo không phụ thuộc AWS.
+- Test đỏ trước, không gọi AWS thật trong test. Không đổi contract. Địa chỉ e-mail cá nhân không vào git.

@@ -729,3 +729,15 @@ thì sửa và làm lại cho tôi chứ sao vậy ha
 ```
 
 Việc làm theo đó: trang web giữ phiên bằng cookie `HttpOnly` thay cho token trong `localStorage`. Header `Authorization: Bearer` vẫn chạy, để không phải sửa test cũ. Thứ tự: contract, test đỏ, code.
+
+## PA#6 · Prompt 12 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+ủa k có refresh token luôn à :)), rồi token nó mất thì sao
+```
+
+```
+Có refresh token thì cũng không hết lo. Kẻ trộm lấy access token thì chỉ dùng được 5–15 phút, nhưng lấy được refresh token thì dùng được nhiều ngày, nên phải làm thêm phần xoay vòng và phát hiện token bị dùng lại. Với web đặt lịch cỡ này, tôi thấy chưa đáng. làm cho nó giống doanh nghiệp đi
+```
+
+(Trừ câu cuối, đoạn thứ hai là lời assistant Dự dán lại.) Việc làm theo đó: access token 15 phút; refresh token xoay vòng, dùng lại token cũ thì hủy cả phiên; đăng xuất hủy phiên ở server. Thứ tự: contract, test đỏ, code.

@@ -697,3 +697,19 @@ Với chưa có mô tả 1 gói chụp như thế nào hết ha. Tiếp đến l
 ```
 
 Việc làm theo đó: mô tả cho từng gói (server lưu, quản lý sửa được, khách đọc trước khi đặt); và bốn mục đã đề nghị: tổng tiền và cọc trước khi gửi, khách mới bấm gói thì tới Đăng ký kèm lý do, nói rõ giờ makeup và giờ chụp, bỏ "Giá tham khảo" và đổi nút thành "Đặt gói này".
+
+## PA#6 · Prompt 11 — Nguyễn Đức Duy · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+pull tu main ve va xem can lam gi tiep theo khi xong roi thi dung /security-audit
+```
+
+```
+đồng ý, sửa trên nhánh riêng đi
+```
+
+```
+đồng ý, push rồi mở PR đi
+```
+
+(Hai câu sau trả lời đề nghị của assistant: sửa ba lỗi bảo mật và nâng Vite trên một nhánh riêng; push nhánh và mở PR.) Việc làm theo đó: giới hạn đăng nhập sai tính theo địa chỉ thật của người gọi; tối đa 20 mã e-mail trong 24 giờ cho mỗi địa chỉ mạng; đặt lại mật khẩu trả lời như nhau dù e-mail có tài khoản hay không; Vite 8.4.6. Thứ tự: contract, test đỏ, code.

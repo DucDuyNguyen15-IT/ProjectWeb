@@ -161,6 +161,61 @@ Content-Type: application/json
 
 ---
 
+## `POST /api/auth/register/code`
+
+Gửi mã 6 số tới e-mail muốn đăng ký, để biết khách mở được hộp thư đó. Front-end gọi trước `POST /api/auth/register` (PA#6).
+
+- **Vai trò:** public (không cần token).
+- **Bật bằng cấu hình:** server có `COGNITO_CLIENT_ID` thì Amazon Cognito gửi mã. Không có thì `verificationToken` là `null`: không gửi mã, đăng ký không cần mã. Các ví dụ dưới đây chạy ở server không bật.
+- **Mock (PA#3):** không có endpoint này.
+
+**Body** (`application/json`)
+
+| Field | Kiểu | Bắt buộc | Giới hạn |
+|---|---|---|---|
+| `email` | string | có | Như `email` của `POST /api/auth/register` |
+
+**200 OK**: `{"verificationToken": string | null}`. Token có hạn 15 phút, gắn với đúng e-mail này, không dùng để đăng nhập được.
+
+**Lỗi**
+- `400 VALIDATION`: e-mail sai, thông báo ở `fields.email`.
+- `409 CONFLICT`: e-mail đã được dùng, hoặc vừa gửi mã tới e-mail này chưa đủ 60 giây.
+- `500 SERVER_ERROR`: chưa gửi được mã (dịch vụ gửi mã lỗi hoặc hết lượt trong ngày).
+
+### Ví dụ: server không bật xác minh
+
+```http
+POST /api/auth/register/code
+Content-Type: application/json
+
+{"email": "binh@gradstudio.test"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"verificationToken": null}
+```
+
+### Ví dụ: xin mã cho e-mail đã có người dùng
+
+```http
+POST /api/auth/register/code
+Content-Type: application/json
+
+{"email": "linh@gradstudio.test"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "E-mail linh@gradstudio.test đã được dùng."}}
+```
+
+---
+
 ## `POST /api/auth/register`
 
 Khách tự tạo tài khoản, nhận token và user như đăng nhập nên không phải đăng nhập lại (PA#6).
@@ -178,12 +233,17 @@ Khách tự tạo tài khoản, nhận token và user như đăng nhập nên kh
 | `name` | string | có | 2–100 ký tự, sau khi bỏ khoảng trắng hai đầu |
 | `email` | string | có | 3–254 ký tự, có dạng `tên@miền`, chưa được tài khoản nào dùng |
 | `password` | string | có | 8–128 ký tự |
+| `verificationToken` | string | khi server bật xác minh | Giá trị `POST /api/auth/register/code` vừa trả cho e-mail này |
+| `code` | string | khi server bật xác minh | 6 chữ số trong e-mail |
+
+Server không bật xác minh thì bỏ qua hai field cuối.
 
 **201 Created**: `{"token": string, "user": user}`
 
 **Lỗi**
-- `400 VALIDATION`: mỗi field sai một thông báo trong `fields`.
+- `400 VALIDATION`: mỗi field sai một thông báo trong `fields`. Mã thiếu, sai, hết hạn, hoặc `verificationToken` không phải của e-mail này: thông báo ở `fields.code`, không tạo tài khoản.
 - `409 CONFLICT`: e-mail đã được dùng.
+- `500 SERVER_ERROR`: chưa kiểm tra được mã.
 
 ### Ví dụ: body sai
 
@@ -309,3 +369,4 @@ Content-Type: application/json
 - 26/11/2026 — Tạo file. Chưa có front-end nào gọi tới.
 - 19/12/2026 — PA#4 (Duy): token là JWT thật (HS256, `exp` 8 giờ, vai trò trong token), mật khẩu băm bằng bcryptjs, e-mail không có và sai mật khẩu cùng một câu trả lời, field lạ bị bỏ qua. Thêm tài khoản `customer2` (Hồ Gia Bảo) và `staff3` (Hà) cho các ví dụ S4. Thêm ví dụ e-mail không có, chuỗi SQL ở đăng nhập (S1), body không phải JSON (`400`). Các token bị từ chối (sai chữ ký, `alg: none`, hết hạn, sửa payload) được chứng minh bằng test vì ví dụ không ký được token.
 - 28/12/2026 — PA#6 (Duy): thêm `POST /api/auth/register` để khách tự tạo tài khoản; trước đó chỉ có tài khoản demo. Mock PA#3 giữ nguyên, không có endpoint này.
+- 28/12/2026 — PA#6 (Dự): thêm `POST /api/auth/register/code` và hai field `verificationToken`, `code` của `POST /api/auth/register`, vì trước đó ai cũng đăng ký được bằng e-mail của người khác. Server không bật xác minh thì đăng ký như cũ.

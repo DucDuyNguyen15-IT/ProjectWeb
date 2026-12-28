@@ -62,7 +62,10 @@ export default function App() {
       <AuthGate>
         <Routes>
           <Route path="/" element={<DichVu />} />
-          <Route path="/dang-nhap" element={<DangNhap />} />
+          <Route element={<DangNhap />}>
+            <Route path="/dang-nhap" />
+            <Route path="/dang-ky" />
+          </Route>
           <Route
             path="/tai-khoan"
             element={

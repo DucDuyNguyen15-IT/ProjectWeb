@@ -371,6 +371,8 @@ More examples are in [08-jobs.md](docs/api/08-jobs.md): a file 1 byte over 5 MB,
 
 ## 7. Sign-in
 
+`POST /api/auth/register` lets a customer make an account. The role is always `customer` whatever the body says, the password is stored as a bcrypt hash, and the answer is the same as a sign-in. The e-mail address is not verified (`server/test/register.test.js`).
+
 `POST /api/auth/login` returns a JWT: HS256, signed with `JWT_SECRET`, expiring after 8 hours, carrying the user id and role. Every request checks it with `jwt.verify(..., {algorithms: ['HS256']})`, and the role comes only from the token.
 
 The front end keeps the token in **`localStorage`** (one key, read through `useAuth()`), and sign-out removes it. We chose it for these reasons:

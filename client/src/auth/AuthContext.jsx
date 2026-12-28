@@ -54,8 +54,9 @@ export function AuthProvider({ children }) {
     return () => ac.abort()
   }, [token, user, attempt, logout])
 
-  const login = useCallback(async (email, password) => {
-    const data = await apiFetch('/api/auth/login', { method: 'POST', body: { email, password } })
+  // Đăng nhập và đăng ký cùng trả {token, user}: mở phiên giống nhau.
+  const open = useCallback(async (path, body) => {
+    const data = await apiFetch(path, { method: 'POST', body })
     localStorage.setItem(TOKEN_KEY, data.token)
     setToken(data.token)
     setUser(data.user)
@@ -63,8 +64,9 @@ export function AuthProvider({ children }) {
     setStatus('ready')
     setSignedOut(false)
     setExpired(false)
-    return data.user
   }, [])
+  const login = useCallback((email, password) => open('/api/auth/login', { email, password }), [open])
+  const register = useCallback((name, email, password) => open('/api/auth/register', { name, email, password }), [open])
 
   const retry = useCallback(() => {
     setStatus('checking')
@@ -72,8 +74,8 @@ export function AuthProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, token, status, error, signedOut, expired, login, logout, retry }),
-    [user, token, status, error, signedOut, expired, login, logout, retry],
+    () => ({ user, token, status, error, signedOut, expired, login, register, logout, retry }),
+    [user, token, status, error, signedOut, expired, login, register, logout, retry],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

@@ -62,6 +62,24 @@
   .spinner {
     border-right-color: transparent;
   }
+  /* Phần form gấp / mở (Field.jsx Fold). Lề 4px chừa chỗ cho viền focus khỏi bị cắt. */
+  .fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-inline: -4px;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .fold[data-open='true'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+  }
+  .fold > div {
+    min-height: 0;
+    overflow: hidden;
+    padding-inline: 4px;
+  }
   dialog::backdrop {
     background-color: rgb(43 33 24 / 0.7);
   }
@@ -76,6 +94,12 @@
     translate: 0 1px;
     scale: 0.97;
     box-shadow: none;
+  }
+  .fold {
+    transition:
+      grid-template-rows 300ms ease-out,
+      opacity 300ms ease-out,
+      visibility 300ms;
   }
   .spinner {
     animation: spin 700ms linear infinite;

@@ -713,3 +713,19 @@ pull tu main ve va xem can lam gi tiep theo khi xong roi thi dung /security-audi
 ```
 
 (Hai câu sau trả lời đề nghị của assistant: sửa ba lỗi bảo mật và nâng Vite trên một nhánh riêng; push nhánh và mở PR.) Việc làm theo đó: giới hạn đăng nhập sai tính theo địa chỉ thật của người gọi; tối đa 20 mã e-mail trong 24 giờ cho mỗi địa chỉ mạng; đặt lại mật khẩu trả lời như nhau dù e-mail có tài khoản hay không; Vite 8.4.6. Thứ tự: contract, test đỏ, code.
+
+## PA#6 · Prompt 11 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+ủa, jwt token thì nên lưu ở đâu là best practice
+```
+
+```
+ủa , cái nào tốt thì hơn.
+```
+
+```
+thì sửa và làm lại cho tôi chứ sao vậy ha
+```
+
+Việc làm theo đó: trang web giữ phiên bằng cookie `HttpOnly` thay cho token trong `localStorage`. Header `Authorization: Bearer` vẫn chạy, để không phải sửa test cũ. Thứ tự: contract, test đỏ, code.

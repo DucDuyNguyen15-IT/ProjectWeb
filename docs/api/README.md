@@ -100,6 +100,7 @@ Các file 05–10 do người phụ trách (xem `docs/PHAN-CONG.md`) viết chi 
 | `POST` | `/api/conversations/:id/proposals/:proposalId/answer` | customer | G6 | [03-conversations.md](03-conversations.md) |
 | `GET` | `/api/resources` | admin | G5, G10 | [04-schedule.md](04-schedule.md) |
 | `GET` | `/api/schedule` | admin | G5 | [04-schedule.md](04-schedule.md) |
+| `GET` | `/api/availability` | customer | G3 | [04-schedule.md](04-schedule.md) |
 | `POST` | `/api/schedule/check` | admin | G5, G10 | [04-schedule.md](04-schedule.md) |
 | `POST` | `/api/bookings` | admin | G6 | [05-bookings.md](05-bookings.md) |
 | `GET` | `/api/bookings` | customer, admin | G7, G10 | [05-bookings.md](05-bookings.md) |
@@ -147,3 +148,4 @@ Khi vừa khởi động (mock) hoặc vừa `npm run seed` (server), dữ liệ
 - 19/12/2026 — PA#4 (Duy): cập nhật README cho server Express. Token là JWT (HS256, `exp` 8 giờ, vai trò trong token); thêm `customer2`, `staff3` vào danh sách token; "hôm nay" lấy từ `APP_NOW`; mục *Thanh toán thử* viết lại theo VNPay sandbox (bỏ `simulate`); `400` cho body không phải JSON; field lạ bị bỏ qua; đường dẫn lạ `404`; mỗi file chạy một mình trên seed mới. Không đổi endpoint nào.
 - 28/12/2026 — PA#6 (Duy): thêm `POST /api/auth/register` vào bảng endpoint (xem `## Changes` của [01-auth.md](01-auth.md)).
 - 28/12/2026 — PA#6 (Dự): thêm `POST /api/auth/register/code` vào bảng endpoint (xem `## Changes` của [01-auth.md](01-auth.md)).
+- 28/12/2026 — PA#6 (Dự): thêm `GET /api/availability` vào bảng endpoint (xem `## Changes` của [04-schedule.md](04-schedule.md)).

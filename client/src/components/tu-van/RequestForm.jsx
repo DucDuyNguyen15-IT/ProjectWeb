@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router'
 import { useApi } from '../../api/useApi.js'
 import { useRequest } from '../../auth/AuthContext.jsx'
 import { CheckField, FieldError, TextField } from '../Field.jsx'
-import { ActionButton, CARD, INPUT, INVALID } from '../ui.jsx'
+import { ActionButton, CARD, INVALID, SELECT } from '../ui.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../DataState.jsx'
 import { useFormErrors } from '../useFormErrors.js'
 import { scrollToId } from '../../utils/scroll.js'
@@ -33,7 +33,7 @@ function Select({ id, label, error, children, ...select }) {
       <select
         id={id}
         name={id}
-        className={INPUT}
+        className={SELECT}
         aria-describedby={error ? `${id}-error` : undefined}
         aria-invalid={error ? true : undefined}
         {...select}

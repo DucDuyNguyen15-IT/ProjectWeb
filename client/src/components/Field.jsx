@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { INPUT } from './ui.jsx'
+import { INPUT, SELECT } from './ui.jsx'
 import { Eye } from './Icons.jsx'
 
 // Ô nhập luôn có <label> hiển thị phía trên, gắn bằng htmlFor/id.
@@ -91,7 +91,7 @@ export function SelectField({ id, label, options, hint, hintClass = 'text-muted'
       <label htmlFor={id} className="font-semibold">
         {label}
       </label>
-      <select id={id} name={id} className={INPUT} {...describe(id, hint, error)} {...select}>
+      <select id={id} name={id} className={SELECT} {...describe(id, hint, error)} {...select}>
         {options.map((o) => (
           <option key={o}>{o}</option>
         ))}

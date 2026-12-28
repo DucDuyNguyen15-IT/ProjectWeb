@@ -129,4 +129,6 @@ export const CARD = 'rounded-2xl bg-paper shadow-card'
 export const CONTAINER = 'mx-auto w-full max-w-page px-4 md:px-8'
 /** Ô có lỗi: viền đỏ dày, đi cùng dòng chữ lỗi bên dưới. */
 export const INVALID = 'aria-invalid:border-2 aria-invalid:border-danger'
-export const INPUT = `min-h-11 w-full rounded-full border border-line-strong bg-paper px-4 text-ink ${INVALID}`
+export const INPUT = `min-h-11 w-full rounded-full border border-line-strong bg-paper px-4 text-ink hover:border-brand ${INVALID}`
+/** Ô chọn: mũi tên riêng (index.css .select) cách viền 16px, chừa chỗ để chữ dài không đè lên. */
+export const SELECT = `${INPUT} select cursor-pointer truncate pr-12`

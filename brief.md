@@ -612,3 +612,30 @@ E-mail sau khi cọc (Task 6), cùng các lời của Dự ở Prompt 3. Bản �
 - Gửi mail lỗi không được làm hỏng hay làm chậm thanh toán. VNPay trả kết quả hai lần chỉ có một e-mail. Thanh toán thất bại và khoản 70% không gửi mail này.
 - Không có `MAIL_QUEUE_URL` thì gửi qua SMTP như nhắc lịch, để demo không phụ thuộc AWS.
 - Test đỏ trước, không gọi AWS thật trong test. Không đổi contract. Địa chỉ e-mail cá nhân không vào git.
+
+## PA#6 · Prompt 5 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+Xác minh e-mail khi đăng ký bằng Cognito. Lời của Dự, theo thứ tự:
+
+```
+tôi muốn dùng cognito của aws để mà xác thực otp khi mà người dùng đăng kí hoặc đăng nhập = email ấy
+```
+
+```
+Vậy sao biết là email người dùng đăng nhập là thật, chưa có cơ chế xác minh mà.
+```
+
+```
+uh, hợp lý hơn.
+```
+
+```
+oke. triển khai thôi
+```
+
+Phạm vi đã chốt sau trao đổi (câu 3 trả lời đề nghị chỉ bắt buộc OTP khi đăng ký):
+
+- Khách đăng ký phải nhập mã Cognito gửi về e-mail; server chỉ tạo tài khoản khi mã đúng. Đăng nhập, JWT, vai trò và tài khoản demo giữ nguyên.
+- Cognito chỉ xác minh e-mail; mật khẩu vẫn băm bằng bcrypt trong database của nhóm, không gửi cho Cognito.
+- Không có cấu hình Cognito thì đăng ký như cũ, nên test đăng ký hiện có không sửa.
+- Gọi API công khai của Cognito bằng `fetch`, không thêm thư viện. Thứ tự: contract, test đỏ, code. Test không gọi AWS thật.

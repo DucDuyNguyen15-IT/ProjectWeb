@@ -1,8 +1,8 @@
 import { CARD } from '../ui.jsx'
 import { bookingSteps } from './steps.js'
 
-/** Khách đang ở bước nào của booking: tên bước, một dòng ngắn nếu cần, rồi 5 bước (dọc ở 360, ngang từ 768). */
-export function BookingSteps({ booking, gallery }) {
+/** Khách đang ở bước nào của booking: tên bước, một dòng ngắn nếu cần, việc cần làm (children), rồi 5 bước. */
+export function BookingSteps({ booking, gallery, children }) {
   const { steps, current, hint } = bookingSteps(booking, gallery)
   return (
     <section aria-labelledby="tien-trinh" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
@@ -10,12 +10,13 @@ export function BookingSteps({ booking, gallery }) {
         {current < 0 ? 'Đã xong cả 5 bước' : `Bước ${current + 1}/5: ${steps[current].label}`}
       </h2>
       {hint && <p>{hint}</p>}
-      <ol className="grid gap-3 md:grid-cols-5">
+      {children}
+      <ol className="grid grid-cols-5 gap-2">
         {steps.map((s, i) => (
           <li
             key={s.label}
             aria-current={i === current ? 'step' : undefined}
-            className="flex items-center gap-3 md:flex-col md:items-start md:gap-2"
+            className="flex flex-col items-center gap-1 text-center text-sm md:flex-row md:gap-2 md:text-left md:text-base"
           >
             <span
               aria-hidden="true"
@@ -29,9 +30,9 @@ export function BookingSteps({ booking, gallery }) {
             >
               {s.done ? '✓' : i + 1}
             </span>
-            <span className="flex flex-col">
-              <span className={i === current ? 'font-semibold' : ''}>{s.label}</span>
-              <span className="text-sm text-muted">{s.done ? 'Đã xong' : i === current ? 'Đang làm' : 'Chưa tới'}</span>
+            <span className={i === current ? 'font-semibold' : ''}>
+              {s.label}
+              <span className="sr-only">: {s.done ? 'đã xong' : i === current ? 'đang làm' : 'chưa tới'}</span>
             </span>
           </li>
         ))}

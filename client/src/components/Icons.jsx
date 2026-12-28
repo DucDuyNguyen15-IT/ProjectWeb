@@ -51,6 +51,14 @@ export function Check(props) {
   )
 }
 
+export function Expand(props) {
+  return (
+    <Icon {...props}>
+      <path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6" />
+    </Icon>
+  )
+}
+
 /** Con mắt nét mảnh. off: có gạch chéo, mật khẩu đang che. */
 export function Eye({ off = false, ...props }) {
   return (

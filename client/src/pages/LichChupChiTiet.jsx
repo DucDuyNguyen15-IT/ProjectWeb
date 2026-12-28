@@ -16,52 +16,110 @@ import {
 import { BookingSteps } from '../components/booking/BookingSteps.jsx'
 import { usePayment } from '../components/booking/usePayment.js'
 
-/** Thẻ thanh toán: nút cọc 30% (Chờ cọc) hoặc phần còn lại (đã chọn ảnh, R6). Có nút trả tiền thì đứng đầu ở 360. */
-function PaymentCard({ booking, selectedCount }) {
-  const { pay, paying, error } = usePayment(booking.id)
-  const waitingDeposit = booking.status === 'Chờ cọc 30%'
-  const owesRest = booking.status === 'Đã đặt lịch' && booking.paidAmount < booking.price
-  const canPayRest = owesRest && selectedCount > 0
-  const first = waitingDeposit || canPayRest ? 'order-first md:order-none' : ''
+/**
+ * Việc khách cần làm tiếp theo, là nút chính duy nhất của màn. Trả null khi chỉ còn chờ studio.
+ * gallery = undefined: tải ảnh lỗi nên chưa biết đã chọn ảnh chưa; vẫn cho trả 70%, server kiểm tra lại (R6).
+ */
+function NextAction({ booking: b, gallery }) {
+  const { pay, paying, error } = usePayment(b.id)
+  const photosPage = `/lich-chup/${encodeURIComponent(b.id)}/anh`
+  const owed = b.price - b.paidAmount
 
-  return (
-    <section aria-labelledby="thanh-toan" className={`${CARD} ${first} flex flex-col gap-4 md:self-start p-4 md:p-6`}>
-      <h2 id="thanh-toan" className="text-2xl">
-        Thanh toán
-      </h2>
-      <PriceList booking={booking} />
-      <p>
-        Trạng thái thanh toán: <StatusChip>{booking.paymentStatus}</StatusChip>
-      </p>
-      <HeldNotice booking={booking} />
-      {waitingDeposit && !booking.heldAmount && (
-        <>
-          <ActionButton variant="primary" full onClick={() => pay('deposit')} busy={paying}>
-            {paying ? 'Đang chuyển tới trang thanh toán…' : `Thanh toán cọc 30% · ${formatMoney(booking.deposit)}`}
-          </ActionButton>
-          <p className="text-muted">Thanh toán qua VNPay. Lịch chỉ được giữ sau khi cọc thành công.</p>
-        </>
-      )}
-      {owesRest && !canPayRest && (
-        <p>Còn lại {formatMoney(booking.price - booking.paidAmount)}, trả sau khi chọn ảnh.</p>
-      )}
-      {canPayRest && (
-        <>
-          <ActionButton variant="primary" full onClick={() => pay('remaining')} busy={paying}>
-            {paying
-              ? 'Đang chuyển tới trang thanh toán…'
-              : `Thanh toán phần còn lại · ${formatMoney(booking.price - booking.paidAmount)}`}
-          </ActionButton>
-          <p className="text-muted">Thanh toán qua VNPay.</p>
-        </>
-      )}
-      {booking.status === 'Đã hủy' && <p>Booking đã hủy: {booking.cancelReason}</p>}
+  // Nút trả tiền; link là việc phụ đứng cạnh (nếu có), note là điều cần biết trước khi trả.
+  const payment = (type, label, note, link) => (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 md:flex-row">
+        <ActionButton variant="primary" onClick={() => pay(type)} busy={paying}>
+          {paying ? 'Đang chuyển tới trang thanh toán…' : label}
+        </ActionButton>
+        {link}
+      </div>
+      <p className="text-muted">{note}</p>
       <FormError>{error}</FormError>
+    </div>
+  )
+  const photos = (label, variant = 'primary') => (
+    <ButtonLink to={photosPage} variant={variant} className="md:self-start">
+      {label}
+    </ButtonLink>
+  )
+
+  if (b.status === 'Chờ cọc 30%') {
+    if (b.heldAmount > 0) return null // đã nhận tiền, chờ studio đổi giờ (HeldNotice)
+    return payment(
+      'deposit',
+      `Thanh toán cọc 30% · ${formatMoney(b.deposit)}`,
+      'Thanh toán qua VNPay. Lịch chỉ được giữ sau khi cọc thành công.',
+    )
+  }
+  if (b.status === 'Hoàn thành') return photos('Xem ảnh và tải file')
+  if (gallery?.photos.length === 0) return null // chưa chụp, hoặc studio chưa tải ảnh lên
+  if (gallery?.selectedCount === 0) return photos('Chọn ảnh')
+  if (owed > 0)
+    return payment(
+      'remaining',
+      `Thanh toán phần còn lại · ${formatMoney(owed)}`,
+      gallery ? 'Thanh toán qua VNPay.' : 'Thanh toán qua VNPay, sau khi bạn đã chọn ảnh.',
+      photos(gallery ? 'Đổi ảnh đã chọn' : 'Mở trang chọn ảnh', 'outline'),
+    )
+  return b.finalLinkReady ? photos('Nhận ảnh') : photos('Xem ảnh đã chọn', 'outline')
+}
+
+/** Giá, đã trả và còn phải trả. Nút trả tiền nằm ở NextAction. */
+function PaymentCard({ booking: b, gallery }) {
+  const owed = b.price - b.paidAmount
+  return (
+    <section aria-labelledby="thanh-toan" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="thanh-toan" className="text-2xl">
+          Thanh toán
+        </h2>
+        <StatusChip>{b.paymentStatus}</StatusChip>
+      </div>
+      <PriceList booking={b} />
+      {b.status === 'Đã đặt lịch' && owed > 0 && (
+        <p>
+          Còn phải trả <strong>{formatMoney(owed)}</strong>
+          {gallery?.selectedCount === 0 && ', trả sau khi chọn ảnh'}.
+        </p>
+      )}
     </section>
   )
 }
 
-// G7: chi tiết một booking của khách (GET /api/bookings/:id), bắt đầu thanh toán cọc 30%.
+/** Giờ, người chụp, gói và ảnh. Loại buổi chụp và ngày đã nằm ở tiêu đề trang. */
+function ShootCard({ booking: b, gallery }) {
+  const rows = [
+    ['Giờ', <SlotList key="gio" booking={b} />],
+    ['Gói', `${b.package.name} (${b.package.durationMinutes / 60} giờ, ${b.package.editedPhotos} ảnh chỉnh)`],
+    ...(b.quantity > 1 ? [['Số người', b.quantity]] : []),
+    ['Thêm', b.extras.length ? b.extras.map((x) => x.name).join(', ') : 'Không có dịch vụ thêm'],
+  ]
+  if (gallery)
+    rows.push([
+      'Ảnh',
+      gallery.photos.length
+        ? `${gallery.photos.length} ảnh preview, đã chọn ${gallery.selectedCount}/${gallery.maxSelect}`
+        : 'Ảnh preview sẽ có sau buổi chụp.',
+    ])
+  return (
+    <section aria-labelledby="buoi-chup" className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
+      <h2 id="buoi-chup" className="text-2xl">
+        Buổi chụp
+      </h2>
+      <dl className="grid grid-cols-4 gap-x-4 gap-y-3">
+        {rows.map(([label, value]) => (
+          <div key={label} className="contents">
+            <dt className="text-muted">{label}</dt>
+            <dd className="col-span-3 break-words">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+// G7: chi tiết một booking của khách (GET /api/bookings/:id), bắt đầu thanh toán cọc 30% và phần còn lại.
 export default function LichChupChiTiet() {
   const { id } = useParams()
   const { data, error, loading, reload } = useApi(`/api/bookings/${encodeURIComponent(id)}`)
@@ -71,72 +129,38 @@ export default function LichChupChiTiet() {
   const g = gallery.data?.gallery
 
   return (
-    <SimplePage title={`Booking ${id}`}>
-      <BackLink to="/lich-chup">Lịch chụp của tôi</BackLink>
+    <SimplePage title={b ? `${b.shootType}, ${dayText(b.date)}` : `Booking ${id}`}>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <BackLink to="/lich-chup">Lịch chụp của tôi</BackLink>
+        {b && (
+          <p className="flex flex-wrap items-center gap-2">
+            Booking {b.id} <StatusChip>{b.status}</StatusChip>
+          </p>
+        )}
+      </div>
       {loading ? (
         <LoadingState shape="booking" label="Đang tải booking…" />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : (
         <>
+          {cancelled && <p>Booking đã hủy: {b.cancelReason}</p>}
+          <HeldNotice booking={b} />
           {cancelled ? null : gallery.error ? (
-            <ErrorState error={gallery.error} onRetry={gallery.reload} />
+            <div className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
+              <ErrorState error={gallery.error} onRetry={gallery.reload} />
+              <NextAction booking={b} />
+            </div>
           ) : g ? (
-            <BookingSteps booking={b} gallery={g} />
+            <BookingSteps booking={b} gallery={g}>
+              <NextAction booking={b} gallery={g} />
+            </BookingSteps>
           ) : (
             <LoadingState shape="card" label="Đang tải tiến trình…" />
           )}
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            <div className="flex flex-col gap-6 xl:col-span-2">
-              <p className="flex flex-wrap items-center gap-2">
-                <StatusChip>{b.status}</StatusChip>
-                {b.status === 'Chờ cọc 30%' && b.heldAmount > 0 && <span>Chờ studio đổi giờ.</span>}
-              </p>
-              <section aria-labelledby="ngay-chup" className="flex flex-col gap-3">
-                <h2 id="ngay-chup" className="text-2xl">
-                  Ngày chụp: {dayText(b.date)}
-                </h2>
-                <SlotList booking={b} />
-              </section>
-              <section aria-labelledby="goi" className="flex flex-col gap-3">
-                <h2 id="goi" className="text-2xl">
-                  Gói chụp
-                </h2>
-                <dl className="grid gap-x-4 gap-y-2 md:grid-cols-2">
-                  <dt className="text-muted">Gói</dt>
-                  <dd className="break-words">
-                    {b.package.name} ({b.package.durationMinutes / 60} giờ, {b.package.editedPhotos} ảnh chỉnh)
-                  </dd>
-                  <dt className="text-muted">Loại buổi chụp</dt>
-                  <dd className="break-words">
-                    {b.shootType}
-                    {b.quantity > 1 ? ` · ${b.quantity} người` : ''}
-                  </dd>
-                  <dt className="text-muted">Dịch vụ thêm</dt>
-                  <dd>{b.extras.length ? b.extras.map((x) => x.name).join(', ') : 'Không có'}</dd>
-                </dl>
-              </section>
-              {(b.status === 'Đã đặt lịch' || b.status === 'Hoàn thành') && (
-                <section aria-labelledby="anh" className="flex flex-col gap-3">
-                  <h2 id="anh" className="text-2xl">
-                    Ảnh
-                  </h2>
-                  <p>
-                    {g?.photos.length
-                      ? `${g.photos.length} ảnh preview · đã chọn ${g.selectedCount}/${g.maxSelect}`
-                      : 'Ảnh preview sẽ có sau buổi chụp.'}
-                  </p>
-                  <ButtonLink
-                    to={`/lich-chup/${encodeURIComponent(b.id)}/anh`}
-                    variant="outline"
-                    className="self-start"
-                  >
-                    Chọn ảnh và nhận file
-                  </ButtonLink>
-                </section>
-              )}
-            </div>
-            <PaymentCard booking={b} selectedCount={g?.selectedCount ?? 0} />
+          <div className="grid gap-6 md:grid-cols-2">
+            <ShootCard booking={b} gallery={g} />
+            <PaymentCard booking={b} gallery={g} />
           </div>
         </>
       )}

@@ -1,7 +1,6 @@
 import Section from '../Section.jsx'
-import { useAuth } from '../../auth/AuthContext.jsx'
-import { canBook } from '../../auth/roles.js'
-import { Avatar, ButtonLink, Eyebrow, CARD } from '../ui.jsx'
+import { Avatar, CARD } from '../ui.jsx'
+import PackageCarousel from './PackageCarousel.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../DataState.jsx'
 import { useApi } from '../../api/useApi.js'
 import { formatPrice } from './price.js'
@@ -17,67 +16,18 @@ function DataBlock({ state, list, empty, shape, children }) {
   return children(items)
 }
 
-/** Mỗi dịch vụ một thẻ kèm các gói, rồi dịch vụ thêm. */
+/** Mọi gói của mọi dịch vụ trên một băng chuyền có ảnh, rồi dịch vụ thêm. */
 export function PackageList() {
   const services = useApi('/api/services')
   const extras = useApi('/api/extras')
-  const { user } = useAuth()
-  const canAsk = canBook(user) // khách vãng lai đăng nhập xong vẫn về đúng gói
   return (
     <Section id="goi-chup" title="Gói chụp" intro="Giá tham khảo.">
       <DataBlock state={services} list="services" shape="cards3" empty="Studio chưa có dịch vụ nào.">
-        {(items) => (
-          <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {items.map((s) => (
-              <li key={s.id} className={`${CARD} flex flex-col gap-4 p-4 md:p-6`}>
-                <Eyebrow>{s.name}</Eyebrow>
-                <p className="text-muted">{s.description}</p>
-                <p>
-                  <span className="text-muted">Từ </span>
-                  <strong className="text-brand">
-                    {formatPrice(s.fromPrice)}/{s.priceUnit}
-                  </strong>
-                </p>
-                {s.packages.length === 0 ? (
-                  <EmptyState>Dịch vụ này chưa có gói.</EmptyState>
-                ) : (
-                  <ul className="flex flex-col gap-4">
-                    {s.packages.map((p) => (
-                      <li key={p.id} className="flex flex-col gap-2 border-t border-line pt-4">
-                        <h3 className="text-lg break-words xl:text-xl">{p.name}</h3>
-                        <p>
-                          <strong className="text-brand">
-                            {formatPrice(p.price)}/{s.priceUnit}
-                          </strong>
-                          <span className="text-muted">
-                            {' '}
-                            · {p.durationMinutes} phút · {p.editedPhotos} ảnh chỉnh sửa
-                          </span>
-                        </p>
-                        <ul className="flex list-disc flex-col gap-1 pl-6 text-muted">
-                          {p.includes.map((x) => (
-                            <li key={x}>{x}</li>
-                          ))}
-                        </ul>
-                        {canAsk && (
-                          <ButtonLink
-                            to={`/tu-van?goi=${encodeURIComponent(p.id)}`}
-                            variant="outline"
-                            className="md:self-start"
-                          >
-                            <span>
-                              Tư vấn gói này<span className="sr-only">: {p.name}</span>
-                            </span>
-                          </ButtonLink>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+        {(items) => {
+          const packages = items.flatMap((service) => service.packages.map((p) => ({ ...p, service })))
+          if (packages.length === 0) return <EmptyState>Studio chưa có gói nào.</EmptyState>
+          return <PackageCarousel packages={packages} />
+        }}
       </DataBlock>
 
       <h3 className="text-xl">Dịch vụ thêm</h3>

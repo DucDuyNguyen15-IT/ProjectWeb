@@ -9,7 +9,7 @@ function PackageRow({ packages, bookable, copy = false }) {
   return (
     <ul
       aria-hidden={copy || undefined}
-      className={`flex gap-4 pr-4 xl:gap-6 xl:pr-6 ${copy ? 'motion-reduce:hidden' : 'motion-reduce:flex-wrap'}`}
+      className={`flex gap-4 pr-4 xl:gap-6 xl:pr-6 ${copy ? 'hidden md:flex md:motion-reduce:hidden' : 'md:motion-reduce:flex-wrap'}`}
     >
       {packages.map((p) => (
         <li key={p.id} className={`${CARD} relative flex w-72 shrink-0 flex-col overflow-hidden md:w-80`}>
@@ -42,13 +42,13 @@ function PackageRow({ packages, bookable, copy = false }) {
             </ul>
             {bookable && (
               <ButtonLink
-                to={`/tu-van?goi=${p.id}`}
+                to={`/tu-van?goi=${encodeURIComponent(p.id)}`}
                 variant="outline"
                 className="mt-auto self-start"
                 tabIndex={copy ? -1 : undefined}
               >
                 <span>
-                  Đặt gói này<span className="sr-only">: {p.name}</span>
+                  Tư vấn gói này<span className="sr-only">: {p.name}</span>
                 </span>
               </ButtonLink>
             )}
@@ -60,8 +60,8 @@ function PackageRow({ packages, bookable, copy = false }) {
 }
 
 /**
- * Các gói trôi liên tục sang phải (animate-marquee trong index.css), không nút, không thanh cuộn.
- * Đứng lại khi rê chuột, nhấn giữ hoặc Tab vào thẻ để kịp đọc và bấm. Máy bật "giảm chuyển động": đứng yên, xếp đủ 6 gói.
+ * 360: đứng yên, vuốt ngang để xem. Từ 768: trôi liên tục sang phải (animate-marquee trong index.css),
+ * đứng lại khi rê chuột, nhấn giữ hoặc Tab vào thẻ để kịp đọc và bấm. Máy bật "giảm chuyển động": xếp đủ các gói.
  * Bản lặp đứng trước bản thật: bản thật luôn nằm từ mép trái trở đi nên trình duyệt cuộn tới được khi Tab.
  */
 export default function PackageCarousel({ packages }) {
@@ -69,13 +69,18 @@ export default function PackageCarousel({ packages }) {
   const bookable = canBook(user)
   return (
     <div
-      className="group overflow-hidden pb-8"
-      // Tab tới thẻ đang khuất làm trình duyệt cuộn khung này; rời đi thì trả về chỗ cũ.
+      className="group -mx-4 overflow-x-auto px-4 pb-8 md:mx-0 md:overflow-hidden md:px-0"
+      // Tab tới thẻ đang khuất một phần thì cuộn cho thấy cả thẻ; rời đi thì trả về chỗ cũ.
+      // Chỉ khi dùng bàn phím: bấm chuột mà thẻ trượt đi thì mất cú bấm.
+      onFocus={(e) => {
+        if (e.target.matches(':focus-visible'))
+          e.target.closest('li').scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.scrollLeft = 0
       }}
     >
-      <div className="flex w-max animate-marquee group-focus-within:paused group-hover:paused group-active:paused motion-reduce:w-full motion-reduce:animate-none">
+      <div className="flex w-max group-focus-within:paused group-hover:paused group-active:paused md:animate-marquee md:motion-reduce:w-full md:motion-reduce:animate-none">
         <PackageRow packages={packages} bookable={bookable} copy />
         <PackageRow packages={packages} bookable={bookable} />
       </div>

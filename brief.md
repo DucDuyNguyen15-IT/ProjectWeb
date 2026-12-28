@@ -639,3 +639,15 @@ Phạm vi đã chốt sau trao đổi (câu 3 trả lời đề nghị chỉ b�
 - Cognito chỉ xác minh e-mail; mật khẩu vẫn băm bằng bcrypt trong database của nhóm, không gửi cho Cognito.
 - Không có cấu hình Cognito thì đăng ký như cũ, nên test đăng ký hiện có không sửa.
 - Gọi API công khai của Cognito bằng `fetch`, không thêm thư viện. Thứ tự: contract, test đỏ, code. Test không gọi AWS thật.
+
+## PA#6 · Prompt 6 — Nguyễn Thành Dự · Claude Code (Claude Opus 5.6) · 28/12/2026
+
+```
+uh, rồi cho người dùng biết là bên studio rảnh buổi nào nữa chứ ha.
+```
+
+Việc làm theo đó, assistant tự làm trong phiên chính:
+
+- Trong form yêu cầu đặt lịch, khách chọn gói thì thấy 7 ngày một lần, mỗi ngày còn giờ bắt đầu nào (sáng, chiều, tối); bấm là điền vào form. Khách vẫn gõ được giờ khác.
+- Endpoint mới chỉ trả giờ trống, không trả tên nhân viên, phòng hay khách khác. Dùng chung hàm tìm giờ trống với gợi ý của quản lý, không viết luật trùng lịch thứ hai.
+- Nói rõ lịch chỉ được giữ sau khi cọc 30%. Thứ tự: contract, test đỏ, code. Không đổi endpoint cũ.

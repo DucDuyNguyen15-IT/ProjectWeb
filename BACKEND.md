@@ -101,6 +101,7 @@ Every test is in `server/test/` and runs with `npm test`; each test name starts 
 |---|---|---|
 | R1 clash | `src/services/schedule.js` (`checkSlot`, the only clash check), used by `routes/schedule.js` and `routes/conversations.js` | `R1 a proposal at 09:00 is refused with 409 naming Mai and 08:00–12:00; 13:00 is accepted` (+4 more in `r1-clash.test.js`) |
 | R2 agreement | `src/routes/bookings.js` (POST: proposal must be *Đã đồng ý*, `proposal_id` unique) | `R2 a booking from a proposal the customer has not answered is refused with 409, then created after agreement` |
+| R1, R2 one-step confirmation | `src/routes/conversations.js` (`confirm`: the customer's own time is stored as an agreed proposal), `services/schedule.js` (`placeRequest`) | `CONFIRM the manager sees staff and room already chosen, and one step makes the booking to pay for`, `CONFIRM two clicks at once make one booking` |
 | R3 money | `src/services/money.js` (`pricing`), `routes/bookings.js`, `routes/payments.js` | `R3 deposit amount comes from the package: 1.800.000đ, 540.000đ, 1.260.000đ, body money ignored` |
 | R4 deposit | `src/routes/payments.js` (vnpay-return: `lockSchedule` + `checkSlot` in one transaction, then booking, jobs, reminders) | `R4 taken in the meantime: GS-1022 deposited first on Tuấn and Phòng B, so GS-1024 stays Chờ cọc 30% and says why` |
 | R5 photo choice | `src/routes/gallery.js` (PUT selection) | `R5 choosing 31 photos gets 400 at fields.photoIds and saves nothing; 30 is accepted` |

@@ -20,7 +20,12 @@ export default function TuVan() {
 
   const pending = c?.proposals.find((p) => p.status === 'Chờ khách trả lời')
 
-  const online = useLive(detail.refresh)
+  // Chỉ để biết booking nào còn chờ cọc; tải lỗi thì thẻ lịch vẫn có link xem booking.
+  const bookings = useApi('/api/bookings')
+  const online = useLive(() => {
+    detail.refresh()
+    bookings.refresh()
+  })
 
   // Dựa trên dữ liệu mới nhất, không phải lúc bấm gửi: tin của studio có thể vừa tới.
   const update = (change) => detail.setData((d) => ({ conversation: { ...d.conversation, ...change(d.conversation) } }))
@@ -61,7 +66,7 @@ export default function TuVan() {
             )}
           </div>
           <LiveStatus online={online} />
-          <Thread conversation={c} onAnswered={applyAnswer} />
+          <Thread conversation={c} bookings={bookings.data?.bookings} onAnswered={applyAnswer} />
           <MessageForm conversationId={c.id} label="Tin nhắn cho studio" onSent={addMessage} />
         </section>
         <RequestForm conversationId={c.id} onSent={addRequest} secondary={Boolean(pending)} />

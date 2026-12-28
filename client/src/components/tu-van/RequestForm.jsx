@@ -193,7 +193,7 @@ export function RequestForm({ conversationId, onSent, secondary = false }) {
         <ActionButton type="submit" variant={secondary ? 'outline' : 'primary'} busy={submitting} full>
           {submitting ? 'Đang gửi…' : 'Gửi yêu cầu'}
         </ActionButton>
-        <Done>{sent && 'Đã gửi yêu cầu. Studio sẽ trả lời trong chat.'}</Done>
+        <Done>{sent && 'Đã gửi yêu cầu. Studio xác nhận xong thì bạn đặt cọc ngay trong chat.'}</Done>
       </form>
     )
   }

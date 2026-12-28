@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
 import { useLive } from '../api/useLive.js'
@@ -13,6 +14,7 @@ import { Bubble, ChatLog } from '../components/tu-van/ChatLog.jsx'
 import { LiveStatus } from '../components/tu-van/LiveStatus.jsx'
 import { MessageForm } from '../components/tu-van/MessageForm.jsx'
 import { withMessage } from '../components/tu-van/format.js'
+import PendingRequest from '../components/hoi-thoai/PendingRequest.jsx'
 import ProposalForm from '../components/hoi-thoai/ProposalForm.jsx'
 import CreateBookingForm from '../components/hoi-thoai/CreateBookingForm.jsx'
 
@@ -22,12 +24,19 @@ function topicPhoto(topic) {
   return topic.includes('Chân dung') ? chanDung : totNghiep
 }
 
-// G4 (trả lời), G5 (kiểm tra trùng + đề xuất), G6 (tạo booking khi khách đã đồng ý).
+// G4 (trả lời), G5 (xác nhận giờ khách chọn, hoặc kiểm tra trùng + đề xuất giờ khác), G6 (tạo booking khi khách đã đồng ý).
 export default function AdminHoiThoaiChiTiet() {
   const { id } = useParams()
   const { data, error, loading, reload, refresh, setData } = useApi(`/api/conversations/${encodeURIComponent(id)}`)
   const c = data?.conversation
-  const online = useLive((changed) => (changed === null || changed === id) && refresh())
+  // Yêu cầu đang chờ, server xếp sẵn thợ và phòng. Lịch đổi vì khách khác cọc thì cũng phải tính lại, nên luôn tải lại.
+  const request = useApi(`/api/conversations/${encodeURIComponent(id)}/pending-request`)
+  const waiting = request.data?.pending
+  const [otherFor, setOtherFor] = useState(null) // id yêu cầu mà quản lý muốn đề xuất giờ khác
+  const online = useLive((changed) => {
+    request.refresh()
+    if (changed === null || changed === id) refresh()
+  })
   // Dựa trên dữ liệu mới nhất, không phải lúc bấm gửi: tin của khách có thể vừa tới.
   const update = (change) => setData((d) => ({ conversation: { ...d.conversation, ...change(d.conversation) } }))
 
@@ -40,9 +49,24 @@ export default function AdminHoiThoaiChiTiet() {
   }
 
   function onProposed({ proposal, message }) {
+    request.refresh()
     update((c) => ({
       messages: withMessage(c, message),
       proposals: c.proposals.some((p) => p.id === proposal.id) ? c.proposals : [...c.proposals, proposal],
+    }))
+  }
+
+  function onConfirmed({ proposal, message }) {
+    request.setData({ pending: null })
+    update((c) => ({
+      status: 'Đã chốt lịch',
+      messages: withMessage(c, message),
+      proposals: [
+        ...c.proposals
+          .filter((p) => p.id !== proposal.id)
+          .map((p) => (p.status === 'Chờ khách trả lời' ? { ...p, status: 'Đã từ chối' } : p)),
+        proposal,
+      ],
     }))
   }
 
@@ -118,9 +142,22 @@ export default function AdminHoiThoaiChiTiet() {
           </section>
 
           <div className="flex min-w-0 flex-col gap-6 xl:col-span-5">
-            {closed ? (
+            {request.loading ? (
+              <LoadingState shape="lines" label="Đang tìm thợ và phòng…" />
+            ) : request.error ? (
+              <ErrorState error={request.error} onRetry={request.reload} />
+            ) : waiting && otherFor !== waiting.messageId ? (
+              <PendingRequest
+                key={waiting.messageId}
+                conversationId={c.id}
+                pending={waiting}
+                onConfirmed={onConfirmed}
+                onFailed={request.refresh}
+                onOther={() => setOtherFor(waiting.messageId)}
+              />
+            ) : closed ? (
               <p className={`${CARD} p-4 md:p-6`}>Chưa gửi được đề xuất mới: chờ khách gửi yêu cầu khác.</p>
-            ) : pending ? (
+            ) : pending && !waiting ? (
               <section aria-labelledby="dang-cho" className={`${CARD} flex flex-col gap-2 p-4 md:p-6`}>
                 <h2 id="dang-cho" className="text-2xl">
                   Đang chờ khách trả lời
@@ -133,15 +170,20 @@ export default function AdminHoiThoaiChiTiet() {
                 key={c.proposals.length}
                 conversationId={c.id}
                 latestRequest={latestRequest}
+                slot={waiting?.slot}
+                onBack={waiting ? () => setOtherFor(null) : undefined}
                 onProposed={onProposed}
               />
             )}
-            <CreateBookingForm
-              conversationId={c.id}
-              proposals={c.proposals}
-              messages={c.messages}
-              onBooked={onBooked}
-            />
+            {/* Đang có yêu cầu chờ thì xác nhận là có booking luôn, chưa cần bước tạo booking riêng. */}
+            {(!waiting || c.proposals.some((p) => p.bookingId)) && (
+              <CreateBookingForm
+                conversationId={c.id}
+                proposals={c.proposals}
+                messages={c.messages}
+                onBooked={onBooked}
+              />
+            )}
           </div>
         </div>
       )}

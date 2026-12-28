@@ -59,5 +59,5 @@ export function conversationStep(c) {
     }
   const last = c.messages.findLast((m) => m.type !== 'text')
   if (last?.type !== 'request' || c.status === 'Đã chốt lịch' || c.status === 'Hoàn thành') return null
-  return { text: 'Đã gửi yêu cầu, chờ studio đề xuất giờ chụp.', label: 'Xem tư vấn', to, waiting: true }
+  return { text: 'Đã gửi yêu cầu, chờ studio xác nhận lịch.', label: 'Xem tư vấn', to, waiting: true }
 }

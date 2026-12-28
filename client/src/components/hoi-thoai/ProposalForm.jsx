@@ -202,12 +202,13 @@ export function slotValues(s) {
 
 /**
  * G5: kiểm tra trùng (POST /api/schedule/check) rồi gửi đề xuất (POST …/proposals).
+ * slot: thợ, phòng và giờ server đã xếp cho yêu cầu của khách, điền sẵn vào form. onBack: quay lại yêu cầu đó.
  * onProposed({proposal, message}) cập nhật màn theo câu trả lời của API.
  */
-export default function ProposalForm({ conversationId, latestRequest, onProposed }) {
+export default function ProposalForm({ conversationId, latestRequest, slot, onBack, onProposed }) {
   const send = useRequest()
   const resources = useApi('/api/resources')
-  const [values, setValues] = useState(() => initialValues(latestRequest))
+  const [values, setValues] = useState(() => (slot ? slotValues(slot) : initialValues(latestRequest)))
   const [check, setCheck] = useState(null)
   const { errors, formError, submitting, submit } = useFormErrors(values, validateSlot)
 
@@ -249,6 +250,11 @@ export default function ProposalForm({ conversationId, latestRequest, onProposed
       <h2 id="de-xuat" className="text-2xl">
         Đề xuất lịch
       </h2>
+      {onBack && (
+        <ActionButton onClick={onBack} className="self-start">
+          ← Yêu cầu của khách
+        </ActionButton>
+      )}
       {resources.loading ? (
         <LoadingState shape="form" label="Đang tải nhân viên và phòng…" />
       ) : resources.error ? (

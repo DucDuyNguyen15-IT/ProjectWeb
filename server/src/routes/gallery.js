@@ -4,6 +4,7 @@ import { query, tx } from '../db/pool.js';
 import { need } from '../middleware/auth.js';
 import { notFound, forbidden, conflict, throwIfInvalid } from '../middleware/errors.js';
 import { isId } from '../middleware/check.js';
+import { bookingChanged } from '../realtime.js';
 import { vnIso } from '../services/time.js';
 
 const r = Router();
@@ -95,6 +96,7 @@ r.put('/bookings/:id/selection', async (req, res) => {
     await db.query('UPDATE bookings SET selected_photo_ids = $2 WHERE id = $1', [b.id, JSON.stringify(ids)]);
     return galleryOf(db, b, ids);
   });
+  bookingChanged(gallery.bookingId);
   res.json({ gallery });
 });
 

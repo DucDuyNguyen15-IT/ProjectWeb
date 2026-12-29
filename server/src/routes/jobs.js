@@ -6,6 +6,7 @@ import { query, tx, nextId } from '../db/pool.js';
 import { need } from '../middleware/auth.js';
 import { notFound, forbidden, conflict, validation, throwIfInvalid } from '../middleware/errors.js';
 import { isId } from '../middleware/check.js';
+import { bookingChanged } from '../realtime.js';
 import { vnIso } from '../services/time.js';
 import { savePhoto, removePhoto } from '../services/storage.js';
 import { publicPhoto } from './gallery.js';
@@ -167,6 +168,7 @@ r.post('/bookings/:id/previews', async (req, res) => {
       } = await db.query('SELECT count(*)::int AS n FROM photos WHERE booking_id = $1', [b.id]);
       return { photos, previewCount: c.n };
     });
+    bookingChanged(req.params.id);
     res.status(201).json(out);
   } catch (e) {
     await Promise.allSettled(written.map(removePhoto)); // the first error is the one to report

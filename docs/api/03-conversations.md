@@ -131,7 +131,7 @@ Một hội thoại, đủ tin nhắn (cũ trước, mới sau) và các đề x
 
 **200 OK**: `{"conversation": {id, customer, status, topic, messages: [message, …], proposals: [proposal, …]}}`
 
-`topic` là tên gói / dịch vụ đang tư vấn, vd. `"Gói Tốt nghiệp Premium"`.
+`topic` là tên gói / dịch vụ đang tư vấn, vd. `"Gói Tốt nghiệp Premium"`. Hội thoại của khách mới đăng ký là `"Buổi chụp mới"` cho tới yêu cầu đặt lịch đầu tiên.
 
 **Lỗi**
 - `401 UNAUTHENTICATED`: thiếu token hoặc token không hợp lệ.
@@ -356,7 +356,7 @@ Content-Type: application/json
 
 ## `POST /api/conversations/:id/requests`
 
-Khách gửi yêu cầu đặt lịch (G3). Yêu cầu hiện trong chat thành một tin nhắn `type: "request"`, có `requestDetails`. Hội thoại `"Đã chốt lịch"` hoặc `"Hoàn thành"` được mở lại thành `"Đang tư vấn"`; trạng thái khác giữ nguyên.
+Khách gửi yêu cầu đặt lịch (G3). Yêu cầu hiện trong chat thành một tin nhắn `type: "request"`, có `requestDetails`. Hội thoại `"Đã chốt lịch"` hoặc `"Hoàn thành"` được mở lại thành `"Đang tư vấn"`; trạng thái khác giữ nguyên. `topic` còn là `"Buổi chụp mới"` thì đổi thành tên gói trong yêu cầu, hoặc tên dịch vụ khi khách chưa chọn gói; `topic` khác giữ nguyên.
 
 - **Vai trò:** customer (chỉ hội thoại của mình).
 
@@ -818,3 +818,4 @@ Content-Type: application/json
 - 28/12/2026 — PA#6 (Dự): thêm `GET …/pending-request` và `POST …/requests/:messageId/confirm`, vì khách đã chọn giờ trống mà quản lý vẫn phải tự điền thợ, phòng, kiểm tra lại và chờ khách đồng ý lần nữa. Luồng đề xuất cũ giữ nguyên.
 - 28/12/2026 — PA#6 (Dự): WebSocket nhận `{"type": "auth"}` không kèm token và dùng cookie phiên, vì trang web không còn đọc được token (01). Cách cũ vẫn chạy.
 - 29/12/2026 — PA#6 (Duy): `conversation.changed` báo thêm khi booking đổi (đổi giờ, hủy, kết quả thanh toán, ảnh preview, ảnh khách chọn, link file), vì màn tài khoản và màn booking phải F5 mới thấy bên kia vừa làm gì. Dạng tin nhắn không đổi.
+- 29/12/2026 — PA#6 (Duy): yêu cầu đặt lịch đầu tiên đổi `topic` mặc định `"Buổi chụp mới"` thành tên gói hoặc dịch vụ, vì trước đó khách tự đăng ký giữ mãi tên này. `topic` có sẵn không đổi.

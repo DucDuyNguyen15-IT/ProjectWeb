@@ -295,6 +295,11 @@ r.post('/conversations/:id/requests', async (req, res) => {
       "UPDATE conversations SET status = 'Đang tư vấn' WHERE id = $1 AND status IN ('Đã chốt lịch', 'Hoàn thành')",
       [c.id],
     );
+    // The name every registered customer starts with (routes/auth.js); a topic already set stays.
+    await db.query("UPDATE conversations SET topic = $2 WHERE id = $1 AND topic = 'Buổi chụp mới'", [
+      c.id,
+      (pkg ?? service).name,
+    ]);
     return addMessage(db, c.id, user, { type: 'request', text, requestDetails });
   });
   conversationChanged(req.params.id);

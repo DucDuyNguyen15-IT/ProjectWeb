@@ -14,6 +14,9 @@ const lines = (text) =>
     .split('\n')
     .map((x) => x.trim())
     .filter(Boolean)
+// "2.000.000" hoặc "2 000 000" → "2000000". Nhóm không đủ 3 số ("2.00", "1.5") thì giữ nguyên để báo lỗi.
+const plainNumber = (text) =>
+  /^\d{1,3}(\.\d{3})+$|^\d{1,3}( \d{3})+$/.test(text.trim()) ? text.replace(/\D/g, '') : text.trim()
 const whole = (text, min, max) => /^\d+$/.test(text) && Number(text) >= min && Number(text) <= max
 
 // Giới hạn của PATCH /api/packages/:id (02-catalog.md).
@@ -23,7 +26,8 @@ function validate(v) {
   if (name.length < 2 || name.length > 100) e.name = 'Tên gói từ 2 đến 100 ký tự.'
   const description = v.description.trim()
   if (description.length < 10 || description.length > 600) e.description = 'Mô tả gói từ 10 đến 600 ký tự.'
-  if (!whole(v.price, 20000, 10000000)) e.price = 'Giá từ 20.000đ đến 10.000.000đ, chỉ nhập số.'
+  if (!whole(plainNumber(v.price), 20000, 10000000))
+    e.price = 'Giá từ 20.000đ đến 10.000.000đ, vd. 2000000 hoặc 2.000.000.'
   if (!whole(v.durationMinutes, 30, 600)) e.durationMinutes = 'Thời lượng từ 30 đến 600 phút.'
   if (!whole(v.editedPhotos, 1, 200)) e.editedPhotos = 'Số ảnh chỉnh sửa từ 1 đến 200.'
   const list = lines(v.includes)
@@ -55,7 +59,7 @@ function PackageForm({ pkg, unit, onSaved, onCancel }) {
         body: {
           name: values.name.trim(),
           description: values.description.trim(),
-          price: Number(values.price),
+          price: Number(plainNumber(values.price)),
           durationMinutes: Number(values.durationMinutes),
           editedPhotos: Number(values.editedPhotos),
           includes: lines(values.includes),

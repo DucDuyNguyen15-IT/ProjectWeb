@@ -47,8 +47,9 @@ function Select({ id, label, error, children, ...select }) {
 }
 
 /** Form yêu cầu đặt lịch (G3). Dịch vụ, gói, dịch vụ thêm lấy từ 02-catalog.
- *  secondary: khách đang có việc chính khác (trả lời đề xuất), nút gửi chỉ là nút viền. */
-export function RequestForm({ conversationId, onSent, secondary = false }) {
+ *  secondary: khách đang có việc chính khác (trả lời đề xuất), nút gửi chỉ là nút viền.
+ *  waiting: studio chưa trả lời yêu cầu; hết chờ thì câu "Đã gửi" không còn đúng. */
+export function RequestForm({ conversationId, onSent, secondary = false, waiting }) {
   const services = useApi('/api/services')
   const extras = useApi('/api/extras')
   const request = useRequest()
@@ -201,7 +202,7 @@ export function RequestForm({ conversationId, onSent, secondary = false }) {
         <ActionButton type="submit" variant={secondary ? 'outline' : 'primary'} busy={submitting} full>
           {submitting ? 'Đang gửi…' : 'Gửi yêu cầu'}
         </ActionButton>
-        <Done>{sent && 'Đã gửi yêu cầu. Studio xác nhận xong thì bạn đặt cọc ngay trong chat.'}</Done>
+        <Done>{sent && waiting && 'Đã gửi yêu cầu. Studio xác nhận xong thì bạn đặt cọc ngay trong chat.'}</Done>
       </form>
     )
   }

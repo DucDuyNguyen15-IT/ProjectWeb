@@ -19,11 +19,11 @@ Mỗi khách có **đúng một** hội thoại với studio, tạo cùng lúc v
 
 ## Cập nhật trực tiếp: WebSocket `/api/ws` (PA#6)
 
-Báo cho màn chat biết một hội thoại vừa đổi để tự tải lại. WebSocket **chỉ báo id**; gửi tin và đọc nội dung vẫn qua các endpoint HTTP bên dưới, nên quyền xem chỉ kiểm ở một chỗ.
+Báo cho màn chat và các màn booking biết một hội thoại, hoặc booking của khách đó, vừa đổi để tự tải lại. WebSocket **chỉ báo id**; gửi tin và đọc nội dung vẫn qua các endpoint HTTP bên dưới, nên quyền xem chỉ kiểm ở một chỗ.
 
 1. Client mở kết nối rồi gửi ngay, trong 5 giây: `{"type": "auth"}`. Server dùng cookie phiên của request mở kết nối, và chỉ khi `Origin` trùng với địa chỉ của trang. Công cụ không có cookie thì gửi `{"type": "auth", "token": "…"}`. Token không nằm trong URL để khỏi lọt vào log.
 2. Token đúng, vai trò `customer` hoặc `admin`: server trả `{"type": "ready", "recent": false}`. `recent` là `true` khi có hội thoại đổi trong 10 giây vừa qua: client nên tải lại vì có thể đã lỡ thay đổi trước lúc nối xong.
-3. Mỗi khi hội thoại đổi **và đã lưu xong**, server gửi `{"type": "conversation.changed", "conversationId": "c-linh"}`. Khách chỉ nhận của hội thoại mình; admin nhận của mọi hội thoại. Thay đổi gồm: tin nhắn, yêu cầu, đề xuất, câu trả lời đề xuất, tạo booking, nhận ảnh. Request bị lỗi thì không báo.
+3. Mỗi khi hội thoại đổi **và đã lưu xong**, server gửi `{"type": "conversation.changed", "conversationId": "c-linh"}`. Khách chỉ nhận của hội thoại mình; admin nhận của mọi hội thoại. Thay đổi gồm: tin nhắn, yêu cầu, đề xuất, câu trả lời đề xuất, và mọi thay đổi của booking mà khách hoặc admin nhìn thấy: tạo, đổi giờ, hủy, kết quả thanh toán, ảnh preview mới, ảnh khách chọn, link file, nhận ảnh. Booking không gắn hội thoại (`conversationId` là `null`) thì báo bằng hội thoại của khách đó. Request bị lỗi, và kết quả thanh toán gửi lặp, thì không báo.
 4. Server đóng với mã `4401` khi token sai hoặc không có, quá 5 giây chưa gửi `auth`, hoặc token hết hạn (trang web: sau 15 phút, client gọi `POST /api/auth/refresh` rồi nối lại); mã `4403` khi vai trò khác. Mất kết nối vì lý do khác: client tự nối lại và tải lại hội thoại.
 
 ## Dữ liệu khởi đầu của mock
@@ -817,3 +817,4 @@ Content-Type: application/json
 - 28/12/2026 — PA#6 (Duy): khách tự đăng ký có sẵn một hội thoại trống, nên `lastMessage` có thể là `null` trong danh sách của chính khách đó. Danh sách của admin không đổi.
 - 28/12/2026 — PA#6 (Dự): thêm `GET …/pending-request` và `POST …/requests/:messageId/confirm`, vì khách đã chọn giờ trống mà quản lý vẫn phải tự điền thợ, phòng, kiểm tra lại và chờ khách đồng ý lần nữa. Luồng đề xuất cũ giữ nguyên.
 - 28/12/2026 — PA#6 (Dự): WebSocket nhận `{"type": "auth"}` không kèm token và dùng cookie phiên, vì trang web không còn đọc được token (01). Cách cũ vẫn chạy.
+- 29/12/2026 — PA#6 (Duy): `conversation.changed` báo thêm khi booking đổi (đổi giờ, hủy, kết quả thanh toán, ảnh preview, ảnh khách chọn, link file), vì màn tài khoản và màn booking phải F5 mới thấy bên kia vừa làm gì. Dạng tin nhắn không đổi.

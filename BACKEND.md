@@ -1,4 +1,4 @@
-# BACKEND.md — GradStudio server (PA#4 · Back end in Express)
+# BACKEND.md — GradStudio server (PA#4 · Back end in Express, updated for PA#6)
 
 ## 1. Team
 
@@ -13,7 +13,7 @@ The database is **PostgreSQL 17**, reached only through `DATABASE_URL`. Locally 
 
 ```bash
 docker run -d --name gs-pg -e POSTGRES_PASSWORD=<password> -p 5432:5432 postgres:17
-docker run -d --name gs-mailpit -p 8025:8025 -p 1025:1025 axllent/mailpit   # catches reminder e-mails
+docker run -d --name gs-mailpit -p 8025:8025 -p 1025:1025 axllent/mailpit   # catches the reminder and deposit e-mails
 ```
 
 Run these in `server/` with Node 22:
@@ -41,16 +41,16 @@ Every variable in `server/.env.example`. `src/config.js` is the only module that
 | `S3_BUCKET` | Optional. Private S3 bucket for uploaded preview photos (`src/services/storage.js`); empty = `UPLOAD_DIR`. Photos still leave only through `GET /api/files/previews/:file`, after the ownership check. The seed's drawings stay in `UPLOAD_DIR`, and reads look there first. |
 | `MAIL_QUEUE_URL` | Optional. SQS FIFO queue for the e-mail after a deposit (`src/services/mail.js`): SQS → Lambda → SES (`infra/mail.tf`). Empty = the same e-mail over SMTP. It is sent after the payment has committed, and a failed e-mail never changes a payment. |
 | `COGNITO_CLIENT_ID` | Optional. Cognito app client that e-mails a 6-digit code to a new customer (`src/services/emailCheck.js`, `infra/signup.tf`); the account is made only with the right code. The same codes reset a forgotten password. Empty = registration without a code and no password reset. Cognito never gets the password, and sign-in does not use it. Needs `AWS_REGION`. |
-| `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Needed only when an AWS feature is on; without them the server then refuses to start. The key belongs to the limited IAM user in `infra/`. |
+| `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Needed only when an AWS feature is on; without them the server then refuses to start. Cognito needs only the region. The key belongs to the limited IAM user in `infra/`. |
 | `VNP_URL` | VNPay sandbox payment page (`https://sandbox.vnpayment.vn/paymentv2/vpcpay.html`). |
 | `VNP_TMN_CODE` | VNPay sandbox merchant code (in `marking.env`). |
 | `VNP_HASH_SECRET` | VNPay sandbox secret for the HMAC-SHA512 signature (in `marking.env`). |
 | `VNP_RETURN_URL` | Where VNPay sends the browser back: `http://localhost:4173/thanh-toan/ket-qua`. |
-| `SMTP_HOST` | SMTP server for reminder e-mails (Mailpit locally: `localhost`). |
+| `SMTP_HOST` | SMTP server for reminder e-mails, and for deposit e-mails without `MAIL_QUEUE_URL` (Mailpit locally: `localhost`). |
 | `SMTP_PORT` | SMTP port (Mailpit: `1025`). |
 | `SMTP_USER` | SMTP user; empty means no authentication. |
 | `SMTP_PASS` | SMTP password; empty means no authentication. |
-| `MAIL_FROM` | Sender of the reminder e-mails. |
+| `MAIL_FROM` | Sender of the e-mails sent over SMTP. |
 
 ## 3. Demo accounts
 
@@ -75,10 +75,12 @@ PostgreSQL tables, from `server/src/db/schema.sql`. All SQL is hand-written with
 | Table | Main fields | Links |
 |---|---|---|
 | `users` | id, name, role (customer/admin/staff/superadmin), email (unique), password_hash, phone, token_version (+1 on a password change, older tokens stop working) | — |
+| `sessions` | id, created_at, expires_at (one row per web sign-in; deleting it signs that browser out) | user_id → users |
+| `refresh_tokens` | hash (SHA-256), replaced_at | session_id → sessions |
 | `staff` | id, skill (makeup/photo) | id → users |
 | `rooms` | id, name | — |
 | `busy_blocks` | date, resource_id, start_time, end_time, label, activity | resource_id → a staff or room id (fixed busy times) |
-| `services`, `packages`, `extras` | names, price, duration_minutes, edited_photos, includes | packages.service_id → services |
+| `services`, `packages`, `extras` | names, price, duration_minutes, edited_photos, includes, description | packages.service_id → services |
 | `samples`, `reviews` | catalog content | service_id → services |
 | `conversations` | id, status (4 values), topic | customer_id → users (one per customer) |
 | `messages` | id, type (text/request/proposal), text, sent_at, request_details | conversation_id → conversations, sender_id → users, proposal_id → proposals |
@@ -95,7 +97,7 @@ Busy time = `busy_blocks` + bookings in *Đã đặt lịch*. A booking in *Ch�
 
 ## 5. Rules and checks
 
-Every test is in `server/test/` and runs with `npm test`; each test name starts with its rule id. In the requests below, `{{token:…}}` is the token from `POST /api/auth/login` with the account in §3. Every request starts from a fresh `npm run seed`, and the requests of one rule run in the order shown. When a rule needs **GS-1024**, first send the 3 *chuẩn bị* requests of [06-payments.md](docs/api/06-payments.md#ví-dụ-chuẩn-bị--thảo-gửi-đề-xuất-1300-cho-linh-p-1): Thảo's proposal p-1, Linh's accept, and Thảo's `POST /api/bookings`.
+Every test is in `server/test/` and runs with `npm test` (29/12/2026: 182 tests, all pass; Node reports 183 because it counts `helpers.js`). The names of the R and S tests start with the rule id. In the requests below, `{{token:…}}` is the token from `POST /api/auth/login` with the account in §3. Every request starts from a fresh `npm run seed`, and the requests of one rule run in the order shown. When a rule needs **GS-1024**, first send the 3 *chuẩn bị* requests of [06-payments.md](docs/api/06-payments.md#ví-dụ-chuẩn-bị--thảo-gửi-đề-xuất-1300-cho-linh-p-1): Thảo's proposal p-1, Linh's accept, and Thảo's `POST /api/bookings`.
 
 | Rule | Where the server enforces it | Test that proves it |
 |---|---|---|
@@ -110,13 +112,16 @@ Every test is in `server/test/` and runs with `npm test`; each test name starts 
 | R8 gateway | `src/services/vnpay.js` (sign, `timingSafeEqual` verify), `routes/payments.js` | `R8 a tampered amount re-signed with a wrong secret is refused`, `R8 the same result sent twice is applied once` |
 | R9 reminders | `src/services/reminders.js` (`runReminders`, `FOR UPDATE SKIP LOCKED`), `src/reminders-cli.js` | `R9 running the reminders again sends nothing new`, `R9 a cancelled booking gets no e-mail and its reminder shows Đã hủy` |
 | Sign-in limit | `src/services/attempts.js` (5 wrong passwords in 15 minutes per e-mail and address, kept in memory) | `LIMIT after 5 wrong passwords even the right one waits; other accounts do not; a success starts again` |
+| E-mail codes | `src/services/attempts.js` (20 codes in 24 hours per network address, kept in memory), `src/services/emailCheck.js` (60 seconds between two codes to one e-mail) | `LIMIT 20 codes a day from one address, sign-up and reset together; other addresses go on` |
 | Password reset | `src/routes/auth.js`, `src/services/emailCheck.js` (a code has one purpose; an unknown e-mail gets the same answer) | `RESET the right code sets the password and signs in; it works once and old sessions end` |
 | Package editing | `src/routes/catalog.js` (admin only, fixed list of columns) | `PACKAGE a booking made before the change keeps its price, name, length and photo count` |
+| One payer at a time | `src/routes/payments.js` (`exclusive`), `src/services/schedule.js` (`othersPaying`) | `PAY ONCE twenty presses at the same moment, two customers: one payment in all` |
+| Live chat | `src/realtime.js` (WebSocket `/api/ws`: only the id of the changed conversation, only to its customer and the admins) | `a new message reaches its customer and the admin, never another customer (S4)` |
 | S1 injection | every query in `src/` uses placeholders; status/sort filters checked against lists in each route | `S1 status and other query parameters on GET /api/bookings return no more than they should` |
 | S2 secrets | `src/config.js` (no fallback, stops without `JWT_SECRET`); `.gitignore` | `S2 the server refuses to start without JWT_SECRET, and starts the app with it` |
 | S3 CORS | `src/app.js` (no CORS middleware; the Vite proxy is same-origin) | `S3 a request from http://attacker.example gets no Access-Control-Allow-Origin, the API still answers` |
 | S4 ownership | `src/services/bookings.js` (`can_view` in SQL), `routes/jobs.js`, `routes/gallery.js`, `routes/files.js`, `routes/admin.js` | `S4 customer2 cannot read GS-1024 or pay its deposit; Linh can, and nothing changes` (+6 more) |
-| S5 uploads | `src/routes/jobs.js` (multer limits, magic bytes, random names), `routes/files.js` (id `^ph-\d+$`, nosniff) | `S5 an HTML file named photo.jpg sent as image/jpeg gets 400 at fields.photos, nothing stored` (+5 more) |
+| S5 uploads | `src/routes/jobs.js` (multer limits, magic bytes, random names), `routes/files.js` (id `^ph-\d{1,9}$`, nosniff) | `S5 an HTML file named photo.jpg sent as image/jpeg gets 400 at fields.photos, nothing stored` (+5 more) |
 
 ### R1 — a clash is refused, with a free time
 
@@ -189,6 +194,8 @@ Content-Type: application/json
 
 {"date": "2026-10-24", "makeup": null, "shoot": {"start": "14:00", "end": "16:00", "staffId": "u-tuan", "roomId": "room-b"}}
 ```
+
+   Start both payments with the API as in R3, without `exclusive`. The web app sends `exclusive: true`, so there customer2 gets `409` "Có khách khác đang thanh toán giờ này…" for up to 15 minutes after Linh pressed the button.
 
 3. Linh pays on VNPay sandbox (card in §8). The browser comes back to `/thanh-toan/ket-qua?vnp_…`, and the app posts the parameters to `POST /api/payments/vnpay-return`. The answer has payment *Thất bại*, with `failureReason` "Lịch không còn trống: Tuấn đã có lịch 14:00–16:00 …". GS-1024 stays *Chờ cọc 30%*, with no jobs and no reminder.
 
@@ -352,7 +359,7 @@ Content-Type: application/json
 - `POST /api/bookings/GS-1024/payments` as customer2 → `403` "Bạn không có quyền thanh toán booking này."
 - `PATCH /api/jobs/job-1` as staff3 → `403` "Đây không phải việc của bạn."
 - `PUT /api/settings` as thao → `403` "Chỉ superadmin mới đổi được cài đặt hệ thống."
-- `GET /api/files/previews/ph-1.png` without a token → `401`; as customer2 → `404`.
+- `GET /api/files/previews/ph-1` without a token → `401`; as customer2 → `403` "Bạn không có quyền xem ảnh này."
 
 ### S5 — uploads
 
@@ -369,19 +376,19 @@ Content-Type: application/json
 {"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ.", "fields": {"photos": "photo.jpg: nội dung không phải ảnh JPEG, PNG hoặc WebP."}}}
 ```
 
-More examples are in [08-jobs.md](docs/api/08-jobs.md): a file 1 byte over 5 MB, a real JPEG named `../../index.js` (it is stored under a 32-hex name in `UPLOAD_DIR`), a PDF, and 21 files. `GET /api/files/previews/..%2F..%2F.env` answers `404`.
+More examples are in [08-jobs.md](docs/api/08-jobs.md): a file 1 byte over 5 MB, a real JPEG named `../../index.js` (it is stored under a 32-hex name), a PDF, and 21 files. `GET /api/files/previews/..%2F..%2F.env` answers `404`.
 
 ## 6. Uploads
 
 - **What:** `POST /api/bookings/:id/previews` (multipart field `photos`). It accepts up to **20 files** per request, each at most **5 MB** (5 242 880 bytes). Only **JPEG, PNG and WebP** are accepted, and the type is read from the first bytes, not from the name or the declared type. One bad file refuses the whole request, and nothing is stored. Only staff with a photo or edit job on the booking may upload.
-- **Where:** files go into `UPLOAD_DIR` (`server/uploads/`, not in git or the zip). Each file gets a server-made name of 32 random hex characters plus `.jpg`/`.png`/`.webp`. The original name is kept only as text in the `photos` table.
-- **Who may open them:** `GET /api/files/previews/ph-N.<ext>` needs a token. It is open to the booking's customer, the staff with a job on it, and admins. It answers with the stored image type, `X-Content-Type-Options: nosniff` and `Cache-Control: private, no-store`. The front end loads previews with `fetch` (the session cookie goes along) and shows them from a blob URL (`client/src/components/AuthImage.jsx`).
+- **Where:** files go into `UPLOAD_DIR` (`server/uploads/`, not in git or the zip), or into the private S3 bucket when `S3_BUCKET` is set. Each file gets a server-made name of 32 random hex characters plus `.jpg`/`.png`/`.webp`. The original name is kept only as text in the `photos` table.
+- **Who may open them:** `GET /api/files/previews/ph-N` (no extension) needs a sign-in. It is open to the booking's customer, the staff with a job on it, and admins. It answers with the stored image type, `X-Content-Type-Options: nosniff` and `Cache-Control: private, no-store`. The front end loads previews with `fetch` (the session cookie goes along) and shows them from a blob URL (`client/src/components/AuthImage.jsx`).
 
 ## 7. Sign-in
 
-`POST /api/auth/register` lets a customer make an account. The role is always `customer` whatever the body says, the password is stored as a bcrypt hash, and the answer is the same as a sign-in. The e-mail address is not verified (`server/test/register.test.js`).
+`POST /api/auth/register` lets a customer make an account. The role is always `customer` whatever the body says, the password is stored as a bcrypt hash, and the answer is the same as a sign-in. With `COGNITO_CLIENT_ID` set, the account is made only with the 6-digit code sent to that e-mail (`register-code.test.js`); without it the address is not verified (`register.test.js`).
 
-`POST /api/auth/login` returns a JWT: HS256, signed with `JWT_SECRET`, expiring after 8 hours, carrying the user id and role. Every request checks it with `jwt.verify(..., {algorithms: ['HS256']})`, and the role comes only from the token.
+For a request without an `Origin` header, `POST /api/auth/login` returns a JWT in the body: HS256, signed with `JWT_SECRET`, expiring after 8 hours, carrying the user id and role. Every request checks it with `jwt.verify(..., {algorithms: ['HS256']})`, and the role comes only from the token.
 
 That token is for tools. The web app never gets it: a request with an `Origin` header is answered with two cookies instead (`src/middleware/auth.js`, `src/services/sessions.js`; tests: `session-cookie.test.js`, `refresh-token.test.js`):
 
@@ -406,7 +413,7 @@ That token is for tools. The web app never gets it: a request with an `Origin` h
 - **Gateway:** VNPay, sandbox. Hosts: `sandbox.vnpayment.vn` (payment page and its resources).
 - **Test card (VNPay sandbox):** bank NCB, card number `9704198526191432198`, holder `NGUYEN VAN A`, issue date `07/15`, OTP `123456`.
 - **How a payment works:**
-  1. `POST /api/bookings/:id/payments` creates the payment. The amount is the booking's deposit or remaining, never a body value.
+  1. `POST /api/bookings/:id/payments` creates the payment. The amount is the booking's deposit or remaining, never a body value. A deposit for a time another booking already holds is refused with `409` before any money moves. With `exclusive: true` (the web app) an open payment of the same booking is returned with `200` instead of a new one, and another customer's open payment for the same time gives `409`; a payment is open for 15 minutes.
   2. The server returns `redirectUrl`, signed with HMAC-SHA512 over the sorted `vnp_*` parameters.
   3. VNPay sends the browser back to `VNP_RETURN_URL`, which is `client/public/thanh-toan/ket-qua/index.html` → `/#/thanh-toan/ket-qua`.
   4. The app posts every `vnp_*` parameter to `POST /api/payments/vnpay-return`.
@@ -417,6 +424,8 @@ That token is for tools. The web app never gets it: a request with an `Origin` h
   - **No IPN:** there is no IPN, so the marking machine needs no inbound connection.
   - **Replay:** a replayed result is applied once.
 - **Real sandbox run (20/12/2026):** with our merchant code and secret from `marking.env`, on a clean clone of `main` and the build served by `vite preview` on port 4173. Linh paid GS-1024's deposit (540.000đ) and then the remaining 70% (1.260.000đ) on the sandbox page with the NCB test card. Both times VNPay sent the browser back to `http://localhost:4173/thanh-toan/ket-qua?vnp_…`, the server checked the signature, and the booking became *Đã đặt lịch* and then *Đã thanh toán đủ*. Reloading the result page sent the same signed result again, and nothing new was stored. Log: `checks/pa4-grader-run.md` §1.
+- **Second sandbox run (28/12/2026):** GS-1022's deposit (3.675.000đ), with the payment opened again in a second tab. Log: `checks/pa6-vnpay-sandbox.md`. The 70%, international cards and QR were not tried in that run.
+- **Deposit e-mail:** after a deposit has committed, the customer gets one e-mail, through SQS → Lambda → SES when `MAIL_QUEUE_URL` is set, over SMTP otherwise. A failed e-mail is only logged, it is not sent again by the server (`src/services/mail.js`, `deposit-mail.test.js`).
 - **Working on `npm run dev` (port 5173):** set `VNP_RETURN_URL=http://localhost:5173/thanh-toan/ket-qua/index.html`. Vite's dev server answers `/thanh-toan/ket-qua` with the app's own `index.html`, which drops the `vnp_*` parameters, while `vite preview` serves the static return page at the path without `index.html`.
 - **Reminders:**
   - **When:** a reminder is planned when the deposit succeeds, and moved when the booking is rescheduled. It is sent `reminderHoursBefore` hours (24 by default, set by the superadmin) before the earliest milestone.
@@ -436,6 +445,7 @@ The product owner's post that we rely on: https://www.facebook.com/share/p/1LcQB
 ## 10. Not done
 
 - **No IPN.** A payment counts only when the browser brings VNPay's signed result back to the app. If the customer closes the tab on VNPay's page before the redirect, the payment stays *Chờ thanh toán*. IPN needs a public URL, and the marking network has none.
-- **No line per request in the server log.** The server prints only its start line, so a repeated request cannot be seen in its log. The PA#3 front end was checked for repeated requests against the mock's log, and the screens did not change for PA#4 except payments and previews.
+- **No line per request in the server log.** The server prints its start line and problems (unexpected errors, a lost database connection, a reused refresh token, an e-mail that failed), so a repeated request cannot be seen in its log. The check for repeated requests was done on the PA#3 front end against the mock's log; it was not repeated for the PA#6 screens.
+- **One server process.** The limits on passwords and codes and the list of live-chat browsers are in memory: a restart clears them, and two servers would not share them.
 - **Opening hours (G11) are only stored.** The clash check still uses 08:00–20:00, as in PA#3.
 - **No scheduler.** Reminders go out only when `npm run reminders` is run.

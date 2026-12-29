@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import startPhoto from '../assets/img/tot-nghiep.jpg'
-import { useAuth } from '../auth/AuthContext.jsx'
+import { useAuth, useRequest } from '../auth/AuthContext.jsx'
 import { useApi } from '../api/useApi.js'
 import { useLive } from '../api/useLive.js'
 import { PageShell } from '../components/layout.jsx'
@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, LoadingState } from '../components/DataState.js
 import { PhoneForm } from '../components/PhoneForm.jsx'
 import { ButtonLink, CARD, CONTAINER } from '../components/ui.jsx'
 import { PACKAGE_PHOTOS } from '../components/packagePhotos.js'
-import { conversationStep, nextStep } from '../components/booking/steps.js'
+import { conversationStep, nextStep, picksPhotos } from '../components/booking/steps.js'
 import { Done, dayText } from '../components/booking/shared.jsx'
 import { formatDateTime } from '../components/hoi-thoai/admin.jsx'
 
@@ -60,9 +60,32 @@ const itemLabel = (item) => (
   </span>
 )
 
+/**
+ * Thêm photoCount (GET …/gallery) cho các booking đang chờ chọn ảnh; null khi chưa tải xong.
+ * Biết theo ảnh, không theo ngày: "hôm nay" là của server, trình duyệt không biết. Tải lỗi thì để trống, vẫn mời xem ảnh.
+ */
+function useWithPhotoCount(bookings) {
+  const request = useRequest()
+  const [counted, setCounted] = useState(null)
+  useEffect(() => {
+    if (!bookings) return
+    const ac = new AbortController()
+    const count = (b) =>
+      request(`/api/bookings/${encodeURIComponent(b.id)}/gallery`, { signal: ac.signal })
+        .then((data) => ({ ...b, photoCount: data.gallery.photos.length }))
+        .catch(() => b)
+    Promise.all(bookings.map((b) => (picksPhotos(b) ? count(b) : b))).then((list) => {
+      if (!ac.signal.aborted) setCounted(list)
+    })
+    return () => ac.abort()
+  }, [bookings, request])
+  return counted
+}
+
 /** Việc khách phải làm đứng trước, việc chỉ cần chờ studio nằm riêng bên dưới. */
 function NextSteps() {
   const bookings = useApi('/api/bookings')
+  const counted = useWithPhotoCount(bookings.data?.bookings)
   const list = useApi('/api/conversations')
   const id = list.data?.conversations[0]?.id
   const detail = useApi(id ? `/api/conversations/${id}` : null)
@@ -73,13 +96,11 @@ function NextSteps() {
   })
 
   const failed = [bookings, list, detail].filter((x) => x.error)
-  const loading = bookings.loading || list.loading || detail.loading
+  const loading = bookings.loading || (bookings.data && !counted) || list.loading || detail.loading
   const items = [
     ...(detail.data ? [conversationItem(detail.data.conversation)] : []),
     // Chưa cọc thì lịch chưa được giữ: đứng trước các booking khác.
-    ...(bookings.data?.bookings ?? [])
-      .toSorted((a, b) => (b.status === 'Chờ cọc 30%') - (a.status === 'Chờ cọc 30%'))
-      .map(bookingItem),
+    ...(counted ?? []).toSorted((a, b) => (b.status === 'Chờ cọc 30%') - (a.status === 'Chờ cọc 30%')).map(bookingItem),
   ].filter((x) => x.next)
   const todo = items.filter((x) => !x.next.waiting)
   const waiting = items.filter((x) => x.next.waiting)

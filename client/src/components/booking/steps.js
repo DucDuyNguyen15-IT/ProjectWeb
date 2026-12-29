@@ -24,7 +24,11 @@ export function bookingSteps(b, gallery) {
   return { steps, current, hint: hints[current] }
 }
 
-/** Việc khách cần làm với một booking, chỉ từ GET /api/bookings (không gọi gallery cho từng booking).
+/** Booking đang ở bước xem và chọn ảnh, nếu studio đã tải ảnh lên. */
+export const picksPhotos = (b) => b.status === 'Đã đặt lịch' && b.paidAmount < b.price
+
+/** Việc khách cần làm với một booking của GET /api/bookings.
+ *  photoCount: số ảnh preview, màn nào có nút thì tự thêm vào; 0 nghĩa là chưa chụp hoặc studio chưa tải ảnh lên.
  *  waiting: khách không phải làm gì, chỉ chờ studio. */
 export function nextStep(b) {
   const detail = `/lich-chup/${encodeURIComponent(b.id)}`
@@ -33,12 +37,20 @@ export function nextStep(b) {
       ? { text: 'Đã nhận tiền, studio sẽ liên hệ để đổi giờ.', label: 'Xem booking', to: detail, waiting: true }
       : { text: `Cọc ${formatMoney(b.deposit)} để giữ lịch ${formatDate(b.date)}.`, label: 'Đặt cọc', to: detail }
   if (b.status !== 'Đã đặt lịch') return null
-  if (b.paidAmount < b.price)
+  if (picksPhotos(b)) {
+    if (b.photoCount === 0)
+      return {
+        text: `Ngày chụp: ${formatDate(b.date)}. Ảnh để chọn sẽ có sau buổi chụp.`,
+        label: 'Xem booking',
+        to: detail,
+        waiting: true,
+      }
     return {
       text: `Chọn ảnh sau buổi chụp, trả nốt ${formatMoney(b.price - b.paidAmount)}.`,
       label: 'Xem và chọn ảnh',
       to: `${detail}/anh`,
     }
+  }
   return b.finalLinkReady
     ? { text: 'File ảnh đã sẵn sàng.', label: 'Nhận ảnh', to: `${detail}/anh` }
     : { text: 'Đã trả đủ, chờ file ảnh.', label: 'Xem ảnh', to: `${detail}/anh`, waiting: true }

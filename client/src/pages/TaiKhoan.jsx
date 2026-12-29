@@ -2,6 +2,7 @@ import { useState } from 'react'
 import startPhoto from '../assets/img/tot-nghiep.jpg'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { useApi } from '../api/useApi.js'
+import { useLive } from '../api/useLive.js'
 import { PageShell } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
 import { PhoneForm } from '../components/PhoneForm.jsx'
@@ -65,6 +66,11 @@ function NextSteps() {
   const list = useApi('/api/conversations')
   const id = list.data?.conversations[0]?.id
   const detail = useApi(id ? `/api/conversations/${id}` : null)
+
+  useLive(() => {
+    bookings.refresh()
+    detail.refresh()
+  })
 
   const failed = [bookings, list, detail].filter((x) => x.error)
   const loading = bookings.loading || list.loading || detail.loading
@@ -151,7 +157,8 @@ function NextSteps() {
 
 /** G7: nhắc lịch của khách (GET /api/reminders), tạo khi cọc 30% thành công. */
 function Reminders() {
-  const { data, error, loading, reload } = useApi('/api/reminders')
+  const { data, error, loading, reload, refresh } = useApi('/api/reminders')
+  useLive(refresh)
   return (
     <section aria-labelledby="nhac-lich" className="flex min-w-0 flex-col gap-4">
       <h2 id="nhac-lich" className="text-2xl">

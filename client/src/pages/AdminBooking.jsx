@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
+import { useLive } from '../api/useLive.js'
 import photo from '../assets/img/ky-yeu.jpg'
 import PhotoPage from '../components/PhotoPage.jsx'
 import StatFilters from '../components/admin/StatFilters.jsx'
@@ -64,7 +65,8 @@ function BookingCard({ booking: b }) {
 export default function AdminBooking() {
   const [params] = useSearchParams()
   const status = params.get('trang-thai')
-  const { data, error, loading, reload } = useApi('/api/bookings')
+  const { data, error, loading, reload, refresh } = useApi('/api/bookings')
+  useLive(refresh)
   const shown = data?.bookings.filter((b) => !status || b.status === status)
 
   return (

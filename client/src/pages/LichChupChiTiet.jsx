@@ -1,5 +1,6 @@
 import { useParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
+import { useLive } from '../api/useLive.js'
 import { SimplePage } from '../components/layout.jsx'
 import { ErrorState, LoadingState } from '../components/DataState.jsx'
 import { ActionButton, ButtonLink, CARD } from '../components/ui.jsx'
@@ -131,11 +132,15 @@ function ShootCard({ booking: b, gallery }) {
 // G7: chi tiết một booking của khách (GET /api/bookings/:id), bắt đầu thanh toán cọc 30% và phần còn lại.
 export default function LichChupChiTiet() {
   const { id } = useParams()
-  const { data, error, loading, reload } = useApi(`/api/bookings/${encodeURIComponent(id)}`)
+  const { data, error, loading, reload, refresh } = useApi(`/api/bookings/${encodeURIComponent(id)}`)
   const b = data?.booking
   const cancelled = b?.status === 'Đã hủy'
   const gallery = useApi(b && !cancelled ? `/api/bookings/${encodeURIComponent(id)}/gallery` : null)
   const g = gallery.data?.gallery
+  useLive(() => {
+    refresh()
+    gallery.refresh()
+  })
 
   return (
     <SimplePage title={b ? `${b.shootType}, ${dayText(b.date)}` : `Booking ${id}`}>

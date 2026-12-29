@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { useApi } from '../api/useApi.js'
+import { useLive } from '../api/useLive.js'
 import { useRequest } from '../auth/AuthContext.jsx'
 import fallback from '../assets/img/ky-yeu.jpg'
 import PhotoPage from '../components/PhotoPage.jsx'
@@ -29,16 +30,19 @@ import { CheckResult, SlotFields, slotBody, slotValues, validateSlot } from '../
 function RescheduleForm({ booking, onSaved }) {
   const send = useRequest()
   const resources = useApi('/api/resources')
-  const [values, setValues] = useState(() => slotValues(booking))
+  // null = chưa sửa gì: form theo giờ mới nhất của booking. Đã sửa thì giữ nguyên khi màn tự tải lại.
+  const [edited, setEdited] = useState(null)
+  const values = edited ?? slotValues(booking)
   const [check, setCheck] = useState(null)
   const { errors, formError, submitting, submit } = useFormErrors(values, validateSlot)
 
   function set(key, value) {
-    setValues((v) => ({ ...v, [key]: value }))
+    setEdited({ ...values, [key]: value })
     setCheck(null)
   }
 
   function runCheck() {
+    setEdited(values) // kết quả kiểm tra là của đúng giờ này
     submit(async () => {
       setCheck(
         await send('/api/schedule/check', {
@@ -60,6 +64,7 @@ function RescheduleForm({ booking, onSaved }) {
     })
     if (ok) {
       setCheck(null)
+      setEdited(null)
       const { date, shoot, status } = answer.booking
       const used = status !== booking.status ? ' Tiền đang giữ đã tính là cọc, booking đã được đặt.' : ''
       onSaved(
@@ -100,7 +105,7 @@ function RescheduleForm({ booking, onSaved }) {
           <CheckResult
             check={check}
             onUse={(s) => {
-              setValues((v) => ({ ...v, ...slotValues(s) }))
+              setEdited({ ...values, ...slotValues(s) })
               setCheck(null)
             }}
           />
@@ -131,7 +136,8 @@ const validateLink = ({ url }) => {
 /** Link file ảnh đã chỉnh (PUT /api/bookings/:id/final-link), chỉ khi Đã đặt lịch. */
 function FinalLinkForm({ booking, onSaved }) {
   const send = useRequest()
-  const [values, setValues] = useState({ url: booking.finalLink ?? '' })
+  const [edited, setEdited] = useState(null) // null = chưa sửa, theo link đang lưu
+  const values = { url: edited ?? booking.finalLink ?? '' }
   const { errors, formError, submitting, submit } = useFormErrors(values, validateLink)
 
   async function onSubmit(e) {
@@ -143,7 +149,10 @@ function FinalLinkForm({ booking, onSaved }) {
         body: { url: values.url.trim() },
       })
     })
-    if (ok) onSaved(answer.booking, 'Đã lưu link file ảnh.')
+    if (ok) {
+      setEdited(null)
+      onSaved(answer.booking, 'Đã lưu link file ảnh.')
+    }
   }
 
   return (
@@ -155,7 +164,7 @@ function FinalLinkForm({ booking, onSaved }) {
         type="url"
         hint="Bắt đầu bằng https://"
         value={values.url}
-        onChange={(e) => setValues({ url: e.target.value })}
+        onChange={(e) => setEdited(e.target.value)}
         error={errors.url}
       />
       <FormError>{formError}</FormError>
@@ -223,7 +232,8 @@ function CancelForm({ booking, onSaved }) {
 // G10: admin xem một booking, đổi giờ, thêm link file, hủy (GET /api/bookings/:id + các hành động của 05).
 export default function AdminBookingChiTiet() {
   const { id } = useParams()
-  const { data, error, loading, reload, setData } = useApi(`/api/bookings/${encodeURIComponent(id)}`)
+  const { data, error, loading, reload, refresh, setData } = useApi(`/api/bookings/${encodeURIComponent(id)}`)
+  useLive(refresh)
   const extras = useApi(data?.booking.extras.length ? '/api/extras' : null)
   const [done, setDone] = useState(null)
   const [saves, setSaves] = useState(0) // đổi key của Done: lưu hai lần cùng một câu vẫn cuộn tới
@@ -286,7 +296,7 @@ export default function AdminBookingChiTiet() {
           <Done key={saves}>{done}</Done>
           {open ? (
             <div className="grid gap-6 xl:grid-cols-2">
-              <RescheduleForm key={`${b.date}-${b.shoot.start}`} booking={b} onSaved={onSaved} />
+              <RescheduleForm booking={b} onSaved={onSaved} />
               <div className="flex flex-col gap-6">
                 {b.status === 'Đã đặt lịch' ? (
                   <FinalLinkForm booking={b} onSaved={onSaved} />

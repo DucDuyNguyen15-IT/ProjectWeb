@@ -70,7 +70,7 @@ Bài trả lời của product owner trên nhóm Facebook mà nhóm dựa vào: 
 - Đăng xuất về `/`. Đăng nhập vai trò khác sau đó không bị đưa về trang của người trước.
 - Admin xác nhận giờ khách chọn bằng một nút (PA#6); server xếp thợ, phòng và kiểm tra trùng. Muốn đề xuất giờ khác thì form (G5) điền sẵn từ yêu cầu mới nhất; admin vẫn phải bấm "Kiểm tra trùng" hoặc gửi để server kiểm tra.
 - Điều kiện "ngày từ hôm nay trở đi" chỉ kiểm tra ở server, vì "hôm nay" của câu chuyện là `APP_NOW` của server (mẫu: 23/10/2026), không phải ngày trên máy.
-- Chat cập nhật trực tiếp qua WebSocket `/api/ws` (PA#6): `useLive` nghe id hội thoại vừa đổi rồi `refresh()` tải lại ngầm. Đây là lần tải lại vì có thay đổi, không phải hỏi lặp theo giờ.
+- Chat, trang tài khoản, danh sách và chi tiết booking (khách, admin) cập nhật trực tiếp qua WebSocket `/api/ws` (PA#6): `useLive` nghe id hội thoại vừa đổi (booking đổi cũng báo bằng hội thoại của khách) rồi `refresh()` tải lại ngầm. Đây là lần tải lại vì có thay đổi, không phải hỏi lặp theo giờ.
 - Đề xuất không giữ lịch; mọi câu chữ nói lịch chỉ được giữ khi đặt cọc 30% thành công.
 - Thanh toán (G7, G9): app chuyển sang `redirectUrl` của API là trang VNPay sandbox. VNPay trả về `/thanh-toan/ket-qua?vnp_…`, trang tĩnh chuyển sang `/#/thanh-toan/ket-qua`, app gửi tham số cho server kiểm tra. Thất bại thì có nút Thanh toán lại.
 - Mỗi lúc một người trả (PA#6): web gửi `exclusive: true`, nên khách khác phải chờ tối đa 15 phút, và bấm lại cho cùng booking thì được hỏi trước khi mở lại đúng giao dịch đang chờ.
@@ -91,7 +91,7 @@ Kết quả của PA#3, ngày 02/12/2026, trên bản build với mock vừa kh�
 Những phần còn thiếu hoặc làm đơn giản hơn bản thật (rà lại với code ngày 29/12/2026):
 
 - **Giờ mở cửa (G11) chỉ được lưu.** Kiểm tra trùng lịch vẫn dùng 08:00–20:00. Màn Cài đặt ghi rõ điều này.
-- **Realtime chỉ có ở chat** (mục 5) và danh sách hội thoại của admin. Các màn khác vẫn phải tải lại trang.
+- **Realtime chỉ có ở chat, trang tài khoản và các màn booking** (mục 5). Các màn khác (chọn ảnh, việc của nhân viên, lịch studio) vẫn phải tải lại trang.
 - **Ảnh:** trang chủ dùng ảnh thật có giấy phép (nguồn: `PROTOTYPE.md` mục 7). Ảnh preview có sẵn trong seed là hình vẽ; ảnh nhân viên tải lên là file thật.
 - **E-mail nhắc lịch không tự gửi.** Có người chạy `npm run reminders` ở server thì e-mail mới đi (`BACKEND.md` §8).
 - **Thanh toán chỉ qua VNPay sandbox.** Khách đóng tab trước khi quay về web thì giao dịch vẫn là *Chờ thanh toán* (`BACKEND.md` §10).

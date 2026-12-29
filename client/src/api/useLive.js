@@ -3,8 +3,8 @@ import { useAuth } from '../auth/AuthContext.jsx'
 import { refreshSession } from './client.js'
 
 /**
- * Nghe hội thoại đổi qua WebSocket /api/ws (03-conversations.md). onChange(id) khi một hội thoại đổi;
- * onChange(null) khi có thể đã lỡ tin (vừa nối lại): tải lại hết. Trả false khi đang mất kết nối.
+ * Nghe thay đổi qua WebSocket /api/ws (03-conversations.md). onChange(id) khi hội thoại id, hoặc một booking
+ * của khách trong hội thoại đó, đổi; onChange(null) khi có thể đã lỡ tin (vừa nối lại): tải lại hết. Trả false khi đang mất kết nối.
  */
 export function useLive(onChange) {
   const { session } = useAuth()

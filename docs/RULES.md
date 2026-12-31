@@ -73,7 +73,7 @@ FRONTEND.md              # team, cách chạy, tài khoản demo, Routes, quyế
 - **Chỉ gọi đường dẫn tương đối** `/api/...`. Không bao giờ ghi `http://localhost:3001`.
 - **Không viết dữ liệu vào component.** Gói, hội thoại, booking, nhân viên, ảnh… trên màn luồng chính đều đến từ API. Không còn `src/data/`.
 - **Mỗi màn có dữ liệu có đủ 3 trạng thái:** đang tải; lỗi kèm nút **Thử lại** (tải lại mà không reload trang); rỗng (có thông báo, không để vùng trắng). Mỗi thứ chỉ gửi một request, không gửi lặp.
-- User và token nằm trong **một context**, đọc qua `useAuth()`. Đăng xuất là xóa cả hai. Mọi request sau khi đăng nhập có `Authorization: Bearer`.
+- User nằm trong **một context**, đọc qua `useAuth()`. Phiên nằm trong cookie `HttpOnly` do server đặt (PA#6): trang web không đọc, không lưu token và không gửi `Authorization: Bearer`. Gặp `401` thì `client.js` xin cookie mới một lần rồi gửi lại. Đăng xuất gọi `POST /api/auth/logout` để server xóa phiên. Header `Bearer` chỉ còn cho test và công cụ gọi API.
 - Route bảo vệ: chưa đăng nhập thì chuyển sang `/dang-nhap` và nhớ trang đang mở để quay lại sau khi đăng nhập. Vai trò khác mở vào thì bị chặn, có thông báo. Đường dẫn lạ thì hiện trang 404.
 - **Mỗi route mở thẳng (sau khi đăng nhập) phải tự tải trạng thái hiện tại từ API**, không phụ thuộc state của màn trước. Route chỉ có sau một bước của luồng (vd. trang kết quả thanh toán, `after G7`) mà mở trước bước đó thì hiện thông báo, không để trang trắng.
 - Sau một hành động (gửi tin, tạo booking…), màn hình cập nhật theo câu trả lời của API, không reload trang.

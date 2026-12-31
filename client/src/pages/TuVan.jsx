@@ -69,7 +69,12 @@ export default function TuVan() {
           <Thread conversation={c} bookings={bookings.data?.bookings} onAnswered={applyAnswer} />
           <MessageForm conversationId={c.id} label="Tin nhắn cho studio" onSent={addMessage} />
         </section>
-        <RequestForm conversationId={c.id} onSent={addRequest} secondary={Boolean(pending)} />
+        <RequestForm
+          conversationId={c.id}
+          onSent={addRequest}
+          secondary={Boolean(pending)}
+          waiting={!pending && c.status !== 'Đã chốt lịch'}
+        />
       </div>
     )
 

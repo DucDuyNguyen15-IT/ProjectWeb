@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { useApi } from '../api/useApi.js'
+import { useLive } from '../api/useLive.js'
 import { SimplePage } from '../components/layout.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState.jsx'
 import { ButtonLink, CARD } from '../components/ui.jsx'
@@ -8,7 +9,8 @@ import { StatusChip, dayText, formatMoney } from '../components/booking/shared.j
 
 // G7: khách xem các booking của mình (GET /api/bookings), mỗi thẻ dẫn sang chi tiết để thanh toán.
 export default function LichChup() {
-  const { data, error, loading, reload } = useApi('/api/bookings')
+  const { data, error, loading, reload, refresh } = useApi('/api/bookings')
+  useLive(refresh)
 
   return (
     <SimplePage title="Lịch chụp của tôi">

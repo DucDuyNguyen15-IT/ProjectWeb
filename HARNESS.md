@@ -1,4 +1,4 @@
-# HARNESS.md — GradStudio (PA#5)
+# HARNESS.md — GradStudio (PA#5, thêm mục 8 cho PA#6)
 
 ## 1. Team
 
@@ -40,6 +40,7 @@ CI là `.github/workflows/ci.yml` (`c0ec48b`), chạy ở **mọi push, mọi nh
 - Lint có một lựa chọn nới: `ignoreRestSiblings: true`, để `const { a, ...rest } = x` được phép bỏ field `a`. Lựa chọn có từ commit đầu tiên của gate, lý do ghi trong `eslint.config.js`.
 - `server/src/middleware/errors.js` có một dòng `eslint-disable-next-line no-unused-vars` không ghi lý do từ PA#4 (`0ee9585`), trước khi có gate lint. Vì vậy các run ở bảng trên không báo dòng này. Đã bỏ ở `5f37c51` bằng cách sửa code, không tắt luật.
 - Prettier và ESLint chỉ kiểm tra `client/` và `server/`, không kiểm tra `mock/`, `tools/` và `checks/`. Client chưa có test tự động.
+- **29/12/2026 (PA#6):** CI có thêm bước "Tests not weakened", xem mục 8.
 
 ## 3. How to run them
 
@@ -68,6 +69,8 @@ Chỉ `DATABASE_URL` phải đổi so với `.env.example`. Các giá trị mẫ
 ```
 
 Lệnh nào trả về mã khác 0 là gate đỏ. `npm test` mất từ một đến hai phút và báo 84 test: 83 test thật, cộng `test/helpers.js` được Node đếm như một test.
+
+**29/12/2026 (PA#6):** `npm test` nay báo 183 test: 182 test thật, cộng `test/helpers.js`. CI chạy thêm một lệnh không cần database: `node tools/test-guard.mjs` (mục 8).
 
 Chạy xong thì xóa database: `docker rm -f gs-gate-pg`. Muốn chạy app (seed, VNPay sandbox, Mailpit) thì xem `BACKEND.md` §2.
 
@@ -166,6 +169,12 @@ GitHub chỉ ghi tài khoản nào đã merge, không ghi người bấm hay ass
 | **Viết lại lịch sử commit** (rebase đổi ngày, chia lại commit) | Không ai: nhóm không làm | `AI-LOG.md` PA#3 mục 14 và PA#4 mục 6, dòng Rejected |
 | **Nộp zip lên Classroom** | PA#2–PA#4: repo không ghi ai nộp. PA#5: Duy nộp theo phân công, Dự kiểm tra zip trước | `docs/PHAN-CONG.md` §5. Zip PA#4 do assistant nén sau khi Dự duyệt (`brief.md` Prompt 7, `AI-LOG.md` PA#4 mục 6) |
 
+**29/12/2026 (PA#6), bổ sung cho bảng trên:**
+
+- **Merge:** theo GitHub, PR #12, #16, #17, #18, #20 merge bằng tài khoản của Duy, PR #13–#15 bằng tài khoản của Dự. PR #19 vào `main` cùng merge commit với #20 (`b3594f2`). GitHub không ghi người hay assistant bấm.
+- **VNPay sandbox:** ngày 28/12 assistant thao tác trên trang sandbox bằng thẻ test, Dự cho phép trước (`checks/pa6-vnpay-sandbox.md`). Repo không ghi lần nào ngoài sandbox.
+- **Tạo tài nguyên AWS** (`terraform apply`) là bước mới: `infra/README.md` ghi phải đọc plan trước. Repo không ghi ai đã chạy và chạy lúc nào.
+
 **Việc nhóm giữ lại, không giao cho assistant**
 
 Cài ruleset `protect-main`: Duy tự làm trên GitHub ngày 25/12, assistant chỉ đọc lại qua API. Lý do: ruleset là khóa kỹ thuật từ bên ngoài để chặn chính assistant (push thẳng, force-push, merge khi CI đỏ). Nếu để assistant tự cài qua CLI hay API thì nó cũng có quyền sửa hoặc tắt cái khóa đang kiểm soát nó. Ghi ở `AI-LOG.md` PA#5 mục 5 (`Tool: none`).
@@ -175,3 +184,65 @@ Giới hạn: GitHub CLI trên máy Duy vẫn đăng nhập bằng tài khoản 
 ## 7. What we would change
 
 Ở dự án sau, gate đầu tiên chúng tôi dựng là CI chạy lint ở mọi push, ngay tuần đầu, trước khi có màn hình nào. Lần này CI và lint chỉ có từ PA#5 (`213bd2e`, `c0ec48b`), và lần chạy đầu tiên đã báo 4 lỗi nằm sẵn trong code: hai chỗ gọi `setState` trong effect ở `AuthContext.jsx` và một import thừa, đều có từ PA#3 (`dd8c840`, `77a07f0`, `f55c5ba`), cùng một import thừa ở server có từ PA#4 (`0ee9585`). Bốn lỗi này đã qua mọi lần đọc diff và chạy tay của hai milestone. Formatter nên có cùng lúc: thêm muộn, commit format (`f1698e9`) đổi 72 file, nên `git blame` của nhiều dòng giờ dừng ở commit đó thay vì commit viết ra dòng code. Chúng tôi chọn lint trước test vì lint chạy được ngay khi chưa có test nào, và nó bắt đúng loại lỗi mà người đọc diff của assistant dễ bỏ qua.
+
+## 8. PA#6
+
+Viết ngày 29/12/2026. Mục 1–7 là hồ sơ PA#5, giữ nguyên; chỗ nào nay đã khác thì có thêm dòng ghi ngày 29/12.
+
+**Việc chính của mỗi người**, theo tác giả commit (giao diện thì cả hai cùng làm):
+
+| Nguyễn Đức Duy — 24120294 | Nguyễn Thành Dự — 24120288 |
+|---|---|
+| Giữ khoản cọc khi giờ đã mất (`fab9da7` … `a340149`), chat trực tiếp (`49b70bd` … `0c4f84e`), đăng ký và trang đăng nhập (`3a7e84f` … `7ed0311`), rà soát bảo mật (`c26f321` … `1660251`) | Ảnh trên S3, e-mail sau cọc, mã xác minh (`70cab46` … `c910a39`), giờ trống và xác nhận một bước (`982b4dd` … `3cc261e`), lịch tuần, sửa gói, tài khoản (`ca80e4b` … `be24f11`), phiên bằng cookie và refresh token (`36eb2d1` … `9346877`), mỗi lúc một người trả (`fb155ab` … `7338e1a`) |
+
+### Gate mới: test không bị làm yếu
+
+Luật "không sửa, xóa, `.skip`, `.only` một test để test pass" có từ PA#4 (`4281bf6`) nhưng chưa có gì kiểm tra. Từ `831e75e`, `tools/test-guard.mjs` chạy trong job `server` của CI, vì ruleset `protect-main` đã bắt buộc job này. Gate đỏ khi:
+
+- một commit chưa có trên `origin/main` xóa file, sửa hoặc xóa dòng có sẵn trong `server/test`, mà message không có dòng `Test-change: <lý do>`. Thêm dòng, thêm file mới và đổi tên nguyên vẹn thì được;
+- bất kỳ test nào dùng `skip`, `only` hoặc `todo`. Có dòng `Test-change` cũng vẫn đỏ.
+
+**Lần đỏ:** chưa có trên CI. Ngày 29/12, trên bản clone tạm: 6 ca hợp lệ đều xanh, 12 ca vi phạm đều đỏ. Ví dụ:
+
+```text
+test-guard: 1 problem(s)
+  - 9281fb0 "loosen an assert" removes or changes 1 existing line(s) in server/test/r3-money.test.js
+```
+
+(`9281fb0` là commit trong bản clone tạm, không có trong repo.)
+
+**Gate không bắt được:**
+
+- Assistant tự ghi dòng `Test-change`. Gate chỉ buộc lý do hiện ra trong lịch sử; người duyệt PR phải đọc và quyết định.
+- Test mới viết yếu, hoặc dòng **thêm vào** làm test cũ yếu đi (ví dụ một `return` ở đầu test).
+- Sửa chính gate, `ci.yml` hoặc lệnh `test` trong `server/package.json`; sửa seed hay contract cho khớp với code sai.
+
+### Incident
+
+**Bản sửa bảo mật (`c26f321` … `1660251`)**
+
+- **Assistant làm ra:** giới hạn nhập sai mật khẩu (`3247280`) đếm theo e-mail và địa chỉ người gọi, nhưng sau proxy của Vite server thấy mọi người cùng một địa chỉ, nên ai cũng khóa được đăng nhập của người khác. Việc gửi mã qua e-mail (`c910a39`) không có giới hạn cho mỗi địa chỉ mạng. Đặt lại mật khẩu trả lời khác nhau khi e-mail có và không có tài khoản.
+- **Cái gì phát hiện:** lần rà soát bảo mật Duy yêu cầu ngày 28/12 (`AI-LOG.md` PA#6 mục 3). Test và CI lúc đó đều xanh.
+- **Commit sửa:** test đỏ ở `13f798e`, code ở `4b18b85` và `8c3f99b`; Vite 8.4.6 ở `1660251`. Chạy lại `limits.test.js` ngày 29/12: 4/4 đỏ ở `13f798e`, 4/4 xanh ở `8c3f99b`.
+- **Luật:** không thêm.
+
+**Mở lại giao dịch làm hỏng lần trả đang dở (`7338e1a`)**
+
+- **Assistant làm ra:** `e35d242` tự mở lại trang VNPay của giao dịch đang chờ khi khách bấm Đặt cọc lần nữa.
+- **Cái gì phát hiện:** trả thử trên VNPay sandbox ngày 28/12 (`checks/pa6-vnpay-sandbox.md`, ca thứ hai và thứ ba). VNPay đóng trang đang trả ở tab kia; nếu tab kia đã nhập thẻ thì không tab nào trả được. Test không bắt được vì test tự ký kết quả, không gọi VNPay.
+- **Commit sửa:** `7338e1a`, web hỏi khách trước khi mở lại.
+- **Luật:** không thêm.
+
+**Mất kết nối database làm server tắt (`9c97324`)**
+
+- **Assistant làm ra:** `server/src/db/pool.js` (`0ee9585`, PA#4) không nghe sự kiện `error` của connection, nên một kết nối bị cắt làm dừng cả tiến trình Node. Ký tự NUL trong dữ liệu gửi lên trả về 500 thay vì 400.
+- **Cái gì phát hiện:** repo chỉ ghi đây là một trong bốn việc assistant đề nghị (`brief.md` PA#6 Prompt 16), không ghi phát hiện bằng cách nào.
+- **Commit sửa:** test đỏ ở `68ad490`, code ở `9c97324`. Chạy lại `robust.test.js` ngày 29/12: 3/3 đỏ, rồi 3/3 xanh.
+- **Luật:** không thêm.
+
+**Test bị sửa chung commit với code (`3247280`, `663cd58`)**
+
+- **Assistant làm ra:** hai commit server này sửa luôn dòng có sẵn trong `account.test.js` và `refresh-token.test.js`. Đọc lại diff: một chỗ đổi id tài khoản thử vì trùng `u-khoa` của seed, một chỗ viết lại cách gọi request; không assertion nào bị xóa hay nới. Message của `663cd58` không nói tới việc sửa test.
+- **Cái gì phát hiện:** chạy `tools/test-guard.mjs` ngược lại trên lịch sử PA#6 (từ `7fe6a3e`) ngày 29/12. Gate báo 5 commit; ba commit còn lại nói lý do trong message (`a10d9ca`, `feaf4cb`, `0ad535c`).
+- **Commit sửa:** không sửa lại lịch sử. Từ `831e75e`, commit như vậy làm CI đỏ.
+- **Luật:** đề nghị thêm dòng `Test-change` vào `CLAUDE.md`, chờ nhóm đồng ý.

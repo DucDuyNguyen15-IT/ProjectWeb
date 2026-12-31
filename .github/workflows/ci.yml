@@ -60,6 +60,8 @@ jobs:
       VNP_RETURN_URL: http://localhost:4173/thanh-toan/ket-qua
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the test guard compares with origin/main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -73,3 +75,7 @@ jobs:
       - name: Test
         if: ${{ !cancelled() }}
         run: npm test
+      # In this job because the ruleset of main already waits for it; a new job would not stop a merge.
+      - name: Tests not weakened
+        if: ${{ !cancelled() }}
+        run: node ../tools/test-guard.mjs

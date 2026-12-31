@@ -5,6 +5,7 @@ import { config } from '../config.js';
 import { need } from '../middleware/auth.js';
 import { forbidden, notFound, conflict, throwIfInvalid } from '../middleware/errors.js';
 import { isId, isString } from '../middleware/check.js';
+import { bookingChanged } from '../realtime.js';
 import { checkSlot, lockSchedule, othersPaying } from '../services/schedule.js';
 import { viDate, vnIso } from '../services/time.js';
 import { loadBooking, bookingPayment, publicBooking, onDepositPaid } from '../services/bookings.js';
@@ -178,6 +179,7 @@ r.post('/payments/vnpay-return', async (req, res) => {
   throwIfInvalid(fields);
   if (!verify(params)) throwIfInvalid({ vnp_SecureHash: BAD_SIG }); // nothing unsigned is trusted, no payment looked up
 
+  let changed = false; // a replayed result changes nothing
   let mail = null; // set only when this request is the one that applied the deposit
   const out = await tx(async (db) => {
     await lockSchedule(db); // before the row lock, same order as PATCH and cancel
@@ -235,8 +237,10 @@ r.post('/payments/vnpay-return', async (req, res) => {
       WHERE id = $1 RETURNING *`,
       [p.id, failure ? 'Thất bại' : 'Thành công', failure, params.vnp_TransactionNo ?? null, key],
     );
+    changed = true;
     return answer(db, done, req.user);
   });
+  if (changed) bookingChanged(out.booking.id);
   // Committed. Not awaited: the customer's answer does not wait for the e-mail.
   if (mail) sendDepositMail(mail, out.booking.id, out.payment.gatewayRef);
   res.json(out);

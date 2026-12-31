@@ -295,6 +295,11 @@ r.post('/conversations/:id/requests', async (req, res) => {
       "UPDATE conversations SET status = 'Đang tư vấn' WHERE id = $1 AND status IN ('Đã chốt lịch', 'Hoàn thành')",
       [c.id],
     );
+    // The name every registered customer starts with (routes/auth.js); a topic already set stays.
+    await db.query("UPDATE conversations SET topic = $2 WHERE id = $1 AND topic = 'Buổi chụp mới'", [
+      c.id,
+      (pkg ?? service).name,
+    ]);
     return addMessage(db, c.id, user, { type: 'request', text, requestDetails });
   });
   conversationChanged(req.params.id);
@@ -367,6 +372,8 @@ r.post('/conversations/:id/proposals', async (req, res) => {
       const who = result.clashes.map((x) => `${x.resourceName} đã có lịch ${x.busyStart}–${x.busyEnd}`).join(', ');
       throw conflict(`Trùng lịch: ${who} ngày ${viDate(slot.date)}. ${suggestionText(result)}`);
     }
+    // Only "Chưa trả lời" changes here: the closed ones were refused above.
+    await db.query("UPDATE conversations SET status = 'Đang tư vấn' WHERE id = $1", [c.id]);
     return propose(db, c.id, user, await namedSlot(db, slot), slot.date, 'Chờ khách trả lời');
   });
   conversationChanged(req.params.id);

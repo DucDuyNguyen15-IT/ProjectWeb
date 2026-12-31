@@ -63,14 +63,24 @@ export function attachRealtime(server) {
 }
 
 // Call after the change is committed. Never fails the request that made the change.
-export async function conversationChanged(id) {
+async function announce(sql, id) {
   lastChange = Date.now();
   if (!clients.size) return;
   try {
-    const { rows } = await query('SELECT customer_id FROM conversations WHERE id = $1', [id]);
-    const message = JSON.stringify({ type: 'conversation.changed', conversationId: id });
-    for (const [ws, user] of clients) if (user.role === 'admin' || user.id === rows[0]?.customer_id) ws.send(message);
+    const {
+      rows: [c],
+    } = await query(sql, [id]);
+    if (!c) return;
+    const message = JSON.stringify({ type: 'conversation.changed', conversationId: c.id });
+    for (const [ws, user] of clients) if (user.role === 'admin' || user.id === c.customer_id) ws.send(message);
   } catch (e) {
     console.error(e);
   }
 }
+export const conversationChanged = (id) => announce('SELECT id, customer_id FROM conversations WHERE id = $1', id);
+// By customer, not by bookings.conversation_id: a booking may have none, a customer always has one conversation.
+export const bookingChanged = (id) =>
+  announce(
+    'SELECT c.id, c.customer_id FROM conversations c JOIN bookings b ON b.customer_id = c.customer_id WHERE b.id = $1',
+    id,
+  );

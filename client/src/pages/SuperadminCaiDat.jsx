@@ -69,7 +69,9 @@ function SettingsForm({ settings, onSubmitting, onSaved }) {
           onChange={set('close')}
           error={errors['openingHours.close']}
         />
-        <p className="text-muted md:col-span-2">Giờ mới chỉ được lưu, kiểm tra trùng lịch vẫn dùng 08:00–20:00.</p>
+        <p className="text-muted md:col-span-2">
+          Áp dụng ngay cho yêu cầu, đề xuất và đổi giờ mới. Booking đã có giữ nguyên giờ.
+        </p>
       </fieldset>
       <TextField
         id="reminderHoursBefore"

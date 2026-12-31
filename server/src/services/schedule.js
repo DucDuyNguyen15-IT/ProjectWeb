@@ -5,8 +5,15 @@ import { isObject, isRealDate, isTime, toMinutes, toTime } from '../middleware/c
 import { today, vnIso } from './time.js';
 import { config } from '../config.js';
 
-const OPEN = toMinutes('08:00');
-const CLOSE = toMinutes('20:00');
+// The hours the superadmin saved (10, G11), read each time so a change counts at once: {open, close} as "HH:mm".
+export async function openingHours(db) {
+  const { rows } = await db.query('SELECT open_time AS open, close_time AS close FROM settings WHERE id = 1');
+  return rows[0];
+}
+
+export const startsInside = (hours, time) =>
+  toMinutes(time) >= toMinutes(hours.open) && toMinutes(time) < toMinutes(hours.close);
+export const outsideHours = (hours) => `Giờ phải trong giờ mở cửa ${hours.open}–${hours.close}.`;
 
 // Staff and rooms of the studio: [{id, name, skill|null, kind}]
 export async function resources(db) {
@@ -18,7 +25,7 @@ export async function resources(db) {
 }
 
 // Field messages for date/makeup/shoot (keys like "shoot.end"). futureOnly: date ≥ today of APP_NOW.
-export function validateSlot(body, res, { futureOnly = false } = {}) {
+export function validateSlot(body, res, hours, { futureOnly = false } = {}) {
   const fields = {};
   const byId = (id) => res.find((r) => r.id === id);
   if (!isRealDate(body.date)) fields.date = 'Ngày phải có dạng YYYY-MM-DD.';
@@ -29,8 +36,8 @@ export function validateSlot(body, res, { futureOnly = false } = {}) {
     if (!isTime(part.start)) {
       fields[`${prefix}.start`] = `Nhập giờ bắt đầu ${label} (HH:mm).`;
       ok = false;
-    } else if (toMinutes(part.start) < OPEN || toMinutes(part.start) >= CLOSE) {
-      fields[`${prefix}.start`] = 'Giờ phải trong giờ mở cửa 08:00–20:00.';
+    } else if (!startsInside(hours, part.start)) {
+      fields[`${prefix}.start`] = outsideHours(hours);
       ok = false;
     }
     if (!isTime(part.end)) {
@@ -39,8 +46,8 @@ export function validateSlot(body, res, { futureOnly = false } = {}) {
     } else if (ok && toMinutes(part.end) <= toMinutes(part.start)) {
       fields[`${prefix}.end`] = 'Giờ kết thúc phải sau giờ bắt đầu.';
       ok = false;
-    } else if (toMinutes(part.end) > CLOSE) {
-      fields[`${prefix}.end`] = 'Giờ kết thúc không được sau 20:00.';
+    } else if (toMinutes(part.end) > toMinutes(hours.close)) {
+      fields[`${prefix}.end`] = `Giờ kết thúc không được sau ${hours.close}.`;
       ok = false;
     }
     return ok;
@@ -182,14 +189,14 @@ const freeWithBuffer = (busy, rid, s, e) =>
 
 // Who and where, for one start time: dm minutes of makeup (0 = none), then ds minutes of shooting. null when someone is missing.
 // prefer: the makeup staff, photo staff and room to try first. isFree: with or without the 60-minute gap.
-function placeAt(busy, res, start, { dm, ds, prefer = {} }, isFree = freeWithBuffer) {
+function placeAt(busy, res, start, { dm, ds, hours, prefer = {} }, isFree = freeWithBuffer) {
   const ids = (match, first) => {
     const all = res.filter(match).map((r) => r.id);
     return first ? [first, ...all.filter((id) => id !== first)] : all;
   };
   const ss = start + dm,
     se = ss + ds;
-  if (start < OPEN || se > CLOSE) return null;
+  if (start < toMinutes(hours.open) || se > toMinutes(hours.close)) return null;
   const m = dm ? ids((r) => r.skill === 'makeup', prefer.makeup).find((id) => isFree(busy, id, start, ss)) : null;
   const p = ids((r) => r.skill === 'photo', prefer.shoot).find((id) => isFree(busy, id, ss, se));
   const r = ids((x) => x.kind === 'room', prefer.room).find((id) => isFree(busy, id, ss, se));
@@ -199,7 +206,8 @@ function placeAt(busy, res, start, { dm, ds, prefer = {} }, isFree = freeWithBuf
 // Every full hour of a day at which the studio can start. Shared by the admin's suggestions and the customer's free times.
 function freeStarts(busy, res, need) {
   const found = [];
-  for (let start = OPEN; start < CLOSE; start += 60) {
+  const first = Math.ceil(toMinutes(need.hours.open) / 60) * 60;
+  for (let start = first; start < toMinutes(need.hours.close); start += 60) {
     const place = placeAt(busy, res, start, need);
     if (place) found.push(place);
   }
@@ -221,7 +229,7 @@ function toSlot(date, res, { start, ss, se, makeupStaff: m, shootStaff: p, room:
 export async function placeRequest(db, { date, time, makeupMinutes, shootMinutes }) {
   const res = await resources(db);
   const busy = await busyOfDate(db, date);
-  const need = { dm: makeupMinutes, ds: shootMinutes };
+  const need = { dm: makeupMinutes, ds: shootMinutes, hours: await openingHours(db) };
   const wanted = toMinutes(time);
   const passed = (start) => date < today() || (date === today() && toTime(start) <= nowTime());
   const free = (b, id, s, e) => (b.get(id) || []).every((x) => !overlaps(s, e, x));
@@ -233,12 +241,12 @@ export async function placeRequest(db, { date, time, makeupMinutes, shootMinutes
   return { available: false, slot: nearest ? toSlot(date, res, nearest) : null };
 }
 
-function suggest(slot, busy, res) {
+function suggest(slot, busy, res, hours) {
   const dm = slot.makeup ? toMinutes(slot.makeup.end) - toMinutes(slot.makeup.start) : 0;
   const ds = toMinutes(slot.shoot.end) - toMinutes(slot.shoot.start);
   const wanted = toMinutes(slot.makeup ? slot.makeup.start : slot.shoot.start);
   const prefer = { makeup: slot.makeup?.staffId, shoot: slot.shoot.staffId, room: slot.shoot.roomId };
-  const found = freeStarts(busy, res, { dm, ds, prefer }).map((x) => ({
+  const found = freeStarts(busy, res, { dm, ds, hours, prefer }).map((x) => ({
     start: x.start,
     ...toSlot(slot.date, res, x),
   }));
@@ -284,12 +292,13 @@ export async function busyWeek(db, start) {
 // GET /api/availability: 7 days from `from`, each with the times a customer may ask for. No names, only times.
 export async function freeDays(db, { from, makeupMinutes, shootMinutes }) {
   const res = await resources(db);
+  const need = { dm: makeupMinutes, ds: shootMinutes, hours: await openingHours(db) };
   const now = nowTime();
   const days = [];
   for (const i of DAYS) {
     const date = addDays(from, i);
     const busy = await busyOfDate(db, date);
-    const starts = freeStarts(busy, res, { dm: makeupMinutes, ds: shootMinutes }).map((x) => toTime(x.start));
+    const starts = freeStarts(busy, res, need).map((x) => toTime(x.start));
     days.push({ date, starts: date === today() ? starts.filter((t) => t > now) : starts });
   }
   return days;
@@ -315,7 +324,7 @@ export async function checkSlot(db, slot, excludeBookingId = null) {
       suggestions: [],
     };
   }
-  const suggestions = suggest(slot, busy, res);
+  const suggestions = suggest(slot, busy, res, await openingHours(db));
   let summary = `${first} bị trùng: ${clashes.map((c) => `${c.resourceName} đã có lịch ${c.busyStart}–${c.busyEnd}`).join(', ')}.`;
   if (!suggestions.length) summary += ' Ngày này không còn giờ trống phù hợp.';
   return { available: false, summary, clashes, suggestions };

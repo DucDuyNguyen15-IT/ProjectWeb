@@ -1,4 +1,4 @@
-// 04-schedule.md — admin only, except GET /availability for customers. Every clash answer comes from services/schedule.js (R1).
+// 04-schedule.md — admin only, except GET /availability (customers) and GET /opening-hours (everyone). Every clash answer comes from services/schedule.js (R1).
 import { Router } from 'express';
 import { query, pool } from '../db/pool.js';
 import { need } from '../middleware/auth.js';
@@ -7,6 +7,7 @@ import { isRealDate, isId } from '../middleware/check.js';
 import { today } from '../services/time.js';
 import {
   resources,
+  openingHours,
   validateSlot,
   pickSlot,
   busyOfDate,
@@ -50,6 +51,10 @@ r.get('/schedule/week', async (req, res) => {
   res.json({ start, today: today(), days: await busyWeek(pool, start) });
 });
 
+r.get('/opening-hours', async (req, res) => {
+  res.json({ openingHours: await openingHours(pool) });
+});
+
 r.get('/availability', async (req, res) => {
   need(req, ['customer']);
   const { packageId, extraIds = '', from = today() } = req.query;
@@ -72,7 +77,7 @@ r.get('/availability', async (req, res) => {
 r.post('/schedule/check', async (req, res) => {
   need(req, ['admin']);
   const body = req.body ?? {};
-  throwIfInvalid(validateSlot(body, await resources(pool)));
+  throwIfInvalid(validateSlot(body, await resources(pool), await openingHours(pool)));
   const ex = body.excludeBookingId ?? null;
   if (ex !== null) {
     const found = isId(ex) && (await query('SELECT 1 FROM bookings WHERE id = $1', [ex])).rows.length;

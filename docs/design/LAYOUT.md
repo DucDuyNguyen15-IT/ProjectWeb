@@ -356,7 +356,7 @@ API: `GET /api/settings`, `PUT /api/settings`.
 | h1 "Cài đặt hệ thống" + câu "Cập nhật lần cuối: …" | 1 | Như 360 |
 | Form (`max-w-xl`): `<fieldset>` "Giờ mở cửa" gồm `TextField type="time"` Mở cửa · Đóng cửa; `TextField type="number" inputmode="numeric"` "Gửi nhắc lịch trước buổi chụp (giờ)", gợi ý "1–168 giờ"; nút submit "Lưu cài đặt" | 2 | Một cột giữa |
 
-- Ghi chú dưới giờ mở cửa: "Ở bản thử nghiệm, giờ mở cửa mới được lưu nhưng kiểm tra lịch vẫn dùng 08:00–20:00." (đúng như 10-admin.md, để không hứa điều chưa làm).
+- Ghi chú dưới giờ mở cửa: "Áp dụng ngay cho yêu cầu, đề xuất và đổi giờ mới. Booking đã có giữ nguyên giờ." (đúng như 03 và 04).
 - Lỗi theo khóa `openingHours.close` hiện dưới ô Đóng cửa.
 
 ---

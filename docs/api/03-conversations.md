@@ -9,7 +9,7 @@ Mỗi khách có **đúng một** hội thoại với studio, tạo cùng lúc v
 - **Thứ tự kiểm tra:** `401` (token) → `403` (vai trò) → `404` (id hội thoại / đề xuất) → `403` (hội thoại không phải của khách đang gọi) → `400` (body, query) → `409` (trạng thái, trùng lịch). Request bị lỗi không thay đổi gì và không tốn id.
 - **Id mới** cấp tuần tự từ lúc mock khởi động: tin nhắn `m-3`, `m-4`…, đề xuất `p-1`, `p-2`…
 - **"Hôm nay" của mock** cố định là `2026-10-21` (ngày trong câu chuyện), để ví dụ ngày `2026-10-24` vẫn hợp lệ dù chạy vào ngày thật nào. `sentAt` / `createdAt` của tin nhắn, đề xuất mới cũng là thời điểm trong ngày đó. **Server PA#4:** "hôm nay" là ngày của `APP_NOW` (`2026-10-23`, xem README); `sentAt` / `createdAt` của bản ghi mới là giờ thật.
-- **Giờ mở cửa:** 08:00–20:00. Mọi giờ (`HH:mm`) trong yêu cầu và đề xuất phải nằm trong khoảng này.
+- **Giờ mở cửa** là `openingHours` superadmin đã lưu ([10-admin.md](10-admin.md)); seed là 08:00–20:00, các ví dụ dùng giờ này. Mọi giờ (`HH:mm`) trong yêu cầu và đề xuất mới phải nằm trong khoảng đó, và câu lỗi ghi đúng giờ đang áp dụng. Đổi giờ mở cửa không làm mất đề xuất hay booking đã có.
 - **Trạng thái hội thoại** chỉ đổi ở các chỗ sau trong file này:
   - Admin gửi tin nhắn hoặc đề xuất lịch vào hội thoại `"Chưa trả lời"` → `"Đang tư vấn"`.
   - Khách đồng ý đề xuất, hoặc admin xác nhận đúng giờ khách đã yêu cầu → `"Đã chốt lịch"`.
@@ -367,7 +367,7 @@ Khách gửi yêu cầu đặt lịch (G3). Yêu cầu hiện trong chat thành 
 | `serviceId` | string | có | `svc-ky-yeu` · `svc-tot-nghiep` · `svc-chan-dung` |
 | `packageId` | string | không | Một gói của `serviceId` đó (xem `GET /api/services`), vd. `pkg-tn-premium`. Chỉ kiểm tra khi `serviceId` hợp lệ |
 | `preferredDate` | string | có | `YYYY-MM-DD`, từ hôm nay trở đi |
-| `preferredTime` | string | có | `HH:mm`, trong giờ mở cửa 08:00–20:00 |
+| `preferredTime` | string | có | `HH:mm`, từ giờ mở cửa, trước giờ đóng cửa |
 | `extraIds` | string[] | không | Mỗi phần tử là `ex-makeup` hoặc `ex-costume`, không trùng nhau. Mặc định `[]` |
 | `note` | string | không | Tối đa 500 ký tự. Mặc định `null` |
 
@@ -461,11 +461,11 @@ Admin gửi đề xuất lịch (G5). Server kiểm tra trùng lịch như `POST
 |---|---|---|---|
 | `date` | string | có | `YYYY-MM-DD`, từ hôm nay trở đi |
 | `makeup` | object \| null | không | `null` hoặc bỏ trống nếu không makeup |
-| `makeup.start` | string | có (nếu có `makeup`) | `HH:mm`, trong 08:00–20:00 |
+| `makeup.start` | string | có (nếu có `makeup`) | `HH:mm`, trong giờ mở cửa |
 | `makeup.end` | string | có (nếu có `makeup`) | `HH:mm`, sau `makeup.start`, không muộn hơn `shoot.start` |
 | `makeup.staffId` | string | có (nếu có `makeup`) | `u-mai` |
 | `shoot` | object | có | |
-| `shoot.start` | string | có | `HH:mm`, trong 08:00–20:00 |
+| `shoot.start` | string | có | `HH:mm`, trong giờ mở cửa |
 | `shoot.end` | string | có | `HH:mm`, sau `shoot.start`, không muộn hơn 20:00 |
 | `shoot.staffId` | string | có | `u-tuan` · `u-ha` |
 | `shoot.roomId` | string | có | `room-a` · `room-b` |
@@ -820,3 +820,4 @@ Content-Type: application/json
 - 29/12/2026 — PA#6 (Duy): `conversation.changed` báo thêm khi booking đổi (đổi giờ, hủy, kết quả thanh toán, ảnh preview, ảnh khách chọn, link file), vì màn tài khoản và màn booking phải F5 mới thấy bên kia vừa làm gì. Dạng tin nhắn không đổi.
 - 29/12/2026 — PA#6 (Duy): yêu cầu đặt lịch đầu tiên đổi `topic` mặc định `"Buổi chụp mới"` thành tên gói hoặc dịch vụ, vì trước đó khách tự đăng ký giữ mãi tên này. `topic` có sẵn không đổi.
 - 29/12/2026 — PA#6 (Duy): đề xuất của admin cũng chuyển hội thoại `"Chưa trả lời"` sang `"Đang tư vấn"`, vì trước đó hội thoại vẫn bị tính là chưa trả lời dù studio đã gửi giờ.
+- 31/12/2026 — PA#6 (Duy): giờ của yêu cầu và đề xuất kiểm tra theo giờ mở cửa superadmin đã lưu (10), vì trước đó đổi giờ ở màn Cài đặt không có tác dụng gì. Không đổi field hay ví dụ.

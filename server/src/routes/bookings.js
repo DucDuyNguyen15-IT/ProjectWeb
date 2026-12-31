@@ -6,7 +6,15 @@ import { forbidden, notFound, conflict, throwIfInvalid } from '../middleware/err
 import { isString, nonEmpty } from '../middleware/check.js';
 import { bookingChanged } from '../realtime.js';
 import { vnd } from '../services/money.js';
-import { resources, validateSlot, pickSlot, checkSlot, suggestionText, lockSchedule } from '../services/schedule.js';
+import {
+  resources,
+  openingHours,
+  validateSlot,
+  pickSlot,
+  checkSlot,
+  suggestionText,
+  lockSchedule,
+} from '../services/schedule.js';
 import { viDate } from '../services/time.js';
 import {
   BOOKING_STATUSES,
@@ -115,7 +123,7 @@ r.get('/bookings/:id', async (req, res) => {
 r.patch('/bookings/:id', async (req, res) => {
   need(req, ['admin'], 'Chỉ admin mới đổi được booking.');
   await loadBooking(pool, req.params.id, req.user);
-  throwIfInvalid(validateSlot(req.body, await resources(pool), { futureOnly: true }));
+  throwIfInvalid(validateSlot(req.body, await resources(pool), await openingHours(pool), { futureOnly: true }));
   const slot = pickSlot(req.body);
   const booking = await tx(async (db) => {
     await lockSchedule(db);

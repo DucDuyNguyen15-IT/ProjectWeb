@@ -3,11 +3,14 @@ import { Router } from 'express';
 import { query, pool, tx, nextId } from '../db/pool.js';
 import { need } from '../middleware/auth.js';
 import { forbidden, notFound, conflict, throwIfInvalid } from '../middleware/errors.js';
-import { isString, isId, isRealDate, isTime, toMinutes } from '../middleware/check.js';
+import { isString, isId, isRealDate, isTime } from '../middleware/check.js';
 import { conversationChanged } from '../realtime.js';
 import { vnIso, viDate, today } from '../services/time.js';
 import {
   resources,
+  openingHours,
+  startsInside,
+  outsideHours,
   validateSlot,
   pickSlot,
   checkSlot,
@@ -20,8 +23,6 @@ import { insertBooking, loadBooking, publicBooking } from '../services/bookings.
 
 const r = Router();
 const STATUSES = ['Chưa trả lời', 'Đang tư vấn', 'Đã chốt lịch', 'Hoàn thành'];
-const OPEN = toMinutes('08:00');
-const CLOSE = toMinutes('20:00');
 
 const MSG_SQL = `SELECT m.id, m.conversation_id, m.type, m.text, m.sent_at, m.request_details, m.proposal_id,
   u.id AS sender_id, u.name AS sender_name, u.role AS sender_role
@@ -270,8 +271,10 @@ r.post('/conversations/:id/requests', async (req, res) => {
     if (!isRealDate(b.preferredDate)) fields.preferredDate = 'Chọn ngày (YYYY-MM-DD).';
     else if (b.preferredDate < today()) fields.preferredDate = 'Ngày phải từ hôm nay trở đi.';
     if (!isTime(b.preferredTime)) fields.preferredTime = 'Chọn giờ (HH:mm).';
-    else if (toMinutes(b.preferredTime) < OPEN || toMinutes(b.preferredTime) >= CLOSE)
-      fields.preferredTime = 'Giờ phải trong giờ mở cửa 08:00–20:00.';
+    else {
+      const hours = await openingHours(db);
+      if (!startsInside(hours, b.preferredTime)) fields.preferredTime = outsideHours(hours);
+    }
     const extraIds = b.extraIds ?? [];
     const { rows: extras } = await db.query('SELECT id, name FROM extras ORDER BY sort');
     const valid = (id) => extras.some((x) => x.id === id);
@@ -362,7 +365,7 @@ r.post('/conversations/:id/proposals', async (req, res) => {
   const out = await tx(async (db) => {
     const c = await findConversation(db, req, req.params.id, undefined, 'FOR UPDATE OF c');
     const body = req.body ?? {};
-    throwIfInvalid(validateSlot(body, await resources(db), { futureOnly: true }));
+    throwIfInvalid(validateSlot(body, await resources(db), await openingHours(db), { futureOnly: true }));
     if (c.status === 'Đã chốt lịch' || c.status === 'Hoàn thành')
       throw conflict(`Hội thoại đã ở trạng thái "${c.status}", không gửi thêm đề xuất.`);
     const slot = pickSlot(body);

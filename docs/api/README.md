@@ -113,6 +113,7 @@ Các file 05–10 do người phụ trách (xem `docs/PHAN-CONG.md`) viết chi 
 | `GET` | `/api/resources` | admin | G5, G10 | [04-schedule.md](04-schedule.md) |
 | `GET` | `/api/schedule` | admin | G5 | [04-schedule.md](04-schedule.md) |
 | `GET` | `/api/schedule/week` | admin | G10 | [04-schedule.md](04-schedule.md) |
+| `GET` | `/api/opening-hours` | public | G1, G5, G10 | [04-schedule.md](04-schedule.md) |
 | `GET` | `/api/availability` | customer | G3 | [04-schedule.md](04-schedule.md) |
 | `POST` | `/api/schedule/check` | admin | G5, G10 | [04-schedule.md](04-schedule.md) |
 | `POST` | `/api/bookings` | admin | G6 | [05-bookings.md](05-bookings.md) |
@@ -167,3 +168,4 @@ Khi vừa khởi động (mock) hoặc vừa `npm run seed` (server), dữ liệ
 - 28/12/2026 — PA#6 (Duy): `429 TOO_MANY_REQUESTS` dùng cả khi xin mã qua e-mail quá nhiều lần (01).
 - 28/12/2026 — PA#6 (Dự): trang web dùng cookie phiên `HttpOnly`; thêm `POST /api/auth/logout` vào bảng endpoint (xem `## Changes` của [01-auth.md](01-auth.md)).
 - 28/12/2026 — PA#6 (Dự): thêm `POST /api/auth/refresh` vào bảng endpoint; `token` 8 giờ trong body chỉ còn cho công cụ gọi API (01).
+- 31/12/2026 — PA#6 (Duy): thêm `GET /api/opening-hours` vào bảng endpoint (xem `## Changes` của [04-schedule.md](04-schedule.md)).

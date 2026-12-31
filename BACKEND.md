@@ -97,11 +97,12 @@ Busy time = `busy_blocks` + bookings in *Đã đặt lịch*. A booking in *Ch�
 
 ## 5. Rules and checks
 
-Every test is in `server/test/` and runs with `npm test` (29/12/2026: 182 tests, all pass; Node reports 183 because it counts `helpers.js`). The names of the R and S tests start with the rule id. In the requests below, `{{token:…}}` is the token from `POST /api/auth/login` with the account in §3. Every request starts from a fresh `npm run seed`, and the requests of one rule run in the order shown. When a rule needs **GS-1024**, first send the 3 *chuẩn bị* requests of [06-payments.md](docs/api/06-payments.md#ví-dụ-chuẩn-bị--thảo-gửi-đề-xuất-1300-cho-linh-p-1): Thảo's proposal p-1, Linh's accept, and Thảo's `POST /api/bookings`.
+Every test is in `server/test/` and runs with `npm test` (31/12/2026: 193 tests, all pass; Node reports 194 because it counts `helpers.js`). The names of the R and S tests start with the rule id. In the requests below, `{{token:…}}` is the token from `POST /api/auth/login` with the account in §3. Every request starts from a fresh `npm run seed`, and the requests of one rule run in the order shown. When a rule needs **GS-1024**, first send the 3 *chuẩn bị* requests of [06-payments.md](docs/api/06-payments.md#ví-dụ-chuẩn-bị--thảo-gửi-đề-xuất-1300-cho-linh-p-1): Thảo's proposal p-1, Linh's accept, and Thảo's `POST /api/bookings`.
 
 | Rule | Where the server enforces it | Test that proves it |
 |---|---|---|
 | R1 clash | `src/services/schedule.js` (`checkSlot`, the only clash check), used by `routes/schedule.js` and `routes/conversations.js` | `R1 a proposal at 09:00 is refused with 409 naming Mai and 08:00–12:00; 13:00 is accepted` (+4 more in `r1-clash.test.js`) |
+| Opening hours (G11) | `src/services/schedule.js` (`openingHours`, read from `settings` on every check: `validateSlot`, suggestions, free times), `routes/conversations.js` (requests) | `G11 a time outside the saved hours is refused in every place that takes a time` (+5 more in `opening-hours.test.js`) |
 | R2 agreement | `src/routes/bookings.js` (POST: proposal must be *Đã đồng ý*, `proposal_id` unique) | `R2 a booking from a proposal the customer has not answered is refused with 409, then created after agreement` |
 | R1, R2 one-step confirmation | `src/routes/conversations.js` (`confirm`: the customer's own time is stored as an agreed proposal), `services/schedule.js` (`placeRequest`) | `CONFIRM the manager sees staff and room already chosen, and one step makes the booking to pay for`, `CONFIRM two clicks at once make one booking` |
 | R3 money | `src/services/money.js` (`pricing`), `routes/bookings.js`, `routes/payments.js` | `R3 deposit amount comes from the package: 1.800.000đ, 540.000đ, 1.260.000đ, body money ignored` |
@@ -447,5 +448,4 @@ The product owner's post that we rely on: https://www.facebook.com/share/p/1LcQB
 - **No IPN.** A payment counts only when the browser brings VNPay's signed result back to the app. If the customer closes the tab on VNPay's page before the redirect, the payment stays *Chờ thanh toán*. IPN needs a public URL, and the marking network has none.
 - **No line per request in the server log.** The server prints its start line and problems (unexpected errors, a lost database connection, a reused refresh token, an e-mail that failed), so a repeated request cannot be seen in its log. The check for repeated requests was done on the PA#3 front end against the mock's log; it was not repeated for the PA#6 screens.
 - **One server process.** The limits on passwords and codes and the list of live-chat browsers are in memory: a restart clears them, and two servers would not share them.
-- **Opening hours (G11) are only stored.** The clash check still uses 08:00–20:00, as in PA#3.
 - **No scheduler.** Reminders go out only when `npm run reminders` is run.

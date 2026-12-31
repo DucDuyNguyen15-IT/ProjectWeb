@@ -6,7 +6,9 @@ Lịch bận gồm hai nguồn:
 - Lịch có sẵn trong dữ liệu khởi đầu (vd. Mai makeup cho lớp 12A1 sáng 24/10/2026).
 - Booking ở trạng thái `"Đã đặt lịch"` (đã cọc). Booking `"Chờ cọc 30%"`, `"Hoàn thành"`, `"Đã hủy"` và đề xuất trong hội thoại **không** giữ chỗ. Khi mock vừa khởi động, chỉ GS-1023 của Linh (ngày 10/10/2026) giữ chỗ; GS-1024 chưa tồn tại.
 
-Giờ mở cửa: 08:00–20:00. Hai khoảng giờ bị coi là trùng khi `start < busyEnd` và `busyStart < end`; liền nhau (vd. bận tới 12:00, bắt đầu 12:00) thì không trùng.
+**Giờ mở cửa** là `openingHours` superadmin đã lưu ([10-admin.md](10-admin.md)); seed là 08:00–20:00, các ví dụ dùng giờ này. Kiểm tra trùng, giờ gợi ý, giờ trống cho khách và đổi giờ booking đều dùng giờ đang lưu, và câu lỗi ghi đúng giờ đó. Booking đã có nằm ngoài giờ mới thì giữ nguyên, vẫn cọc được, cho tới khi admin đổi giờ nó.
+
+Hai khoảng giờ bị coi là trùng khi `start < busyEnd` và `busyStart < end`; liền nhau (vd. bận tới 12:00, bắt đầu 12:00) thì không trùng.
 
 ## Đối tượng `staff`
 
@@ -219,6 +221,31 @@ Content-Type: application/json
 
 ---
 
+## `GET /api/opening-hours`
+
+Giờ mở cửa đang áp dụng, để chân trang và lịch bận trong ngày hiện đúng giờ (PA#6). Chỉ superadmin đổi được, bằng `PUT /api/settings` ([10-admin.md](10-admin.md)).
+
+- **Vai trò:** public.
+- **Query, body:** không có.
+- **Mock (PA#3):** không có endpoint này.
+
+**200 OK**: `{"openingHours": {"open": "HH:mm", "close": "HH:mm"}}`
+
+### Ví dụ: khách chưa đăng nhập xem giờ mở cửa
+
+```http
+GET /api/opening-hours
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"openingHours": {"open": "08:00", "close": "20:00"}}
+```
+
+---
+
 ## `GET /api/availability`
 
 Giờ bắt đầu còn trống trong 7 ngày, để khách chọn trước khi gửi yêu cầu (G3). Chỉ có giờ: không trả nhân viên, phòng hay lịch của khách khác (PA#6).
@@ -295,12 +322,12 @@ Kiểm tra một giờ makeup + giờ chụp có trùng với lịch bận khôn
 |---|---|---|---|
 | `date` | string | có | YYYY-MM-DD, ngày có thật |
 | `makeup` | object \| null | không | `null` hoặc không gửi = không makeup |
-| `makeup.start` | string | có, nếu có `makeup` | HH:mm, từ 08:00 |
-| `makeup.end` | string | có, nếu có `makeup` | HH:mm, sau `makeup.start`, tới 20:00, không sau `shoot.start` |
+| `makeup.start` | string | có, nếu có `makeup` | HH:mm, từ giờ mở cửa |
+| `makeup.end` | string | có, nếu có `makeup` | HH:mm, sau `makeup.start`, tới giờ đóng cửa, không sau `shoot.start` |
 | `makeup.staffId` | string | có, nếu có `makeup` | id nhân viên có `skill` `makeup` |
 | `shoot` | object | có | |
-| `shoot.start` | string | có | HH:mm, từ 08:00 |
-| `shoot.end` | string | có | HH:mm, sau `shoot.start`, tới 20:00 |
+| `shoot.start` | string | có | HH:mm, từ giờ mở cửa |
+| `shoot.end` | string | có | HH:mm, sau `shoot.start`, tới giờ đóng cửa |
 | `shoot.staffId` | string | có | id nhân viên có `skill` `photo` |
 | `shoot.roomId` | string | có | id phòng có thật |
 | `excludeBookingId` | string | không | id booking có thật |
@@ -417,3 +444,4 @@ Content-Type: application/json
 - 19/12/2026 — PA#4 (Duy): ghi rõ server dùng chung một hàm kiểm tra trùng cho 03, 04, 05, 06. Không đổi endpoint, field hay ví dụ.
 - 28/12/2026 — PA#6 (Dự): thêm `GET /api/availability` cho khách, vì trước đó khách phải đoán ngày giờ rồi chờ studio trả lời. Không đổi endpoint cũ.
 - 28/12/2026 — PA#6 (Dự): thêm `GET /api/schedule/week` cho lịch tuần của quản lý; trước đó chỉ xem được từng ngày. Không đổi endpoint cũ.
+- 31/12/2026 — PA#6 (Duy): mọi kiểm tra giờ dùng giờ mở cửa superadmin đã lưu thay cho 08:00–20:00 cố định, vì trước đó đổi giờ ở màn Cài đặt không có tác dụng gì. Thêm `GET /api/opening-hours` (public) để trang web không phải viết cứng giờ.

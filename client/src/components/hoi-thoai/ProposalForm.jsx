@@ -13,13 +13,13 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 
 // Giới hạn của POST /api/schedule/check và POST …/proposals (04, 03). Khóa lỗi viết có dấu chấm như API.
-// "Từ hôm nay trở đi" để server kiểm tra: hôm nay của mock là 2026-10-21, khác ngày thật.
+// "Từ hôm nay trở đi" và giờ mở cửa để server kiểm tra: cả hai là dữ liệu của server, lỗi trả về hiện đúng ô.
 export function validateSlot(v) {
   const e = {}
   if (!DATE.test(v.date)) e.date = 'Chọn ngày chụp.'
   const time = (key, value, label) => {
     if (!value) e[key] = `Nhập ${label}.`
-    else if (!TIME.test(value) || value < '08:00' || value > '20:00') e[key] = 'Giờ phải trong giờ mở cửa 08:00–20:00.'
+    else if (!TIME.test(value)) e[key] = `${label[0].toUpperCase()}${label.slice(1)} phải có dạng HH:mm.`
   }
   if (v.withMakeup) {
     time('makeup.start', v.makeupStart, 'giờ bắt đầu makeup')

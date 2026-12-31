@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
+import { useApi } from '../api/useApi.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { ROLE_HOME, ROLE_LABEL, ROLE_LINKS } from '../auth/roles.js'
 import { Avatar, CONTAINER, Eyebrow } from './ui.jsx'
@@ -120,6 +121,8 @@ const FOOTER_LINK =
 /** Footer dùng chung: thương hiệu, link theo vai trò (ROLE_LINKS), liên hệ. 360: link xếp hàng ngang cho gọn. */
 export function SiteFooter() {
   const { user } = useAuth()
+  // Tải lỗi thì chỉ bỏ dòng giờ mở cửa, không báo lỗi ở chân trang.
+  const hours = useApi('/api/opening-hours').data?.openingHours
   const links = user ? ROLE_LINKS[user.role] : [...ROLE_LINKS.guest, ...GUEST_ACCOUNT_LINKS]
 
   return (
@@ -153,7 +156,9 @@ export function SiteFooter() {
               hello@gradstudio.vn
             </a>
           </address>
-          <p className="flex min-h-11 items-center whitespace-nowrap">Mở cửa 08:00–20:00 mỗi ngày</p>
+          <p className="flex min-h-11 items-center whitespace-nowrap">
+            {hours && `Mở cửa ${hours.open}–${hours.close} mỗi ngày`}
+          </p>
         </div>
       </div>
       <div className="border-t border-ink-2">

@@ -1,0 +1,112 @@
+% !TEX program = xelatex
+% PA#6: tối đa 3 slide, thêm 1 slide workflow. Không thêm trang bìa hay mục lục.
+\documentclass[aspectratio=169,11pt,xcolor=table]{beamer}
+\usetheme{FIT}
+\newcommand{\fitgroup}{GradStudio · CSC13008 · PA\#6}
+\newcommand{\fitids}{24120288 Nguyễn Thành Dự - 24120294 Nguyễn Đức Duy}
+
+\begin{document}
+
+% ---------------------------------------------------------------- 1
+\begin{frame}{GradStudio: đặt lịch chụp ảnh tốt nghiệp, F1–F11}
+  \centering
+  \begin{tikzpicture}[
+      st/.style={rounded corners=3pt, fill=fitBlue, text=white, font=\scriptsize\bfseries,
+        text width=1.62cm, minimum height=0.95cm, align=center, inner sep=2pt},
+      who/.style={font=\tiny, text=fitNavy},
+      ar/.style={-{Stealth[length=1.8mm]}, thick, fitBlue}]
+    \foreach \t/\w [count=\i] in {
+        {Chat, gửi\\yêu cầu}/Khách, {Soát trùng,\\đề xuất giờ}/Admin, {Đồng ý,\\tạo booking}/{Khách, Admin},
+        {Cọc 30\%\\VNPay}/Khách, {Chụp, tải\\preview}/Nhân viên, {Chọn ảnh,\\trả 70\%}/Khách,
+        {Link file,\\Nhận ảnh}/{Admin, Khách}} {
+      \node[st] (s\i) at (\i*2.02,0) {\t};
+      \node[who, below=1pt of s\i] {\w};
+    }
+    \foreach \a/\b in {1/2,2/3,3/4,4/5,5/6,6/7} \draw[ar] (s\a) -- (s\b);
+  \end{tikzpicture}
+  \par\vspace{0.2cm}
+  \begin{fittable}{>{\bfseries}p{3.2cm} Y}
+    \hd{Quyết định} & \hd{Hệ thống làm gì} \\
+    Khi nào giữ lịch & Chỉ khi cọc 30\% thành công; trước đó giờ vẫn trống. \\
+    Hai người cùng trả & Mỗi giờ một người trả, tối đa 15 phút. \\
+    Trả xong thì mất giờ & Tiền được giữ lại. Admin đổi sang giờ trống thì dùng luôn khoản cọc đó. \\
+    Trả 70\% còn lại & Khi đã chụp xong và khách đã chọn ảnh, không quá số ảnh của gói. \\
+  \end{fittable}
+  \vspace{0.15cm}
+  \begin{fitnote}[fontupper=\scriptsize]
+    \textbf{Không làm} (theo brief): so sánh nhiều studio, đồng bộ Zalo/Facebook, app riêng, nhiều chi nhánh, AI sửa ảnh.
+  \end{fitnote}
+\end{frame}
+
+% ---------------------------------------------------------------- 2
+\begin{frame}{Kiến trúc: vai trò và tiền do server quyết định}
+  \centering
+  \begin{tikzpicture}[
+      nd/.style={rounded corners=3pt, fill=fitBlue, text=white, font=\scriptsize, align=center, inner sep=4pt},
+      lt/.style={rounded corners=3pt, draw=fitBlue, thick, fill=fitLight, font=\scriptsize, align=center, inner sep=4pt},
+      op/.style={lt, dashed, draw=fitComment, fill=white},
+      lb/.style={font=\tiny, align=center, text=fitText},
+      ar/.style={-{Stealth[length=2mm]}, thick, fitBlue},
+      ab/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]}, thick, fitBlue}]
+    \node[nd, text width=2.7cm, minimum height=2.3cm] (web) at (0,0)
+      {\textbf{\small Trình duyệt}\\[2pt]React, Tailwind CSS\\[4pt]Khách · Nhân viên\\Admin · Superadmin};
+    \node[nd, text width=4.1cm, minimum height=2.3cm] (api) at (6.1,0)
+      {\textbf{\small API Express 5} (Node 22)\\[2pt]Xác thực $\rightarrow$ quyền $\rightarrow$ luật\\[4pt]Trùng lịch, giá, cọc 30\%,\\trạng thái đều tính ở đây};
+    \node[lt, text width=2.3cm, minimum height=1.3cm] (db) at (11.9,0)
+      {\textbf{\small PostgreSQL 17}\\SQL viết tay,\\transaction, khóa};
+    \draw[ab] (web) -- node[lb, above] {HTTP \code{/api}} node[lb, below] {WebSocket\\\code{/api/ws}} (api);
+    \draw[ab] (api) -- (db);
+    \node[lt, text width=2.7cm] (vnp) at (0,-2.55) {\textbf{VNPay sandbox}\\trang trả tiền};
+    \draw[ab] (web) -- node[lb, right] {chuyển trang,\\kết quả có chữ ký} (vnp);
+    \node[op, text width=1.75cm] (s3) at (4.95,-2.55) {\textbf{S3}\\ảnh preview};
+    \node[op, text width=2.3cm] (sqs) at (7.6,-2.55) {\textbf{SQS, Lambda, SES}\\e-mail sau cọc};
+    \node[op, text width=2.3cm] (cog) at (10.75,-2.55) {\textbf{Cognito}\\mã qua e-mail};
+    \draw[ar] (s3 |- api.south) -- (s3);
+    \draw[ar] (sqs |- api.south) -- (sqs);
+    \draw[ar] ([xshift=-2mm]api.south east) |- ++(0.6,-0.45) -| (cog);
+  \end{tikzpicture}
+  \par\vspace{0.2cm}
+  \begin{itemize}\footnotesize\setlength{\itemsep}{1pt}
+    \item \textbf{Đăng nhập:} JWT 15 phút và refresh token, đều trong cookie \code{HttpOnly}; script của trang không đọc được.
+    \item \textbf{Vai trò} lấy từ token đã kiểm tra, không lấy từ body. Thiếu token: 401, sai vai trò: 403.
+    \item \textbf{VNPay:} server kiểm tra chữ ký trước khi ghi tiền. Nét đứt là AWS tùy chọn, tắt đi app vẫn chạy.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- 3
+% F11 sửa xong thì xóa dòng "Giờ mở cửa".
+\begin{frame}{Những phần chưa chạy}
+  \begin{fittable}{>{\bfseries}p{3.4cm} Y Y}
+    \hd{Phần} & \hd{Hiện tại} & \hd{Còn thiếu} \\
+    Giờ mở cửa (F11) & Lưu được, nhưng kiểm tra trùng vẫn dùng 08:00–20:00 & Đọc giờ từ cài đặt \\
+    E-mail nhắc lịch & Chỉ gửi khi có người chạy \code{npm run reminders} & Bộ hẹn giờ \\
+    VNPay không có IPN & Khách trả xong mà đóng tab trước khi về web thì giao dịch vẫn \emph{Chờ thanh toán} & URL công khai cho VNPay gọi về \\
+    Hoàn tiền & Không tự hoàn & Studio tự xử lý \\
+    Cập nhật trực tiếp & Có ở chat, tài khoản, booking & Chọn ảnh, việc nhân viên và lịch tuần vẫn cần F5 \\
+    Test tự động & Server có 187 test & Client chỉ có format, lint, build \\
+  \end{fittable}
+\end{frame}
+
+% ---------------------------------------------------------------- 4
+\begin{frame}{Workflow với assistant}
+  \centering
+  \begin{tikzpicture}[
+      st/.style={rounded corners=3pt, fill=fitBlue, text=white, font=\scriptsize\bfseries,
+        text width=2.05cm, minimum height=0.85cm, align=center, inner sep=2pt},
+      ar/.style={-{Stealth[length=2mm]}, thick, fitBlue}]
+    \foreach \t [count=\i] in {{Commit prompt\\(brief.md)}, {Contract,\\test đỏ}, {Assistant\\viết code}, {Gate ở máy\\và CI}, {Người kia\\duyệt PR}}
+      \node[st] (w\i) at (\i*2.75,0) {\t};
+    \foreach \a/\b in {1/2,2/3,3/4,4/5} \draw[ar] (w\a) -- (w\b);
+  \end{tikzpicture}
+  \par\vspace{0.25cm}
+  \begin{fittable}{>{\bfseries}p{3.9cm} Y >{\raggedright\arraybackslash}p{3.1cm}}
+    \hd{Điểm chính} & \hd{Chuyện đã xảy ra} & \hd{Bằng chứng} \\
+    W1 Một thay đổi thật & Đưa CI từ đỏ về xanh mà không nới luật nào & PR \#10, \code{1423ce9} \\
+    W2 Gate bắt được lỗi & Lint đỏ vì \code{setState} trong effect và import thừa do assistant viết & run 51738380783, \code{5187939} \\
+    W2 Không làm yếu test & CI đỏ nếu commit sửa test cũ mà không ghi lý do, hoặc dùng \code{skip} & \code{831e75e} \\
+    W3 Luật thêm sau sự cố & Test tấn công phải kiểm tra dữ liệu xấu đã tới server & \code{fa19cd2}, \code{42c89ab} \\
+    W4 Việc không giao AI & Duy tự cài ruleset khóa nhánh \code{main} & \code{AI-LOG} PA\#5 mục 5 \\
+  \end{fittable}
+\end{frame}
+
+\end{document}

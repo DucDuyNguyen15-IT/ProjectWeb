@@ -878,3 +878,81 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Giới hạn: người cùng mạng vẫn khóa được tài khoản của nhau 15 phút; cả Wi-Fi trường tính là một địa chỉ;
   nhiều mạng cùng lúc vẫn có thể dùng hết lượt mail; trang đăng ký vẫn cho biết e-mail đã được dùng; bộ đếm
   mất khi server khởi động lại. Chưa kiểm tra cấu hình AWS thật, chưa bấm lại đủ G1–G11.
+
+## 4. Giao diện mới với ảnh thật: trang chủ, khách, quản lý (PR #17) — 25/12/2026
+- Ghi ngày 31/12/2026, sau khi làm xong. Prompt của phần này không có trong `brief.md`.
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (không ghi lại tên model)
+- Request (viết lại): web của studio ảnh mà không có ảnh nào; làm lại giao diện bằng ảnh có giấy phép, và cho khách biết bước tiếp theo.
+- Kết quả: e25401a … dbeffec; PR #17.
+- Changed: trang chủ, header, các màn booking, đăng nhập, tài khoản, quản lý, superadmin; ảnh mẫu đổi sang JPEG (contract 7a916ab, server 737caf4); luật dùng ảnh trong `docs/RULES.md`; `PROTOTYPE.md` mục 7 ghi nguồn ảnh.
+- Rejected (của Dự với assistant): băng chuyền gói tự chuyển mỗi 4 giây, có nút tạm dừng (2b5b6cf) → trôi liên tục, không nút, đứng lại khi rê chuột hay chạm (f91a062).
+- Sai và đã sửa: ảnh `ky-yeu.jpg` nhìn gần nhận ra khoảng mười khuôn mặt, trái luật ảnh → cắt chỉ còn trời và mũ (bdde70d).
+- Đã kiểm tra (theo PR #17): 6 lệnh gate ở máy; 15 trang ở 360 / 768 / 1280; luồng từ trang chủ tới admin thấy yêu cầu.
+- Giới hạn: mock PA#3 không có ảnh `.jpg`; ảnh preview trong seed vẫn là hình vẽ.
+
+## 5. Làm lại màn khách và màn quản lý sau khi gộp với giao diện của Duy — 28/12/2026
+- Ghi ngày 31/12/2026.
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.6), sub-agent `front-end`
+- Request: `brief.md` PA#6 Prompt 1 và 2.
+- Kết quả: 40fc03e, bdb0802, 537fbad, ba1ba6c; PR #18. Prompt được commit trước khi giao: 5bc5804, 7186b18.
+- Changed: trang chủ có ảnh gói; chi tiết booking một nút chính; bấm vào ảnh để chọn; màn quản lý có lại banner, ô đếm, thẻ booking; khách và quản lý dùng chung khung chat.
+- Sai và đã sửa: gallery tải lỗi bị tính là chưa chọn ảnh, làm mất nút trả 70% (537fbad).
+- Rejected: không ghi lại.
+- Đã kiểm tra: gate ở máy (theo PR #18).
+
+## 6. AWS: ảnh trên S3, e-mail sau cọc, mã xác minh e-mail — 28/12/2026
+- Ghi ngày 31/12/2026.
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.6)
+- Request: `brief.md` PA#6 Prompt 3, 4, 5.
+- Kết quả: test đỏ 70cab46, 5da3c62, a98a01f; code efbe835, 99e0e7e, c910a39; Terraform 93210c5; contract 6c26089; PR #18.
+- Changed: có `S3_BUCKET` thì ảnh nhân viên tải lên vào bucket riêng tư; cọc xong gửi mail qua SQS → Lambda → SES; đăng ký phải nhập mã Cognito gửi về e-mail. Tắt AWS thì app vẫn chạy.
+- Rejected:
+  1. Bảng DynamoDB chống gửi mail trùng của assistant: Dự hỏi bảng này để làm gì, sau đó bỏ và dùng hàng đợi FIFO (Prompt 4).
+  2. Ý ban đầu của Dự là OTP cho cả đăng nhập; sau trao đổi chỉ bắt buộc khi đăng ký (Prompt 5).
+- Phát hiện sau: gửi mã không giới hạn theo địa chỉ mạng; Duy tìm ra khi rà soát bảo mật và sửa ở PR #19 (mục 3).
+- Đã kiểm tra: test không gọi AWS thật; đăng ký bằng một địa chỉ Gmail thật (theo PR #18).
+- Dependency mới: `@aws-sdk/client-s3`, `@aws-sdk/client-sqs`, cả hai đồng ý.
+- Giới hạn: SES ở chế độ thử, chỉ gửi tới địa chỉ đã xác minh.
+
+## 7. Giờ trống, xác nhận một nút, lịch tuần, sửa gói, tài khoản — 28/12/2026
+- Ghi ngày 31/12/2026.
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.6)
+- Request: `brief.md` PA#6 Prompt 6 đến 10.
+- Kết quả: giờ trống 982b4dd, 7b250e5, a843dbd, e3b6b46; lịch tuần, gói, tài khoản ca80e4b, 0c52d03, 3247280, be24f11; xác nhận một nút b8c8b2f, 5c5ae1c, ff5af26, 3cc261e; mô tả gói 0fdc0a5 … 2cfcfcb; PR #18.
+- Rejected (của Dự với assistant):
+  1. Form vừa gợi ý giờ trống vừa cho gõ ngày giờ → chỉ chọn từ giờ trống (e3b6b46).
+  2. Khách chọn giờ trống rồi studio kiểm tra lại, khách đồng ý lần nữa → quản lý xác nhận bằng một nút, server tự xếp thợ và phòng (ff5af26).
+- Sửa test: 3247280 đổi id một tài khoản thử vì trùng `u-khoa` của seed và thêm ca kiểm tra, chung commit với code; không nới assertion nào.
+- Phát hiện sau: bộ đếm nhập sai mật khẩu khóa được người khác vì sau proxy mọi người chung một địa chỉ; Duy sửa ở PR #19 (mục 3).
+- Đã kiểm tra: 151/151 test server; chạy tay trên Chrome, trả cọc và 70% qua VNPay sandbox (theo PR #18).
+
+## 8. Phiên đăng nhập bằng cookie HttpOnly và refresh token — 28/12/2026
+- Ghi ngày 31/12/2026.
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.6)
+- Request: `brief.md` PA#6 Prompt 11 (của Dự) và 12.
+- Kết quả: contract 36eb2d1, f3de5b2; test đỏ 3303fa6, feaf4cb; code b9313b0, cdb4f90, 663cd58, 9346877; PR #20.
+- Changed: token rời `localStorage` sang cookie `HttpOnly`; access token 15 phút; refresh token đổi mới mỗi lần dùng, dùng lại token cũ thì hủy phiên; đăng xuất hủy phiên ở server.
+- Rejected: assistant cho rằng refresh token chưa đáng làm với web cỡ này; Dự yêu cầu làm đủ (Prompt 12).
+- Sửa test: feaf4cb đổi tên cookie và thời hạn trong `session-cookie.test.js` theo contract mới; 663cd58 viết lại cách gọi request trong `refresh-token.test.js`, chung commit với code và message không nói tới. Không assertion nào bị nới.
+- Đã kiểm tra: 182/182 test server; Chrome tự động: gia hạn phiên, nhiều tab, dùng lại token cũ (theo PR #20).
+- Giới hạn: hai vai trò trên cùng trình duyệt phải dùng thêm cửa sổ ẩn danh.
+
+## 9. Chống hai người cùng trả cọc một giờ, trả thử sandbox, hai lỗi server — 28/12/2026
+- Ghi ngày 31/12/2026.
+- Người làm: Nguyễn Thành Dự
+- Tool: Claude Code (Claude Opus 5.6)
+- Request: `brief.md` PA#6 Prompt 13 đến 16.
+- Kết quả: kiểm tra lúc bấm cọc fb155ab, 4fed1fc, 06dfec4; cảnh báo c133625, b3b8a3b, dc1b5b4; mỗi lúc một người trả d42fc69, 0ad535c, e35d242; hỏi trước khi mở lại 7338e1a; lỗi server 68ad490, 9c97324; f570135, 5a57cdc; PR #20.
+- Rejected (của Dự với assistant):
+  1. Chỉ kiểm tra lịch khi tiền về → kiểm tra ngay lúc bấm Đặt cọc (06dfec4), vẫn kiểm tra lại khi tiền về (R4).
+  2. Chỉ cảnh báo có người khác đang trả (dc1b5b4) → mỗi giờ một người trả, tối đa 15 phút (e35d242).
+- Sai và đã sửa: e35d242 tự mở lại trang VNPay của giao dịch đang chờ. Trả thử trên sandbox thấy VNPay đóng trang ở tab kia, và nếu tab kia đã nhập thẻ thì không tab nào trả được → web hỏi khách trước (7338e1a). Test không bắt được vì test tự ký kết quả, không gọi VNPay.
+- Sửa test: 0ad535c thay các test của phần cảnh báo, vì phần đó bị bỏ.
+- Đã kiểm tra: 182/182 test server; trả cọc GS-1022 trên VNPay sandbox, assistant thao tác và Dự cho phép trước (`checks/pa6-vnpay-sandbox.md`).
+- Giới hạn: không có IPN; khách nhập thẻ rồi bỏ đi phải chờ hết 15 phút.
+- Đọc `git diff -- server/test`: Dự chưa xác nhận đã đọc (các test ở mục 6 đến 9).

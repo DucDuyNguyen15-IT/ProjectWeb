@@ -122,14 +122,13 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 3
-% F11 sửa xong thì xóa mục "Giờ mở cửa".
 \begin{frame}[t]{Những phần chưa chạy}
   \fitnav{3}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.325\textwidth}
       \begin{fitcard}[height=5.2cm]{Tính năng còn thiếu}
-        \textbf{Giờ mở cửa (F11)}\\
-        Lưu được, nhưng kiểm tra trùng vẫn dùng 08:00–20:00.\par\vspace{6pt}
+        \textbf{Dịch vụ thêm}\\
+        Hiện giá riêng, chưa cộng vào tiền trả online.\par\vspace{6pt}
         \textbf{E-mail nhắc lịch}\\
         Không tự gửi, phải có người chạy \code{npm run reminders}.\par\vspace{6pt}
         \textbf{Cập nhật trực tiếp}\\
@@ -149,7 +148,7 @@
     \begin{column}{0.325\textwidth}
       \begin{fitcard}[height=5.2cm]{Kiểm thử và vận hành}
         \textbf{Client chưa có test tự động}\\
-        CI chỉ kiểm tra format, lint, build. Server có 187 test.\par\vspace{6pt}
+        CI chỉ kiểm tra format, lint, build. Server có 193 test.\par\vspace{6pt}
         \textbf{Chỉ chạy một server}\\
         Bộ đếm nhập sai mật khẩu và danh sách kết nối chat nằm trong bộ nhớ, khởi động lại là mất.
       \end{fitcard}
@@ -170,8 +169,8 @@
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.49\textwidth}
       \begin{fitcard}[height=2.15cm]{W1. Một thay đổi thật}
-        Đưa CI từ đỏ về xanh mà không nới luật nào.
-        \bc{PR \#10, \code{1423ce9} $\rightarrow$ \code{5187939}}
+        PA\#4: VNPay sandbox thay thanh toán thử. Dự viết brief và contract, Duy viết test đỏ rồi server.
+        \bc{\code{b7a5ce8} $\rightarrow$ \code{ab7e0cb}, \code{35daa17} $\rightarrow$ \code{19ac1a6}}
       \end{fitcard}
       \vspace{0.15cm}
       \begin{fitcard}[height=2.15cm]{W3. Luật thêm sau sự cố}

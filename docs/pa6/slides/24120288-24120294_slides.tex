@@ -1,0 +1,196 @@
+% !TEX program = xelatex
+% PA#6: tối đa 3 slide, thêm 1 slide workflow. Không thêm trang bìa hay trang mục lục riêng.
+\documentclass[aspectratio=169,11pt,xcolor=table]{beamer}
+\usetheme{FIT}
+\newcommand{\fitgroup}{GradStudio · CSC13008 · PA\#6}
+\newcommand{\fitids}{24120288 Nguyễn Thành Dự - 24120294 Nguyễn Đức Duy}
+\newcommand{\fitagendaitems}{{Phạm vi},{Kiến trúc},{Chưa chạy},{Workflow}}
+
+% Danh sách gọn trong khối
+\newenvironment{gon}{\setlength{\leftmargini}{0.9em}\begin{itemize}\setlength{\itemsep}{2.5pt}\setlength{\parskip}{0pt}\scriptsize}{\end{itemize}}
+% Một dòng "bằng chứng" ở cuối khối workflow
+\newcommand{\bc}[1]{\par\vspace{3pt}{\color{fitBlue}\bfseries Mở ra xem:} #1}
+
+\tikzset{
+  buoc/.style={rounded corners=3pt, fill=fitBlue, text=white, font=\scriptsize\bfseries,
+    minimum height=0.85cm, align=center, inner sep=2pt},
+  ar/.style={-{Stealth[length=1.8mm]}, thick, fitBlue},
+  ab/.style={{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, thick, fitBlue}}
+
+\begin{document}
+
+% ---------------------------------------------------------------- 1
+\begin{frame}[t]{GradStudio: web đặt lịch chụp ảnh tốt nghiệp}
+  \fitnav{1}
+  \begin{fitcard}{Luồng chính: một booking từ đầu đến cuối}
+    \centering
+    \begin{tikzpicture}[who/.style={font=\tiny, text=fitNavy}]
+      \foreach \t/\w [count=\i] in {
+          {Chat, gửi\\yêu cầu}/Khách, {Soát trùng,\\đề xuất giờ}/Admin, {Đồng ý,\\tạo booking}/{Khách, Admin},
+          {Cọc 30\%\\VNPay}/Khách, {Chụp, tải\\preview}/Nhân viên, {Chọn ảnh,\\trả 70\%}/Khách,
+          {Link file,\\Nhận ảnh}/{Admin, Khách}} {
+        \node[buoc, text width=1.6cm] (s\i) at (\i*2.0,0) {\t};
+        \node[who, below=1pt of s\i] {\i. \w};
+      }
+      \foreach \a/\b in {1/2,2/3,3/4,4/5,5/6,6/7} \draw[ar] (s\a) -- (s\b);
+    \end{tikzpicture}
+  \end{fitcard}
+  \vspace{0.18cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.325\textwidth}
+      \begin{fitcard}[height=3.3cm]{Đã làm: F1–F11}
+        \begin{gon}
+          \item \textbf{Khách:} chat, đặt cọc, chọn ảnh
+          \item \textbf{Admin:} hội thoại, lịch, booking
+          \item \textbf{Nhân viên:} nhận việc, tải ảnh
+          \item \textbf{Superadmin:} tạo admin, cài đặt
+        \end{gon}
+      \end{fitcard}
+    \end{column}
+    \begin{column}{0.325\textwidth}
+      \begin{fitcard}[height=3.3cm]{Quyết định đã theo}
+        \begin{gon}
+          \item Chỉ giữ giờ khi \textbf{cọc thành công}
+          \item Mỗi giờ \textbf{một người trả} (15 phút)
+          \item Trả xong mà mất giờ: giữ tiền, admin đổi sang giờ khác
+          \item Trả 70\% sau khi chọn ảnh
+        \end{gon}
+      \end{fitcard}
+    \end{column}
+    \begin{column}{0.325\textwidth}
+      \begin{fitcard}[height=3.3cm]{Không làm (theo brief)}
+        \begin{gon}
+          \item So sánh nhiều studio
+          \item Đồng bộ Zalo, Facebook
+          \item App điện thoại riêng
+          \item Nhiều chi nhánh
+          \item AI sửa ảnh
+        \end{gon}
+      \end{fitcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 2
+\begin{frame}[t]{Kiến trúc: server quyết định quyền, tiền và lịch}
+  \fitnav{2}
+  \centering
+  \begin{tikzpicture}[
+      nd/.style={rounded corners=3pt, fill=fitBlue, text=white, font=\scriptsize, align=center, inner sep=3pt,
+        minimum height=1.45cm},
+      lt/.style={rounded corners=3pt, draw=fitBlue, thick, fill=fitLight, font=\scriptsize, align=center, inner sep=3pt,
+        minimum height=0.8cm},
+      op/.style={lt, dashed, draw=fitComment, fill=white},
+      lb/.style={font=\tiny, align=center}]
+    \node[nd, text width=2.9cm] (web) at (0,0)
+      {\textbf{\small Front end}\\React, Tailwind CSS\\4 vai trò};
+    \node[nd, text width=4.4cm] (api) at (5.95,0)
+      {\textbf{\small API: Express 5}\\đăng nhập $\rightarrow$ vai trò $\rightarrow$ luật\\trùng lịch, giá, trạng thái};
+    \node[nd, text width=2.5cm] (db) at (11.45,0)
+      {\textbf{\small PostgreSQL 17}\\SQL viết tay,\\transaction và khóa};
+    \draw[ab] (web) -- node[lb, above] {HTTP \code{/api}} node[lb, below] {WebSocket} (api);
+    \draw[ab] (api) -- node[lb, above] {\code{pg}} (db);
+    \node[lt, text width=2.9cm] (vnp) at (0,-1.75) {\textbf{VNPay sandbox}\\trang trả tiền};
+    \draw[ab] (web) -- (vnp);
+    \node[op, text width=1.9cm] (s3) at (4.7,-1.75) {\textbf{S3}\\ảnh preview};
+    \node[op, text width=2.5cm] (sqs) at (7.3,-1.75) {\textbf{SQS, Lambda, SES}\\e-mail sau cọc};
+    \node[op, text width=2.5cm] (cog) at (11.45,-1.75) {\textbf{Cognito}\\mã qua e-mail};
+    \draw[ar] (s3 |- api.south) -- (s3);
+    \draw[ar] (sqs |- api.south) -- (sqs);
+    \draw[ar] ([xshift=-1.5mm]api.south east) -- ++(0,-0.25) -| (cog);
+  \end{tikzpicture}
+  \par{\tiny\color{fitComment}Nét đứt: dịch vụ AWS tùy chọn, tắt đi app vẫn chạy.\par}
+  \vspace{0.12cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.325\textwidth}
+      \begin{fitcard}[height=2.05cm]{Đăng nhập}
+        JWT 15 phút và refresh token, để trong cookie \code{HttpOnly} nên script của trang không đọc được.
+      \end{fitcard}
+    \end{column}
+    \begin{column}{0.325\textwidth}
+      \begin{fitcard}[height=2.05cm]{Vai trò}
+        Lấy từ token, không lấy từ body.\\
+        Chưa đăng nhập: \textbf{401}. Sai vai trò: \textbf{403}.
+      \end{fitcard}
+    \end{column}
+    \begin{column}{0.325\textwidth}
+      \begin{fitcard}[height=2.05cm]{Thanh toán}
+        Server kiểm tra chữ ký VNPay trước khi ghi tiền. Kết quả gửi lặp chỉ tính một lần.
+      \end{fitcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 3
+% F11 sửa xong thì xóa mục "Giờ mở cửa".
+\begin{frame}[t]{Những phần chưa chạy}
+  \fitnav{3}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.325\textwidth}
+      \begin{fitcard}[height=5.2cm]{Tính năng còn thiếu}
+        \textbf{Giờ mở cửa (F11)}\\
+        Lưu được, nhưng kiểm tra trùng vẫn dùng 08:00–20:00.\par\vspace{6pt}
+        \textbf{E-mail nhắc lịch}\\
+        Không tự gửi, phải có người chạy \code{npm run reminders}.\par\vspace{6pt}
+        \textbf{Cập nhật trực tiếp}\\
+        Màn chọn ảnh, việc nhân viên và lịch tuần vẫn cần F5.
+      \end{fitcard}
+    \end{column}
+    \begin{column}{0.325\textwidth}
+      \begin{fitcard}[height=5.2cm]{Thanh toán}
+        \textbf{Không có IPN}\\
+        Khách trả xong mà đóng tab trước khi về web thì giao dịch vẫn \emph{Chờ thanh toán}.\par\vspace{6pt}
+        \textbf{Vì sao}\\
+        IPN cần URL công khai để VNPay gọi về, app đang chạy ở máy.\par\vspace{6pt}
+        \textbf{Không tự hoàn tiền}\\
+        Studio phải tự xử lý.
+      \end{fitcard}
+    \end{column}
+    \begin{column}{0.325\textwidth}
+      \begin{fitcard}[height=5.2cm]{Kiểm thử và vận hành}
+        \textbf{Client chưa có test tự động}\\
+        CI chỉ kiểm tra format, lint, build. Server có 187 test.\par\vspace{6pt}
+        \textbf{Chỉ chạy một server}\\
+        Bộ đếm nhập sai mật khẩu và danh sách kết nối chat nằm trong bộ nhớ, khởi động lại là mất.
+      \end{fitcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 4
+\begin{frame}[t]{Workflow với assistant}
+  \fitnav{4}
+  \centering
+  \begin{tikzpicture}
+    \foreach \t [count=\i] in {{Commit prompt\\(brief.md)}, {Contract,\\test đỏ}, {Assistant\\viết code}, {Gate ở máy\\và CI}, {Người kia\\duyệt PR}}
+      \node[buoc, text width=2.1cm] (w\i) at (\i*2.9,0) {\t};
+    \foreach \a/\b in {1/2,2/3,3/4,4/5} \draw[ar] (w\a) -- (w\b);
+  \end{tikzpicture}
+  \par\vspace{0.18cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{fitcard}[height=2.15cm]{W1. Một thay đổi thật}
+        Đưa CI từ đỏ về xanh mà không nới luật nào.
+        \bc{PR \#10, \code{1423ce9} $\rightarrow$ \code{5187939}}
+      \end{fitcard}
+      \vspace{0.15cm}
+      \begin{fitcard}[height=2.15cm]{W3. Luật thêm sau sự cố}
+        Test tấn công phải kiểm tra dữ liệu xấu đã tới server.
+        \bc{sự cố \code{fa19cd2}, luật \code{42c89ab}}
+      \end{fitcard}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{fitcard}[height=2.15cm]{W2. Kiểm tra bắt lỗi của assistant}
+        Lint đỏ vì \code{setState} trong effect. CI cũng đỏ khi sửa test cũ mà không ghi lý do.
+        \bc{run 51738380783, \code{831e75e}}
+      \end{fitcard}
+      \vspace{0.15cm}
+      \begin{fitcard}[height=2.15cm]{W4. Việc nhóm tự giữ}
+        Duy tự cài ruleset khóa \code{main}, không giao cho AI.
+        \bc{\code{AI-LOG.md} PA\#5 mục 5}
+      \end{fitcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

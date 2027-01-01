@@ -956,3 +956,81 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
 - Đã kiểm tra: 182/182 test server; trả cọc GS-1022 trên VNPay sandbox, assistant thao tác và Dự cho phép trước (`checks/pa6-vnpay-sandbox.md`).
 - Giới hạn: không có IPN; khách nhập thẻ rồi bỏ đi phải chờ hết 15 phút.
 - Đọc `git diff -- server/test`: Dự chưa xác nhận đã đọc (các test ở mục 6 đến 9).
+
+## 10. Khoản cọc bị giữ, sửa lỗi giao diện và chat trực tiếp — 27/12/2026
+- Người làm: Nguyễn Đức Duy
+- Tool: Claude Code (Claude Opus 5.6), 4 subagent (2 chạy kịch bản, 1 soi giao diện 3 độ rộng, 1 tìm hiểu UX)
+- Request (viết lại đầy đủ):
+  > Bối cảnh: GradStudio đã nộp PA#5; cần tìm lỗi và nâng giao diện cho PA#6.
+  > Mục tiêu: test mọi tính năng và mọi màn theo kịch bản, tự chụp và nhận xét màn hình, tìm UX phù hợp với
+  > app đặt lịch studio, rồi sửa hết lỗi tìm được, kể cả lỗi server.
+  > Yêu cầu: lên plan trước; chia cho nhiều agent; lỗi server thì sửa contract, viết test đỏ, rồi mới sửa code;
+  > thêm hiệu ứng khi bấm nút và các cải tiến UX cần thiết; chuyển chat sang WebSocket để tin nhắn, đề xuất và
+  > booking hiện ngay ở cả hai bên; quay video demo.
+  > Ràng buộc: không đụng bản PA#5 đã nộp; làm trên nhánh riêng; chỉ dùng VNPay sandbox; không push hay merge.
+- Kết quả: 23 commit (fab9da7 … 0c4f84e), nhánh pa6-ui-ux; vào main qua PR #18.
+- Changed: contract 03, 05, 06 (fab9da7); 10 test đỏ (e9430d4); server giữ và dùng lại tiền cọc, chỉ đưa link file
+  khi đã trả đủ, mở lại hội thoại khi có yêu cầu mới (a340149); sửa lỗi client (900526e … aa8635f); hiệu ứng nút và
+  cải tiến UX (064fe4f … ba977ff); chat trực tiếp: contract (49b70bd), 4 test đỏ (515e9b4), server thêm gói ws
+  (1140d61), client (0c4f84e).
+- Sai và đã sửa:
+  1. Trang kết quả mới ghi "Đã nhận tiền" cạnh nhãn "Thất bại"; thấy khi xem ảnh chụp, bỏ nhãn (900526e).
+  2. Header ở 768 sửa lần đầu vẫn rớt hàng với tên dài; phép đo báo 117px, sửa trước khi commit (67aa8b3).
+- Rejected: không ghi lại lần nào.
+- Đã kiểm tra: test server 97/97; contract-check 11 file 0 lỗi (chạy trước phần UX và chat, chưa chạy lại lúc đó);
+  cùng bộ kiểm tra trình duyệt cho PA#5 2/24 và PA#6 24/24; giao diện 3 độ rộng 24/27; cải tiến UX 18/18; chat trực
+  tiếp 13/13; trả 70% qua VNPay sandbox.
+- Đọc `git diff -- server/test`: Duy chưa xác nhận đã đọc (pa6-fixes.test.js 10 test, realtime.test.js 4 test).
+- Giới hạn: chưa có người soát độc lập; chưa thử trình đọc màn hình, Safari, Firefox và điện thoại thật.
+
+## 11. Booking tự cập nhật, bốn chỗ vướng về UX và CI chặn làm yếu test — 29/12/2026
+- Người làm: Nguyễn Đức Duy
+- Tool: Claude Code (Claude Opus 5.6), có dùng sub agent (không ghi lại số lượng)
+- Request (viết lại đầy đủ):
+  > Bối cảnh: main đã gộp PR #19 và #20; đi hết F1–F11 vẫn còn vài chỗ vướng, và luật cấm sửa test để pass chưa có
+  > gì kiểm tra.
+  > Mục tiêu: làm nốt các việc còn lại nằm ngoài bảng phân công của nhóm, chia cho sub agent để làm song song.
+  > Yêu cầu: sửa bốn chỗ vướng về UX; thêm vào CI một bước chặn việc làm yếu test; cập nhật tài liệu theo code hiện
+  > tại; admin gửi đề xuất thì hội thoại chuyển khỏi "Chưa trả lời".
+  > Ràng buộc: contract → test đỏ → code; không sửa CLAUDE.md khi nhóm chưa đồng ý; mở PR để Dự duyệt.
+- Kết quả: 17 commit (831e75e … 1c65e08), PR #21, CI xanh (run 52487162770). Dự duyệt và merge ngày 31/12 (f03ccb9).
+- Changed:
+  1. CI: bước "Tests not weakened", tools/test-guard.mjs (831e75e).
+  2. Tài liệu: FRONTEND.md (af540a7), BACKEND.md (3bee11d), HARNESS.md mục 8 (36f199e).
+  3. Trang tài khoản và các màn booking tự cập nhật, không cần F5: contract (5e770b6), test đỏ (cc82c2f), server
+     (392266e), client (22cff22).
+  4. Yêu cầu đầu tiên đặt tên cho hội thoại: contract (53f69cf), test đỏ (334296e), server (897f174).
+  5. "Xem và chọn ảnh" chỉ hiện khi studio đã tải ảnh (8d23527); ô giá gói nhận "2.000.000" (cc6998d).
+  6. Đề xuất chuyển hội thoại sang "Đang tư vấn": contract (c423f92), test đỏ (c3c4cbe), server (b117e5c). Câu "Đã gửi
+     yêu cầu" mất đi khi studio đã trả lời (1c65e08).
+- Sai và đã sửa: commit đỏ cc82c2f đổi một dòng import có sẵn mà lúc đầu thiếu dòng Test-change;
+  viết lại message trước khi push.
+- Rejected: không ghi lại lần nào.
+- Đã kiểm tra: test server 187/187 (5 test mới, commit trước code), format, lint, build. Gate mới thử trên bản clone
+  tạm: 6 ca hợp lệ xanh, 12 ca vi phạm đỏ. Trình duyệt thật: trọn luồng tới "Hoàn thành", trả cọc và 70% qua VNPay
+  sandbox.
+- Đọc `git diff -- server/test`: Duy chưa xác nhận đã đọc (5 test mới). Test cũ chỉ đổi một dòng import, có dòng Test-change trong cc82c2f.
+- Giới hạn: gate mới chưa đỏ lần nào trên CI; không bắt được test mới viết yếu, hay dòng Test-change do assistant tự
+  ghi. Lúc mở PR, giờ mở cửa (F11) chưa dùng khi kiểm tra trùng. Màn chọn ảnh, việc của nhân viên và lịch tuần vẫn cần
+  F5. Chưa xem các màn vừa sửa ở 360 và 768.
+
+## 12. Giờ mở cửa do superadmin đặt có tác dụng thật (F11) — 31/12/2026
+- Người làm: Nguyễn Đức Duy
+- Tool: Claude Code (Claude Opus 5.6)
+- Request (viết lại đầy đủ):
+  > Bối cảnh: superadmin lưu được giờ mở cửa ở màn Cài đặt nhưng kiểm tra lịch vẫn dùng 08:00–20:00 viết cứng, nên
+  > F11 chưa đủ. docs/RULES.md dòng 76 còn ghi web gửi header Authorization, trong khi đã chuyển sang cookie.
+  > Mục tiêu: mọi kiểm tra giờ dùng giờ đang lưu; tài liệu đúng với code.
+  > Yêu cầu: sửa contract 03, 04 trước; viết test đỏ; rồi mới sửa server và client; kiểm tra trên trình duyệt; sửa
+  > RULES.md dòng 76.
+  > Ràng buộc: không sửa seed hay test cũ để pass; booking đã có giữ nguyên giờ; làm trên nhánh riêng.
+- Kết quả: 6 commit (a3c648d … bb9435c), nhánh pa6-f11. PR #22, CI xanh. Dự duyệt và merge ngày 31/12 (8c12e31).
+- Changed: contract 03, 04 và GET /api/opening-hours (a3c648d); 6 test, 5 đỏ trước khi sửa (d47f07c); server đọc giờ
+  từ bảng settings (62f76b7); client bỏ giờ viết cứng (5aec4d3); RULES.md (ca30ed7); LAYOUT.md (bb9435c).
+- Sai và đã sửa: hai test mới đọc sai tên trường trong câu trả lời, sửa trước khi commit; chú thích "Full hours only:"
+  làm test-guard báo đỏ, sửa chữ, không nới gate.
+- Rejected: không ghi lại lần nào.
+- Đã kiểm tra: test server 193/193; contract-check 02, 03, 04, 05, 10 không lỗi; format, lint, build; trình duyệt thật
+  với giờ 10:00–19:00 ở vai trò superadmin, admin, khách.
+- Đọc `git diff -- server/test`: Duy chưa xác nhận đã đọc (opening-hours.test.js, 6 test mới).
+- Giới hạn: một giờ mở cửa cho mọi ngày trong tuần; trang đang mở sẵn chỉ thấy giờ mới sau khi chuyển trang.

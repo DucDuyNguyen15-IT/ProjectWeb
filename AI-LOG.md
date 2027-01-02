@@ -1034,3 +1034,6 @@ Mỗi mục là một trang hoặc một nhiệm vụ đã giao cho assistant. P
   với giờ 10:00–19:00 ở vai trò superadmin, admin, khách.
 - Đọc `git diff -- server/test`: Duy chưa xác nhận đã đọc (opening-hours.test.js, 6 test mới).
 - Giới hạn: một giờ mở cửa cho mọi ngày trong tuần; trang đang mở sẵn chỉ thấy giờ mới sau khi chuyển trang.
+
+Đính chính 02/01/2027: Duy đã đọc `register.test.js`, `limits.test.js`, `pa6-fixes.test.js`, `realtime.test.js`,
+`opening-hours.test.js` và 5 test mới của PR #21 (mục 1, 3, 10, 11, 12).
